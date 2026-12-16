@@ -1,0 +1,75 @@
+import { z } from 'astro/zod';
+
+const yearMonth = z.string().regex(/^\d{4}-\d{2}$/);
+const text = z.string().min(1);
+
+export const tierSchema = z.enum(['core', 'strong', 'working']);
+export type Tier = z.infer<typeof tierSchema>;
+
+export const openToSchema = z.enum(['full-time', 'b2b-contract']);
+export type OpenTo = z.infer<typeof openToSchema>;
+
+export const cvSchema = z.strictObject({
+  identity: z.strictObject({
+    name: text,
+    role: text,
+    stackLine: text,
+    headline: text,
+    summary: text,
+    workAuthorization: text,
+    email: z.email(),
+    location: z.strictObject({
+      city: text,
+      country: text,
+      countryCode: z.string().length(2),
+      timezone: text,
+      remoteNote: text,
+    }),
+    availability: z.strictObject({
+      status: z.enum(['available-now', 'open', 'not-looking']),
+      openTo: z.array(openToSchema).min(1),
+    }),
+    links: z.strictObject({
+      linkedin: z.url(),
+      github: z.url(),
+      website: z.url(),
+    }),
+  }),
+  proofs: z
+    .array(z.strictObject({ id: text, value: text, label: text }))
+    .length(3),
+  experience: z.array(
+    z.strictObject({
+      id: text,
+      company: text,
+      companyNote: text.optional(),
+      title: text,
+      start: yearMonth,
+      end: z.union([yearMonth, z.literal('present')]),
+      location: text,
+      stack: z.array(text),
+      bullets: z.array(text),
+    }),
+  ),
+  projects: z.array(
+    z.strictObject({
+      id: text,
+      name: text,
+      url: z.url().optional(),
+      role: text,
+      status: text,
+      stack: z.array(text),
+      problem: text,
+      built: text,
+      outcome: text,
+      cvBullets: z.array(text),
+      showOnCv: z.boolean(),
+    }),
+  ),
+  skillTags: z.array(z.strictObject({ name: text, tier: tierSchema })),
+  skillGroups: z.array(z.strictObject({ label: text, items: z.array(text) })),
+  education: z.array(z.strictObject({ degree: text, institution: text, year: text })),
+  languages: z.array(z.strictObject({ name: text, level: text })),
+});
+
+export type Cv = z.infer<typeof cvSchema>;
