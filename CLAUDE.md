@@ -4,7 +4,7 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 
 - `/`: the main site (direction C, "armor off"). `/cv`: a one-page CV in the Swiss style that also prints to the downloadable PDF. `/fantasy`: the character sheet, phase 2.
 - `src/data/`: the CV data and its schema. `src/components/site/`, `src/layouts/`, `src/styles/`: the pages' parts. `src/lib/`: URLs and formatting, and `contact/`, the contact endpoint's logic. `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
-- Specs are in `docs/superpowers/specs/`, listed in its `README.md` under the names code and rules cite them by ("site spec §8"); keep a spec in step with the code when review changes a decision. Implementation plans are in `docs/superpowers/plans/` and, unlike Lessonberg's, are committed: the design docs are public on purpose, as evidence of spec-driven work (site spec §14). Decisions with lasting consequences get an ADR in `docs/adr/`. The mockups the design was chosen from are in `docs/design/mockups/`.
+- Specs are in `docs/superpowers/specs/`, listed in its `README.md` under the names code and rules cite them by ("site spec §8"); keep a spec in step with the code when review changes a decision. Implementation plans stay out of git, in the ignored `.superpowers/plans/`, and out of pull requests: once built they only repeat the code and go stale. The phase 1 plan in `docs/superpowers/plans/` was committed before this rule and stays. Decisions with lasting consequences get an ADR in `docs/adr/`. The mockups the design was chosen from are in `docs/design/mockups/`.
 
 ## Commands
 
@@ -25,7 +25,14 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 - Everything in the repo is written to be public: no local file paths, private notes or unconfirmed claims in code, docs or these rules.
 - A new dependency or an upgrade, and everything it pulls in, uses versions released at least two weeks ago. Pin direct dependencies exactly. `.npmrc`'s `resolution-mode=time-based` keeps transitive ones close to their parents' release dates; hold a younger one back with `pnpm.overrides` in `package.json`, and drop the override at the next upgrade of the package that pulled it in.
 - Keys and secrets come only from the environment: Vercel's environment variables in production. `.env` is gitignored and holds the dummy values from `.env.example` for local work; never put a real key in it or in any tracked file.
-- Implementation is done by Opus agents (`model: "opus"`), fix-ups included. A Fable session only orchestrates and verifies their work (reads the diff, runs the checks, reviews), in the main session or as a reviewer agent, and sends a fix back to an Opus agent instead of writing it.
+## Working with agents
+
+- Implementation is done by Opus: the main session when it runs on Opus, or agents with `model: "opus"`, fix-ups included; never a Fable agent. A Fable session only orchestrates and verifies, and sends a fix back to an Opus agent instead of writing it.
+- Verifying output (reading diffs, running checks, spec and code reviews) and planning actions (implementation plans, deciding next steps) go to Fable subagents (`model: "fable"`), every time, even when nobody asked. When Fable's usage is at its limit, an Opus subagent reviews instead of waiting; say which model reviewed.
+- Reviews stay full: each task gets its own. Time is saved only where it costs no quality: a finished task's review, read-only, runs while the next task is built.
+- A subagent gets the `CLAUDE.md` its session loaded at the start. When the rules changed since, its prompt tells it to read the current `CLAUDE.md` and `.claude/rules/`.
+- Subagents on Windows have saved non-ASCII characters as single cp1252 bytes, and Python rewrites have switched files to CRLF. Every implementer's prompt says to check each changed file with `iconv -f utf-8 -t utf-8` and keep LF, and before a merge the branch's changed files get the same check (`git ls-files --eol` shows the endings).
+- Clean up without being asked: stop the servers you started, delete what a check created, and once work is merged remove its worktrees, branches and brainstorm mockups. Say what you cleaned.
 
 ## Rules for one area
 
