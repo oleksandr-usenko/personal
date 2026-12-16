@@ -49,7 +49,7 @@ The `/cv` link is what he puts on job applications and LinkedIn when he wants th
 - `site-armor-off.png`: direction C, the look of `/`.
 - `cv-swiss-grid.png`: direction A, the screen look of `/cv`.
 - `fantasy-sheet.png` and `fantasy-sheet-tooltip-fixed.png`: the character sheet. The second has the tooltip placed correctly, over the keyboard and clear of the right-hand column.
-- `formal-directions.html` and `fantasy-sheet.html`: the HTML behind them, for exact tokens and copy. These are fragments that were rendered inside a preview frame, so they don't stand alone. `formal-directions.html` also contains direction B, "Engineer datasheet", which was **not** chosen.
+- `formal-directions.html` and `fantasy-sheet.html`: the HTML behind them, for exact tokens. Their copy is the first draft: where it differs from `src/data/cv.ts`, the data wins (the headline and the rewrites label changed when Oleksandr confirmed them). These are fragments that were rendered inside a preview frame, so they don't stand alone. `formal-directions.html` also contains direction B, "Engineer datasheet", which was **not** chosen.
 
 The mockups set the direction, layout, tokens and copy tone. They are not pixel specs, and there is no separate design phase: Oleksandr reviews the built pages (call made during review, §14).
 
@@ -60,7 +60,7 @@ Decision history: Oleksandr first proposed three switchable modes (official, def
 One typed data source for CV facts, validated against a schema at build time (Astro content collections with Zod, or a typed TS module; builder's choice). It holds:
 
 - Identity: name, role line, location and timezone, availability ("Available now", open to full-time and B2B contracts), email, LinkedIn URL, GitHub URL. **No phone number in the data at all.**
-- Headline (drafted, needs his confirmation): "Senior frontend engineer. Ten years owning the architecture of B2B products, and I ship whole products on my own."
+- Headline (confirmed by Oleksandr on 2026-12-16): "Senior frontend engineer. Ten years building B2B products, seven of them owning the frontend architecture, and I ship whole products on my own."
 - Experience: CTAIMA, Datacave AG (Acteamo), Cleveroad, Computools, with dates, stack and bullets exactly as in the CV (`Oleksandr_Usenko_Resume.pdf`, December 2026). The source PDF stays on Oleksandr's machine. Transcribe its content into the data **without the phone number**, and **never commit that PDF** to the repo. The only PDF in the repo or on the site is the one generated from `/cv`.
 - Projects: Apunterra and Lessonberg as case studies, plus selected work projects (the two Acteamo rewrites, the CTAIMA Inspections and Incidents module).
 - Skills with a depth tier (core, strong, working). This drives the colored edge on skill tags (§5).
@@ -196,7 +196,7 @@ Record the choice as an ADR in the repo (`docs/adr/0001-astro-with-react-islands
 Phase 1 go-live requires all of these:
 - The domain is bought and connected.
 - The §10 quality checks pass in CI.
-- The headline is confirmed. (The project claims were confirmed on 2026-12-16.)
+- The headline is confirmed. (Done on 2026-12-16, the same day as the project facts. The case-study copy is still a draft: launch runbook §2.)
 - If the portrait photo isn't ready, the gold ring shows a monogram ("OU") instead, never a placeholder label.
 
 (Calls made during review, §14.)
@@ -207,7 +207,7 @@ Phase 1 go-live requires all of these:
 
 ## 12. Content Oleksandr still provides
 
-- Confirm the headline (§4) and the skill depth tiers (§5).
+- Confirm the skill depth tiers (§5). (The headline was confirmed on 2026-12-16.)
 - A portrait photo.
 - Real gear: headset, mic, keyboard, mouse and chair models; machines for Mounts; items for the two empty slots; approve or rename item names.
 - Buy `oleksandr-usenko.com` and add the DNS records for Vercel and Mailgun.

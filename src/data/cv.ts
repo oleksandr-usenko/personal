@@ -10,9 +10,8 @@ export const cv: Cv = cvSchema.parse({
     name: 'Oleksandr Usenko',
     role: 'Senior Frontend Engineer',
     stackLine: 'React, TypeScript, Vue',
-    // To be confirmed by Oleksandr before launch (go-live gate).
     headline:
-      'Senior frontend engineer. Ten years owning the architecture of B2B products, and I ship whole products on my own.',
+      'Senior frontend engineer. Ten years building B2B products, seven of them owning the frontend architecture, and I ship whole products on my own.',
     summary:
       'Senior Frontend Engineer with 10+ years building complex B2B SaaS applications in React, Vue and TypeScript. Most recently built a compliance platform in React 19, TypeScript and TanStack inside a large multi-team monorepo, and currently building a React and React Native booking platform end to end as a side project. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two full rewrites (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) with a Vite migration. Earlier, led frontend teams of 5 to 8 engineers.',
     workAuthorization: 'Authorized to work in Spain',
@@ -37,7 +36,7 @@ export const cv: Cv = cvSchema.parse({
 
   proofs: [
     { id: 'vite-build', value: '43 s to 2.6 s', label: 'Build time after I moved Acteamo from Webpack to Vite' },
-    { id: 'rewrites', value: '2 rewrites', label: 'AngularJS to Vue 2, then Vue 2 to Vue 3, both led and designed by me' },
+    { id: 'rewrites', value: '2 rewrites', label: 'AngularJS to Vue 2, then Vue 2 to Vue 3, both led by me, architecture included' },
     { id: 'solo-codebases', value: '3 codebases', label: 'Web, mobile and Go backend for Apunterra, built alone' },
   ],
 
@@ -149,7 +148,7 @@ export const cv: Cv = cvSchema.parse({
     {
       id: 'acteamo-rewrites',
       name: 'Two frontend rewrites at Acteamo',
-      role: 'Frontend architect, Datacave AG',
+      role: 'Senior frontend developer, Datacave AG',
       status: 'Shipped.',
       stack: ['AngularJS', 'Vue 2', 'Vue 3', 'Pinia', 'TypeScript', 'Vite'],
       problem:

@@ -23,6 +23,15 @@ describe('cv data', () => {
     const lb = cv.projects.find((p) => p.id === 'lessonberg')!;
     expect(JSON.stringify(lb)).not.toMatch(/\busers?\b|used by|tutors use|customers?/i);
   });
+  it("gives a work project the title held at that company, as the CV words it", () => {
+    const work = cv.projects.filter((p) => !p.role.endsWith(', side project'));
+    expect(work.length).toBeGreaterThan(0);
+    for (const project of work) {
+      const job = cv.experience.find((e) => project.role.endsWith(`, ${e.company}`));
+      expect(job, `${project.id}'s role names no company from the experience`).toBeDefined();
+      expect(project.role.slice(0, -`, ${job!.company}`.length).toLowerCase()).toBe(job!.title.toLowerCase());
+    }
+  });
   it('puts Apunterra and Lessonberg first', () => {
     expect(cv.projects.slice(0, 2).map((p) => p.id)).toEqual(['apunterra', 'lessonberg']);
   });
