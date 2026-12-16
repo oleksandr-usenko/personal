@@ -61,7 +61,7 @@ One typed data source for CV facts, validated against a schema at build time (As
 
 - Identity: name, role line, location and timezone, availability ("Available now", open to full-time and B2B contracts), email, LinkedIn URL, GitHub URL. **No phone number in the data at all.**
 - Headline (drafted, needs his confirmation): "Senior frontend engineer. Ten years owning the architecture of B2B products, and I ship whole products on my own."
-- Experience: CTAIMA, Datacave AG (Acteamo), Cleveroad, Computools, with dates, stack and bullets exactly as in the CV (`Oleksandr_Usenko_Resume.pdf`, December 2026). The source PDF is on Oleksandr's machine (uploaded to the brainstorming session at `[removed]`). Transcribe its content into the data **without the phone number**, and **never commit that PDF** to the repo. The only PDF in the repo or on the site is the one generated from `/cv`.
+- Experience: CTAIMA, Datacave AG (Acteamo), Cleveroad, Computools, with dates, stack and bullets exactly as in the CV (`Oleksandr_Usenko_Resume.pdf`, December 2026). The source PDF stays on Oleksandr's machine. Transcribe its content into the data **without the phone number**, and **never commit that PDF** to the repo. The only PDF in the repo or on the site is the one generated from `/cv`.
 - Projects: Apunterra and Lessonberg as case studies, plus selected work projects (the two Acteamo rewrites, the CTAIMA Inspections and Incidents module).
 - Skills with a depth tier (core, strong, working). This drives the colored edge on skill tags (§5).
 - Proof numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.4 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
@@ -232,7 +232,7 @@ Phase 1 go-live requires all of these:
 
 ## 15. Before the first public push
 
-- Remove the local file path to the source CV from §4.
+- Remove the local file path to the source CV from §4 and from the phase 1 plan, and from git history: the commits that first added them still hold it.
 - Check that no file in the repo or its history contains the phone number. That includes the source CV PDF, which must never be committed.
 - Re-read the docs for anything that shouldn't be public: placeholders, unconfirmed claims, private notes.
 - Re-read `CLAUDE.md` and `.claude/rules/` the same way: they are public too.

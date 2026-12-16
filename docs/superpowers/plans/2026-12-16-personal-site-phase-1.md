@@ -22,7 +22,7 @@
 - **Zod:** import only from `astro/zod` (Zod 4). Use `z.email()`, not `z.string().email()`, and `z.strictObject` for every object in the CV schema.
 - **Astro 7 compiler rules:** close every tag and nest elements validly; the Rust compiler errors on unclosed tags. `compressHTML` defaults to `'jsx'`, so whitespace between inline elements needs `{" "}`.
 - **No phone number anywhere:** not in the data, pages, PDF, tests, fixtures or commit messages. Tests detect phone numbers with the pattern `PHONE_PATTERN = /(?:\+\d{1,3}[\s-]?)?(?:\d[\s-]?){9,}/` (export it from `tests/helpers/phone.ts`) and **never** contain the real number.
-- **Never commit the source CV PDF.** Transcribe it. It's at `[removed]`, with the content verbatim except the phone number.
+- **Never commit the source CV PDF.** Transcribe it, with the content verbatim except the phone number. The PDF stays on Oleksandr's machine.
 - **No traction claims for Lessonberg:** no user counts, and no "used by" or "tutors use" phrasing.
 - **Copy:** sentence case, with no all-caps labels and no text-transform to uppercase. Button and link labels are exactly "Write to me", "Download CV (PDF)" and "Send message". The success text is exactly "Message sent. I'll reply within a day or two."
 - **Site (`/`) tokens:**
