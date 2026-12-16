@@ -38,19 +38,19 @@ The GitHub repository is already public, so the first push publishes everything 
 
 ## 2. Content only you can confirm (site spec §11)
 
-- [ ] Read `/`, `/cv` and the PDF end to end against your own CV. Check:
+- [x] Read `/`, `/cv` and the PDF end to end against your own CV. Done on 2026-12-16: Claude checked every role, date, bullet, stack, skill, education entry and language against the source CV, and they match; the links load. You accepted the drafted copy as written. What was checked:
   - every role, date and bullet, which were transcribed by hand;
   - the links to apunterra.com and lessonberg.com;
   - each project's stack (Lessonberg's lists PostgreSQL and the Claude API);
-  - the case studies' problem, what you built and the outcome. Claude drafted them, so rewrite anything you wouldn't say. "As each framework reached the end of its life", for example, is Claude's wording, not yours.
+  - the case studies' problem, what you built and the outcome. Drafted by Claude; accepted as written on 2026-12-16.
 - [x] The headline in `src/data/cv.ts` (`identity.headline`): confirmed on 2026-12-16, with the Acteamo project's role and the rewrites proof corrected to match the CV.
-- [ ] The skill tiers (core, strong, working) and the tags on the home page.
-- [ ] Apunterra's status line, which says it is in App Store review.
-- [ ] The projects intro ("The first two are whole products I built alone. The other two are work from my jobs."). It is a draft too: rewrite it if it doesn't sound like you.
-- [ ] The reply promise, "I'll reply within a day or two", in the contact section's intro and in the message a sender sees (site spec §8). Keep it, change the time, or drop it.
-- [ ] The GitHub link in the footer, which your CV doesn't have. Keep it only if you want that profile shown.
-- [ ] **(Claude)** Once you've confirmed everything above, remove the one draft comment left in the code: the one in `src/data/cv.ts` that calls the case studies a draft. (The headline's markers went when you confirmed it.)
-- [ ] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The tests fail when the social image's text is stale, but only your eyes check how it looks.
+- [x] The skill tiers (core, strong, working) and the tags on the home page.
+- [x] Apunterra's status line, which says it is in App Store review.
+- [x] The projects intro ("The first two are whole products I built alone. The other two are work from my jobs."). Drafted by Claude; accepted as written on 2026-12-16.
+- [x] The reply promise, "I'll reply within a day or two", in the contact section's intro and in the message a sender sees (site spec §8): kept as written on 2026-12-16.
+- [x] The GitHub link in the footer, which your CV doesn't have: kept on 2026-12-16.
+- [x] **(Claude)** Once you've confirmed everything above, remove the one draft comment left in the code: the one in `src/data/cv.ts` that calls the case studies a draft. (The headline's markers went when you confirmed it.)
+- [x] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The tests fail when the social image's text is stale, but only your eyes check how it looks.
 
 ## 3. GitHub
 

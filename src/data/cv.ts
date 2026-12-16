@@ -3,7 +3,6 @@ import { cvSchema, type Cv } from './schema';
 /**
  * Every CV fact the site, the CV page and the PDF show. Transcribed from the December 2026 CV.
  * There is deliberately no phone number: the schema rejects one.
- * Case-study copy (problem / built / outcome) is a draft for Oleksandr to edit.
  */
 export const cv: Cv = cvSchema.parse({
   identity: {

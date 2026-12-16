@@ -196,7 +196,7 @@ Record the choice as an ADR in the repo (`docs/adr/0001-astro-with-react-islands
 Phase 1 go-live requires all of these:
 - The domain is bought and connected.
 - The §10 quality checks pass in CI.
-- The headline is confirmed. (Done on 2026-12-16, the same day as the project facts. The case-study copy is still a draft: launch runbook §2.)
+- The headline is confirmed. (Done on 2026-12-16, with the project facts and the case-study copy.)
 - If the portrait photo isn't ready, the gold ring shows a monogram ("OU") instead, never a placeholder label.
 
 (Calls made during review, §14.)
@@ -207,7 +207,6 @@ Phase 1 go-live requires all of these:
 
 ## 12. Content Oleksandr still provides
 
-- Confirm the skill depth tiers (§5). (The headline was confirmed on 2026-12-16.)
 - A portrait photo.
 - Real gear: headset, mic, keyboard, mouse and chair models; machines for Mounts; items for the two empty slots; approve or rename item names.
 - Buy `oleksandr-usenko.com` and add the DNS records for Vercel and Mailgun.
@@ -220,7 +219,7 @@ Phase 1 go-live requires all of these:
 - Rate-limiting mechanism and honeypot details.
 - Exact responsive breakpoints and the tooltip implementation (popover vs dialog), within §7.6.
 - Which game-icons.net icons to use for each slot.
-- Case-study copy, drafted from the CV for Oleksandr to edit.
+- Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
 
 ## 14. Calls made during review (Claude's, for Oleksandr to check)
 
