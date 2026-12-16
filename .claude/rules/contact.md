@@ -5,10 +5,17 @@ paths:
   - "tests/unit/contact-*.test.ts"
   - "astro.config.ts"
   - ".env.example"
+  - "src/components/site/ContactSection.astro"
+  - "src/scripts/contact-form.ts"
+  - "src/pages/contact/**"
+  - "tests/e2e/contact.spec.ts"
 ---
 
-# The contact endpoint: validation, spam defence, Mailgun and settings
+# The contact form and its endpoint: validation, spam defence, Mailgun and settings
 
+- The form (`ContactSection.astro`) works without JavaScript: a plain POST, then `/contact/sent`, or `/contact/error`, which renders on demand from its `reason`. `contact-form.ts` sends it in place: it posts the `FormData` asking for JSON, and disables the button ("Sending…") so a double click sends once. It marks each rejected field with `aria-invalid` and its message through `aria-describedby`, then focuses the first. A network failure, or any answer that isn't the JSON contract, shows the generic error and never what came back.
+- What the visitor reads after sending lives in `messages.ts`, shared by the script and the result pages. Every error line ends with the email address as a link.
+- The honeypot input sits off-screen in an `aria-hidden` wrapper, with `tabindex="-1"` and `autocomplete="off"`, so no person, keyboard, screen reader or autofill reaches it.
 - `POST /api/contact` is the site's only server code. `src/pages/api/contact.ts` renders on demand (`prerender = false`) and only wires the settings and dependencies into `handleContact` (`handler.ts`), which holds the behavior and is tested without Astro.
 - The handler goes in this order: rate limit, honeypot, validation, send (site spec §8). A request whose `Accept` asks for JSON gets `{ ok: true }` or `{ ok: false, error, fields? }` with 429, 422 or 502. A plain form post gets a 303 to `/contact/sent` or `/contact/error?reason=…`, so the form works without JavaScript.
 - The honeypot field `website` is the main spam defence: a post that fills it is told it succeeded and sends nothing. The rate limiter (`rate-limit.ts`) is best-effort, because each function instance keeps its own memory; it holds at most 10 000 addresses.

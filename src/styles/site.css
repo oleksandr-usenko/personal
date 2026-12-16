@@ -6,6 +6,12 @@
   --color-text: #ece6d8;
   --color-muted: #a9a6b8;
   --color-gold: #d9b45a;
+  --color-gold-hover: #e4c374;
+  --color-heading: #f3ead6;
+  --color-text-soft: #d8d2c4;
+  --color-line: #5a5878;
+  --color-ring-fill: #4a4670;
+  --color-error: #ffa39a;
   --color-available: #7bd88f;
   --tier-core: #ff8a3d;
   --tier-strong: #a970ff;
@@ -115,6 +121,27 @@ main:focus {
   top: 1rem;
 }
 
+/* A component's own display rule must never show what the hidden attribute hides. */
+[hidden] {
+  display: none !important;
+}
+
+/* The contact result pages */
+.result-page {
+  padding-block: clamp(4rem, 12vw, 7rem);
+}
+
+.result-page h1 {
+  font-size: clamp(2.4rem, 6vw, 3.25rem);
+  color: var(--color-heading);
+}
+
+.result-page p {
+  max-width: var(--measure);
+  margin-top: 1rem;
+  font-size: 1.1rem;
+}
+
 /* Sections */
 .section {
   padding-block: clamp(3rem, 8vw, 5rem);
@@ -124,7 +151,7 @@ main:focus {
 
 .section > h2 {
   font-size: clamp(2rem, 4.5vw, 2.75rem);
-  color: #f3ead6;
+  color: var(--color-heading);
 }
 
 .section-intro {
@@ -155,11 +182,16 @@ main:focus {
 }
 
 .button-primary:hover {
-  background: #e4c374;
+  background: var(--color-gold-hover);
+}
+
+.button:disabled {
+  opacity: 0.75;
+  cursor: progress;
 }
 
 .button-secondary {
-  border-color: #5a5878;
+  border-color: var(--color-line);
   color: var(--color-text);
 }
 

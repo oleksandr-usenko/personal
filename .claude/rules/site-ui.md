@@ -9,7 +9,7 @@ paths:
 
 # The main site's look, sections and accessibility
 
-- The look is direction C, "armor off" (site spec §5). Colors are the tokens in `site.css`'s `:root`: base, glow, surface, text, muted, gold, the "available" green and the three skill-tier edges. Use a token, never a new hex. Dark only. Cormorant Garamond sets the name and headings, Karla the body; they come through Astro's Fonts API, never a stylesheet link.
+- The look is direction C, "armor off" (site spec §5). Colors are the tokens in `site.css`'s `:root`: base, glow, surface, text, soft text, muted, heading, gold and its hover, line, the portrait's ring fill, error, the "available" green and the three skill-tier edges. Use a token; a new color becomes a token there first. Dark only. Cormorant Garamond sets the name and headings, Karla the body; they come through Astro's Fonts API, never a stylesheet link.
 - A page imports its theme's CSS itself (`index.astro` imports `site.css`), and the layout imports none, so `/cv` never ships the main site's styles and the main site never ships the CV's.
 - The sections, in order: hero, projects, experience, skills, contact (site spec §5). Each is a component in `src/components/site/` rendering a `section` with an id; the header links to them as `/#id`, so the links work from every page.
 - Projects are case studies (the problem, what I built, the outcome, the stack, a link), never a gallery of cards. The home page is the condensed view: experience shows each role's first three bullets (`HOME_BULLETS` in `ExperienceSection.astro`) and links to `/cv`, which shows them all.

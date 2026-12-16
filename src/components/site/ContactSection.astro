@@ -1,0 +1,198 @@
+---
+import ObfuscatedEmail from '../ObfuscatedEmail.astro';
+import { cv } from '../../data/cv';
+import { TOPIC_LABELS, type ContactTopic } from '../../lib/contact/validate';
+
+const topics = Object.entries(TOPIC_LABELS) as [ContactTopic, string][];
+const [emailUser, emailDomain] = cv.identity.email.split('@');
+---
+<section id="contact" class="section container" aria-labelledby="contact-title">
+  <h2 id="contact-title">Contact</h2>
+  <p class="section-intro">Tell me about the role or the contract, and I'll reply within a day or two.</p>
+  <div class="contact-layout">
+    <div class="contact-main">
+      <form class="contact-form" method="post" action="/api/contact" data-contact-form>
+        <div class="field">
+          <label for="contact-name">Name</label>
+          <input id="contact-name" name="name" type="text" required maxlength="100" autocomplete="name" />
+          <p class="field-error" id="contact-name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="contact-email">Email</label>
+          <input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email" />
+          <p class="field-error" id="contact-email-error" hidden></p>
+        </div>
+        <fieldset class="field topics">
+          <legend>What is this about?</legend>
+          <div class="topic-options">
+            {
+              topics.map(([value, label]) => (
+                <label class="topic">
+                  <input type="radio" name="topic" value={value} checked={value === 'full-time'} />
+                  {label}
+                </label>
+              ))
+            }
+          </div>
+          <p class="field-error" id="contact-topic-error" hidden></p>
+        </fieldset>
+        <div class="field">
+          <label for="contact-message">Message</label>
+          <textarea id="contact-message" name="message" required minlength="10" maxlength="5000" rows="6"></textarea>
+          <p class="field-error" id="contact-message-error" hidden></p>
+        </div>
+        <!-- The honeypot: people never see or reach it, so only a bot fills it in. -->
+        <div class="honeypot" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div>
+          <button class="button button-primary" type="submit">Send message</button>
+        </div>
+      </form>
+      <p
+        class="contact-status"
+        role="status"
+        aria-live="polite"
+        data-contact-status
+        data-email-user={emailUser}
+        data-email-domain={emailDomain}
+      >
+      </p>
+      <p class="privacy-note">
+        I use what you send only to reply to you. It reaches me by email and isn't stored anywhere else.
+      </p>
+    </div>
+    <aside class="contact-direct" aria-label="Email">
+      <p>Or email me directly:</p>
+      <ObfuscatedEmail email={cv.identity.email} class="contact-email" />
+    </aside>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/contact-form';
+</script>
+
+<style>
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    gap: 2.5rem clamp(2rem, 6vw, 5rem);
+    margin-top: clamp(2rem, 5vw, 2.75rem);
+  }
+
+  .contact-form {
+    display: grid;
+    gap: 1.35rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .field > label,
+  .topics legend {
+    font-weight: 600;
+  }
+
+  .topics {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .topics legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .topic-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+  }
+
+  .topic {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+
+  .topic input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--color-gold);
+  }
+
+  /* Direct children only: the topic radios sit deeper and keep their own size. */
+  .field > input,
+  .field > textarea {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .field > textarea {
+    resize: vertical;
+  }
+
+  .field [aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  .field-error {
+    color: var(--color-error);
+    font-size: 0.92rem;
+  }
+
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .contact-status {
+    margin-top: 1rem;
+    font-size: 1.05rem;
+  }
+
+  .contact-status:focus {
+    outline: none;
+  }
+
+  .privacy-note {
+    margin-top: 1rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .contact-direct p {
+    color: var(--color-muted);
+  }
+
+  .contact-direct :global(.contact-email) {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 1.1rem;
+    color: var(--color-gold);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 48rem) {
+    .contact-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

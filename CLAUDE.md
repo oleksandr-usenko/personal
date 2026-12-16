@@ -41,7 +41,7 @@ The rules for one part of the code live in `.claude/rules/`, a file per topic. E
 - `.claude/rules/content.md`: the CV data, and what the site may claim
 - `.claude/rules/site-ui.md`: the main site's look, sections and accessibility
 - `.claude/rules/seo.md`: the layout's head: titles, canonical URLs, social cards and structured data
-- `.claude/rules/contact.md`: the contact endpoint: validation, spam defence, Mailgun and settings
+- `.claude/rules/contact.md`: the contact form and its endpoint: validation, spam defence, Mailgun and settings
 - `.claude/rules/testing.md`: tests
 
 The specs are listed in `docs/superpowers/specs/README.md`, under the names the code and these rules cite them by.
