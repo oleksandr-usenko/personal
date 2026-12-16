@@ -1,0 +1,166 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Karla:wght@400;500;600;700&display=swap');
+
+.fz { --bg:#1B1E33; --panel:#23263F; --panel2:#2B2F4C; --gold:#B8954A; --gold2:#D9B45A; --text:#E9E2CF; --muted:#9C98B0;
+  --leg:#FF8A3D; --epic:#A970FF; --rare:#4C9BFF; --unc:#3FD06B;
+  background: radial-gradient(900px 500px at 40% 30%, #2A2C4E 0%, #1B1E33 60%, #15172A 100%);
+  color: var(--text); font-family: 'Karla', sans-serif; border-radius: 12px; padding: 22px 28px 28px; position: relative; overflow: hidden; }
+.fz h1, .fz h4, .fz .iname, .fz .tt-name { font-family: 'Cinzel', serif; }
+
+.fz-top { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); }
+.fz-tabs { display:flex; gap:4px; }
+.fz-tabs span { padding:7px 14px; border:1px solid #3A3D5C; border-bottom:none; border-radius:6px 6px 0 0; background:#202339; }
+.fz-tabs .on { background:var(--panel); color:var(--gold2); border-color:var(--gold); }
+.fz-tog { display:inline-flex; border-radius:999px; background:#2C3049; padding:3px; }
+.fz-tog span { padding:6px 14px; border-radius:999px; }
+.fz-tog .on { background:var(--gold2); color:#1B1E33; font-weight:600; }
+
+.fz-head { display:grid; grid-template-columns: 1fr auto; align-items:end; gap:20px; margin:20px 0 16px; }
+.fz-head h1 { margin:0; font-size:40px; font-weight:600; letter-spacing:.02em; color:#F3E9CF; }
+.fz-guild { color:var(--unc); font-size:17px; margin-top:4px; font-weight:500; }
+.fz-sub { color:var(--muted); font-size:15px; margin-top:4px; }
+.fz-buff { display:inline-flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--muted); }
+.fz-buff b { width:26px; height:26px; border-radius:5px; border:1px solid var(--unc); background:#203A2E; display:grid; place-items:center; }
+.fz-cta { display:flex; gap:10px; }
+.fz-btn { padding:11px 16px; border-radius:6px; font-weight:600; font-size:14px; background:linear-gradient(#E3C06A,#B8954A); color:#1B1E33; border:1px solid #F0D58C; }
+.fz-btn.alt { background:#2B2F4C; color:var(--text); border:1px solid var(--gold); }
+
+.fz-main { display:grid; grid-template-columns: 1fr 300px; gap:18px; }
+.fz-sheet { background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:18px; display:grid; grid-template-columns: 210px 1fr 210px; gap:12px; position:relative; box-shadow: inset 0 0 40px rgba(0,0,0,.35); }
+.fz-col { display:flex; flex-direction:column; gap:9px; }
+.fz-col.right .slot { flex-direction:row-reverse; text-align:right; }
+.slot { display:flex; align-items:center; gap:10px; }
+.ic { width:44px; height:44px; flex:none; border-radius:6px; border:2px solid; background:linear-gradient(145deg,#34375A,#1E2036); display:grid; place-items:center; }
+.ic svg { width:26px; height:26px; stroke:#D8D0BA; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.leg .ic { border-color:var(--leg); box-shadow:0 0 10px rgba(255,138,61,.35); } .leg .iname { color:var(--leg); }
+.epic .ic { border-color:var(--epic); } .epic .iname { color:var(--epic); }
+.rare .ic { border-color:var(--rare); } .rare .iname { color:var(--rare); }
+.unc .ic { border-color:var(--unc); } .unc .iname { color:var(--unc); }
+.empty .ic { border-color:#4A4D6A; border-style:dashed; background:#1E2036; }
+.empty .iname { color:#6F6C86; font-family:'Karla',sans-serif !important; font-style:italic; font-weight:400; }
+.iname { font-size:12.5px; font-weight:600; line-height:1.2; }
+.islot { font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+.fz-figure { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
+.fz-art { flex:1; width:100%; min-height:330px; border-radius:8px; background: radial-gradient(closest-side at 50% 45%, rgba(217,180,90,.18), transparent 70%), linear-gradient(#262A47,#1D2038); display:grid; place-items:center; position:relative; }
+.fz-art svg { width:170px; height:290px; opacity:.55; }
+.fz-art .note { position:absolute; bottom:10px; font-size:12px; color:var(--muted); }
+.fz-weapons { display:flex; gap:28px; margin-top:12px; }
+.fz-weapons .slot { flex-direction:column; text-align:center; gap:6px; }
+
+.tt { position:absolute; left: 6px; bottom: 84px; width: 290px; background: rgba(14,16,30,.96); border:1px solid #6D6A8A; border-radius:6px; padding:12px 14px; font-size:13px; line-height:1.45; box-shadow:0 8px 30px rgba(0,0,0,.5); z-index:2; }
+.tt-name { color:var(--leg); font-size:15px; font-weight:600; }
+.tt-row { display:flex; justify-content:space-between; color:var(--text); }
+.tt-dim { color:var(--muted); }
+.tt-eq { color:var(--unc); margin-top:6px; }
+.tt-flv { color:var(--gold2); font-style:italic; margin-top:8px; }
+.tt-real { margin-top:8px; padding-top:8px; border-top:1px solid #3A3D5C; color:var(--muted); font-size:12px; }
+
+.fz-side { display:flex; flex-direction:column; gap:14px; }
+.box { background:var(--panel); border:1px solid #3A3D5C; border-radius:10px; padding:14px 16px; }
+.box h4 { margin:0 0 10px; font-size:14px; color:var(--gold2); font-weight:600; letter-spacing:.03em; }
+.stat { display:flex; justify-content:space-between; font-size:13.5px; padding:4px 0; border-bottom:1px solid #2F3250; }
+.stat:last-child { border-bottom:none; }
+.stat span:last-child { color:#F3E9CF; font-weight:600; }
+.raid { font-size:13.5px; padding:6px 0; border-bottom:1px solid #2F3250; }
+.raid:last-child { border-bottom:none; }
+.raid .r1 { display:flex; justify-content:space-between; }
+.raid .r1 b { font-weight:600; }
+.raid .r2 { font-size:12px; color:var(--muted); margin-top:2px; }
+.prog { height:5px; background:#15172A; border-radius:3px; margin-top:5px; overflow:hidden; }
+.prog i { display:block; height:100%; background:linear-gradient(90deg,#B8954A,#E3C06A); }
+.cleared { color:var(--unc); font-size:12px; }
+.inprog { color:var(--leg); font-size:12px; }
+
+.explain { margin-top:22px; display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+.explain div { background: var(--bg-secondary); border:1px solid var(--border); border-radius:8px; padding:12px 14px; font-size:.9rem; line-height:1.5; color: var(--text-secondary); }
+.explain b { color: var(--text-primary); display:block; margin-bottom:4px; }
+@media (max-width: 1100px) { .fz-main { grid-template-columns: 1fr; } .explain { grid-template-columns: 1fr; } }
+</style>
+
+<h2>Fantasy mode: is this the right shape?</h2>
+<p class="subtitle">A character sheet built from your CV and your gear list. The art is a placeholder; the layout, the mappings and the tone are what to react to. One item tooltip is shown open, as if hovered.</p>
+
+<div class="fz">
+  <div class="fz-top">
+    <div class="fz-tabs"><span class="on">Character</span><span>Raids</span><span>Achievements</span><span>Reputation</span><span>Mounts and pets</span></div>
+    <div class="fz-tog"><span>Formal</span><span class="on">Fantasy</span></div>
+  </div>
+
+  <div class="fz-head">
+    <div>
+      <h1>Oleksandr Usenko</h1>
+      <div class="fz-guild">&lt;Looking for Guild&gt;</div>
+      <div class="fz-sub">Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)</div>
+      <div class="fz-buff"><b><svg viewBox="0 0 24 24" width="16" height="16" stroke="#D8D0BA" fill="none" stroke-width="1.8"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/></svg></b>Flask of Espresso: focus +20% for 1 hour</div>
+    </div>
+    <div class="fz-cta"><span class="fz-btn">Invite to guild</span><span class="fz-btn alt">Invite to group</span></div>
+  </div>
+
+  <div class="fz-main">
+    <div class="fz-sheet">
+      <div class="fz-col left">
+        <div class="slot epic"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></div><div><div class="iname">Headset of Endless Standups</div><div class="islot">Head</div></div></div>
+        <div class="slot rare"><div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg></div><div><div class="iname">Pendant of Clear Comms</div><div class="islot">Neck</div></div></div>
+        <div class="slot epic"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4h12V9a6 6 0 0 0-6-6zM4 13h16l-1 4H5zM10 20h4"/></svg></div><div><div class="iname">Burden of the On-Call Pager</div><div class="islot">Shoulders</div></div></div>
+        <div class="slot epic"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 3h10v9H7zM6 12h12v3H6zM8 15l-1 6M16 15l1 6M12 15v6"/></svg></div><div><div class="iname">Throne of Lumbar Support</div><div class="islot">Back</div></div></div>
+        <div class="slot rare"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 3l-4 3 2 4 2-1v12h8V9l2 1 2-4-4-3c-1 2-2.5 3-4 3S9 5 8 3z"/></svg></div><div><div class="iname">Hoodie of Remote Work</div><div class="islot">Chest</div></div></div>
+        <div class="slot unc"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="3"/></svg></div><div><div class="iname">Wrist Rest of Endurance</div><div class="islot">Wrist</div></div></div>
+      </div>
+
+      <div class="fz-figure">
+        <div class="fz-art">
+          <svg viewBox="0 0 170 290"><circle cx="85" cy="48" r="30" fill="#D8D0BA"/><path d="M55 40a30 30 0 0 1 60 0" stroke="#D9B45A" stroke-width="6" fill="none"/><path d="M30 290v-120a55 55 0 0 1 110 0v120z" fill="#D8D0BA"/></svg>
+          <span class="note">Your character art goes here</span>
+        </div>
+        <div class="fz-weapons">
+          <div class="slot leg"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M6 11h.01M9 11h.01M12 11h.01M15 11h.01M18 11h.01M7 14h10"/></svg></div><div><div class="iname">Keyboard of Two Rewrites</div><div class="islot">Main hand</div></div></div>
+          <div class="slot epic"><div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/></svg></div><div><div class="iname">Mouse of Pixel Precision</div><div class="islot">Off hand</div></div></div>
+        </div>
+        <div class="tt">
+          <div class="tt-name">Keyboard of Two Rewrites</div>
+          <div class="tt-dim">Item level 2015</div>
+          <div class="tt-row"><span>Main hand</span><span>Keyboard</span></div>
+          <div class="tt-eq">Equip: rewrote a B2B product from AngularJS to Vue 2, then from Vue 2 to Vue 3, about a year each.</div>
+          <div class="tt-eq">Equip: reduces build time by 94% (43 s to 2.6 s).</div>
+          <div class="tt-flv">"Still has all its keycaps."</div>
+          <div class="tt-real">The real thing: your keyboard's model and switches</div>
+        </div>
+      </div>
+
+      <div class="fz-col right">
+        <div class="slot empty"><div class="ic"></div><div><div class="iname">Empty slot: yours to fill</div><div class="islot">Hands</div></div></div>
+        <div class="slot empty"><div class="ic"></div><div><div class="iname">Empty slot: yours to fill</div><div class="islot">Waist</div></div></div>
+        <div class="slot rare"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/></svg></div><div><div class="iname">Sweatpants of the Daily Call</div><div class="islot">Legs</div></div></div>
+        <div class="slot unc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 16c0-3 3-4 6-4h3c4 0 7 2 7 5v1H4z"/></svg></div><div><div class="iname">Slippers of the Home Office</div><div class="islot">Feet</div></div></div>
+        <div class="slot leg"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M9 4l3 4 3-4"/></svg></div><div><div class="iname">Band of Vite</div><div class="islot">Ring</div></div></div>
+        <div class="slot epic"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></div><div><div class="iname">Tome of Written Specs</div><div class="islot">Trinket</div></div></div>
+      </div>
+    </div>
+
+    <div class="fz-side">
+      <div class="box">
+        <h4>Attributes</h4>
+        <div class="stat"><span>Experience</span><span>10+ years</span></div>
+        <div class="stat"><span>Build speed</span><span>+94%</span></div>
+        <div class="stat"><span>Initial bundle</span><span>−30%</span></div>
+        <div class="stat"><span>Largest party led</span><span>8</span></div>
+        <div class="stat"><span>Screens shipped</span><span>about 50</span></div>
+        <div class="stat"><span>Client companies served</span><span>about 100</span></div>
+      </div>
+      <div class="box">
+        <h4>Raid progress</h4>
+        <div class="raid"><div class="r1"><b>Apunterra</b><span class="inprog">3/4 bosses</span></div><div class="r2">Web portal, mobile app and Go backend down. Public launch next.</div><div class="prog"><i style="width:75%"></i></div></div>
+        <div class="raid"><div class="r1"><b>Lessonberg</b><span class="cleared">Cleared</span></div><div class="r2">Homework generator for language tutors</div></div>
+        <div class="raid"><div class="r1"><b>The Vue 3 Rewrite</b><span class="cleared">Cleared</span></div><div class="r2">Datacave, around 50 screens</div></div>
+        <div class="raid"><div class="r1"><b>Inspections and Incidents</b><span class="cleared">Cleared</span></div><div class="r2">CTAIMA, React 19</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="explain">
+  <div><b>"Looking for Guild"</b>Your availability, said in character. "Invite to guild" means a full-time role and "Invite to group" a B2B contract. Both open the same contact form.</div>
+  <div><b>Coffee is a buff, not gear</b>That's where players expect a drink. Your hoodie moved to Chest, and Shoulders now carry the on-call pager. Two slots are left empty for you to fill.</div>
+  <div><b>Real facts inside the joke</b>Every tooltip has an "Equip" line taken from your CV, so a recruiter who plays along still learns something. Tools like Vite and Claude Code become rings and trinkets.</div>
+</div>

@@ -1,0 +1,202 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Cormorant+Garamond:wght@500;600;700&family=Karla:wght@400;500;600&display=swap');
+
+.cards.stack { grid-template-columns: 1fr; gap: 2rem; }
+.cards.stack .card { cursor: pointer; overflow: hidden; }
+.shot { position: relative; min-height: 500px; overflow: hidden; }
+.cards.stack .card-body { padding: 1rem 1.25rem 1.25rem; }
+.cards.stack .card-body p { margin: .35rem 0 0; color: var(--text-secondary); font-size: .92rem; line-height: 1.5; max-width: 75ch; }
+.cards.stack .card-body h3 { display: flex; gap: .6rem; align-items: baseline; }
+.cards.stack .card-body h3 b { color: var(--accent); }
+
+/* ===== A: Swiss grid ===== */
+.sw { background: #fff; color: #000; font-family: 'Hanken Grotesk', sans-serif; padding: 28px 40px 36px; }
+.sw-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.sw-nav { display: flex; gap: 28px; color: #555; }
+.sw-toggle { display: inline-flex; border: 2px solid #000; font-weight: 700; font-size: 13px; }
+.sw-toggle span { padding: 5px 12px; }
+.sw-toggle .on { background: #000; color: #fff; }
+.sw-grid { display: grid; grid-template-columns: 7fr 1fr 4fr; margin-top: 56px; }
+.sw-name { font-weight: 800; font-size: clamp(54px, 8.2vw, 104px); line-height: .88; letter-spacing: -0.045em; margin: 0; }
+.sw-lead { font-size: 22px; line-height: 1.35; margin: 28px 0 0; max-width: 30ch; font-weight: 500; }
+.sw-facts { grid-column: 3; border-top: 6px solid #000; padding-top: 14px; font-size: 15px; line-height: 1.5; }
+.sw-facts dt { color: #6b6b6b; margin-top: 12px; }
+.sw-facts dd { margin: 0; font-weight: 500; }
+.sw-facts .avail { color: #E30613; font-weight: 700; }
+.sw-cta { display: flex; gap: 22px; align-items: center; margin-top: 30px; font-size: 15px; font-weight: 700; }
+.sw-btn { background: #E30613; color: #fff; padding: 13px 22px; }
+.sw-link { border-bottom: 2px solid #000; padding-bottom: 2px; }
+.sw-proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 56px; border-top: 1px solid #000; padding-top: 18px; }
+.sw-proof strong { display: block; font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
+.sw-proof span { font-size: 14px; color: #444; line-height: 1.45; display: block; margin-top: 6px; max-width: 30ch; }
+
+/* ===== B: Datasheet ===== */
+.ds { background: #F3F5F7; color: #1B2733; font-family: 'IBM Plex Sans', sans-serif; padding: 0 0 32px; }
+.ds-bar { display: flex; justify-content: space-between; align-items: center; background: #1B2733; color: #E6ECF2; padding: 10px 36px; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 13px; }
+.ds-bar .tog { display: inline-flex; gap: 0; border: 1px solid #5B6B7C; border-radius: 3px; overflow: hidden; }
+.ds-bar .tog span { padding: 3px 10px; }
+.ds-bar .tog .on { background: #F2C200; color: #1B2733; font-weight: 600; }
+.ds-head { padding: 30px 36px 0; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; border-bottom: 3px solid #1B2733; padding-bottom: 18px; margin: 0 36px; padding-left: 0; padding-right: 0; }
+.ds-head h1 { font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1; margin: 0; letter-spacing: -0.01em; }
+.ds-head .role { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 22px; font-weight: 500; margin-top: 6px; }
+.ds-head .partno { text-align: right; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 13px; color: #4A5A6A; line-height: 1.5; }
+.ds-body { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; padding: 22px 36px 0; }
+.ds h4 { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 17px; font-weight: 600; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #B9C4CF; }
+.ds ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.6; }
+.ds table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ds td { padding: 6px 0; border-bottom: 1px solid #D5DDE5; vertical-align: top; }
+.ds td:first-child { color: #4A5A6A; width: 42%; font-family: 'IBM Plex Sans Condensed', sans-serif; }
+.ds mark { background: #F2C200; color: #1B2733; padding: 0 4px; font-weight: 600; }
+.ds-chart { margin-top: 18px; }
+.ds-chart .row { display: grid; grid-template-columns: 90px 1fr 48px; gap: 10px; align-items: center; font-size: 13px; margin-top: 6px; font-family: 'IBM Plex Sans Condensed', sans-serif; }
+.ds-chart .bar { height: 14px; background: #8CA0B3; }
+.ds-chart .bar.fast { background: #1B2733; }
+.ds-cta { display: flex; gap: 14px; padding: 22px 36px 0; }
+.ds-btn { background: #1B2733; color: #fff; padding: 11px 18px; font-weight: 600; font-size: 14px; border-radius: 3px; }
+.ds-btn.ghost { background: transparent; color: #1B2733; border: 1.5px solid #1B2733; }
+
+/* ===== C: Armor off ===== */
+.nt { background: radial-gradient(1200px 500px at 85% -10%, #34305A 0%, #22253A 55%); color: #ECE6D8; font-family: 'Karla', sans-serif; padding: 26px 44px 36px; }
+.nt-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #A9A6B8; }
+.nt-top nav { display: flex; gap: 24px; }
+.nt-tog { display: inline-flex; border-radius: 999px; background: #2C3049; padding: 3px; font-size: 13px; }
+.nt-tog span { padding: 6px 14px; border-radius: 999px; }
+.nt-tog .on { background: #ECE6D8; color: #22253A; font-weight: 600; }
+.nt-tog .fx { color: #D9B45A; text-shadow: 0 0 12px rgba(217,180,90,.55); }
+.nt-hero { display: grid; grid-template-columns: 170px 1fr; gap: 40px; align-items: center; margin-top: 48px; }
+.nt-portrait { width: 170px; height: 170px; border-radius: 50%; border: 3px solid #D9B45A; box-shadow: 0 0 0 8px rgba(217,180,90,.12); background: linear-gradient(160deg, #4A4670, #2C3049); display: flex; align-items: center; justify-content: center; color: #A9A6B8; font-size: 13px; text-align: center; }
+.nt-name { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 64px; line-height: 1; margin: 0; }
+.nt-lead { font-size: 20px; line-height: 1.45; margin: 14px 0 0; max-width: 46ch; color: #D8D2C4; }
+.nt-avail { display: inline-flex; gap: 10px; align-items: center; margin-top: 18px; font-size: 15px; color: #ECE6D8; }
+.nt-avail i { width: 9px; height: 9px; border-radius: 50%; background: #7BD88F; box-shadow: 0 0 10px #7BD88F; }
+.nt-cta { display: flex; gap: 14px; margin-top: 24px; }
+.nt-btn { background: #D9B45A; color: #22253A; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 15px; }
+.nt-btn.ghost { background: transparent; color: #ECE6D8; border: 1px solid #5A5878; }
+.nt-skills { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; }
+.nt-skills span { background: #2C3049; padding: 7px 12px 7px 10px; border-radius: 6px; font-size: 14px; border-left: 3px solid; }
+.nt-skills .leg { border-color: #FF8A3D; }
+.nt-skills .epic { border-color: #A970FF; }
+.nt-skills .rare { border-color: #4C9BFF; }
+.nt-legend { margin-top: 12px; font-size: 12.5px; color: #8F8CA3; }
+
+@media (max-width: 860px) {
+  .sw-grid, .ds-body, .nt-hero, .sw-proof { grid-template-columns: 1fr; }
+  .sw-facts { grid-column: auto; margin-top: 28px; }
+}
+</style>
+
+<h2>Formal mode: which direction feels like you?</h2>
+<p class="subtitle">The top of the home page in three directions, using your real CV content. Click the one closest to you. Mixing is fine, for example "A's layout with C's colors".</p>
+
+<div class="cards stack">
+
+  <!-- A -->
+  <div class="card" data-choice="swiss" onclick="toggleSelect(this)">
+    <div class="shot sw">
+      <div class="sw-top">
+        <div class="sw-nav"><span>Work</span><span>Projects</span><span>Experience</span><span>Contact</span></div>
+        <div class="sw-toggle"><span class="on">Formal</span><span>Fantasy</span></div>
+      </div>
+      <div class="sw-grid">
+        <div>
+          <h1 class="sw-name">Oleksandr<br>Usenko</h1>
+          <p class="sw-lead">Senior frontend engineer. Ten years owning the architecture of B2B products, and I ship whole products on my own.</p>
+          <div class="sw-cta"><span class="sw-btn">Write to me</span><span class="sw-link">Download CV (PDF)</span></div>
+        </div>
+        <div></div>
+        <dl class="sw-facts">
+          <dt>Availability</dt><dd class="avail">Available now</dd>
+          <dt>Open to</dt><dd>Full-time roles and B2B contracts</dd>
+          <dt>Based in</dt><dd>Valencia, Spain (CET), remote across the EU</dd>
+          <dt>Main stack</dt><dd>React, TypeScript, Vue</dd>
+        </dl>
+      </div>
+      <div class="sw-proof">
+        <div><strong>43 s to 2.6 s</strong><span>Build time after I moved Acteamo from Webpack to Vite</span></div>
+        <div><strong>2 rewrites</strong><span>AngularJS to Vue 2, then Vue 2 to Vue 3, both led and designed by me</span></div>
+        <div><strong>3 codebases</strong><span>Web, mobile and Go backend for Apunterra, built alone</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3><b>A</b> Swiss grid</h3>
+      <p>Strict grid, huge type, one red. Reads as precise and senior, and nods to your seven years at a Swiss company. The calmest option, and the biggest jump in mood when someone switches to fantasy mode.</p>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="card" data-choice="datasheet" onclick="toggleSelect(this)">
+    <div class="shot ds">
+      <div class="ds-bar"><span>Engineer datasheet, revision December 2026</span><span class="tog"><span class="on">Formal</span><span>Fantasy</span></span></div>
+      <div class="ds-head">
+        <div>
+          <h1>Oleksandr Usenko</h1>
+          <div class="role">Senior frontend engineer: React, TypeScript, Vue</div>
+        </div>
+        <div class="partno">Valencia, Spain<br>Remote, CET</div>
+      </div>
+      <div class="ds-body">
+        <div>
+          <h4>Features</h4>
+          <ul>
+            <li>Owns frontend architecture end to end, with ADRs</li>
+            <li>Two full framework rewrites led and shipped</li>
+            <li>Performance work: Core Web Vitals, bundle size</li>
+            <li>Builds accessible interfaces to WCAG</li>
+            <li>Ships whole products solo: web, mobile, Go backend</li>
+          </ul>
+          <div class="ds-chart">
+            <h4>Typical performance: build time</h4>
+            <div class="row"><span>Webpack</span><div class="bar" style="width:100%"></div><span>43 s</span></div>
+            <div class="row"><span>Vite (after)</span><div class="bar fast" style="width:6%"></div><span>2.6 s</span></div>
+          </div>
+        </div>
+        <div>
+          <h4>Specifications</h4>
+          <table>
+            <tr><td>Experience</td><td>10+ years, since 2015</td></tr>
+            <tr><td>Primary stack</td><td>React 19, TypeScript, Vue 3, TanStack</td></tr>
+            <tr><td>Also runs on</td><td>React Native, Go, Angular</td></tr>
+            <tr><td>Team lead</td><td>Teams of 5 to 8 engineers</td></tr>
+            <tr><td>Languages</td><td>English C1, Spanish B1, Ukrainian, Russian</td></tr>
+            <tr><td>Availability</td><td><mark>Now</mark> for full-time or B2B contract</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="ds-cta"><span class="ds-btn">Write to me</span><span class="ds-btn ghost">Download CV (PDF)</span></div>
+    </div>
+    <div class="card-body">
+      <h3><b>B</b> Engineer datasheet</h3>
+      <p>Your CV as a technical datasheet: features, a spec table, a performance chart. Fastest to scan for a recruiter, and a quiet joke engineers will get. It also mirrors fantasy mode, where the same facts turn into item stats.</p>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="card" data-choice="armor-off" onclick="toggleSelect(this)">
+    <div class="shot nt">
+      <div class="nt-top">
+        <nav><span>Projects</span><span>Experience</span><span>Skills</span><span>Contact</span></nav>
+        <div class="nt-tog"><span class="on">Formal</span><span class="fx">Fantasy</span></div>
+      </div>
+      <div class="nt-hero">
+        <div class="nt-portrait">Your photo</div>
+        <div>
+          <h1 class="nt-name">Oleksandr Usenko</h1>
+          <p class="nt-lead">Senior frontend engineer. Ten years owning the architecture of B2B products, and I ship whole products on my own.</p>
+          <div class="nt-avail"><i></i>Available now for full-time roles and B2B contracts, from Valencia (CET)</div>
+          <div class="nt-cta"><span class="nt-btn">Write to me</span><span class="nt-btn ghost">Download CV (PDF)</span></div>
+        </div>
+      </div>
+      <div class="nt-skills">
+        <span class="leg">React</span><span class="leg">TypeScript</span><span class="leg">Vue 3</span>
+        <span class="epic">TanStack</span><span class="epic">Vite</span><span class="epic">Frontend architecture</span><span class="epic">Performance</span>
+        <span class="rare">React Native</span><span class="rare">Go</span><span class="rare">Accessibility</span>
+      </div>
+      <div class="nt-legend">Edge color shows depth of experience, the way item rarity does in fantasy mode.</div>
+    </div>
+    <div class="card-body">
+      <h3><b>C</b> Armor off</h3>
+      <p>The formal page as your character with the armor taken off: dark, warm gold, a portrait frame. The fantasy toggle glows, so people notice it. Switching modes feels like one world, but it's the least conservative option for a traditional recruiter.</p>
+    </div>
+  </div>
+
+</div>
