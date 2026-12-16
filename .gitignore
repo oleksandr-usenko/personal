@@ -1,2 +1,12 @@
 .superpowers/
 .playwright-mcp/
+.claude/worktrees/
+node_modules/
+dist/
+.vercel/
+.astro/
+.tmp/
+.env
+test-results/
+playwright-report/
+.lighthouseci/
