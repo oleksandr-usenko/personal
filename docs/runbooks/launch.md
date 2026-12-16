@@ -1,0 +1,85 @@
+# Launching oleksandr-usenko.com
+
+A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the contact form. Steps marked **(you)** are Oleksandr's own: accounts, payments, DNS. Steps marked **(Claude)** are repository work Claude does once Oleksandr says go. Nothing is pushed, merged or made public without that go-ahead.
+
+## 1. Before the first push
+
+- [ ] **(you) Decide what happens to git history.** Spec §4 and the phase 1 plan held the local path to the source CV PDF. The files no longer do ("docs: prepare for public repo"), but the two commits that first added them still do. Pick one:
+  - **Rewrite history (recommended).** Run `git filter-repo --replace-text`, replacing the path with `[removed]` in every commit. The history that shows the spec-driven workflow stays. Every commit id changes, which is harmless while nothing is pushed. Needs `git-filter-repo` installed.
+  - **Start from one squashed commit.** This is simpler, but it loses that history.
+- [ ] **(Claude) Merge** the `worktree-phase-1` branch into `main`.
+- [ ] **(Claude) Check that no file or commit holds a phone number:**
+
+  ```sh
+  git log -p --all --format= -- . ':(exclude)pnpm-lock.yaml' | grep -E '^[+-]' | grep -v -E '^(\+\+\+|---) ' \
+    | grep -E '(\+[0-9]{1,3}[ -]?)?([0-9][ -]?){9,}'
+  ```
+
+  Expected: one hit, the coordinates in a mockup's SVG. Also check that the source CV PDF was never committed: `git log --all --name-only | grep -i resume` prints nothing.
+- [ ] **(you) Re-read** `docs/`, `CLAUDE.md` and `.claude/rules/` for anything you don't want public (site spec §15).
+
+## 2. Content only you can confirm (site spec §11)
+
+- [ ] The headline in `src/data/cv.ts` (`identity.headline`). It is still a draft.
+- [ ] The skill tiers (core, strong, working) and the tags on the home page.
+- [ ] Apunterra's status line, which says it is in App Store review.
+- [ ] The projects intro ("The first two are whole products I built alone. The other two are work from my jobs."). It is a draft too: rewrite it if it doesn't sound like you.
+- [ ] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The social image shows the headline, and no automated check notices if it is stale.
+
+## 3. GitHub
+
+- [ ] **(you)** Create an empty public repository, `oleksandr-usenko/personal-site`, under your personal account, with no README, licence or `.gitignore`.
+- [ ] **(Claude)** Add it as `origin` and push `main` once you say so.
+- [ ] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the PDF check and Lighthouse.
+
+## 4. Domain and Vercel (you)
+
+- [ ] Buy `oleksandr-usenko.com`, at any registrar or through Vercel Domains.
+- [ ] In Vercel, choose Add New, then Project, and import the repository. Use the Astro framework preset.
+- [ ] In the project's settings:
+  - Node.js version: 24.x.
+  - Functions: a maximum duration of at least 15 seconds (the Mailgun call gives up after 10).
+  - Region: Frankfurt (`fra1`), next to Mailgun's EU servers.
+- [ ] Add these environment variables for **Production**:
+
+  | Name | Value |
+  | --- | --- |
+  | `MAILGUN_API_KEY` | the domain's sending key, marked Sensitive |
+  | `MAILGUN_DOMAIN` | `mg.oleksandr-usenko.com` |
+  | `MAILGUN_REGION` | `eu` |
+  | `CONTACT_TO_EMAIL` | the inbox that receives the messages |
+  | `CONTACT_FROM_EMAIL` | `Site contact <contact@mg.oleksandr-usenko.com>` |
+
+  Leave `CONTACT_DRY_RUN` unset: a production build with it turned on stops on purpose. `CONTACT_RATE_LIMIT` is optional; the default is 5 messages per sender per 10 minutes.
+- [ ] Add the same public values for **Preview**, plus `CONTACT_DRY_RUN=true` and any non-empty `MAILGUN_API_KEY` such as `preview-dry-run`. The build refuses to run without a key, and a dry run never uses it. Without these, every preview build fails.
+- [ ] Under Domains, add `oleksandr-usenko.com` and `www.oleksandr-usenko.com` redirecting to it. Add the DNS records Vercel shows at your registrar, and wait for "Valid Configuration".
+
+## 5. Mailgun (you)
+
+- [ ] Check that your Mailgun plan allows a second sending domain next to Lessonberg's. **If it doesn't, stop here.** We then choose another path, either sending through Lessonberg's domain or using a different provider. That changes `MAILGUN_DOMAIN` and `CONTACT_FROM_EMAIL`.
+- [ ] Add the sending domain `mg.oleksandr-usenko.com` in the **EU** region. Add the SPF and DKIM TXT records and the MX records it shows, then wait for "Verified". Leave click and open tracking off; the site also sends `o:tracking=no`.
+- [ ] Create a sending API key for this domain and set it as `MAILGUN_API_KEY` in Vercel. Then redeploy.
+- [ ] Optional: add a DMARC record for the root domain, starting with `p=none`.
+
+## 6. Analytics (your choice)
+
+- [ ] In the Vercel project, open Analytics and check whether Web Analytics is included in the Hobby plan.
+  - If it is and you want it, enable it and tell Claude. Claude turns on the Vercel adapter's `webAnalytics` option, makes `pnpm check:build` count the script Vercel serves at `/_vercel/insights/script.js`, which isn't in the build, and checks that the privacy note under the form still holds.
+  - If it isn't, skip this step. The site needs no analytics to work.
+
+## 7. Checks on the live site (you, with Claude)
+
+- [ ] Send a real message through the form at `https://oleksandr-usenko.com/#contact`. It must arrive in your inbox, and Reply must go to the sender's address. This also proves the dry run is off and the key works.
+- [ ] Turn JavaScript off and send again. You land on `/contact/sent`.
+- [ ] On `/cv`, choose "Download CV (PDF)". The PDF opens, runs to two pages, and is the current one.
+- [ ] Run PageSpeed Insights in mobile mode on `/` and `/cv`. Every category should score 95 or more.
+- [ ] Paste `https://oleksandr-usenko.com` into LinkedIn's Post Inspector. The preview shows the social image with the current headline.
+- [ ] `/sitemap-index.xml` leads to a sitemap that lists only `/` and `/cv`.
+- [ ] `/no-such-page` shows the 404 page, and the browser tab shows the gold monogram.
+- [ ] `/cv` and `/contact/sent` load directly, without redirecting to an address that ends in a slash.
+- [ ] In Vercel, Logs show no errors from the test messages.
+
+## 8. After launch
+
+- [ ] Put the link on LinkedIn, on your GitHub profile and in applications.
+- [ ] To change a fact later, edit `src/data/cv.ts`, run `pnpm build && pnpm assets`, and commit the PDF and the social image with the change. CI fails if the committed PDF no longer matches `/cv`.
