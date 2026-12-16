@@ -4,9 +4,13 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
 
 ## 1. Before the first push
 
-- [ ] **(you) Decide what happens to git history.** Spec §4 and the phase 1 plan held the local path to the source CV PDF. The files no longer do ("docs: prepare for public repo"), but the two commits that first added them still do. Pick one:
-  - **Rewrite history (recommended).** Run `git filter-repo --replace-text`, replacing the path with `[removed]` in every commit. The history that shows the spec-driven workflow stays. Every commit id changes, which is harmless while nothing is pushed. Needs `git-filter-repo` installed.
-  - **Start from one squashed commit.** This is simpler, but it loses that history.
+- [ ] **(you) Decide what happens to git history.** Older commits hold text the files no longer do:
+  - the local path to the source CV PDF, in spec §4 and the phase 1 plan, removed in "docs: prepare for public repo";
+  - a private detail about Lessonberg's users and two notes from the design conversation, in the spec and this runbook, removed in "fix: final review: dry-run guard reads .env, launch checklist names its checks". `git show` on that commit lists each line.
+
+  Pick one:
+  - **Rewrite history (recommended).** Run `git filter-repo --replace-text <file>` with a replacements file kept outside the repo, one line per removed text, each replaced with `[removed]`. The history that shows the spec-driven workflow stays. Every commit id changes, which is harmless while nothing is pushed. Needs `git-filter-repo` installed.
+  - **Start from one squashed commit.** Simpler, and it drops all of it at once, but it loses that history.
 - [ ] **(Claude) Merge** the `worktree-phase-1` branch into `main`.
 - [ ] **(Claude) Check that no file or commit holds a phone number:**
 
