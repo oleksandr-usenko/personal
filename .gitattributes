@@ -1,0 +1,2 @@
+# Keep LF everywhere so diffs, and the rules test's frontmatter parsing, match across Windows and Linux.
+* text=auto eol=lf

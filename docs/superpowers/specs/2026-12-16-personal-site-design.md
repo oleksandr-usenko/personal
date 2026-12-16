@@ -235,4 +235,5 @@ Phase 1 go-live requires all of these:
 - Remove the local file path to the source CV from §4.
 - Check that no file in the repo or its history contains the phone number. That includes the source CV PDF, which must never be committed.
 - Re-read the docs for anything that shouldn't be public: placeholders, unconfirmed claims, private notes.
+- Re-read `CLAUDE.md` and `.claude/rules/` the same way: they are public too.
 - Make sure the repo is under his personal GitHub account (§10).

@@ -1,0 +1,21 @@
+---
+paths:
+  - "src/components/**"
+  - "src/styles/**"
+  - "src/scripts/**"
+  - "src/pages/index.astro"
+  - "tests/e2e/home-*.spec.ts"
+---
+
+# The main site's look, sections and accessibility
+
+- The look is direction C, "armor off" (site spec §5). Colors are the tokens in `site.css`'s `:root`: base, glow, surface, text, muted, gold, the "available" green and the three skill-tier edges. Use a token, never a new hex. Dark only. Cormorant Garamond sets the name and headings, Karla the body; they come through Astro's Fonts API, never a stylesheet link.
+- A page imports its theme's CSS itself (`index.astro` imports `site.css`), and the layout imports none, so `/cv` never ships the main site's styles and the main site never ships the CV's.
+- The sections, in order: hero, projects, experience, skills, contact (site spec §5). Each is a component in `src/components/site/` rendering a `section` with an id; the header links to them as `/#id`, so the links work from every page.
+- Projects are case studies (the problem, what I built, the outcome, the stack, a link), never a gallery of cards. The home page is the condensed view: experience shows each role's first three bullets (`HOME_BULLETS` in `ExperienceSection.astro`) and links to `/cv`, which shows them all.
+- Color never carries meaning alone (WCAG 1.4.1): a skill tag's edge color has a legend in words, and each tag carries its tier as visually hidden text.
+- The email address shows through `ObfuscatedEmail.astro`: the HTML holds "user [at] domain" and two data attributes, and `email-link.ts` turns it into a mailto link in the browser. Never write the address into markup.
+- Nothing mentions the fantasy mode, its toggle or its address until phase 2 ships it (site spec §11).
+- Every page works at 320 px wide without horizontal scrolling, has one `h1` and headings that never skip a level, keeps a visible focus outline (the gold one in `site.css`), and turns transitions off under `prefers-reduced-motion`.
+- Copy is plain and in sentence case, in the words a recruiter uses. The strings the spec fixes ("Write to me", "Download CV (PDF)", "Send message", the contact form's messages) are quoted from it, never reworded.
+- As in JSX, a line break between two inline elements renders no space (Astro's `compressHTML` default): write `{' '}` where a space must stay.
