@@ -48,7 +48,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     {theme === 'site' && <Font cssVariable="--font-display" preload />}
-    {theme === 'site' && <Font cssVariable="--font-body" />}
+    {theme === 'site' && <Font cssVariable="--font-body" preload={[{ weight: 400 }, { weight: 600 }]} />}
     {theme === 'cv' && <Font cssVariable="--font-cv" preload />}
     {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
   </head>

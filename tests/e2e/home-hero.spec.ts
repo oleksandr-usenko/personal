@@ -22,6 +22,31 @@ test.describe('home hero', () => {
     await expect(download).toHaveAttribute('download', 'Oleksandr_Usenko_CV.pdf');
   });
 
+  test('preloads every font its first screen is set in', async ({ page }) => {
+    // A font that arrives after the first paint swaps in and moves the hero's buttons: a layout shift.
+    const preloaded = await page.evaluate(() => {
+      const hrefs = [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].map(
+        (link) => new URL(link.href).pathname,
+      );
+      const faces: string[] = [];
+      for (const sheet of [...document.styleSheets]) {
+        for (const rule of [...sheet.cssRules]) {
+          if (!(rule instanceof CSSFontFaceRule)) continue;
+          const src = rule.style.getPropertyValue('src');
+          if (!hrefs.some((href) => src.includes(href))) continue;
+          // Astro names each face "<family>-<hash>".
+          const family = rule.style
+            .getPropertyValue('font-family')
+            .replace(/["']/g, '')
+            .replace(/-[0-9a-f]{8,}$/, '');
+          faces.push(`${family} ${rule.style.getPropertyValue('font-weight')}`);
+        }
+      }
+      return faces.sort();
+    });
+    expect(preloaded).toEqual(['Cormorant Garamond 600', 'Karla 400', 'Karla 600']);
+  });
+
   test('shows the monogram when there is no portrait photo', async ({ page }) => {
     await expect(page.getByTestId('portrait-monogram')).toHaveText('OU');
     await expect(page.getByTestId('portrait-monogram')).toBeVisible();
