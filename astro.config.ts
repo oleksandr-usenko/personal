@@ -1,4 +1,4 @@
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/lib/site';
@@ -13,6 +13,17 @@ export default defineConfig({
     }),
   ],
   devToolbar: { enabled: false },
+  env: {
+    schema: {
+      MAILGUN_API_KEY: envField.string({ context: 'server', access: 'secret' }),
+      MAILGUN_DOMAIN: envField.string({ context: 'server', access: 'public' }),
+      MAILGUN_REGION: envField.enum({ context: 'server', access: 'public', values: ['eu', 'us'], default: 'eu' }),
+      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'public' }),
+      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'public' }),
+      CONTACT_DRY_RUN: envField.boolean({ context: 'server', access: 'public', default: false }),
+      CONTACT_RATE_LIMIT: envField.number({ context: 'server', access: 'public', default: 5 }),
+    },
+  },
   fonts: [
     {
       name: 'Cormorant Garamond',
