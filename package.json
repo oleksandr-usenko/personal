@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "assets": "tsx scripts/render-assets.ts",
-    "check:pdf": "tsx scripts/check-pdf-current.ts",
+    "check:assets": "tsx scripts/check-assets-current.ts",
     "check:build": "tsx scripts/check-build.ts",
     "lhci": "lhci autorun"
   },

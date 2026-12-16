@@ -1,7 +1,8 @@
 ---
 paths:
   - "src/components/**"
-  - "src/styles/**"
+  - "src/styles/site.css"
+  - "src/styles/base.css"
   - "src/scripts/**"
   - "src/pages/index.astro"
   - "tests/e2e/home-*.spec.ts"

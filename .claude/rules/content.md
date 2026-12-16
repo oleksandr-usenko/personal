@@ -13,5 +13,5 @@ paths:
 - Apunterra and Lessonberg come first among the projects: both are whole products built alone, the second half of the headline. Apunterra's `status` says where it stands (closed beta, App Store review); change it when that changes.
 - A project with `showOnCv: false` shows on the home page only; its `cvBullets` stay empty.
 - The headline is a draft until Oleksandr confirms it; launch waits for that (site spec §11).
-- A change to the data changes /cv, and so the PDF: run `pnpm build && pnpm assets` and commit the new PDF and social image with it, or CI's `pnpm check:pdf` fails.
+- A change to the data changes /cv and the social image: run `pnpm build && pnpm assets` and commit the new PDF and image with it. `pnpm test` fails on a stale image, and CI's `pnpm check:assets` on either.
 - Dates are `YYYY-MM` strings, or `present` for a role's end. `formatPeriod` turns them into "Oct 2025 – Oct 2026", and `availabilityLine` builds the hero's availability sentence from `identity.availability` and the location, so a change of status is one field.

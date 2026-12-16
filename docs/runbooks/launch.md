@@ -30,7 +30,7 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
 
 - [ ] **(you)** Create an empty public repository, `oleksandr-usenko/personal-site`, under your personal account, with no README, licence or `.gitignore`.
 - [ ] **(Claude)** Add it as `origin` and push `main` once you say so.
-- [ ] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the PDF check and Lighthouse.
+- [ ] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social image are current, and Lighthouse.
 
 ## 4. Domain and Vercel (you)
 
@@ -82,4 +82,4 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
 ## 8. After launch
 
 - [ ] Put the link on LinkedIn, on your GitHub profile and in applications.
-- [ ] To change a fact later, edit `src/data/cv.ts`, run `pnpm build && pnpm assets`, and commit the PDF and the social image with the change. CI fails if the committed PDF no longer matches `/cv`.
+- [ ] To change a fact later, edit `src/data/cv.ts`, run `pnpm build && pnpm assets`, and commit the PDF and the social image with the change. The tests fail if the social image is stale, and CI fails if either file no longer matches the site.

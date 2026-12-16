@@ -3,7 +3,7 @@ import { extractText, getDocumentProxy } from 'unpdf';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PHONE_PATTERN } from '../helpers/phone';
 
-// The committed PDF, as a recruiter downloads it. `pnpm check:pdf` separately proves it matches the current /cv.
+// The committed PDF, as a recruiter downloads it. `pnpm check:assets` separately proves it matches the current /cv.
 const PDF_PATH = new URL('../../public/oleksandr-usenko-cv.pdf', import.meta.url);
 
 type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
@@ -53,6 +53,14 @@ describe('the CV PDF', () => {
   it('carries the email address and the website', () => {
     expect(text).toContain('olexandr.usenko@gmail.com');
     expect(text).toContain('oleksandr-usenko.com');
+  });
+
+  it('sets its text in Hanken Grotesk, not a fallback font', () => {
+    // A font that failed to load would leave the PDF in Arial, and possibly still on two pages.
+    const fonts = [...readFileSync(PDF_PATH).toString('latin1').matchAll(/\/BaseFont\s*\/[A-Z]{6}\+([\w-]+)/g)].map(
+      (match) => match[1],
+    );
+    expect(fonts).toEqual(expect.arrayContaining(['HankenGrotesk-Regular', 'HankenGrotesk-Bold']));
   });
 
   it('has no phone number', () => {

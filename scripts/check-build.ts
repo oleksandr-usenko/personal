@@ -1,7 +1,7 @@
 /**
- * Checks the built site against the promises the CV makes about it (site spec §9). Run after `pnpm build`.
- * - JS budget: each of `/` and `/cv` ships at most 10 240 bytes of JavaScript, counting inline scripts (not JSON-LD),
- *   script files, and every file those import.
+ * Checks the built site against the promises the CV makes about it (site spec §10). Run after `pnpm build`.
+ * - JS budget: each of `/` and `/cv` ships at most 10 240 bytes of JavaScript (the plan's figure), counting inline
+ *   scripts (not JSON-LD), script files, what an island hydrates with, and every file those import (`js-budget.ts`).
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
  * Exits 1, naming each failed check.
@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { canonicalUrl } from '../src/lib/site';
+import { importsOf, scriptsOf } from './js-budget';
 import { requireBuild, staticFileFor } from './static-files';
 
 const JS_BUDGET_BYTES = 10_240;
@@ -20,17 +21,6 @@ function readBuilt(urlPath: string): string {
   const file = staticFileFor(urlPath);
   if (!file) throw new Error(`${urlPath} is not in the build`);
   return readFileSync(file, 'utf8');
-}
-
-/** The specifiers a script imports, statically or dynamically. */
-function importsOf(code: string): string[] {
-  const found: string[] = [];
-  const patterns = [
-    /\b(?:import|export)\s*(?:[\w$*{}\s,]*?\bfrom\s*)?["']([^"']+)["']/g,
-    /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
-  ];
-  for (const pattern of patterns) for (const match of code.matchAll(pattern)) found.push(match[1]!);
-  return found;
 }
 
 /** The URL path a specifier points to, from the script at `fromPath`. */
@@ -46,32 +36,24 @@ function pageJsBytes(pagePath: string): number {
   const files = new Set<string>();
   let bytes = 0;
 
-  const follow = (code: string, fromPath: string): void => {
-    for (const specifier of importsOf(code)) {
-      const path = resolveSpecifier(specifier, fromPath);
-      if (files.has(path)) continue;
-      files.add(path);
-      const source = readBuilt(path);
-      bytes += Buffer.byteLength(source);
-      follow(source, path);
-    }
-  };
-
-  for (const [, attributes = '', body = ''] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    if (/\btype\s*=\s*["']?application\/ld\+json/i.test(attributes)) continue;
-    const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(attributes)?.[1];
-    if (src) {
-      const path = resolveSpecifier(src, pagePath);
-      if (files.has(path)) continue;
-      files.add(path);
-      const source = readBuilt(path);
-      bytes += Buffer.byteLength(source);
-      follow(source, path);
-    } else {
-      bytes += Buffer.byteLength(body);
-      follow(body, pagePath);
-    }
+  function load(path: string): void {
+    if (files.has(path)) return;
+    files.add(path);
+    const source = readBuilt(path);
+    bytes += Buffer.byteLength(source);
+    follow(source, path);
   }
+
+  function follow(code: string, fromPath: string): void {
+    for (const specifier of importsOf(code)) load(resolveSpecifier(specifier, fromPath));
+  }
+
+  const { inline, srcs } = scriptsOf(html);
+  for (const body of inline) {
+    bytes += Buffer.byteLength(body);
+    follow(body, pagePath);
+  }
+  for (const src of srcs) load(resolveSpecifier(src, pagePath));
   return bytes;
 }
 

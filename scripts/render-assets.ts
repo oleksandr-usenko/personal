@@ -1,11 +1,14 @@
 /**
- * Renders the files the site serves but can't build itself (site spec §6, §9): the CV PDF, printed from /cv, and the
- * social image, a screenshot of /og/home. Run after `pnpm build`: `pnpm assets [--out <dir>]`, `public` by default.
+ * Renders the files the site serves but can't build itself (site spec §6, §10): the CV PDF, printed from /cv, and the
+ * social image, a screenshot of /og/home with the card's text kept inside the PNG (`png-text.ts`).
+ * Run after `pnpm build`: `pnpm assets [--out <dir>]`, `public` by default.
  * The built site is served to the browser from disk through request interception, so no server process runs.
+ * Any request that fails, and any font that doesn't load, stops the render: a CV in a fallback font must never ship.
  */
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
+import { withPngText } from './png-text';
 import { requireBuild, staticFileFor } from './static-files';
 
 const ORIGIN = 'http://assets.local';
@@ -39,26 +42,43 @@ function outDir(): string {
   return resolve(dir);
 }
 
-/** Serves the built site to this page from disk, and refuses anything outside it. */
-async function serveBuild(page: Page): Promise<void> {
+/**
+ * Serves the built site to this page from disk, and refuses anything outside it. Returns the list of requests that
+ * failed, which `open` turns into an error.
+ */
+async function serveBuild(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  page.on('requestfailed', (request) => problems.push(`${request.url()} failed: ${request.failure()?.errorText}`));
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== ORIGIN) return route.abort();
     const file = staticFileFor(url.pathname);
-    if (!file) return route.fulfill({ status: 404, body: `Not in the build: ${url.pathname}` });
+    if (!file) {
+      problems.push(`${url.pathname} is not in the build`);
+      return route.fulfill({ status: 404, body: `Not in the build: ${url.pathname}` });
+    }
     return route.fulfill({
       status: 200,
       contentType: CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
       body: readFileSync(file),
     });
   });
+  return problems;
 }
 
-/** Opens a page once its scripts have run (the email address is decoded) and its fonts have loaded. */
-async function open(page: Page, path: string): Promise<void> {
+/**
+ * Opens a page once its scripts have run (the email address is decoded) and its fonts have loaded, and throws if any
+ * request failed or any font face couldn't load.
+ */
+async function open(page: Page, path: string, problems: string[]): Promise<void> {
   const response = await page.goto(`${ORIGIN}${path}`, { waitUntil: 'networkidle' });
   if (!response?.ok()) throw new Error(`${path} answered ${response?.status() ?? 'nothing'}`);
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const brokenFonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((font) => font.status === 'error').map((font) => font.family);
+  });
+  for (const family of brokenFonts) problems.push(`the font ${family} didn't load`);
+  if (problems.length > 0) throw new Error(`${path} didn't render cleanly:\n  ${problems.join('\n  ')}`);
 }
 
 async function main(): Promise<void> {
@@ -69,18 +89,20 @@ async function main(): Promise<void> {
   const browser = await chromium.launch();
   try {
     const cvPage = await browser.newPage();
-    await serveBuild(cvPage);
+    const cvProblems = await serveBuild(cvPage);
     await cvPage.emulateMedia({ media: 'print' });
-    await open(cvPage, '/cv');
+    await open(cvPage, '/cv', cvProblems);
     const pdf = join(out, 'oleksandr-usenko-cv.pdf');
     await cvPage.pdf({ path: pdf, format: 'A4', preferCSSPageSize: true, printBackground: true, tagged: true });
     console.log(`Wrote ${pdf}`);
 
     const ogPage = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-    await serveBuild(ogPage);
-    await open(ogPage, '/og/home');
+    const ogProblems = await serveBuild(ogPage);
+    await open(ogPage, '/og/home', ogProblems);
     const png = join(out, 'og', 'home.png');
-    await ogPage.screenshot({ path: png, type: 'png' });
+    // The card's text goes into the PNG, so og-image.test.ts can tell a stale image from the current data.
+    const text = (await ogPage.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim();
+    writeFileSync(png, withPngText(await ogPage.screenshot({ type: 'png' }), 'Description', text));
     console.log(`Wrote ${png}`);
   } finally {
     await browser.close();

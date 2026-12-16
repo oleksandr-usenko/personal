@@ -15,6 +15,6 @@ paths:
 - A phone check uses `PHONE_PATTERN` (`tests/helpers/phone.ts`), never a real number.
 - Each page's spec runs axe with the tags wcag2a, wcag2aa and wcag21aa and expects no violations.
 - A new test is watched failing before the code it covers exists.
-- CI (`ci.yml`) runs on every push and pull request: type check, unit tests, build, end-to-end tests, `pnpm check:build`, the PDF check and Lighthouse, with the dummy settings of `E2E_ENV`. Its actions are pinned by commit SHA, with the version in a comment.
+- CI (`ci.yml`) runs on every push and pull request: type check, unit tests, build, end-to-end tests, `pnpm check:build`, `pnpm check:assets` and Lighthouse, with the dummy settings of `E2E_ENV`. Its actions are pinned by commit SHA, with the version in a comment.
 - The Lighthouse budgets in `lighthouserc.json` (each category at least 0.95, LCP at most 1.5 s, CLS at most 0.05, on `/` and `/cv`) are never lowered: when one fails, fix the cause. Reports stay on disk in `.lighthouseci/` and reach CI as a workflow artifact, never public storage.
 - The instructions for Claude Code are tested too. `project-rules.test.ts` checks each rule file's globs against `git ls-files` (so `git add` a new file before running it), that a rule's globs cover the files it names, the root's list of rule files and the specs' index, their sizes, and that no bullet sits in two files.
