@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/site/Hero.astro';
 import { cv } from '../data/cv';
 import { personJsonLd } from '../lib/site';
 import '../styles/site.css';
@@ -11,7 +12,5 @@ import '../styles/site.css';
   description="Senior frontend engineer in Valencia: React, TypeScript and Vue. Ten years owning the architecture of B2B products. Available now for full-time roles and B2B contracts."
   jsonLd={personJsonLd(cv)}
 >
-  <div class="container">
-    <h1>{cv.identity.name}</h1>
-  </div>
+  <Hero />
 </BaseLayout>

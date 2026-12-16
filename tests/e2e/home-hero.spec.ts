@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { cv } from '../../src/data/cv';
+
+test.describe('home hero', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('introduces me with headline and availability', async ({ page }) => {
+    await expect(page.locator('h1')).toHaveText('Oleksandr Usenko');
+    await expect(page.getByText(cv.identity.headline, { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Available now for full-time roles and B2B contracts, from Valencia (CET)', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('offers contact and the CV download', async ({ page }) => {
+    await expect(page.getByRole('link', { name: 'Write to me' })).toHaveAttribute('href', '#contact');
+    const download = page.getByRole('link', { name: 'Download CV (PDF)' });
+    await expect(download).toHaveAttribute('href', '/oleksandr-usenko-cv.pdf');
+    await expect(download).toHaveAttribute('download', 'Oleksandr_Usenko_CV.pdf');
+  });
+
+  test('shows the monogram when there is no portrait photo', async ({ page }) => {
+    await expect(page.getByTestId('portrait-monogram')).toHaveText('OU');
+    await expect(page.getByTestId('portrait-monogram')).toBeVisible();
+  });
+
+  test('names each skill tag with its tier', async ({ page }) => {
+    const tags = page.getByTestId('skill-tags').getByRole('listitem');
+    await expect(tags).toHaveCount(cv.skillTags.length);
+    await expect(tags.filter({ hasText: 'React, core skill' }).first()).toBeAttached();
+    for (const tag of cv.skillTags) {
+      const label = { core: 'core skill', strong: 'strong skill', working: 'working knowledge' }[tag.tier];
+      await expect(tags.filter({ hasText: new RegExp(`^${tag.name}, ${label}$`) })).toHaveCount(1);
+    }
+  });
+
+  test('explains the tag colors in words', async ({ page }) => {
+    const legend = page.getByTestId('skill-legend');
+    await expect(legend).toHaveText(/^Edge color shows depth of experience/);
+    await expect(legend).toContainText('core');
+    await expect(legend).toContainText('strong');
+    await expect(legend).toContainText('working');
+  });
+
+  test('never mentions fantasy mode in phase 1', async ({ page }) => {
+    expect((await page.content()).toLowerCase()).not.toContain('fantasy');
+  });
+
+  test('no horizontal overflow at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(320);
+  });
+
+  test('has no accessibility violations', async ({ page }) => {
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations).toEqual([]);
+  });
+});

@@ -115,6 +115,40 @@ main:focus {
   top: 1rem;
 }
 
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--color-gold);
+  color: var(--color-base);
+}
+
+.button-primary:hover {
+  background: #e4c374;
+}
+
+.button-secondary {
+  border-color: #5a5878;
+  color: var(--color-text);
+}
+
+.button-secondary:hover {
+  border-color: var(--color-gold);
+}
+
 /* Header */
 .site-header {
   display: flex;
