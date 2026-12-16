@@ -1,9 +1,11 @@
 /**
  * Proves the committed CV PDF still matches /cv (site spec §6): its text equals that of a PDF rendered from the
- * current build. CI runs `pnpm build && pnpm assets --out .tmp/assets && pnpm check:pdf`.
+ * current build, ignoring whitespace (see pdf-text.ts).
+ * CI runs `pnpm build && pnpm assets --out .tmp/assets && pnpm check:pdf`.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { extractText, getDocumentProxy } from 'unpdf';
+import { comparableText } from './pdf-text';
 
 const COMMITTED = 'public/oleksandr-usenko-cv.pdf';
 const FRESH = '.tmp/assets/oleksandr-usenko-cv.pdf';
@@ -11,7 +13,7 @@ const OUT_OF_DATE = `${COMMITTED} is out of date: run pnpm build && pnpm assets,
 
 async function textOf(path: string): Promise<string> {
   const pdf = await getDocumentProxy(new Uint8Array(readFileSync(path)));
-  return (await extractText(pdf, { mergePages: true })).text.replace(/\s+/g, ' ').trim();
+  return comparableText((await extractText(pdf, { mergePages: true })).text);
 }
 
 async function main(): Promise<void> {

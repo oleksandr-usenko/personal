@@ -11,6 +11,8 @@ export const E2E_ENV = {
   CONTACT_RATE_LIMIT: '1000',
 };
 
+const PORT = Number(process.env.E2E_PORT ?? 4321);
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -18,14 +20,16 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'pnpm astro dev --port 4321',
-    url: 'http://localhost:4321',
-    reuseExistingServer: !process.env.CI,
+    command: `pnpm astro dev --port ${PORT}`,
+    url: `http://localhost:${PORT}`,
+    // Never someone else's server: one already on the port may run another checkout's code, without E2E_ENV.
+    // A busy port fails the run; set E2E_PORT to run beside it.
+    reuseExistingServer: false,
     env: E2E_ENV,
     timeout: 120_000,
   },

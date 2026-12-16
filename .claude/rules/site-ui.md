@@ -5,16 +5,22 @@ paths:
   - "src/scripts/**"
   - "src/pages/index.astro"
   - "tests/e2e/home-*.spec.ts"
+  - "src/pages/404.astro"
+  - "tests/e2e/not-found.spec.ts"
+  - "tests/unit/contrast.test.ts"
+  - "public/favicon.svg"
 ---
 
 # The main site's look, sections and accessibility
 
 - The look is direction C, "armor off" (site spec §5). Colors are the tokens in `site.css`'s `:root`: base, glow, surface, text, soft text, muted, heading, gold and its hover, line, the portrait's ring fill, error, the "available" green and the three skill-tier edges. Use a token; a new color becomes a token there first. Dark only. Cormorant Garamond sets the name and headings, Karla the body; they come through Astro's Fonts API, never a stylesheet link.
+- The line token borders fields and the secondary button, so it keeps 3:1 against base and surface (WCAG 1.4.11, `contrast.test.ts`). Text tokens keep 4.5:1.
 - A page imports its theme's CSS itself (`index.astro` imports `site.css`). The layout imports only `base.css`, the rules both themes share (box sizing, the skip link's position, visually hidden text), so `/cv` never ships the main site's styles and the main site never ships the CV's.
 - The sections, in order: hero, projects, experience, skills, contact (site spec §5). Each is a component in `src/components/site/` rendering a `section` with an id; the header links to them as `/#id`, so the links work from every page.
 - Projects are case studies (the problem, what I built, the outcome, the stack, a link), never a gallery of cards. The home page is the condensed view: experience shows each role's first three bullets (`HOME_BULLETS` in `ExperienceSection.astro`) and links to `/cv`, which shows them all.
 - Color never carries meaning alone (WCAG 1.4.1): a skill tag's edge color has a legend in words, and each tag carries its tier as visually hidden text.
 - The email address shows through `ObfuscatedEmail.astro`: the HTML holds "user [at] domain" and two data attributes, and `email-link.ts` turns it into a mailto link in the browser. Never write the address into markup.
+- An unknown address gets `404.astro`: the header and footer, a line saying what happened, and links home, to the CV and to the contact form. Vercel serves it as a static file with status 404. The favicon is `favicon.svg`, the gold monogram on the base color.
 - Nothing mentions the fantasy mode, its toggle or its address until phase 2 ships it (site spec §11).
 - Every page works at 320 px wide without horizontal scrolling, has one `h1` and headings that never skip a level, keeps a visible focus outline (the gold one in `site.css`), and turns transitions off under `prefers-reduced-motion`.
 - Copy is plain and in sentence case, in the words a recruiter uses. The strings the spec fixes ("Write to me", "Download CV (PDF)", "Send message", the contact form's messages) are quoted from it, never reworded.

@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('home page head and basics', () => {
+  for (const path of ['/', '/cv']) {
+    test(`${path} names a favicon that loads`, async ({ page, request }) => {
+      await page.goto(path);
+      await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+      const icon = await request.get('/favicon.svg');
+      expect(icon.status()).toBe(200);
+      expect(icon.headers()['content-type']).toContain('image/svg+xml');
+    });
+  }
+
   test('has the title, canonical URL and social image', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle('Oleksandr Usenko, senior frontend engineer');

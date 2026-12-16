@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/site.css';
+---
+<BaseLayout
+  theme="site"
+  path="/404"
+  title="Page not found, Oleksandr Usenko"
+  description="There is no page at this address on Oleksandr Usenko's site."
+  noindex
+>
+  <section class="result-page container">
+    <h1>Page not found</h1>
+    <p>There's nothing at this address. The link may have a typo, or the page has moved.</p>
+    <ul class="result-links">
+      <li><a href="/">Go to the home page</a></li>
+      <li><a href="/cv">Read the CV</a></li>
+      <li><a href="/#contact">Write to me</a></li>
+    </ul>
+  </section>
+</BaseLayout>

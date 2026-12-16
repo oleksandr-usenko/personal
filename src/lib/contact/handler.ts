@@ -56,7 +56,11 @@ export async function handleContact(request: Request, clientIp: string, deps: Co
 
   const fields = await readFields(request);
   // The honeypot: a field people never see, so only a bot fills it in. It is told it succeeded.
-  if ((fields.website ?? '') !== '') return success(json);
+  if ((fields.website ?? '') !== '') {
+    // Logged without the visitor's details: if autofill ever fills it for a person, this line is the only trace.
+    deps.log('Contact form: the honeypot was filled, so the message was dropped');
+    return success(json);
+  }
 
   const result = validateContact(fields);
   if (!result.ok) return failure(json, 'invalid', result.errors);

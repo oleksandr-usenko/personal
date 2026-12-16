@@ -107,6 +107,8 @@ export function enhanceContactForm(form: HTMLFormElement, status: HTMLElement): 
     // The button is disabled at once, but Enter in a field could still submit a second time.
     if (sending) return;
     sending = true;
+    // Disabling the button drops its focus to the page; remember it, to give it back if the visitor must retry.
+    const hadFocus = document.activeElement === button;
     button.disabled = true;
     button.textContent = 'Sending…';
     clearFieldErrors(form);
@@ -117,6 +119,7 @@ export function enhanceContactForm(form: HTMLFormElement, status: HTMLElement): 
     sending = false;
     button.disabled = false;
     button.textContent = label;
+    if (hadFocus) button.focus();
 
     if (answer?.ok) {
       form.hidden = true;

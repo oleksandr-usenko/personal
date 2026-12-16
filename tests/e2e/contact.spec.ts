@@ -105,13 +105,17 @@ test.describe('contact section', () => {
     );
     await page.goto('/');
     await fillValid(page);
-    await contactForm(page).getByRole('button', { name: 'Send message' }).click();
+    const button = contactForm(page).getByRole('button', { name: 'Send message' });
+    await button.focus();
+    await page.keyboard.press('Enter');
 
     const status = page.locator('#contact [role="status"]');
     await expect(status).toContainText(GENERIC);
     await expect(status.locator('a[href="mailto:olexandr.usenko@gmail.com"]')).toBeVisible();
     await expect(page.getByText('boom')).toHaveCount(0);
-    await expect(contactForm(page).getByRole('button', { name: 'Send message' })).toBeEnabled();
+    await expect(button).toBeEnabled();
+    // Disabling the button while sending drops its focus; a keyboard user gets it back, ready to try again.
+    await expect(button).toBeFocused();
   });
 
   test('rate limit and mail failures say so, with the email', async ({ page }) => {
@@ -138,6 +142,13 @@ test.describe('contact section', () => {
     const honeypot = page.locator('[name="website"]');
     await expect(honeypot).toHaveAttribute('tabindex', '-1');
     await expect(honeypot).toHaveAttribute('autocomplete', 'off');
+    // Password managers fill a field called "Website" from an identity; these tell the common ones to skip it,
+    // and the label tells a person who meets it without CSS.
+    await expect(page.locator('label[for="contact-website"]')).toHaveText('Leave this field empty');
+    await expect(honeypot).toHaveAttribute('data-1p-ignore', '');
+    await expect(honeypot).toHaveAttribute('data-lpignore', 'true');
+    await expect(honeypot).toHaveAttribute('data-bwignore', '');
+    await expect(honeypot).toHaveAttribute('data-form-type', 'other');
 
     await contactForm(page).getByLabel('Name', { exact: true }).focus();
     for (let press = 0; press < 10; press++) {

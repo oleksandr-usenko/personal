@@ -2,6 +2,10 @@ import { defineConfig, envField, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/lib/site';
+import { productionSettingsError } from './src/lib/contact/settings';
+
+const settingsError = productionSettingsError(process.env);
+if (settingsError) throw new Error(settingsError);
 
 export default defineConfig({
   site: SITE_URL,
@@ -14,6 +18,8 @@ export default defineConfig({
   ],
   devToolbar: { enabled: false },
   env: {
+    // Without it only the public settings are checked at build, and a missing key fails every contact post.
+    validateSecrets: true,
     schema: {
       MAILGUN_API_KEY: envField.string({ context: 'server', access: 'secret' }),
       MAILGUN_DOMAIN: envField.string({ context: 'server', access: 'public' }),

@@ -9,7 +9,7 @@
   --color-gold-hover: #e4c374;
   --color-heading: #f3ead6;
   --color-text-soft: #d8d2c4;
-  --color-line: #5a5878;
+  --color-line: #7d7aa0;
   --color-ring-fill: #4a4670;
   --color-error: #ffa39a;
   --color-available: #7bd88f;
@@ -230,4 +230,14 @@ a:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.result-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.1rem;
 }

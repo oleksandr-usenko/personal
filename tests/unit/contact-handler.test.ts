@@ -84,6 +84,15 @@ describe('handleContact', () => {
     expect(sent).toHaveLength(0);
   });
 
+  it('logs a honeypot hit, without the visitor’s details', async () => {
+    // A person whose autofill filled the field is told it was sent: the log is the only trace of that message.
+    const { deps, logs } = setup();
+
+    await handleContact(post({ ...validFields, website: 'https://spam.example.test' }), IP, deps);
+
+    expect(logs).toEqual(['Contact form: the honeypot was filled, so the message was dropped']);
+  });
+
   it('invalid', async () => {
     const { deps, sent } = setup();
 
