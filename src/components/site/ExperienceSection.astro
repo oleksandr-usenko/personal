@@ -1,0 +1,149 @@
+---
+import { cv } from '../../data/cv';
+import { formatPeriod } from '../../lib/format';
+
+// The home page is the condensed view (spec §5); /cv lists every bullet.
+const HOME_BULLETS = 3;
+---
+<section id="experience" class="section container" aria-labelledby="experience-title">
+  <h2 id="experience-title">Experience</h2>
+  <dl class="proofs">
+    {
+      cv.proofs.map((proof) => (
+        <div class="proof">
+          <dt>{proof.value}</dt>
+          <dd>{proof.label}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <ol class="roles">
+    {
+      cv.experience.map((role) => (
+        <li class="role">
+          <div class="role-meta">
+            <p class="role-period">{formatPeriod(role.start, role.end)}</p>
+            <p>{role.location}</p>
+          </div>
+          <div class="role-body">
+            <div class="role-head">
+              <h3>{role.company}</h3>
+              {role.companyNote && <span class="role-note">{role.companyNote}</span>}
+            </div>
+            <p class="role-title">{role.title}</p>
+            <p class="role-stack">{role.stack.join(', ')}</p>
+            <ul class="role-bullets">
+              {role.bullets.slice(0, HOME_BULLETS).map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="roles-more"><a href="/cv">Read every role in full on the CV page</a></p>
+</section>
+
+<style>
+  .proofs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.5rem 2.5rem;
+    margin: clamp(2rem, 5vw, 2.75rem) 0 0;
+    padding: 1.5rem 0;
+    border-block: 1px solid color-mix(in srgb, var(--color-gold) 30%, transparent);
+  }
+
+  .proof dt {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--color-gold);
+  }
+
+  .proof dd {
+    margin: 0.35rem 0 0;
+    max-width: 30ch;
+    color: var(--color-muted);
+    font-size: 0.92rem;
+  }
+
+  .roles {
+    margin: clamp(2rem, 5vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .role {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    gap: 0.75rem clamp(1.5rem, 5vw, 4rem);
+    padding-block: 1.75rem;
+  }
+
+  .role + .role {
+    border-top: 1px solid color-mix(in srgb, var(--color-muted) 14%, transparent);
+  }
+
+  .role-meta {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .role-period {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .role-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .role h3 {
+    font-size: 1.6rem;
+    color: #f3ead6;
+  }
+
+  .role-note {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+
+  .role-title {
+    margin-top: 0.2rem;
+    font-weight: 600;
+  }
+
+  .role-stack {
+    margin-top: 0.3rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .role-bullets {
+    display: grid;
+    gap: 0.45rem;
+    max-width: var(--measure);
+    margin: 0.9rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .role-bullets li::marker {
+    color: var(--color-gold);
+  }
+
+  .roles-more {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 48rem) {
+    .role {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

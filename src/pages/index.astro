@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/site/Hero.astro';
+import ProjectsSection from '../components/site/ProjectsSection.astro';
+import ExperienceSection from '../components/site/ExperienceSection.astro';
+import SkillsSection from '../components/site/SkillsSection.astro';
 import { cv } from '../data/cv';
 import { personJsonLd } from '../lib/site';
 import '../styles/site.css';
@@ -13,4 +16,7 @@ import '../styles/site.css';
   jsonLd={personJsonLd(cv)}
 >
   <Hero />
+  <ProjectsSection />
+  <ExperienceSection />
+  <SkillsSection />
 </BaseLayout>

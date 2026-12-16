@@ -115,6 +115,24 @@ main:focus {
   top: 1rem;
 }
 
+/* Sections */
+.section {
+  padding-block: clamp(3rem, 8vw, 5rem);
+  border-top: 1px solid color-mix(in srgb, var(--color-muted) 18%, transparent);
+  scroll-margin-top: 1rem;
+}
+
+.section > h2 {
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  color: #f3ead6;
+}
+
+.section-intro {
+  max-width: var(--measure);
+  margin-top: 0.6rem;
+  color: var(--color-muted);
+}
+
 /* Buttons */
 .button {
   display: inline-flex;

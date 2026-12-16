@@ -1,0 +1,125 @@
+---
+import { cv } from '../../data/cv';
+---
+<section id="projects" class="section container" aria-labelledby="projects-title">
+  <h2 id="projects-title">Projects</h2>
+  <p class="section-intro">The first two are whole products I built alone. The other two are work from my jobs.</p>
+  <div class="cases">
+    {
+      cv.projects.map((project) => (
+        <article class="case">
+          <header class="case-head">
+            <h3>{project.name}</h3>
+            <p class="case-role">{project.role}</p>
+            <p class="case-status">{project.status}</p>
+            {project.url && (
+              <a class="case-link" href={project.url}>
+                {new URL(project.url).hostname}
+              </a>
+            )}
+            <ul class="case-stack" aria-label={`${project.name} stack`}>
+              {project.stack.map((tech) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+          </header>
+          <dl class="case-story">
+            <div>
+              <dt>The problem</dt>
+              <dd>{project.problem}</dd>
+            </div>
+            <div>
+              <dt>What I built</dt>
+              <dd>{project.built}</dd>
+            </div>
+            <div>
+              <dt>Outcome</dt>
+              <dd>{project.outcome}</dd>
+            </div>
+          </dl>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .cases {
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
+    padding-block: 2rem;
+  }
+
+  .case + .case {
+    border-top: 1px solid color-mix(in srgb, var(--color-muted) 14%, transparent);
+  }
+
+  .case h3 {
+    font-size: 1.85rem;
+    color: #f3ead6;
+  }
+
+  .case-role {
+    margin-top: 0.4rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .case-status {
+    margin-top: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .case-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: var(--color-gold);
+    font-size: 0.95rem;
+  }
+
+  .case-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-stack li {
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    background: var(--color-surface);
+    font-size: 0.8rem;
+    color: #d8d2c4;
+  }
+
+  .case-story {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .case-story dt {
+    color: var(--color-gold);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .case-story dd {
+    margin: 0.2rem 0 0;
+  }
+
+  @media (max-width: 48rem) {
+    .case {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
