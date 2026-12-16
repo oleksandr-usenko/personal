@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Dummy settings, the same as E2E_ENV in playwright.config.ts: astro:env checks them at build, and the contact
+    # form runs dry, so nothing here can send mail. Production's real values live only in Vercel.
+    env:
+      MAILGUN_API_KEY: test
+      MAILGUN_DOMAIN: mg.example.test
+      MAILGUN_REGION: eu
+      CONTACT_TO_EMAIL: to@example.test
+      CONTACT_FROM_EMAIL: Site contact <contact@mg.example.test>
+      CONTACT_DRY_RUN: 'true'
+      CONTACT_RATE_LIMIT: '1000'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The pnpm version comes from package.json's packageManager field.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+      - name: Build checks, and the committed PDF matches /cv
+        run: pnpm check:build && pnpm assets --out .tmp/assets && pnpm check:pdf
+
+      - name: Lighthouse budgets
+        run: pnpm lhci
+
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports/
+          if-no-files-found: ignore
+          retention-days: 14

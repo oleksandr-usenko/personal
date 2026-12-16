@@ -14,6 +14,7 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 - Unit tests: `pnpm test`. One file: `pnpm exec vitest run tests/unit/format.test.ts`
 - End-to-end tests: `pnpm test:e2e` (starts its own dev server on :4321 with test settings). One file: `pnpm test:e2e tests/e2e/seo.spec.ts`
 - Generated files: `pnpm build && pnpm assets` renders the CV PDF and the social image into `public/`; run it after any change to `/cv` or the CV data, and commit both. `pnpm check:build` checks a build (JavaScript budget, sitemap, canonical URLs); `pnpm check:pdf` checks that the committed PDF matches one rendered with `pnpm assets --out .tmp/assets`.
+- Lighthouse: `pnpm build && pnpm lhci` runs the performance, accessibility, best-practice and SEO budgets on `/` and `/cv`; reports land in `.lighthouseci/`.
 - Build: `pnpm build`. Static files land in `.vercel/output/static`, the function in `.vercel/output/functions`. It needs the settings in `.env` or the environment, because `astro:env` checks them at build.
 - Deploy, once the site is launched: Vercel builds every push and deploys `main` to production. Never push or merge to `main` without the user's go-ahead. The repo goes public only after the site spec §15 cleanup.
 

@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "assets": "tsx scripts/render-assets.ts",
     "check:pdf": "tsx scripts/check-pdf-current.ts",
-    "check:build": "tsx scripts/check-build.ts"
+    "check:build": "tsx scripts/check-build.ts",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
