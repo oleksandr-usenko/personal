@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { availabilityLine, formatPeriod, tierLabel } from '../../src/lib/format';
+import {
+  availabilityLine,
+  availabilityShort,
+  formatPeriod,
+  openToText,
+  statusText,
+  tierLabel,
+} from '../../src/lib/format';
 import { cv } from '../../src/data/cv';
 
 describe('formatPeriod', () => {
@@ -14,6 +21,18 @@ describe('formatPeriod', () => {
 describe('availabilityLine', () => {
   it('says availability, what I am open to and where from', () => {
     expect(availabilityLine(cv)).toBe('Available now for full-time roles and B2B contracts, from Valencia (CET)');
+  });
+});
+
+describe('the availability parts', () => {
+  it('names the status alone, for the CV facts column', () => {
+    expect(statusText(cv)).toBe('Available now');
+  });
+  it('names what I am open to, in sentence case', () => {
+    expect(openToText(cv)).toBe('Full-time roles and B2B contracts');
+  });
+  it('says availability without the location, for the printed contact line', () => {
+    expect(availabilityShort(cv)).toBe('Available now for full-time roles and B2B contracts');
   });
 });
 

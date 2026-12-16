@@ -3,10 +3,12 @@ import { Font } from 'astro:assets';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import { SITE_URL, canonicalUrl } from '../lib/site';
+import '../styles/base.css';
 
 /**
- * Head, SEO and page frame. Theme CSS is imported by the page itself (site.css or cv.css),
- * because Astro bundles CSS by import graph and the CV must not carry the site's styles.
+ * Head, SEO and page frame. Only the shared base.css comes from here: theme CSS is imported by the page itself
+ * (site.css or cv.css), because Astro bundles CSS by import graph and the CV must not carry the site's styles.
+ * A `bare` page (the social image's render target) gets the head and nothing around its content.
  */
 interface Props {
   title: string;
@@ -16,9 +18,11 @@ interface Props {
   noindex?: boolean;
   jsonLd?: object;
   theme: 'site' | 'cv';
+  bare?: boolean;
 }
 
-const { title, description, path, ogImage = '/og/home.png', noindex = false, jsonLd, theme } = Astro.props;
+const { title, description, path, ogImage = '/og/home.png', noindex = false, jsonLd, theme, bare = false } = Astro.props;
+const framed = theme === 'site' && !bare;
 const canonical = canonicalUrl(path);
 const ogImageUrl = new URL(ogImage, SITE_URL).href;
 // Keep "</script>" sequences in data from closing the tag.
@@ -48,11 +52,11 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
   </head>
   <body class={`theme-${theme}`}>
-    <a class="skip-link" href="#main">Skip to content</a>
-    {theme === 'site' && <SiteHeader />}
+    {!bare && <a class="skip-link" href="#main">Skip to content</a>}
+    {framed && <SiteHeader />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    {theme === 'site' && <SiteFooter />}
+    {framed && <SiteFooter />}
   </body>
 </html>

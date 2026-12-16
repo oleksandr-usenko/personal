@@ -11,7 +11,10 @@
     "build": "astro build",
     "check": "astro check",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "assets": "tsx scripts/render-assets.ts",
+    "check:pdf": "tsx scripts/check-pdf-current.ts",
+    "check:build": "tsx scripts/check-build.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",

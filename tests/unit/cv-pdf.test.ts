@@ -1,0 +1,61 @@
+import { readFileSync } from 'node:fs';
+import { extractText, getDocumentProxy } from 'unpdf';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { PHONE_PATTERN } from '../helpers/phone';
+
+// The committed PDF, as a recruiter downloads it. `pnpm check:pdf` separately proves it matches the current /cv.
+const PDF_PATH = new URL('../../public/oleksandr-usenko-cv.pdf', import.meta.url);
+
+type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
+let pdf: Pdf;
+let text: string;
+
+beforeAll(async () => {
+  pdf = await getDocumentProxy(new Uint8Array(readFileSync(PDF_PATH)));
+  text = (await extractText(pdf, { mergePages: true })).text.replace(/\s+/g, ' ');
+});
+
+describe('the CV PDF', () => {
+  it('has one or two pages', () => {
+    expect([1, 2]).toContain(pdf.numPages);
+  });
+
+  it('is A4', async () => {
+    const { width, height } = (await pdf.getPage(1)).getViewport({ scale: 1 });
+    expect(Math.abs(width - 595.28)).toBeLessThanOrEqual(1);
+    expect(Math.abs(height - 841.89)).toBeLessThanOrEqual(1);
+  });
+
+  it('reads in order: name, summary, experience newest first, projects, skills, education, languages', () => {
+    // Each search starts after the previous match: the first skill group is also called "Languages".
+    const order = [
+      'Oleksandr Usenko',
+      'Summary',
+      'CTAIMA',
+      'Datacave',
+      'Cleveroad',
+      'Computools',
+      'Apunterra',
+      'Skills',
+      'Education',
+      'Languages',
+    ];
+    let from = 0;
+    const missing: string[] = [];
+    for (const word of order) {
+      const at = text.indexOf(word, from);
+      if (at < 0) missing.push(word);
+      else from = at + word.length;
+    }
+    expect(missing, `not found in order after the previous match`).toEqual([]);
+  });
+
+  it('carries the email address and the website', () => {
+    expect(text).toContain('olexandr.usenko@gmail.com');
+    expect(text).toContain('oleksandr-usenko.com');
+  });
+
+  it('has no phone number', () => {
+    expect(text).not.toMatch(PHONE_PATTERN);
+  });
+});

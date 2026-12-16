@@ -1,0 +1,49 @@
+/*
+ * What every page shares, whatever its theme: the layout imports this file, and each page imports its theme's
+ * stylesheet (site.css or cv.css), which sets the colors and fonts.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+p {
+  margin: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* A component's own display rule must never show what the hidden attribute hides. */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Its position and colors come from the theme. */
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}

@@ -1,0 +1,155 @@
+/*
+ * The CV printed, and so the PDF (site spec §6): one column in plain reading order, because applicant tracking
+ * systems read text in order and a printed grid would scramble it. Name, role line, contact line, then the sections.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+
+  html,
+  body {
+    background: var(--cv-paper);
+  }
+
+  body {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .cv-bar,
+  .cv-facts,
+  .cv-proofs,
+  .screen-only,
+  .skip-link {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  .cv {
+    width: auto;
+    padding: 0;
+  }
+
+  .cv-top {
+    display: block;
+    padding: 0;
+  }
+
+  .cv-name {
+    font-size: 24pt;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .cv-name span {
+    display: inline;
+  }
+
+  .cv-role {
+    margin-top: 3pt;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .cv-contact {
+    margin: 4pt 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 9.5pt;
+  }
+
+  .cv-contact li {
+    display: inline;
+  }
+
+  /* A link never splits across lines. The no-break space before each bar keeps it at the end of a line. */
+  .cv-contact a {
+    white-space: nowrap;
+  }
+
+  .cv-contact li + li::before {
+    content: '\00a0| ';
+    color: var(--cv-grey);
+  }
+
+  .cv-section {
+    display: block;
+    margin-top: 8pt;
+    padding: 6pt 0 0;
+    border-top: 0.75pt solid var(--cv-ink);
+  }
+
+  .cv-proofs + .cv-section {
+    margin-top: 12pt;
+  }
+
+  .cv-section h2 {
+    margin-bottom: 4pt;
+    font-size: 12pt;
+  }
+
+  .cv-body {
+    max-width: none;
+  }
+
+  .cv-entry {
+    break-inside: avoid;
+  }
+
+  .cv-entry + .cv-entry {
+    margin-top: 7pt;
+  }
+
+  .cv-entry h3 {
+    font-size: 11pt;
+  }
+
+  .cv-entry-title {
+    margin-top: 1pt;
+  }
+
+  .cv-entry-meta,
+  .cv-entry-stack {
+    font-size: 9.5pt;
+  }
+
+  .cv-entry ul {
+    gap: 1pt;
+    margin-top: 2pt;
+    padding-left: 12pt;
+  }
+
+  .cv-entry-stack {
+    margin-top: 3pt;
+  }
+
+  .cv-skills {
+    gap: 2pt;
+  }
+
+  .cv-skills div {
+    display: block;
+  }
+
+  .cv-skills dt,
+  .cv-skills dd {
+    display: inline;
+  }
+
+  .cv-skills dt::after {
+    content: ': ';
+  }
+
+  .cv-languages {
+    gap: 2pt 14pt;
+  }
+}

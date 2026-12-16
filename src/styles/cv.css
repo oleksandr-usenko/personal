@@ -1,0 +1,294 @@
+/* The CV page ("Swiss grid", site spec §6): white, black ink, one red. Its print layout is cv-print.css. */
+:root {
+  --cv-paper: #ffffff;
+  --cv-ink: #000000;
+  --cv-grey: #6b6b6b;
+  --cv-red: #e30613;
+
+  --cv-width: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --cv-heading-column: 13rem;
+
+  color-scheme: light;
+}
+
+html {
+  background: var(--cv-paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--cv-ink);
+  font-family: var(--font-cv);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--cv-red);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cv-red);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  left: var(--gutter);
+  background: var(--cv-ink);
+  color: var(--cv-paper);
+}
+
+.print-only {
+  display: none;
+}
+
+.cv {
+  width: min(100% - 2 * var(--gutter), var(--cv-width));
+  margin-inline: auto;
+  padding-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+/* Top bar */
+.cv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block: 1.5rem;
+}
+
+.cv-back {
+  font-weight: 500;
+}
+
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+
+.cv-download {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.cv-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.35rem;
+  background: var(--cv-red);
+  color: var(--cv-paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cv-button:hover {
+  background: var(--cv-ink);
+  color: var(--cv-paper);
+}
+
+/* Name, headline and facts */
+.cv-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 2.5rem clamp(2rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 6vw, 4.5rem);
+}
+
+.cv-name {
+  font-size: clamp(3rem, 10.5vw, 7.25rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.cv-name span {
+  display: block;
+}
+
+.cv-headline {
+  max-width: 27ch;
+  margin-top: clamp(1.5rem, 4vw, 2.25rem);
+  font-size: clamp(1.2rem, 2.3vw, 1.5rem);
+  line-height: 1.35;
+}
+
+.cv-facts {
+  align-self: start;
+  display: grid;
+  gap: 1.1rem;
+  margin: 0.5rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 6px solid var(--cv-ink);
+}
+
+.cv-facts dt {
+  color: var(--cv-grey);
+  font-size: 0.95rem;
+}
+
+.cv-facts dd {
+  margin: 0.1rem 0 0;
+  font-weight: 500;
+}
+
+.cv-facts .cv-available {
+  color: var(--cv-red);
+  font-weight: 700;
+}
+
+/* Proof row */
+.cv-proofs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 3rem);
+  margin: clamp(2.5rem, 7vw, 4.5rem) 0 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--cv-ink);
+}
+
+.cv-proofs dt {
+  font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.cv-proofs dd {
+  max-width: 30ch;
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+}
+
+/* Sections: heading on the left, content on the right */
+.cv-section {
+  display: grid;
+  grid-template-columns: minmax(0, var(--cv-heading-column)) minmax(0, 1fr);
+  gap: 1rem clamp(1.5rem, 5vw, 3.5rem);
+  padding-block: 2.25rem;
+  border-top: 1px solid var(--cv-ink);
+}
+
+.cv-proofs + .cv-section {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.cv-section h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.cv-body {
+  max-width: 46rem;
+  margin: 0;
+}
+
+.cv-entry + .cv-entry {
+  margin-top: 2.25rem;
+}
+
+.cv-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+
+.cv-entry h3 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cv-entry-note {
+  color: var(--cv-grey);
+}
+
+.cv-entry-title {
+  margin-top: 0.2rem;
+  font-weight: 700;
+}
+
+.cv-entry-meta,
+.cv-entry-stack {
+  color: var(--cv-grey);
+  font-size: 0.95rem;
+}
+
+.cv-entry ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.cv-entry li::marker {
+  color: var(--cv-red);
+}
+
+.cv-entry-stack {
+  margin-top: 0.7rem;
+}
+
+.cv-skills {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.cv-skills div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 0.2rem 1.5rem;
+}
+
+.cv-skills dt {
+  font-weight: 700;
+}
+
+.cv-skills dd {
+  margin: 0;
+}
+
+.cv-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-level {
+  color: var(--cv-grey);
+}
+
+@media (max-width: 52rem) {
+  .cv-top,
+  .cv-section,
+  .cv-skills div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cv-proofs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

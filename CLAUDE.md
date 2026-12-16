@@ -3,7 +3,7 @@
 The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its one job is that they get in touch. Astro 7, static output on Vercel, with one on-demand function for the contact form. React comes in as islands with the fantasy sheet (phase 2).
 
 - `/`: the main site (direction C, "armor off"). `/cv`: a one-page CV in the Swiss style that also prints to the downloadable PDF. `/fantasy`: the character sheet, phase 2.
-- `src/data/`: the CV data and its schema. `src/components/site/`, `src/layouts/`, `src/styles/`: the pages' parts. `src/lib/`: URLs and formatting, and `contact/`, the contact endpoint's logic. `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
+- `src/data/`: the CV data and its schema. `src/components/site/`, `src/layouts/`, `src/styles/`: the pages' parts. `src/lib/`: URLs and formatting, and `contact/`, the contact endpoint's logic. `scripts/`: rendering the PDF and the social image, and checking the build. `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
 - Specs are in `docs/superpowers/specs/`, listed in its `README.md` under the names code and rules cite them by ("site spec §8"); keep a spec in step with the code when review changes a decision. Implementation plans stay out of git, in the ignored `.superpowers/plans/`, and out of pull requests: once built they only repeat the code and go stale. The phase 1 plan in `docs/superpowers/plans/` was committed before this rule and stays. Decisions with lasting consequences get an ADR in `docs/adr/`. The mockups the design was chosen from are in `docs/design/mockups/`.
 
 ## Commands
@@ -13,6 +13,7 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 - Type-check: `pnpm check`
 - Unit tests: `pnpm test`. One file: `pnpm exec vitest run tests/unit/format.test.ts`
 - End-to-end tests: `pnpm test:e2e` (starts its own dev server on :4321 with test settings). One file: `pnpm test:e2e tests/e2e/seo.spec.ts`
+- Generated files: `pnpm build && pnpm assets` renders the CV PDF and the social image into `public/`; run it after any change to `/cv` or the CV data, and commit both. `pnpm check:build` checks a build (JavaScript budget, sitemap, canonical URLs); `pnpm check:pdf` checks that the committed PDF matches one rendered with `pnpm assets --out .tmp/assets`.
 - Build: `pnpm build`. Static files land in `.vercel/output/static`, the function in `.vercel/output/functions`. It needs the settings in `.env` or the environment, because `astro:env` checks them at build.
 - Deploy, once the site is launched: Vercel builds every push and deploys `main` to production. Never push or merge to `main` without the user's go-ahead. The repo goes public only after the site spec §15 cleanup.
 
@@ -42,6 +43,7 @@ The rules for one part of the code live in `.claude/rules/`, a file per topic. E
 - `.claude/rules/site-ui.md`: the main site's look, sections and accessibility
 - `.claude/rules/seo.md`: the layout's head: titles, canonical URLs, social cards and structured data
 - `.claude/rules/contact.md`: the contact form and its endpoint: validation, spam defence, Mailgun and settings
+- `.claude/rules/cv.md`: the CV page, its PDF, the social image and the build checks
 - `.claude/rules/testing.md`: tests
 
 The specs are listed in `docs/superpowers/specs/README.md`, under the names the code and these rules cite them by.
