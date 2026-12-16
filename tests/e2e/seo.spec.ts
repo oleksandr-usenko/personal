@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('home page head and basics', () => {
+  test('has the title, canonical URL and social image', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle('Oleksandr Usenko, senior frontend engineer');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://oleksandr-usenko.com/');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/home\.png$/);
+  });
+
+  test('has one Person in structured data', async ({ page }) => {
+    await page.goto('/');
+    const blocks = page.locator('script[type="application/ld+json"]');
+    await expect(blocks).toHaveCount(1);
+    const ld = JSON.parse((await blocks.first().textContent()) ?? '{}');
+    expect(ld['@type']).toBe('Person');
+  });
+
+  test('skip link moves focus to the main content', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main')).toBeFocused();
+  });
+
+  test('keeps the email address out of the HTML but gives visitors a mailto link', async ({ page, request }) => {
+    const html = await (await request.get('/')).text();
+    expect(html).not.toContain('olexandr.usenko@gmail.com');
+    await page.goto('/');
+    await expect(page.locator('a[href="mailto:olexandr.usenko@gmail.com"]').first()).toBeVisible();
+  });
+});

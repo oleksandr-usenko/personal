@@ -1,0 +1,16 @@
+---
+import ObfuscatedEmail from '../ObfuscatedEmail.astro';
+import { cv } from '../../data/cv';
+
+const { email, links } = cv.identity;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer container">
+  <ul>
+    <li><ObfuscatedEmail email={email} /></li>
+    <li><a href={links.linkedin}>LinkedIn</a></li>
+    <li><a href={links.github}>GitHub</a></li>
+    <li><a href="/cv">CV</a></li>
+  </ul>
+  <p>© {year} {cv.identity.name}</p>
+</footer>

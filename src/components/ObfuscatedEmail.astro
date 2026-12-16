@@ -1,0 +1,16 @@
+---
+/**
+ * An email address that isn't in the HTML as plain text. Without JavaScript it reads "user [at] domain";
+ * the script turns it into a mailto link.
+ */
+interface Props {
+  email: string;
+  class?: string;
+}
+const { email, class: className } = Astro.props;
+const [user, domain] = email.split('@');
+---
+<a class={className} data-user={user} data-domain={domain}>{user} [at] {domain}</a>
+<script>
+  import '../scripts/email-link';
+</script>
