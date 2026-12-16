@@ -1,6 +1,6 @@
 # Personal website: design
 
-Date: 2026-12-16. Status: draft, waiting for Oleksandr's approval.
+Date: 2026-12-16. Status: approved by Oleksandr on 2026-12-16, and kept in step with the code since.
 
 ## 1. Intent
 

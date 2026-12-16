@@ -1,10 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/lib/site';
-import { productionSettingsError } from './src/lib/contact/settings';
+import { buildEnv, productionSettingsError } from './src/lib/contact/settings';
 
-const settingsError = productionSettingsError(process.env);
+const settingsError = productionSettingsError(buildEnv(fileURLToPath(new URL('.', import.meta.url)), process.env));
 if (settingsError) throw new Error(settingsError);
 
 export default defineConfig({

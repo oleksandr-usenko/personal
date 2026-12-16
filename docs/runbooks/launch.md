@@ -16,15 +16,25 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
   ```
 
   Expected: one hit, the coordinates in a mockup's SVG. Also check that the source CV PDF was never committed: `git log --all --name-only | grep -i resume` prints nothing.
-- [ ] **(you) Re-read** `docs/`, `CLAUDE.md` and `.claude/rules/` for anything you don't want public (site spec §15).
+- [ ] **(you) Re-read** `docs/`, `CLAUDE.md` and `.claude/rules/` for anything you don't want public (site spec §15). Everything there was written to be public, but these are yours to decide:
+  - Your email address is in plain text in `src/data/cv.ts`, the tests and the phase 1 plan. The site hides it from scrapers; a public repo shows it to anyone, and to scrapers of GitHub. Keep it, or swap it for a forwarding address before the first push.
+  - `CLAUDE.md`'s "Working with agents" section names the AI models and how they split the work. Keep it as evidence of the workflow, or cut it.
+  - `docs/design/mockups/cv-swiss-grid.png` shows the brainstorming tool's frame and prompt around the design. Keep, crop or remove it.
+  - Spec §14 lists the calls Claude made on your behalf, such as making these docs public. Overrule any you disagree with.
 
 ## 2. Content only you can confirm (site spec §11)
 
+- [ ] Read `/`, `/cv` and the PDF end to end against your own CV. Check:
+  - every role, date and bullet, which were transcribed by hand;
+  - the links to apunterra.com and lessonberg.com;
+  - each project's stack (Lessonberg's lists PostgreSQL and the Claude API);
+  - the case studies' problem, what you built and the outcome. Claude drafted them, so rewrite anything you wouldn't say. "As each framework reached the end of its life", for example, is Claude's wording, not yours.
 - [ ] The headline in `src/data/cv.ts` (`identity.headline`). It is still a draft.
 - [ ] The skill tiers (core, strong, working) and the tags on the home page.
 - [ ] Apunterra's status line, which says it is in App Store review.
 - [ ] The projects intro ("The first two are whole products I built alone. The other two are work from my jobs."). It is a draft too: rewrite it if it doesn't sound like you.
-- [ ] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The social image shows the headline, and no automated check notices if it is stale.
+- [ ] **(Claude)** Once you've confirmed the content, remove the draft markers: the comments in `src/data/cv.ts` that call the case studies and the headline drafts, the headline bullet in `.claude/rules/content.md`, and "(drafted, needs his confirmation)" in spec §4.
+- [ ] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The tests fail when the social image's text is stale, but only your eyes check how it looks.
 
 ## 3. GitHub
 
