@@ -38,8 +38,8 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
 
 ## 3. GitHub
 
-- [ ] **(you)** Create an empty public repository, `oleksandr-usenko/personal-site`, under your personal account, with no README, licence or `.gitignore`.
-- [ ] **(Claude)** Add it as `origin` and push `main` once you say so.
+- [x] **(you)** Create the repository. `oleksandr-usenko/personal` exists, empty, and is `origin` in the local clone. It is already public, so CI's first run is public too: to keep a red first run out of view, make it private until CI is green.
+- [ ] **(Claude)** Push `main` to it once you say so.
 - [ ] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social image are current, and Lighthouse.
 
 ## 4. Domain and Vercel (you)
