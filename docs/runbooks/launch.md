@@ -4,14 +4,29 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
 
 ## 1. Before the first push
 
-- [ ] **(you) Decide what happens to git history.** Older commits hold text the files no longer do:
+The GitHub repository is already public, so the first push publishes everything in it, history included. Do these in order.
+
+- [ ] **(you) Decide what stays public** (site spec §15). Everything in the repo was written to be public, but these are yours to decide:
+  - Your email address is in plain text in `src/data/cv.ts`, the tests and the phase 1 plan, and the committed PDF links to it. The site's HTML hides it from scrapers; a public repo doesn't. Keep it, or swap it for a forwarding address.
+  - `CLAUDE.md`'s "Working with agents" section names the AI models and how they split the work. Keep it as evidence of the workflow, or cut it.
+  - `docs/design/mockups/cv-swiss-grid.png` and `formal-directions.html` show the brainstorming tool's frame and prompt around the designs. Keep, crop or remove them.
+  - Spec §14 lists the calls Claude made on your behalf, such as making these docs public. Overrule any you disagree with.
+  - Then re-read `docs/`, `CLAUDE.md` and `.claude/rules/` for anything else.
+- [ ] **(Claude)** Make the changes you decided, on the branch. A swapped email address also needs `pnpm build && pnpm assets`, with the new PDF committed.
+- [ ] **(Claude) Merge** the `worktree-phase-1` branch into `main`, then remove the worktree.
+- [ ] **(you) Decide what happens to git history.** Older commits still hold what the files no longer do:
   - the local path to the source CV PDF, in spec §4 and the phase 1 plan, removed in "docs: prepare for public repo";
-  - a private detail about Lessonberg's users and two notes from the design conversation, in the spec and this runbook, removed in "fix: final review: dry-run guard reads .env, launch checklist names its checks". `git show` on that commit lists each line.
+  - a private detail about Lessonberg's users and two notes from the design conversation, in the spec and this runbook, removed in "fix: final review: dry-run guard reads .env, launch checklist names its checks" (`git show` on that commit lists each line);
+  - whatever the first step removed.
 
   Pick one:
-  - **Rewrite history (recommended).** Run `git filter-repo --replace-text <file>` with a replacements file kept outside the repo, one line per removed text, each replaced with `[removed]`. The history that shows the spec-driven workflow stays. Every commit id changes, which is harmless while nothing is pushed. Needs `git-filter-repo` installed.
+  - **Rewrite history (recommended).** The history that shows the spec-driven workflow stays. It needs `git-filter-repo` installed, and runs on `main` in the main checkout once no worktree is left:
+    - Write a replacements file outside the repo, one line per removed text, as `old text==>[removed]`, then run `git filter-repo --force --replace-text <file>`.
+    - A removed file, such as a mockup, also needs `git filter-repo --force --invert-paths --path <file>`.
+    - filter-repo removes `origin` when it finishes. Add it back: `git remote add origin https://github.com/oleksandr-usenko/personal.git`.
+
+    Every commit id changes, which is harmless while nothing is pushed.
   - **Start from one squashed commit.** Simpler, and it drops all of it at once, but it loses that history.
-- [ ] **(Claude) Merge** the `worktree-phase-1` branch into `main`.
 - [ ] **(Claude) Check that no file or commit holds a phone number:**
 
   ```sh
@@ -20,11 +35,6 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
   ```
 
   Expected: one hit, the coordinates in a mockup's SVG. Also check that the source CV PDF was never committed: `git log --all --name-only | grep -i resume` prints nothing.
-- [ ] **(you) Re-read** `docs/`, `CLAUDE.md` and `.claude/rules/` for anything you don't want public (site spec §15). Everything there was written to be public, but these are yours to decide:
-  - Your email address is in plain text in `src/data/cv.ts`, the tests and the phase 1 plan. The site hides it from scrapers; a public repo shows it to anyone, and to scrapers of GitHub. Keep it, or swap it for a forwarding address before the first push.
-  - `CLAUDE.md`'s "Working with agents" section names the AI models and how they split the work. Keep it as evidence of the workflow, or cut it.
-  - `docs/design/mockups/cv-swiss-grid.png` shows the brainstorming tool's frame and prompt around the design. Keep, crop or remove it.
-  - Spec §14 lists the calls Claude made on your behalf, such as making these docs public. Overrule any you disagree with.
 
 ## 2. Content only you can confirm (site spec §11)
 
@@ -42,7 +52,8 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
 
 ## 3. GitHub
 
-- [x] **(you)** Create the repository. `oleksandr-usenko/personal` exists, empty, and is `origin` in the local clone. It is already public, so CI's first run is public too: to keep a red first run out of view, make it private until CI is green.
+- [x] **(you)** Create the repository: `oleksandr-usenko/personal` exists, empty and public, and is `origin` in the local clone.
+- [ ] **(you, optional)** Make it private until CI's first run is green, so a red first run stays out of view.
 - [ ] **(Claude)** Push `main` to it once you say so.
 - [ ] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social image are current, and Lighthouse.
 

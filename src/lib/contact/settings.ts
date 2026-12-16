@@ -6,8 +6,9 @@ import { parseEnv } from 'node:util';
 const BUILD_ENV_FILES = ['.env', '.env.local', '.env.production', '.env.production.local'];
 
 /**
- * The settings a production build sees: the `.env` files read the way astro:env reads them, then the exported
- * variables, which win. Build time only (`astro.config.ts`): it reads files, so runtime code never imports it.
+ * The settings a production build sees: the `.env` files astro:env reads for a production build, in Vite's order,
+ * then the exported variables, which win. Unlike Vite it expands no `${VAR}` and reads no other `--mode`'s files.
+ * Build time only (`astro.config.ts`): it reads files, so runtime code never imports it.
  */
 export function buildEnv(root: string, exported: Record<string, string | undefined>): Record<string, string | undefined> {
   const fromFiles: Record<string, string | undefined> = {};

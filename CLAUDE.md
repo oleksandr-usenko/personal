@@ -17,7 +17,7 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 - Lighthouse: `pnpm build && pnpm lhci` runs the performance, accessibility, best-practice and SEO budgets on `/` and `/cv`; reports land in `.lighthouseci/`.
 - Build: `pnpm build`. Static files land in `.vercel/output/static`, the function in `.vercel/output/functions`. It needs the settings in `.env` or the environment, because `astro:env` checks them at build.
 - Launch: the checklist in `docs/runbooks/launch.md`, most of it Oleksandr's own steps.
-- Deploy, once the site is launched: Vercel builds every push and deploys `main` to production. Never push or merge to `main` without the user's go-ahead. The repo goes public only after the site spec §15 cleanup.
+- Deploy, once the site is launched: Vercel builds every push and deploys `main` to production. Never push or merge to `main` without the user's go-ahead. The GitHub repository (`oleksandr-usenko/personal`) is already public, so a push publishes: nothing is pushed before the site spec §15 cleanup (launch runbook §1).
 
 ## Rules
 
