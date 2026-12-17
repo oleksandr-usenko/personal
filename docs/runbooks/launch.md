@@ -25,7 +25,7 @@ The GitHub repository is already public, so the first push publishes everything 
     - A removed file, such as a mockup, also needs `git filter-repo --force --invert-paths --path <file>`.
     - filter-repo removes `origin` when it finishes. Add it back: `git remote add origin https://github.com/oleksandr-usenko/personal.git`.
 
-    Every commit id changes, which is harmless while nothing is pushed.
+    Every commit id changes, which was harmless only because nothing had been pushed yet. Now that `main` is public, a rewrite would need a force push.
   - **Start from one squashed commit.** Simpler, and it drops all of it at once, but it loses that history.
 - [x] **(Claude) Check that no file or commit holds a phone number:**
 
@@ -54,7 +54,7 @@ The GitHub repository is already public, so the first push publishes everything 
 
 ## 3. GitHub
 
-- [x] **(you)** Create the repository: `oleksandr-usenko/personal` exists, empty and public, and is `origin` in the local clone.
+- [x] **(you)** Create the repository: `oleksandr-usenko/personal` exists, is public, and is `origin` in the local clone.
 - [x] **(you, optional)** Make it private until CI's first run is green, so a red first run stays out of view. Skipped.
 - [x] **(Claude)** Push `main` to it once you say so.
 - [x] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social image are current, and Lighthouse.
@@ -78,7 +78,7 @@ The GitHub repository is already public, so the first push publishes everything 
   | `CONTACT_FROM_EMAIL` | `Site contact <contact@lessonberg.com>` |
 
   Leave `CONTACT_DRY_RUN` unset: a production build with it turned on stops on purpose. `CONTACT_RATE_LIMIT` is optional; the default is 5 messages per sender per 10 minutes.
-- [ ] Add the same public values for **Preview**, plus `CONTACT_DRY_RUN=true` and any non-empty `MAILGUN_API_KEY` such as `preview-dry-run`. The build refuses to run without a key, and a dry run never uses it. Without these, every preview build fails.
+- [ ] Optional until a branch or pull request is pushed, since only those get preview builds and `main` always builds for production: add the same public values for **Preview**, plus `CONTACT_DRY_RUN=true` and any non-empty `MAILGUN_API_KEY` such as `preview-dry-run`. The build refuses to run without a key, and a dry run never uses it. Without these, every preview build fails, which leaves production untouched.
 - [ ] Under Domains, add `oleksandr-usenko.com` and `www.oleksandr-usenko.com` redirecting to it. Add the DNS records Vercel shows at your registrar, and wait for "Valid Configuration".
 
 ## 5. Mailgun (you)

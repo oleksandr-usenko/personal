@@ -227,11 +227,13 @@ Phase 1 go-live requires all of these:
 - The PDF is A4, at most two pages, with the same bullets as the site.
 - The fantasy JavaScript budget excludes the React runtime: 30 KB gzipped for the island's code, about 100 KB gzipped in total.
 - Phase 1 goes live only when the domain is connected, the quality checks pass and the headline is confirmed. A monogram stands in for a missing photo.
-- The design docs (`docs/superpowers/`, `docs/design/`, `docs/adr/`) go into the public repo. His CV highlights spec-driven development, and a public spec is evidence of it. This is Claude's call, for Oleksandr to overrule before the first push.
+- The design docs (`docs/superpowers/`, `docs/design/`, `docs/adr/`) go into the public repo. His CV highlights spec-driven development, and a public spec is evidence of it. This was Claude's call, and Oleksandr kept it before the first push (launch runbook §1).
 
 ## 15. Before the first public push
 
-- Remove the local file path to the source CV from §4 and from the phase 1 plan, and from git history: the commits that first added them still hold it.
+Done on 2026-12-17, before `main` was first pushed (launch runbook §1).
+
+- Remove the local file path to the source CV from §4 and from the phase 1 plan, and from git history: the commits that first added them held it.
 - Check that no file in the repo or its history contains the phone number. That includes the source CV PDF, which must never be committed.
 - Re-read the docs for anything that shouldn't be public: placeholders, unconfirmed claims, private notes.
 - Re-read `CLAUDE.md` and `.claude/rules/` the same way: they are public too.
