@@ -4,19 +4,19 @@ A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the 
 
 ## 1. Before the first push
 
-The GitHub repository is already public, so the first push publishes everything in it, history included. Do these in order.
+The GitHub repository is already public, so the first push publishes everything in it, history included. Do these in order. (All done before the first push, on 2026-12-17.)
 
-- [ ] **(you) Decide what stays public** (site spec §15). Everything in the repo was written to be public, but these are yours to decide:
+- [x] **(you) Decide what stays public** (site spec §15). You kept all of it as it is. Everything in the repo was written to be public, but these are yours to decide:
   - Your email address is in plain text in `src/data/cv.ts`, the tests and the phase 1 plan, and the committed PDF links to it. The site's HTML hides it from scrapers; a public repo doesn't. Keep it, or swap it for a forwarding address.
   - `CLAUDE.md`'s "Working with agents" section names the AI models and how they split the work. Keep it as evidence of the workflow, or cut it.
   - `docs/design/mockups/cv-swiss-grid.png` and `formal-directions.html` show the brainstorming tool's frame and prompt around the designs. Keep, crop or remove them.
   - Spec §14 lists the calls Claude made on your behalf, such as making these docs public. Overrule any you disagree with.
   - Then re-read `docs/`, `CLAUDE.md` and `.claude/rules/` for anything else.
-- [ ] **(Claude)** Make the changes you decided, on the branch. A swapped email address also needs `pnpm build && pnpm assets`, with the new PDF committed.
-- [ ] **(Claude) Merge** the `worktree-phase-1` branch into `main`, then remove the worktree.
-- [ ] **(you) Decide what happens to git history.** Older commits still hold what the files no longer do:
+- [x] **(Claude)** Make the changes you decided, on the branch. None were needed. A swapped email address also needs `pnpm build && pnpm assets`, with the new PDF committed.
+- [x] **(Claude) Merge** the `worktree-phase-1` branch into `main`, then remove the worktree.
+- [x] **(you) Decide what happens to git history.** You chose to rewrite it, and it was rewritten with `git-filter-repo`. Older commits held what the files no longer do:
   - the local path to the source CV PDF, in spec §4 and the phase 1 plan, removed in "docs: prepare for public repo";
-  - a private detail about Lessonberg's users and two notes from the design conversation, in the spec and this runbook, removed in "fix: final review: dry-run guard reads .env, launch checklist names its checks" (`git show` on that commit lists each line);
+  - a private detail about Lessonberg's users and two notes from the design conversation, in the spec and this runbook, removed in "fix: final review: dry-run guard reads .env, launch checklist names its checks";
   - whatever the first step removed.
 
   Pick one:
@@ -27,7 +27,7 @@ The GitHub repository is already public, so the first push publishes everything 
 
     Every commit id changes, which is harmless while nothing is pushed.
   - **Start from one squashed commit.** Simpler, and it drops all of it at once, but it loses that history.
-- [ ] **(Claude) Check that no file or commit holds a phone number:**
+- [x] **(Claude) Check that no file or commit holds a phone number:**
 
   ```sh
   git log -p --all --format= -- . ':(exclude)pnpm-lock.yaml' | grep -E '^[+-]' | grep -v -E '^(\+\+\+|---) ' \
@@ -55,14 +55,14 @@ The GitHub repository is already public, so the first push publishes everything 
 ## 3. GitHub
 
 - [x] **(you)** Create the repository: `oleksandr-usenko/personal` exists, empty and public, and is `origin` in the local clone.
-- [ ] **(you, optional)** Make it private until CI's first run is green, so a red first run stays out of view.
-- [ ] **(Claude)** Push `main` to it once you say so.
-- [ ] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social image are current, and Lighthouse.
+- [x] **(you, optional)** Make it private until CI's first run is green, so a red first run stays out of view. Skipped.
+- [x] **(Claude)** Push `main` to it once you say so.
+- [x] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social image are current, and Lighthouse.
 
 ## 4. Domain and Vercel (you)
 
-- [ ] Buy `oleksandr-usenko.com`, at any registrar or through Vercel Domains.
-- [ ] In Vercel, choose Add New, then Project, and import the repository. Use the Astro framework preset.
+- [x] Buy `oleksandr-usenko.com`, at any registrar or through Vercel Domains.
+- [x] In Vercel, choose Add New, then Project, and import the repository. Use the Astro framework preset.
 - [ ] In the project's settings:
   - Node.js version: 24.x.
   - Functions: a maximum duration of at least 15 seconds (the Mailgun call gives up after 10).
@@ -71,11 +71,11 @@ The GitHub repository is already public, so the first push publishes everything 
 
   | Name | Value |
   | --- | --- |
-  | `MAILGUN_API_KEY` | the domain's sending key, marked Sensitive |
-  | `MAILGUN_DOMAIN` | `mg.oleksandr-usenko.com` |
+  | `MAILGUN_API_KEY` | the site's own sending key for `lessonberg.com` (create it in §5 first), marked Sensitive |
+  | `MAILGUN_DOMAIN` | `lessonberg.com` |
   | `MAILGUN_REGION` | `eu` |
   | `CONTACT_TO_EMAIL` | the inbox that receives the messages |
-  | `CONTACT_FROM_EMAIL` | `Site contact <contact@mg.oleksandr-usenko.com>` |
+  | `CONTACT_FROM_EMAIL` | `Site contact <contact@lessonberg.com>` |
 
   Leave `CONTACT_DRY_RUN` unset: a production build with it turned on stops on purpose. `CONTACT_RATE_LIMIT` is optional; the default is 5 messages per sender per 10 minutes.
 - [ ] Add the same public values for **Preview**, plus `CONTACT_DRY_RUN=true` and any non-empty `MAILGUN_API_KEY` such as `preview-dry-run`. The build refuses to run without a key, and a dry run never uses it. Without these, every preview build fails.
@@ -83,10 +83,15 @@ The GitHub repository is already public, so the first push publishes everything 
 
 ## 5. Mailgun (you)
 
-- [ ] Check that your Mailgun plan allows a second sending domain next to Lessonberg's. **If it doesn't, stop here.** We then choose another path, either sending through Lessonberg's domain or using a different provider. That changes `MAILGUN_DOMAIN` and `CONTACT_FROM_EMAIL`.
-- [ ] Add the sending domain `mg.oleksandr-usenko.com` in the **EU** region. Add the SPF and DKIM TXT records and the MX records it shows, then wait for "Verified". Leave click and open tracking off; the site also sends `o:tracking=no`.
-- [ ] Create a sending API key for this domain and set it as `MAILGUN_API_KEY` in Vercel. Then redeploy.
-- [ ] Optional: add a DMARC record for the root domain, starting with `p=none`.
+The form sends through Lessonberg's Mailgun domain, `lessonberg.com`, for now (site spec §8). The site's own domain needs no mail records.
+
+- [x] Choose the sending domain: Lessonberg's, rather than a second Mailgun domain (decided on 2026-12-17).
+- [ ] In the Mailgun account that holds `lessonberg.com`, create a new **domain sending key** for that domain, named for this site. Don't reuse Lessonberg's key: one of the site's own can be revoked without touching Lessonberg. Set it as `MAILGUN_API_KEY` for Production in Vercel, marked Sensitive.
+- [ ] Check that `MAILGUN_DOMAIN` is the domain's name exactly as Mailgun's Domains list shows it, and that `CONTACT_FROM_EMAIL` is an address on that same domain, so the sender matches the domain Mailgun signs the messages with. Then redeploy: a changed value, the key included, reaches only a new deployment.
+- A wrong domain, region or key still builds and deploys. It shows only when a message is sent, as "Mailgun refused the email" in Vercel's logs, so §7's test message is the real check.
+- Spam that gets past the honeypot arrives from `lessonberg.com`. Delete it rather than reporting it as spam: reports count against the domain Lessonberg's own emails come from.
+- If messages stop arriving while Vercel's logs show no error, look at the domain's suppressions and logs in Mailgun. Bounces, unsubscribes and spam complaints are kept per domain, so your inbox could be on `lessonberg.com`'s list, and Mailgun would accept each message and then drop it.
+- To give the site a domain of its own later, add `mg.oleksandr-usenko.com` in the EU region in a Mailgun account that allows another domain, add the records it shows, and change `MAILGUN_DOMAIN`, `CONTACT_FROM_EMAIL` and the key. The code doesn't change.
 
 ## 6. Analytics (your choice)
 

@@ -164,7 +164,7 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 - Spam: a honeypot field plus basic rate limiting in the function.
 - Fallback: his email address shown beside the form, lightly obfuscated against scrapers.
 - A one-line privacy note under the form: what is collected, that it's used only to reply, and that nothing is stored beyond the email itself. This is GDPR, and he's in Spain.
-- Mailgun sends from the site's own domain, `oleksandr-usenko.com` (§10). The sending subdomain and DNS records are the builder's call. Oleksandr adds the records.
+- For now, Mailgun sends through Lessonberg's domain, `lessonberg.com`, rather than one of the site's own (decided on 2026-12-17), so the site needs no second Mailgun domain and no mail DNS records. The site uses a sending key of its own on that domain, which can be revoked without touching Lessonberg. The sender, `Site contact <contact@lessonberg.com>`, is seen only in his inbox, and Reply goes to the visitor. The cost: the form shares the domain's reputation and its suppression list with Lessonberg's mail, and depends on Lessonberg's Mailgun domain. Moving to the site's own domain later changes only `MAILGUN_DOMAIN`, `CONTACT_FROM_EMAIL` and the key, not the code.
 - Copy: the button says **Send message**, and success says "Message sent. I'll reply within a day or two." Errors say what went wrong and offer the email address.
 
 ## 9. Approaches considered
@@ -209,7 +209,7 @@ Phase 1 go-live requires all of these:
 
 - A portrait photo.
 - Real gear: headset, mic, keyboard, mouse and chair models; machines for Mounts; items for the two empty slots; approve or rename item names.
-- Buy `oleksandr-usenko.com` and add the DNS records for Vercel and Mailgun.
+- Buy `oleksandr-usenko.com` (done) and add Vercel's DNS records. The contact form needs no mail records (§8).
 - Later Apunterra milestones, whenever he wants to add them.
 
 ## 13. Left to the builder
