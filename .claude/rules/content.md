@@ -8,9 +8,10 @@ paths:
 # The CV data, and what the site may claim
 
 - `cv.ts` is parsed by `cvSchema` (`schema.ts`) when it is imported, so a fact in the wrong shape fails the build. The schema is strict: a field it doesn't know, a phone included, is refused. Its text is the CV's, word for word where the CV has it; what the CV lacks (a project's problem and outcome) is written plainly and kept true.
-- `cv-data.test.ts` checks the whole object against `PHONE_PATTERN`, that experience is newest first, that ids are unique, and the Lessonberg, work-role and project-order rules below.
+- `cv-data.test.ts` checks the whole object against `PHONE_PATTERN`, that experience is newest first, that ids are unique, and the Lessonberg, work-role, character and project-order rules below.
 - Lessonberg is presented on what was built, never on traction: no user counts, no "used by tutors", nothing that implies an audience it doesn't have. It is live and free to use (site spec §5).
 - Where the site words a fact itself (the headline, the home page's description, a proof's label, a project's role), it claims no more than the CV: its titles, its numbers and its verbs ("led", "made the architectural decisions"). A work project's role is the title held at that company (`cv-data.test.ts`).
+- Every character is one the fonts can draw, inside their latin subset (`cv-data.test.ts`). One outside it is drawn in a fallback font, Arial on Windows and whatever CI's Linux runner has: that is why the Computools title says "then" where the CV has an arrow.
 - Apunterra and Lessonberg come first among the projects: both are whole products built alone, the second half of the headline. Apunterra's `status` says where it stands (closed beta, App Store review); change it when that changes.
 - A project with `showOnCv: false` shows on the home page only; its `cvBullets` stay empty.
 - A change to the data changes /cv and the social image: run `pnpm build && pnpm assets` and commit the new PDF and image with it. `pnpm test` fails on a stale image, and CI's `pnpm check:assets` on either.

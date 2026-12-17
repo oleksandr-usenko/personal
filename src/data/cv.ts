@@ -91,7 +91,7 @@ export const cv: Cv = cvSchema.parse({
     {
       id: 'computools',
       company: 'Computools',
-      title: 'Frontend Developer → Frontend Tech Lead',
+      title: 'Frontend Developer, then Frontend Tech Lead',
       start: '2015-05',
       end: '2017-12',
       location: 'Zaporizhzhia, Ukraine',

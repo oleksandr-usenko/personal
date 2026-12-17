@@ -55,12 +55,14 @@ describe('the CV PDF', () => {
     expect(text).toContain('oleksandr-usenko.com');
   });
 
-  it('sets its text in Hanken Grotesk, not a fallback font', () => {
-    // A font that failed to load would leave the PDF in Arial, and possibly still on two pages.
+  it('sets all its text in Hanken Grotesk, not a fallback font', () => {
+    // A font that failed to load would leave the PDF in Arial, and possibly still on two pages. So would one character
+    // outside the font's latin subset (an arrow, say): the browser draws it in the fallback, here or on CI's runner.
     const fonts = [...readFileSync(PDF_PATH).toString('latin1').matchAll(/\/BaseFont\s*\/[A-Z]{6}\+([\w-]+)/g)].map(
       (match) => match[1],
     );
     expect(fonts).toEqual(expect.arrayContaining(['HankenGrotesk-Regular', 'HankenGrotesk-Bold']));
+    expect(fonts.filter((font) => !font.startsWith('HankenGrotesk-'))).toEqual([]);
   });
 
   it('has no phone number', () => {
