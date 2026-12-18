@@ -65,7 +65,7 @@ The GitHub repository is already public, so the first push publishes everything 
 - [x] In Vercel, choose Add New, then Project, and import the repository. Use the Astro framework preset.
 - In the project's settings (the project's own Settings tab, not the team's):
   - [x] Under Functions, Function Region: Frankfurt (`fra1`), next to Mailgun's EU servers (set on 2026-12-18). A region change reaches only a new deployment, so redeploy after it. The `x-vercel-id` header of an answer from `/api/contact` names the function's region after the edge's, as in `cdg1::fra1::…`.
-  - [ ] Under Functions, a maximum duration of at least 15 seconds (the Mailgun call gives up after 10).
+  - [x] Under Functions, a maximum duration of at least 15 seconds (the Mailgun call gives up after 10). Confirmed on 2026-12-18.
   - The Node.js version setting has no effect: `engines.node` in `package.json` (`26.x`) takes precedence over it, so Vercel builds and runs the function on Node 26, the version `.nvmrc` gives CI.
 - [x] Add these environment variables for **Production** (done on 2026-12-17; §7's test message proved them):
 
@@ -88,7 +88,7 @@ The GitHub repository is already public, so the first push publishes everything 
 The form sends through Lessonberg's Mailgun domain, `lessonberg.com`, for now (site spec §8). The site's own domain needs no mail records.
 
 - [x] Choose the sending domain: Lessonberg's, rather than a second Mailgun domain (decided on 2026-12-17).
-- [ ] In the Mailgun account that holds `lessonberg.com`, create a new **domain sending key** for that domain, named for this site. Don't reuse Lessonberg's key: one of the site's own can be revoked without touching Lessonberg. Set it as `MAILGUN_API_KEY` for Production in Vercel, marked Sensitive.
+- [x] In the Mailgun account that holds `lessonberg.com`, create a new **domain sending key** for that domain, named for this site. Don't reuse Lessonberg's key: one of the site's own can be revoked without touching Lessonberg. Set it as `MAILGUN_API_KEY` for Production in Vercel, marked Sensitive.
 - [x] Check that `MAILGUN_DOMAIN` is the domain's name exactly as Mailgun's Domains list shows it, and that `CONTACT_FROM_EMAIL` is an address on that same domain, so the sender matches the domain Mailgun signs the messages with. Then redeploy: a changed value, the key included, reaches only a new deployment.
 - A wrong domain, region or key still builds and deploys. It shows only when a message is sent, as "Mailgun refused the email" in Vercel's logs, so §7's test message is the real check.
 - Spam that gets past the honeypot arrives from `lessonberg.com`. Delete it rather than reporting it as spam: reports count against the domain Lessonberg's own emails come from.
@@ -104,12 +104,12 @@ The form sends through Lessonberg's Mailgun domain, `lessonberg.com`, for now (s
 ## 7. Checks on the live site (you, with Claude)
 
 - [x] Send a real message through the form at `https://oleksandr-usenko.com/#contact`. It must arrive in your inbox, and Reply must go to the sender's address. This also proves the dry run is off and the key works.
-- [ ] Turn JavaScript off and send again. You land on `/contact/sent`.
-- [ ] On `/cv`, choose "Download CV (PDF)". The PDF opens, runs to two pages, and is the current one.
-- [ ] Run PageSpeed Insights in mobile mode on `/` and `/cv`. Every category should score 95 or more.
-- [ ] Paste `https://oleksandr-usenko.com` into LinkedIn's Post Inspector. The preview shows the social image with the current headline.
+- [x] Turn JavaScript off and send again. You land on `/contact/sent`.
+- [x] On `/cv`, choose "Download CV (PDF)". The PDF opens, runs to two pages, and is the current one.
+- [x] Run PageSpeed Insights in mobile mode on `/` and `/cv`. Every category should score 95 or more.
+- [x] Paste `https://oleksandr-usenko.com` into LinkedIn's Post Inspector. The preview shows the social image with the current headline.
 - [x] `/sitemap-index.xml` leads to a sitemap that lists only `/` and `/cv`.
-- [ ] `/no-such-page` shows the 404 page, and the browser tab shows the gold monogram.
+- [x] `/no-such-page` shows the 404 page, and the browser tab shows the gold monogram.
 - [x] `/cv` and `/contact/sent` load directly, without redirecting to an address that ends in a slash.
 - [x] In Vercel, Logs show no errors from the test messages (checked on 2026-12-18, after the first one). Each honeypot hit is logged on purpose and shows up among the project's errors as "the honeypot was filled".
 
