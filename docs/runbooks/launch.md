@@ -66,7 +66,7 @@ The GitHub repository is already public, so the first push publishes everything 
 - In the project's settings (the project's own Settings tab, not the team's):
   - [x] Under Functions, Function Region: Frankfurt (`fra1`), next to Mailgun's EU servers (set on 2026-12-18). A region change reaches only a new deployment, so redeploy after it. The `x-vercel-id` header of an answer from `/api/contact` names the function's region after the edge's, as in `cdg1::fra1::…`.
   - [ ] Under Functions, a maximum duration of at least 15 seconds (the Mailgun call gives up after 10).
-  - The Node.js version setting has no effect: `engines.node` in `package.json` (22.23.4 or later) takes precedence over it, so Vercel builds and runs the function on the newest version that matches, 26.x today, while `.nvmrc` and CI use 24.
+  - The Node.js version setting has no effect: `engines.node` in `package.json` (`26.x`) takes precedence over it, so Vercel builds and runs the function on Node 26, the version `.nvmrc` gives CI.
 - [x] Add these environment variables for **Production** (done on 2026-12-17; §7's test message proved them):
 
   | Name | Value |

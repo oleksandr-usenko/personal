@@ -8,7 +8,7 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 
 ## Commands
 
-- Install: `pnpm install` (pnpm 8.15.4, Node 22.23.4 or later; `.nvmrc` says 24).
+- Install: `pnpm install` (pnpm 8.15.4, Node 26). `.nvmrc` and `engines.node` name the same major, so CI tests the version Vercel runs (`node-version.test.ts`).
 - Run locally: `cp .env.example .env` once, then `pnpm dev` (http://localhost:4321). The contact form runs dry there (`CONTACT_DRY_RUN=true`): it validates and answers, and logs instead of sending.
 - Type-check: `pnpm check`
 - Unit tests: `pnpm test`. One file: `pnpm exec vitest run tests/unit/format.test.ts`
