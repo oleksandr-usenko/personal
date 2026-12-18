@@ -12,7 +12,7 @@ export const cv: Cv = cvSchema.parse({
     headline:
       'Senior frontend engineer. Ten years building B2B products, seven of them owning the frontend architecture, and I ship whole products on my own.',
     summary:
-      'Senior Frontend Engineer with 10+ years building complex B2B SaaS applications in React, Vue and TypeScript. Most recently worked on Twind, a compliance platform in React 19, TypeScript and TanStack inside a large multi-team monorepo, where I built one module on my own, and currently building a React and React Native booking platform end to end as a side project. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) with a Vite migration. Earlier, led frontend teams of 5 to 8 engineers.',
+      'Senior Frontend Engineer with 10+ years building complex B2B SaaS applications in React, Vue and TypeScript. Most recently worked on Twind, a compliance platform in React 19, TypeScript and TanStack inside a large multi-team monorepo, delivering one of its modules single-handedly, and currently building a React and React Native booking platform end to end as a side project. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) by moving the build to Vite. Earlier, led frontend teams of 5 to 8 engineers.',
     workAuthorization: 'Authorized to work in Spain',
     email: 'olexandr.usenko@gmail.com',
     location: {
