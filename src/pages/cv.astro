@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
 import ObfuscatedEmail from '../components/ObfuscatedEmail.astro';
 import { cv } from '../data/cv';
 import { availabilityShort, formatPeriod, openToText, statusText } from '../lib/format';
@@ -61,17 +62,6 @@ const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
       </dl>
     </header>
 
-    <dl class="cv-proofs">
-      {
-        cv.proofs.map((proof) => (
-          <div>
-            <dt>{proof.value}</dt>
-            <dd>{proof.label}</dd>
-          </div>
-        ))
-      }
-    </dl>
-
     <section class="cv-section" id="cv-summary" aria-labelledby="cv-summary-title">
       <h2 id="cv-summary-title">Summary</h2>
       <div class="cv-body">
@@ -113,14 +103,12 @@ const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
             <article class="cv-entry">
               <div class="cv-entry-head">
                 <h3>{project.name}</h3>
-                {project.url && (
-                  <a class="cv-entry-note" href={project.url}>
-                    {bare(project.url)}
-                  </a>
-                )}
+                <ExternalLink class="cv-entry-note" href={project.url}>
+                  {bare(project.url)}
+                </ExternalLink>
               </div>
               <p class="cv-entry-title">{project.role}</p>
-              <p class="cv-entry-meta">{project.status}</p>
+              {project.status && <p class="cv-entry-meta">{project.status}</p>}
               <ul>
                 {project.cvBullets.map((bullet) => (
                   <li>{bullet}</li>

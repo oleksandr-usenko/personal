@@ -20,9 +20,9 @@
 
   .cv-bar,
   .cv-facts,
-  .cv-proofs,
   .screen-only,
-  .skip-link {
+  .skip-link,
+  .new-tab-note {
     display: none !important;
   }
 
@@ -88,7 +88,7 @@
     border-top: 0.75pt solid var(--cv-ink);
   }
 
-  .cv-proofs + .cv-section {
+  .cv-top + .cv-section {
     margin-top: 12pt;
   }
 

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 
 test.describe('an unknown address', () => {
   test('answers 404 with a way back to the site', async ({ page }) => {
@@ -12,6 +13,11 @@ test.describe('an unknown address', () => {
     await expect(main.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
     await expect(main.getByRole('link', { name: 'Read the CV' })).toHaveAttribute('href', '/cv');
     await expect(main.getByRole('link', { name: 'Write to me' })).toHaveAttribute('href', '/#contact');
+  });
+
+  test("opens the footer's LinkedIn and GitHub links in a new tab", async ({ page }) => {
+    await page.goto('/no-such-page');
+    await expectExternalLinksOpenInNewTab(page, 2);
   });
 
   test('has no accessibility violations and fits 320px', async ({ page }) => {

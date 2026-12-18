@@ -12,7 +12,7 @@ export const cv: Cv = cvSchema.parse({
     headline:
       'Senior frontend engineer. Ten years building B2B products, seven of them owning the frontend architecture, and I ship whole products on my own.',
     summary:
-      'Senior Frontend Engineer with 10+ years building complex B2B SaaS applications in React, Vue and TypeScript. Most recently built a compliance platform in React 19, TypeScript and TanStack inside a large multi-team monorepo, and currently building a React and React Native booking platform end to end as a side project. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two full rewrites (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) with a Vite migration. Earlier, led frontend teams of 5 to 8 engineers.',
+      'Senior Frontend Engineer with 10+ years building complex B2B SaaS applications in React, Vue and TypeScript. Most recently worked on Twind, a compliance platform in React 19, TypeScript and TanStack inside a large multi-team monorepo, where I built one module on my own, and currently building a React and React Native booking platform end to end as a side project. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) with a Vite migration. Earlier, led frontend teams of 5 to 8 engineers.',
     workAuthorization: 'Authorized to work in Spain',
     email: 'olexandr.usenko@gmail.com',
     location: {
@@ -33,12 +33,6 @@ export const cv: Cv = cvSchema.parse({
     },
   },
 
-  proofs: [
-    { id: 'vite-build', value: '43 s to 2.6 s', label: 'Build time after I moved Acteamo from Webpack to Vite' },
-    { id: 'rewrites', value: '2 rewrites', label: 'AngularJS to Vue 2, then Vue 2 to Vue 3, both led by me, architecture included' },
-    { id: 'solo-codebases', value: '3 codebases', label: 'Web, mobile and Go backend for Apunterra, built alone' },
-  ],
-
   experience: [
     {
       id: 'ctaima',
@@ -49,10 +43,10 @@ export const cv: Cv = cvSchema.parse({
       location: 'Remote, Spain',
       stack: ['React 19', 'TypeScript', 'TanStack', 'Tailwind CSS', 'Vitest', 'React Testing Library', 'Monorepo'],
       bullets: [
-        'Built the Inspections and Incidents module in React and TypeScript for a B2B compliance platform that manages the relationship between client companies and their subcontractors, following WCAG accessibility standards',
+        'Built the Inspections and Incidents module on my own, in React and TypeScript, for Twind, a B2B compliance platform that manages the relationship between client companies and their subcontractors, following WCAG accessibility standards',
         "Authored the Architecture Decision Record (ADR) defining the module's architecture and contributed to a second ADR",
-        'Cut the initial JS chunk by 30% (1.3 MB to 0.9 MB) and improved LCP from 1.7s to 1.4s by lazy-loading a large third-party library',
-        'Worked in a large monorepo (4 apps, 3 teams with multiple subteams), collaborating closely with design, product and backend',
+        'Cut the initial JS chunk by 30% (1.3 MB to 0.9 MB) and improved LCP from 1.7s to 1.1s by lazy-loading a large third-party library',
+        "Contributed to many of the platform's other modules as part of the team, in a large monorepo (4 apps, 3 teams with multiple subteams), collaborating closely with design, product and backend",
         'Applied spec-driven development (SDD) with Claude Code: specs were challenged and refined before implementation, then drove feature work, testing and refactoring',
         'Conducted code reviews, wrote technical documentation for the codebase, and took part in the PagerDuty on-call rotation for production incidents',
       ],
@@ -69,7 +63,7 @@ export const cv: Cv = cvSchema.parse({
       bullets: [
         'Owned frontend architecture and development of a B2B productivity SaaS (task management, time tracking, project planning) used by around 100 client companies, working fully remote in a 3-engineer Swiss team',
         'Built most of the frontend from scratch: around 50 screens across 8 modules',
-        'Led two full frontend rewrites with redesign, AngularJS to Vue 2 and later Vue 2 to Vue 3 (about a year each), and made the architectural decisions for each',
+        'Led two frontend migrations with redesign, AngularJS to Vue 2 and later Vue 2 to Vue 3 (about a year each), and made the architectural decisions for each',
         "Cut build time by 94% (43s to 2.6s) by migrating the build tooling from Webpack to Vite, shortening the team's development feedback loop",
         'Developed real-time collaboration features over WebSocket (comments, notifications) and reporting tools, including Gantt-based project planning and data exports',
         'Mentored a junior developer through code reviews and day-to-day guidance',
@@ -111,17 +105,17 @@ export const cv: Cv = cvSchema.parse({
       role: 'Full-stack engineer, side project',
       status: 'Closed beta. The mobile app went to App Store review on 16 December 2026.',
       stack: ['React', 'React Native', 'Go'],
-      problem:
-        'Beauty and wellness professionals need clients to book appointments online, on the web and on their phones, without back-and-forth messages.',
+      product:
+        'An online booking platform for beauty and wellness professionals: their clients book appointments on the web or in the app, without back-and-forth messages.',
       built:
-        'A complete booking platform on my own: a React web portal, a React Native mobile app and a Go backend. I designed the product, the UX and the end-to-end booking flow (service selection, time-slot availability, appointment confirmation), and I run deployment and operations.',
+        'All of it, on my own: a React web portal, a React Native mobile app and a Go backend. I designed the product, the UX and the end-to-end booking flow (service selection, time-slot availability, appointment confirmation), and I run deployment and operations.',
       outcome:
-        'Three codebases shipped by one engineer, using written specs with Claude Code to drive implementation, testing and refactoring.',
+        'Web portal, mobile app and backend built by one engineer, with written specs driving Claude Code through implementation, testing and refactoring.',
       cvBullets: [
         'Side project that grew into a complete online booking platform for beauty and wellness services: a React web portal, a React Native mobile app and a Go backend',
         'Sole owner and developer: product design, UX, frontend architecture, backend, deployment and operations',
         'Designed the end-to-end booking flow (service selection, time-slot availability, appointment confirmation) across web and mobile',
-        'Ship three codebases as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
+        'Build the web portal, mobile app and backend as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
       ],
       showOnCv: true,
     },
@@ -132,10 +126,11 @@ export const cv: Cv = cvSchema.parse({
       role: 'Solo developer, side project',
       status: 'Live and free to use.',
       stack: ['Vue 3', 'TypeScript', 'Hono', 'PostgreSQL', 'Claude API'],
-      problem: 'Language tutors write homework by hand for every lesson, which takes time away from teaching.',
+      product:
+        'A homework generator for language tutors: AI writes the exercises for each lesson, and the answers are checked automatically.',
       built:
-        'A homework generator in a TypeScript monorepo: a Vue 3 web app and a Hono API on PostgreSQL. Exercises are generated with AI and answers are checked automatically. The interface comes in English, Spanish, Ukrainian and Russian, and the project has its own GDPR record of processing and DPIA.',
-      outcome: 'Live and free to use, designed, built and run by me alone.',
+        'A TypeScript monorepo: a Vue 3 web app and a Hono API on PostgreSQL. The interface comes in English, Spanish, Ukrainian and Russian, and the project has its own GDPR record of processing and DPIA.',
+      outcome: 'Designed, built and run by me alone.',
       cvBullets: [
         'Homework generator for language tutors: AI-generated exercises with automatic answer checking',
         'TypeScript monorepo with a Vue 3 web app and a Hono API on PostgreSQL',
@@ -145,31 +140,31 @@ export const cv: Cv = cvSchema.parse({
       showOnCv: true,
     },
     {
-      id: 'acteamo-rewrites',
-      name: 'Two frontend rewrites at Acteamo',
+      id: 'acteamo',
+      name: 'Acteamo',
+      url: 'https://acteamo.com',
       role: 'Senior frontend developer, Datacave AG',
-      status: 'Shipped.',
       stack: ['AngularJS', 'Vue 2', 'Vue 3', 'Pinia', 'TypeScript', 'Vite'],
-      problem:
-        'A B2B productivity SaaS used by around 100 client companies ran on AngularJS, and later on Vue 2, as each framework reached the end of its life.',
+      product:
+        'A B2B productivity SaaS for task management, time tracking and project planning, used by around 100 client companies.',
       built:
-        'Two full rewrites with a redesign, AngularJS to Vue 2 and then Vue 2 to Vue 3, about a year each. I made the architectural decisions for both and moved the build from Webpack to Vite.',
-      outcome: 'Build time cut by 94%, from 43 s to 2.6 s. Around 50 screens across 8 modules, most of them built by me.',
+        'Most of the frontend: around 50 screens across 8 modules. I led two frontend migrations with a redesign, AngularJS to Vue 2 and then Vue 2 to Vue 3, about a year each, made the architectural decisions for both, and moved the build from Webpack to Vite.',
+      outcome: 'Build time cut by 94%, from 43 s to 2.6 s, with the move to Vite.',
       cvBullets: [],
       showOnCv: false,
     },
     {
-      id: 'ctaima-inspections',
-      name: 'Inspections and Incidents module',
+      id: 'twind',
+      name: 'Twind',
+      url: 'https://twind.ai',
       role: 'Senior frontend developer, CTAIMA',
-      status: 'Shipped.',
       stack: ['React 19', 'TypeScript', 'TanStack', 'Tailwind CSS', 'Vitest'],
-      problem:
-        'A B2B compliance platform for client companies and their subcontractors needed a module for inspections and incidents, inside a monorepo shared by three teams.',
+      product:
+        "CTAIMA's compliance platform that manages the relationship between client companies and their subcontractors.",
       built:
-        'The module in React and TypeScript, to WCAG accessibility standards, plus the Architecture Decision Record that defines its architecture.',
+        "The Inspections and Incidents module, on my own: its Architecture Decision Record and a React and TypeScript interface built to WCAG standards. As part of the team, I worked on many of the platform's other modules, in a monorepo shared by three teams.",
       outcome:
-        'Initial JS chunk cut by 30% (1.3 MB to 0.9 MB) and LCP improved from 1.7 s to 1.4 s by lazy-loading a large third-party library.',
+        'Initial JS chunk cut by 30% (1.3 MB to 0.9 MB) and LCP improved from 1.7 s to 1.1 s by lazy-loading a large third-party library.',
       cvBullets: [],
       showOnCv: false,
     },

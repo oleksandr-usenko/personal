@@ -13,6 +13,7 @@ paths:
 - End-to-end tests (`tests/e2e/`) run in Playwright, Chromium only, against the dev server `playwright.config.ts` starts on :4321, or on `E2E_PORT`, with `E2E_ENV` (a dry run and a high rate limit). It never reuses a server already on that port, which may run another checkout's code: a busy port fails the run. Stop your own dev server first, or set `E2E_PORT` to run beside another checkout's.
 - A test of how the page handles the endpoint's answers stubs `/api/contact` with `page.route`; a test of the whole flow posts through the dry run.
 - A phone check uses `PHONE_PATTERN` (`tests/helpers/phone.ts`), never a real number.
+- The specs for `/`, `/cv` and `/404` check their links to other sites with `expectExternalLinksOpenInNewTab` (`tests/helpers/external-links.ts`): a new tab, `rel="noopener noreferrer"` and the hidden note in the link's name.
 - Each page's spec runs axe with the tags wcag2a, wcag2aa and wcag21aa and expects no violations.
 - A new test is watched failing before the code it covers exists.
 - CI (`ci.yml`) runs on every push and pull request: type check, unit tests, build, end-to-end tests, `pnpm check:build`, `pnpm check:assets` and Lighthouse, with the dummy settings of `E2E_ENV`. Its actions are pinned by commit SHA, with the version in a comment.

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { cv } from '../../src/data/cv';
 import { formatPeriod } from '../../src/lib/format';
+import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 
 const SECTIONS = ['Summary', 'Experience', 'Projects', 'Skills', 'Education', 'Languages'];
 
@@ -21,15 +22,17 @@ test.describe('CV page', () => {
     await expect(page.getByRole('link', { name: 'Back to site' })).toHaveAttribute('href', '/');
   });
 
-  test('shows the facts column and the proof row', async ({ page }) => {
+  test('shows the facts column', async ({ page }) => {
     const facts = page.getByTestId('cv-facts');
     await expect(facts).toContainText('Available now');
     await expect(facts).toContainText('Full-time roles and B2B contracts');
     await expect(facts).toContainText('Valencia');
     await expect(facts).toContainText(cv.identity.stackLine);
-    for (const proof of cv.proofs) {
-      await expect(page.getByText(proof.value, { exact: true })).toBeVisible();
-    }
+  });
+
+  test('opens links to other sites in a new tab', async ({ page }) => {
+    // The site of each project the CV shows.
+    await expectExternalLinksOpenInNewTab(page, cv.projects.filter((project) => project.showOnCv).length);
   });
 
   test('lists the sections in order', async ({ page }) => {

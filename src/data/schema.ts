@@ -35,9 +35,6 @@ export const cvSchema = z.strictObject({
       website: z.url(),
     }),
   }),
-  proofs: z
-    .array(z.strictObject({ id: text, value: text, label: text }))
-    .length(3),
   experience: z.array(
     z.strictObject({
       id: text,
@@ -55,11 +52,14 @@ export const cvSchema = z.strictObject({
     z.strictObject({
       id: text,
       name: text,
-      url: z.url().optional(),
+      // The product's own site: every project, side or work, is named after its product and links to it.
+      url: z.url(),
       role: text,
-      status: text,
+      // Where a product stands (a side project's beta, say). Work products leave it out.
+      status: text.optional(),
       stack: z.array(text),
-      problem: text,
+      // What the product is and who it serves.
+      product: text,
       built: text,
       outcome: text,
       cvBullets: z.array(text),

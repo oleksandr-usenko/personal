@@ -49,7 +49,7 @@ The `/cv` link is what he puts on job applications and LinkedIn when he wants th
 - `site-armor-off.png`: direction C, the look of `/`.
 - `cv-swiss-grid.png`: direction A, the screen look of `/cv`.
 - `fantasy-sheet.png` and `fantasy-sheet-tooltip-fixed.png`: the character sheet. The second has the tooltip placed correctly, over the keyboard and clear of the right-hand column.
-- `formal-directions.html` and `fantasy-sheet.html`: the HTML behind them, for exact tokens. Their copy is the first draft: where it differs from `src/data/cv.ts`, the data wins (the headline and the rewrites label changed when Oleksandr confirmed them). These are fragments that were rendered inside a preview frame, so they don't stand alone. `formal-directions.html` also contains direction B, "Engineer datasheet", which was **not** chosen.
+- `formal-directions.html` and `fantasy-sheet.html`: the HTML behind them, for exact tokens. Their copy is the first draft: where it differs from `src/data/cv.ts`, the data wins (the headline changed when Oleksandr confirmed it, and the strip of proof numbers and the work projects' names went in his content corrections of 2026-12-18). These are fragments that were rendered inside a preview frame, so they don't stand alone. `formal-directions.html` also contains direction B, "Engineer datasheet", which was **not** chosen.
 
 The mockups set the direction, layout, tokens and copy tone. They are not pixel specs, and there is no separate design phase: Oleksandr reviews the built pages (call made during review, §14).
 
@@ -62,9 +62,9 @@ One typed data source for CV facts, validated against a schema at build time (As
 - Identity: name, role line, location and timezone, availability ("Available now", open to full-time and B2B contracts), email, LinkedIn URL, GitHub URL. **No phone number in the data at all.**
 - Headline (confirmed by Oleksandr on 2026-12-16): "Senior frontend engineer. Ten years building B2B products, seven of them owning the frontend architecture, and I ship whole products on my own."
 - Experience: CTAIMA, Datacave AG (Acteamo), Cleveroad, Computools, with dates, stack and bullets exactly as in the CV (`Oleksandr_Usenko_Resume.pdf`, December 2026). The source PDF stays on Oleksandr's machine. Transcribe its content into the data **without the phone number**, and **never commit that PDF** to the repo. The only PDF in the repo or on the site is the one generated from `/cv`.
-- Projects: Apunterra and Lessonberg as case studies, plus selected work projects (the two Acteamo rewrites, the CTAIMA Inspections and Incidents module).
+- Projects: four case studies, each named after its product and linking to its site: Apunterra and Lessonberg, built alone, then Acteamo (at Datacave AG) and Twind (at CTAIMA), the products he worked on in his jobs. On Twind he built the Inspections and Incidents module alone and worked on many of its other modules as part of the team.
 - Skills with a depth tier (core, strong, working). This drives the colored edge on skill tags (§5).
-- Proof numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.4 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
+- Numbers, each inside the role bullet or case study it belongs to, never in a strip of their own (Oleksandr found a strip of metrics out of place, 2026-12-18): build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
 - Education (Master's in Applied Mathematics, 2015) and languages (English C1, Spanish B1, Ukrainian and Russian native).
 
 Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, "Equip" lines that reference facts, real-item details, icon reference and icon credit. If a referenced fact is removed, the build fails.
@@ -78,17 +78,17 @@ Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift 
 
 **Sections, in order**
 1. Hero: portrait in a gold ring, name, headline, availability line with a green dot, **Write to me** (scrolls to or opens contact) and **Download CV (PDF)**, then skill tags with depth-colored edges and a one-line legend ("Edge color shows depth of experience"). The legend is required because color must not be the only carrier of meaning (WCAG 1.4.1). Each tag also exposes its tier as text to assistive tech.
-2. Projects: short case studies, not a gallery. Each one: the problem, what he built, stack, outcome, link. Apunterra and Lessonberg first: both are whole products shipped solo, which is the second half of the headline (confirmed: both repos contain only his commits).
+2. Projects: short case studies, not a gallery. Each one: the product, what he built, stack, outcome, and a link to the product's site, which opens in a new tab like every link to another site. Only a side project carries a status line, saying where it stands. Apunterra and Lessonberg first: both are whole products shipped solo, which is the second half of the headline (confirmed: both repos contain only his commits).
    - **Apunterra**: an online booking platform for beauty and wellness services, made of a React web portal, a React Native mobile app and a Go backend. Closed beta; the mobile app was submitted to App Store review on 2026-12-16.
    - **Lessonberg**: a homework generator for language tutors, with AI-generated exercises and four interface languages. It's live and free to use, but hasn't been promoted. Present it on what was built, never on traction: no user counts and no "used by tutors" phrasing.
-3. Experience: the four roles, condensed, with the proof numbers in place.
+3. Experience: the four roles, condensed. The numbers stay in the bullets.
 4. Skills, languages, education.
 5. Contact (§8).
 6. Footer: email, LinkedIn, GitHub, CV link, privacy note for the contact form; icon credits once fantasy mode ships.
 
 ## 6. CV page (`/cv`)
 
-**Screen look (chosen from mockups as direction A, "Swiss grid")**: white `#FFFFFF`, ink `#000000`, grey `#6B6B6B`, red `#E30613`; Hanken Grotesk; a strict grid with a huge name, a narrow facts column (availability, open to, based in, main stack), and a proof row (43 s to 2.6 s; two rewrites; three codebases).
+**Screen look (chosen from mockups as direction A, "Swiss grid")**: white `#FFFFFF`, ink `#000000`, grey `#6B6B6B`, red `#E30613`; Hanken Grotesk; a strict grid with a huge name and a narrow facts column (availability, open to, based in, main stack).
 
 "One-page CV" means one **web** page. The printed PDF is **A4** (he's in the EU, targeting EU and international teams) and may run to **two pages**, like the current CV. It uses the same full bullets as the site; there is no shortened variant (call made during review, §14). The PDF test checks the paper size and that it is at most two pages.
 
@@ -103,7 +103,7 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
 - Top: tabs (Character, Raids, Achievements, Reputation, Mounts and pets) and the Formal | Fantasy switch.
 - Header: name; `<Looking for Guild>` in green (his availability, in character); "Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)"; a buff, "Flask of Espresso: focus +20% for 1 hour".
 - Calls to action: **Invite to guild** (full-time role) and **Invite to group** (B2B contract). Both open the same contact form as the main site, with the matching topic preselected.
-- Character tab: a "paper doll" (slots down both sides of the character art, main hand and off hand underneath) plus a side column with Attributes (real proof numbers from §4) and Raid progress.
+- Character tab: a "paper doll" (slots down both sides of the character art, main hand and off hand underneath) plus a side column with Attributes (real numbers from §4) and Raid progress.
 - Visual tokens: base `#1B1E33` with a radial glow, panels `#23263F`, gold frame `#B8954A`/`#D9B45A`, parchment text `#E9E2CF`. Rarity: legendary `#FF8A3D`, epic `#A970FF`, rare `#4C9BFF`, uncommon `#3FD06B`. Type: Cinzel for names and headings, Karla for body.
 
 The paper-doll arrangement is a convention shared across RPGs and is fine to use. What must be original: icons, frame art, textures, fonts, logos, and names. Never use "Armory" or any Blizzard asset.
@@ -124,7 +124,7 @@ The paper-doll arrangement is a convention shared across RPGs and is fine to use
 | Feet | Slippers of the Home Office | |
 | Ring | Band of Vite | the Webpack-to-Vite migration |
 | Trinket | Tome of Written Specs | spec-driven development with Claude Code |
-| Main hand | Keyboard of Two Rewrites | his keyboard |
+| Main hand | Keyboard of Two Migrations | his keyboard |
 | Off hand | Mouse of Pixel Precision | his mouse |
 
 Coffee is a buff, not gear (his original idea put it in Hands; we moved it because players expect drinks as consumables). The hoodie moved from Shoulders to Chest for the same reason.
@@ -136,7 +136,7 @@ Each item's tooltip: name in its rarity color; "Item level" (a year, for example
 ### 7.4 Other tabs
 
 - **Raids**: projects as raids, with milestones as bosses and a progress bar.
-  - Cleared: the AngularJS to Vue 2 rewrite, the Vue 2 to Vue 3 rewrite, the CTAIMA Inspections and Incidents module, and Lessonberg (built and live; no traction claims, see §5).
+  - Cleared: Acteamo's two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3), Twind's Inspections and Incidents module, and Lessonberg (built and live; no traction claims, see §5).
   - In progress: Apunterra, at 3 of 4 bosses. Web portal, Go backend and mobile app are down; the mobile app is in App Store review as of 2026-12-16; public launch is the last boss.
   - Bosses are data. Oleksandr will add later milestones, such as large features (warehouse management), as new bosses, so the progress bar has to handle the boss count changing.
 - **Achievements**: CV accomplishments as achievements ("Build Time −94%", "Led a Party of 8", and so on).

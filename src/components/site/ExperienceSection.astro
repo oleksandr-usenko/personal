@@ -7,16 +7,6 @@ const HOME_BULLETS = 3;
 ---
 <section id="experience" class="section container" aria-labelledby="experience-title">
   <h2 id="experience-title">Experience</h2>
-  <dl class="proofs">
-    {
-      cv.proofs.map((proof) => (
-        <div class="proof">
-          <dt>{proof.value}</dt>
-          <dd>{proof.label}</dd>
-        </div>
-      ))
-    }
-  </dl>
   <ol class="roles">
     {
       cv.experience.map((role) => (
@@ -46,30 +36,6 @@ const HOME_BULLETS = 3;
 </section>
 
 <style>
-  .proofs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: 1.5rem 2.5rem;
-    margin: clamp(2rem, 5vw, 2.75rem) 0 0;
-    padding: 1.5rem 0;
-    border-block: 1px solid color-mix(in srgb, var(--color-gold) 30%, transparent);
-  }
-
-  .proof dt {
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 600;
-    line-height: 1.15;
-    color: var(--color-gold);
-  }
-
-  .proof dd {
-    margin: 0.35rem 0 0;
-    max-width: 30ch;
-    color: var(--color-muted);
-    font-size: 0.92rem;
-  }
-
   .roles {
     margin: clamp(2rem, 5vw, 3rem) 0 0;
     padding: 0;

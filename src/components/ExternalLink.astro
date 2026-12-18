@@ -1,0 +1,12 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/**
+ * A link to another site. It opens in a new tab, tells a screen reader so, and gives that site no handle on this
+ * page (`noopener noreferrer`).
+ */
+type Props = Omit<HTMLAttributes<'a'>, 'target' | 'rel'> & { href: string };
+
+const { href, ...attributes } = Astro.props;
+---
+<a href={href} target="_blank" rel="noopener noreferrer" {...attributes}><slot /><span class="visually-hidden new-tab-note"> (opens in a new tab)</span></a>

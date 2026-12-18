@@ -65,6 +65,10 @@ describe('the CV PDF', () => {
     expect(fonts.filter((font) => !font.startsWith('HankenGrotesk-'))).toEqual([]);
   });
 
+  it("carries no screen-reader note, which a printed page doesn't need", () => {
+    expect(text).not.toContain('opens in a new tab');
+  });
+
   it('has no phone number', () => {
     expect(text).not.toMatch(PHONE_PATTERN);
   });

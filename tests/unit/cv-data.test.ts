@@ -16,7 +16,7 @@ describe('cv data', () => {
     expect(cv.experience.map((e) => e.company)).toEqual(['CTAIMA', 'Datacave AG', 'Cleveroad', 'Computools']);
   });
   it('has unique ids', () => {
-    const ids = [...cv.experience, ...cv.projects, ...cv.proofs].map((x) => x.id);
+    const ids = [...cv.experience, ...cv.projects].map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
   it('makes no traction claims for Lessonberg', () => {
@@ -32,6 +32,12 @@ describe('cv data', () => {
       expect(project.role.slice(0, -`, ${job!.company}`.length).toLowerCase()).toBe(job!.title.toLowerCase());
     }
   });
+  it('gives a status line to side projects only', () => {
+    for (const project of cv.projects) {
+      if (project.role.endsWith(', side project')) expect(project.status, project.id).toBeDefined();
+      else expect(project.status, project.id).toBeUndefined();
+    }
+  });
   it('uses only characters the fonts can draw', () => {
     // The latin subset's unicode-range, as the Fonts API declares it for every family the site loads. A character
     // outside it (an arrow, say) is drawn in the fallback font: Arial on Windows, whatever the CI runner has on Linux.
@@ -45,6 +51,10 @@ describe('cv data', () => {
       (ch) => !LATIN.some(([from, to]) => ch.codePointAt(0)! >= from && ch.codePointAt(0)! <= to),
     );
     expect(outside).toEqual([]);
+  });
+  it('names every project after its product, and links to it', () => {
+    expect(cv.projects.map((p) => p.name)).toEqual(['Apunterra', 'Lessonberg', 'Acteamo', 'Twind']);
+    for (const project of cv.projects) expect(project.url, project.id).toMatch(/^https:\/\//);
   });
   it('puts Apunterra and Lessonberg first', () => {
     expect(cv.projects.slice(0, 2).map((p) => p.id)).toEqual(['apunterra', 'lessonberg']);

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { cv } from '../../src/data/cv';
 import { formatPeriod } from '../../src/lib/format';
+import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 
 test.describe('home sections', () => {
   test.beforeEach(async ({ page }) => {
@@ -20,11 +21,20 @@ test.describe('home sections', () => {
     const headings = page.locator('#projects h3');
     await expect(headings.nth(0)).toHaveText('Apunterra');
     await expect(headings.nth(1)).toHaveText('Lessonberg');
+    // The intro names the products itself, so it must change when a project is added or renamed.
+    for (const project of cv.projects) await expect(page.locator('#projects .section-intro')).toContainText(project.name);
     for (const project of cv.projects) {
       const article = page.locator('#projects article').filter({ has: page.getByRole('heading', { name: project.name }) });
-      await expect(article).toContainText(project.problem);
+      await expect(article.locator('dt')).toHaveText(['The product', 'What I built', 'Outcome']);
+      await expect(article).toContainText(project.product);
       await expect(article).toContainText(project.built);
       await expect(article).toContainText(project.outcome);
+      if (project.status) await expect(article).toContainText(project.status);
+      else await expect(article.locator('.case-status')).toHaveCount(0);
+      await expect(article.getByRole('link', { name: new URL(project.url).hostname })).toHaveAttribute(
+        'href',
+        project.url,
+      );
       for (const tech of project.stack) await expect(article).toContainText(tech);
     }
   });
@@ -37,10 +47,9 @@ test.describe('home sections', () => {
     await expect(page.locator('#experience')).toContainText('Oct 2025 – Oct 2026');
   });
 
-  test('shows the proof numbers', async ({ page }) => {
-    for (const value of ['43 s to 2.6 s', '2 rewrites', '3 codebases']) {
-      await expect(page.getByText(value, { exact: true })).toBeVisible();
-    }
+  test('opens links to other sites in a new tab', async ({ page }) => {
+    // Each project's site, LinkedIn and GitHub.
+    await expectExternalLinksOpenInNewTab(page, cv.projects.length + 2);
   });
 
   test('shows skill groups, spoken languages and education', async ({ page }) => {
