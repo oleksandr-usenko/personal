@@ -63,11 +63,11 @@ The GitHub repository is already public, so the first push publishes everything 
 
 - [x] Buy `oleksandr-usenko.com`, at any registrar or through Vercel Domains.
 - [x] In Vercel, choose Add New, then Project, and import the repository. Use the Astro framework preset.
-- [ ] In the project's settings:
-  - Node.js version: 24.x.
-  - Functions: a maximum duration of at least 15 seconds (the Mailgun call gives up after 10).
-  - Region: Frankfurt (`fra1`), next to Mailgun's EU servers.
-- [ ] Add these environment variables for **Production**:
+- In the project's settings (the project's own Settings tab, not the team's):
+  - [x] Under Functions, Function Region: Frankfurt (`fra1`), next to Mailgun's EU servers (set on 2026-12-18). A region change reaches only a new deployment, so redeploy after it. The `x-vercel-id` header of an answer from `/api/contact` names the function's region after the edge's, as in `cdg1::fra1::…`.
+  - [ ] Under Functions, a maximum duration of at least 15 seconds (the Mailgun call gives up after 10).
+  - The Node.js version setting has no effect: `engines.node` in `package.json` (22.23.4 or later) takes precedence over it, so Vercel builds and runs the function on the newest version that matches, 26.x today, while `.nvmrc` and CI use 24.
+- [x] Add these environment variables for **Production** (done on 2026-12-17; §7's test message proved them):
 
   | Name | Value |
   | --- | --- |
@@ -79,7 +79,9 @@ The GitHub repository is already public, so the first push publishes everything 
 
   Leave `CONTACT_DRY_RUN` unset: a production build with it turned on stops on purpose. `CONTACT_RATE_LIMIT` is optional; the default is 5 messages per sender per 10 minutes.
 - [ ] Optional until a branch or pull request is pushed, since only those get preview builds and `main` always builds for production: add the same public values for **Preview**, plus `CONTACT_DRY_RUN=true` and any non-empty `MAILGUN_API_KEY` such as `preview-dry-run`. The build refuses to run without a key, and a dry run never uses it. Without these, every preview build fails, which leaves production untouched.
-- [ ] Under Domains, add `oleksandr-usenko.com` and `www.oleksandr-usenko.com` redirecting to it. Add the DNS records Vercel shows at your registrar, and wait for "Valid Configuration".
+- [x] Under Domains, add `oleksandr-usenko.com` and `www.oleksandr-usenko.com` redirecting to it. Add the DNS records Vercel shows at your registrar, and wait for "Valid Configuration" (done on 2026-12-18). Two things to watch:
+  - GoDaddy keeps a default `A @ Parked` record beside the one Vercel asks for, so the bare domain also answers with GoDaddy's parking addresses, and a visit can land on the parking page. Delete it.
+  - Vercel may set the redirect up the other way round, with `oleksandr-usenko.com` redirecting to `www`. Every page's canonical address, the sitemap and the social cards use the bare domain (`SITE_URL`), so `www` is the one that redirects, with a 308.
 
 ## 5. Mailgun (you)
 
@@ -87,7 +89,7 @@ The form sends through Lessonberg's Mailgun domain, `lessonberg.com`, for now (s
 
 - [x] Choose the sending domain: Lessonberg's, rather than a second Mailgun domain (decided on 2026-12-17).
 - [ ] In the Mailgun account that holds `lessonberg.com`, create a new **domain sending key** for that domain, named for this site. Don't reuse Lessonberg's key: one of the site's own can be revoked without touching Lessonberg. Set it as `MAILGUN_API_KEY` for Production in Vercel, marked Sensitive.
-- [ ] Check that `MAILGUN_DOMAIN` is the domain's name exactly as Mailgun's Domains list shows it, and that `CONTACT_FROM_EMAIL` is an address on that same domain, so the sender matches the domain Mailgun signs the messages with. Then redeploy: a changed value, the key included, reaches only a new deployment.
+- [x] Check that `MAILGUN_DOMAIN` is the domain's name exactly as Mailgun's Domains list shows it, and that `CONTACT_FROM_EMAIL` is an address on that same domain, so the sender matches the domain Mailgun signs the messages with. Then redeploy: a changed value, the key included, reaches only a new deployment.
 - A wrong domain, region or key still builds and deploys. It shows only when a message is sent, as "Mailgun refused the email" in Vercel's logs, so §7's test message is the real check.
 - Spam that gets past the honeypot arrives from `lessonberg.com`. Delete it rather than reporting it as spam: reports count against the domain Lessonberg's own emails come from.
 - If messages stop arriving while Vercel's logs show no error, look at the domain's suppressions and logs in Mailgun. Bounces, unsubscribes and spam complaints are kept per domain, so your inbox could be on `lessonberg.com`'s list, and Mailgun would accept each message and then drop it.
@@ -101,15 +103,15 @@ The form sends through Lessonberg's Mailgun domain, `lessonberg.com`, for now (s
 
 ## 7. Checks on the live site (you, with Claude)
 
-- [ ] Send a real message through the form at `https://oleksandr-usenko.com/#contact`. It must arrive in your inbox, and Reply must go to the sender's address. This also proves the dry run is off and the key works.
+- [x] Send a real message through the form at `https://oleksandr-usenko.com/#contact`. It must arrive in your inbox, and Reply must go to the sender's address. This also proves the dry run is off and the key works.
 - [ ] Turn JavaScript off and send again. You land on `/contact/sent`.
 - [ ] On `/cv`, choose "Download CV (PDF)". The PDF opens, runs to two pages, and is the current one.
 - [ ] Run PageSpeed Insights in mobile mode on `/` and `/cv`. Every category should score 95 or more.
 - [ ] Paste `https://oleksandr-usenko.com` into LinkedIn's Post Inspector. The preview shows the social image with the current headline.
-- [ ] `/sitemap-index.xml` leads to a sitemap that lists only `/` and `/cv`.
+- [x] `/sitemap-index.xml` leads to a sitemap that lists only `/` and `/cv`.
 - [ ] `/no-such-page` shows the 404 page, and the browser tab shows the gold monogram.
-- [ ] `/cv` and `/contact/sent` load directly, without redirecting to an address that ends in a slash.
-- [ ] In Vercel, Logs show no errors from the test messages.
+- [x] `/cv` and `/contact/sent` load directly, without redirecting to an address that ends in a slash.
+- [x] In Vercel, Logs show no errors from the test messages (checked on 2026-12-18, after the first one). Each honeypot hit is logged on purpose and shows up among the project's errors as "the honeypot was filled".
 
 ## 8. After launch
 
