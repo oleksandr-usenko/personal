@@ -1,6 +1,6 @@
 # Personal website: design
 
-Date: 2026-12-16. Status: approved by Oleksandr on 2026-12-16, and kept in step with the code since. §7 was updated on 2026-12-19 with his real gear; its drafts (§7.2, §14) await his approval.
+Date: 2026-12-16. Status: approved by Oleksandr on 2026-12-16, and kept in step with the code since. §7 was updated on 2026-12-19 with his real gear, and he approved it the same day, Claude's fills (§7.2, §14) included.
 
 ## 1. Intent
 
@@ -112,12 +112,12 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
   - Under reduced motion there is no effect: the page simply switches, as every transition on the site turns off then. Browsers without cross-document view transitions switch pages the same way.
   - Only a switch between modes plays it; every other navigation skips the transition (`/` to `/cv` or to `/contact/sent`, a 404), except that moving between fantasy tabs may get a quick crossfade. The arriving page decides, so `/` and every fantasy page carry a few lines of inline script in the `pagereveal` event that check where the visitor came from (`navigation.activation`, or `document.referrer` in browsers that lack it, skipping the transition when unsure, since the referrer is stale after Back) and skip or label the transition, within their JavaScript budgets.
 - Character tab: a "paper doll" of 16 slots (down both sides of the character model, main hand and off hand underneath; two rings and two trinkets, as players expect) plus a side column with Attributes and Raid progress.
-- Attributes: a few real numbers from §4 written as character stats (for example "Build time −94%", "Largest party led: 8"), each citing its CV fact like an Equip line (§7.3). That is a strip of numbers, which §4 rules out on `/` and `/cv`; on a character sheet stats are the genre, so fantasy mode is the exception if Oleksandr confirms it (§14). If he doesn't, the panel shows the same facts as words.
+- Attributes: a few real numbers from §4 written as character stats (for example "Build time −94%", "Largest party led: 8"), each citing its CV fact like an Equip line (§7.3). That is a strip of numbers, which §4 rules out on `/` and `/cv`; on a character sheet stats are the genre, so fantasy mode is the exception (Oleksandr approved it on 2026-12-19, §14).
 - Visual tokens: base `#1B1E33` with a radial glow, panels `#23263F`, gold frame `#B8954A`/`#D9B45A`, parchment text `#E9E2CF`. Rarity: legendary `#FF8A3D`, epic `#A970FF`, rare `#4C9BFF`, uncommon `#3FD06B`. Type: Cinzel for names and headings, Karla for body.
 
 The paper-doll arrangement is a convention shared across RPGs and is fine to use. What must be original: icons, frame art, textures, fonts, logos, and names. Never use "Armory" or any Blizzard asset.
 
-### 7.2 Gear (draft for Oleksandr to confirm; real items given on 2026-12-19)
+### 7.2 Gear (real items given, and Claude's fills approved, by Oleksandr on 2026-12-19)
 
 | Slot | Item (display name) | Rarity | The real thing | Equip draws on (fact in `cv.ts`) |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ The paper-doll arrangement is a convention shared across RPGs and is fine to use
 | Main hand | Keyboard of Two Migrations | Legendary | SteelSeries Apex Pro | AngularJS to Vue 2, then Vue 3 (Acteamo) |
 | Off hand | Tome of Written Specs | Legendary | none: abstract | specs driving implementation, testing and refactoring with Claude Code (CTAIMA, Apunterra) |
 
-**What's his and what's a draft.** Oleksandr gave: the headset (its mic is built in, so there is no separate mic item), the Apex Pro, two mice (a Razer DeathAdder and the MX Vertical), the Hator Arc, the three machines (§7.4), the wedding ring ("may be used too"), the tome as an off hand rather than a trinket, a rubber duck ("for instance") and his screen glasses. He left Hands and Waist open. Claude's fills, for him to confirm or replace (§14): the mouse in Hands and the belt in Waist, the MX Vertical as the work mouse (the DeathAdder appears in its flavor line, as the raid-night swap, once he confirms the exact model), the wrist rest, the Neck item, the name "Soulbound Band", the glasses as a trinket, every rarity, and the fact each Equip line draws on. Names the first draft had and he didn't change stay.
+**What's his and what's Claude's.** Oleksandr gave: the headset (its mic is built in, so there is no separate mic item), the Apex Pro, two mice (a Razer DeathAdder V3 Pro and the MX Vertical), the Hator Arc, the three machines (§7.4), the wedding ring ("may be used too"), the tome as an off hand rather than a trinket, a rubber duck ("for instance") and his screen glasses. He left Hands and Waist open. Claude's fills, which he approved on 2026-12-19 (§14): the mouse in Hands and the belt in Waist, the MX Vertical as the work mouse (the DeathAdder V3 Pro appears in its flavor line, as the raid-night swap), the wrist rest, the Neck item, the name "Soulbound Band", the glasses as a trinket, every rarity, and the fact each Equip line draws on. Names the first draft had and he didn't change stay.
 
 Coffee is a buff, not gear (his original idea put it in Hands; we moved it because players expect drinks as consumables). The hoodie moved from Shoulders to Chest for the same reason. The mouse left the off hand for Hands, where the hand rests on it, which frees the off hand for the tome.
 
@@ -160,11 +160,11 @@ Each item's tooltip, top to bottom:
   - Cleared: Acteamo, Twind and Lessonberg (built and live; no traction claims, see §5).
   - In progress: Apunterra, at 3 of 4 bosses. Web portal, Go backend and mobile app are down; the mobile app is in App Store review as of 2026-12-16; public launch is the last boss.
   - Bosses are milestones, and milestones are facts: each project in `cv.ts` gets an ordered list of them, each done or not, worded only from what `cv.ts` already says, never a new claim (Lessonberg gets no traction boss, §5). Fantasy data may give a boss an in-character name, keyed by its milestone.
-  - Acteamo is one raid; its two migrations and the move to Vite are its bosses. Drafts, all down unless marked: Acteamo (AngularJS to Vue 2, Vue 2 to Vue 3, Webpack to Vite), Twind (the module's Architecture Decision Record, the module itself, the bundle and LCP cut), Lessonberg (the Vue 3 app and Hono API, four interface languages, live), Apunterra (web portal, Go backend, mobile app; public launch still up).
+  - Acteamo is one raid; its two migrations and the move to Vite are its bosses. All down unless marked: Acteamo (AngularJS to Vue 2, Vue 2 to Vue 3, Webpack to Vite), Twind (the module's Architecture Decision Record, the module itself, the bundle and LCP cut), Lessonberg (the Vue 3 app and Hono API, four interface languages, live), Apunterra (web portal, Go backend, mobile app; public launch still up).
   - Oleksandr will add later milestones, such as large features (warehouse management), as new bosses, so the progress bar has to handle the boss count changing.
 - **Achievements**: CV accomplishments as achievements ("Build Time −94%", "Led a Party of 8", and so on).
 - **Reputation**: languages as reputation bars: Ukrainian and Russian Exalted, English Revered, Spanish Honored.
-- **Mounts and pets**: his machines as mounts, each tooltip with its real specs. The names are drafts (§14):
+- **Mounts and pets**: his machines as mounts, each tooltip with its real specs. The names are Claude's, approved by Oleksandr (§14):
   - Armored Tower of 128 Gigabytes: his desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide.
   - Silver Notebook of the Road: a MacBook Pro M6 with 32 GB.
   - Couch Strider of Leisure: a PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun.
@@ -242,7 +242,7 @@ Phase 1 go-live requires all of these:
 ## 12. Content Oleksandr still provides
 
 - A portrait photo. (Done on 2026-12-19, in the hero's ring.)
-- Real gear: given on 2026-12-19 (§7.2, §7.4). Still his to do: confirm or replace Claude's fills in §7.2 and the mount names in §7.4, give the DeathAdder's exact model, and confirm fantasy mode's Attributes keep numbers (§7.1).
+- Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. (Done.)
 - The photographer's terms: whether his portrait may be shown altered (the hero's crop is already cropped and toned; the fantasy cutout goes further), and whether the site must credit the photographer.
 - Keep the original portrait file to hand for the cutout. It never goes in the repo.
 - Buy `oleksandr-usenko.com` (done) and add Vercel's DNS records. The contact form needs no mail records (§8).
@@ -265,9 +265,9 @@ Phase 1 go-live requires all of these:
 - The PDF is A4, at most two pages, with the same bullets as the site.
 - The fantasy JavaScript budget excludes the React runtime: 30 KB gzipped for the island's code, about 100 KB gzipped in total.
 - Phase 1 goes live only when the domain is connected, the quality checks pass and the headline is confirmed. A monogram stands in for a missing photo.
-- Phase 2's draft content (2026-12-19): in §7.2 the Neck item, the mouse in Hands, the belt in Waist, the MX Vertical as the work mouse, the wrist rest, the name "Soulbound Band", the glasses as a trinket, every rarity and the fact each Equip line draws on; the three mount names in §7.4; the transmog label in §7.5.
+- Phase 2's content of Claude's, approved by Oleksandr on 2026-12-19: in §7.2 the Neck item, the mouse in Hands, the belt in Waist, the MX Vertical as the work mouse, the wrist rest, the name "Soulbound Band", the glasses as a trinket, every rarity and the fact each Equip line draws on; the three mount names in §7.4; the transmog label in §7.5.
 - Item level is the start year of the role an item's first fact comes from, a work product counting as its employer's role; items without a dated fact show none (§7.3).
-- Fantasy mode's Attributes keep a few real numbers as stats. It waits for his confirmation. Fantasy copy restates numbers either way (Equip lines, achievements), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
+- Fantasy mode's Attributes keep a few real numbers as stats. He approved it on 2026-12-19. Fantasy copy restates numbers either way (Equip lines, achievements), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
 - Every number in fantasy copy must appear in the `cv.ts` entry it cites, checked by a unit test (§7.3).
 - The character model is his photo, cut out locally from head to mid-thigh; a silhouette if the cutout isn't clean, or until he confirms the photographer's terms (§7.5).
 - `/fantasy`, its tabs and its result pages are `noindex` and left out of the sitemap (§10).
