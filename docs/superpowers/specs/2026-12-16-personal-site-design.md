@@ -103,8 +103,8 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
 
 - Top: tabs (Character, Raids, Achievements, Reputation, Mounts and pets) and the Formal | Fantasy switch.
 - Header: name; `<Looking for Guild>` in green (his availability, in character); "Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)"; a buff, "Flask of Espresso: focus +20% for 1 hour".
-- Calls to action: **Invite to guild** (full-time role) and **Invite to group** (B2B contract). Both open a "Guild invite" panel on the fantasy page itself: the site's contact form in the sheet's look, with the matching topic picked (§8). Oleksandr chose this on 2026-12-19 over sending visitors to the home page's form, for the sake of the experience.
-- Switching modes: the **Formal | Fantasy** switch is a link between `/` and `/fantasy`, so it works without JavaScript. Switching plays the "golden haze", which Oleksandr picked on 2026-12-19 from a throwaway prototype of three effects (a blur dissolve, a portal opening from the switch, and this):
+- Calls to action: **Invite to guild** (full-time role) and **Invite to group** (B2B contract). Both lead to a "Guild invite" panel on the fantasy page itself, always visible at the foot of every tab: the site's contact form in the sheet's look, with the matching topic picked (§8). Oleksandr chose this on 2026-12-19 over sending visitors to the home page's form, for the sake of the experience.
+- Switching modes: the **Formal | Fantasy** switch is a link between `/` and `/fantasy`, so it works without JavaScript. It shows only on `/` and the fantasy pages, the pages that opt into the haze, so every press of it plays the haze. Switching plays the "golden haze", which Oleksandr picked on 2026-12-19 from a throwaway prototype of three effects (a blur dissolve, a portal opening from the switch, and this):
   - It is a cross-document view transition, in CSS (`@view-transition`), with no animation code. Only `/` and the fantasy pages opt in, in their own styles, never in the stylesheet `/` shares with `/contact/sent` and the 404 page.
   - Into fantasy: the leaving page goes to `blur(22px) sepia(.9) saturate(1.8) brightness(1.9)` and opacity 0 over 550 ms (ease-in), in front of a gold radial glow (`#f6dc8e` at the center, through `#b8954a`, to the base). The arriving page comes in from the same filter over 650 ms (ease-out), starting 300 ms in.
   - Back to formal: a 450 ms blur fade with a hint of gold.
@@ -126,7 +126,7 @@ The paper-doll arrangement is a convention shared across RPGs and is fine to use
 | Shoulders | Burden of the On-Call Pager | Rare | none: abstract | the PagerDuty on-call rotation (CTAIMA) |
 | Back | Throne of Lumbar Support | Rare | Hator Arc chair | 10+ years of B2B SaaS (summary) |
 | Chest | Hoodie of Remote Work | Uncommon | none named | available from Valencia (CET), full-time or B2B |
-| Wrist | Wrist Rest of Endurance | Uncommon | the keyboard's wrist rest, if he uses one | seven years owning the frontend architecture (headline) |
+| Wrist | Wrist Rest of Endurance | Uncommon | none, abstract (he doesn't use one) | seven years owning the frontend architecture (headline) |
 | Hands | Grip of the Upright Mouse | Epic | Logitech MX Vertical | building to WCAG accessibility standards (CTAIMA) |
 | Waist | Belt of Business Casual | Uncommon | the belt in his photo | mentoring a junior developer (Datacave) |
 | Legs | Sweatpants of the Daily Call | Uncommon | none named | leading a team of 8 through the product cycle (Cleveroad) |
@@ -149,7 +149,7 @@ Each item's tooltip, top to bottom:
 - "Item level": a year, the start year of the role behind the item's first cited fact (a game number, not a dated claim; bought gear has no year of its own). A work product's facts belong to its employer's role: Acteamo to Datacave AG (2018), Twind to CTAIMA (2025). Side projects have no start year in `cv.ts`, so an item whose first fact is a side project's, the summary's, the headline's or the identity's shows no item level.
 - Slot and type.
 - Green **Equip** lines that state real CV facts (for example "Equip: reduces build time by 94% (43 s to 2.6 s)"). An item may have none, like the wedding ring, which carries only its flavor.
-- A gold italic flavor line: a joke, never a fact.
+- A gold flavor line in quotation marks, set upright: the site's fonts have no italic face, and adding one would change `/`'s font files. A joke, never a fact.
 - "The real thing": the object and its model, only for items that are a real object he named. Abstract items (the pager, the locket, the band, the tome) have none; their Equip lines carry the point. Later, an optional small photo.
 
 **Facts stay in `cv.ts`.** Each item, attribute and achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor and "the real thing" lines carry no CV facts.
@@ -168,7 +168,7 @@ Each item's tooltip, top to bottom:
   - Armored Tower of 128 Gigabytes: his desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide.
   - Silver Notebook of the Road: a MacBook Pro M6 with 32 GB.
   - Couch Strider of Leisure: a PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun.
-  - Lessonberg's mascot, Professor Whiskerstein, as a companion pet.
+  - Three companion pets, each shown in a portrait: Lessonberg's mascot, Professor Whiskerstein (a grey cat in a scholar's robe, from Lessonberg's own portrait art); Apunterra's mascot, Slotly the Sloth (from its logo art); and Orpheus, his real cat (a cat icon from game-icons.net until he sends a photo). Oleksandr added Slotly and Orpheus on 2026-12-19. Their committed images get the portrait's guard: no metadata and a size cap.
 
 Each tab is its own static route (for example `/fantasy/raids`) so tabs are shareable and work without JavaScript.
 
@@ -176,7 +176,7 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 
 - Launch: icons from **game-icons.net**, licensed CC BY 3.0. Download the SVGs into the repo (no hotlinking) and recolor them to fit. Attribution is per author: record author and source for each icon in the fantasy data, and render a credits list (footer or a credits page).
 - Later: replace the signature items (headset, keyboard, mouse, chair) and the character model with painted icons and art made with AI from photos of his real gear, in one consistent style. Tooltips can show a small photo of the real item.
-- The character model in the center is his portrait photo (the one in the hero ring), at the full length it was taken: standing, facing the camera, framed from the head to mid-thigh, cut out from its background and color-graded toward the sheet's palette. He wears a blazer while his gear says hoodie and sweatpants, so a label under the model reads "Appearance: interview transmog" (in MMOs, transmog changes how gear looks without changing the gear).
+- The character model in the center is his portrait photo (the one in the hero ring), at the full length it was taken: standing, facing the camera, framed from the head to mid-thigh, cut out from its background and color-graded toward the sheet's palette. He wears a blazer while his gear says hoodie and sweatpants, so once the cutout is in, a label under the model reads "Appearance: interview transmog" (in MMOs, transmog changes how gear looks without changing the gear). The silhouette carries no label.
 - The builder makes the cutout on his machine from his copy of the original, never by uploading the photo to an online service. Until he confirms the photographer's terms allow an altered version, the silhouette ships, and the cutout replaces it once he does. Whether it comes out clean is the first thing phase 2 finds out: the background's near-white highlights and the grey blazer are hard to tell apart. If it doesn't, a stylized silhouette stands in, as this section always allowed.
 - The committed cutout gets the portrait's guard: no metadata and a size cap, checked by a test like `portrait.test.ts`. The 8 MB original never enters the repo; Oleksandr keeps his copy to hand for the cutout. Whether the photographer's terms allow an altered version, and ask for a credit, is open (§12).
 
@@ -197,7 +197,7 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 - Copy: the button says **Send message**, and success says "Message sent. I'll reply within a day or two." Errors say what went wrong and offer the email address.
 - **Fantasy mode's form** (§7.1): the same form in the sheet's look, as a "Guild invite" panel on every fantasy page, posting to the same function with the same checks, honeypot and rate limit.
   - Its headings are in character. The field labels, the privacy note and the error messages stay in plain words, so nobody misreads them. The button says **Send invite**, and success says "Invite sent. I'll reply within a day or two."
-  - With JavaScript, each call to action opens the panel with its topic picked, and the form sends inline.
+  - With JavaScript, each call to action scrolls to the panel, picks its topic and focuses the name field, and the form sends inline.
   - Without JavaScript, the calls to action are links to the panel, the topic starts at full-time role (visible and changeable), and a post lands on fantasy-styled result pages (`/fantasy/sent`, and an error page to match).
   - The form names itself in the address it posts to (`/api/contact?form=fantasy`), checked against a fixed list, because the rate limit answers before the body is read. Every answer to a plain post, the rate limit's and the honeypot's quiet success included, goes to that form's result page; the function never redirects to an address taken from the request.
 
@@ -242,8 +242,9 @@ Phase 1 go-live requires all of these:
 ## 12. Content Oleksandr still provides
 
 - A portrait photo. (Done on 2026-12-19, in the hero's ring.)
-- Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. Still his: whether he uses the keyboard's wrist rest; until he says so, the Wrist item has no "The real thing" line (§7.3).
+- Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. He doesn't use the keyboard's wrist rest, so the Wrist item stays abstract, with no "The real thing" line (2026-12-19).
 - The photographer's terms: whether his portrait may be shown altered (the hero's crop is already cropped and toned; the fantasy cutout goes further), and whether the site must credit the photographer.
+- A photo of Orpheus, optional: until he sends one, his entry uses a cat icon (§7.4).
 - Keep the original portrait file to hand for the cutout. It never goes in the repo.
 - Buy `oleksandr-usenko.com` (done) and add Vercel's DNS records. The contact form needs no mail records (§8).
 - Later Apunterra milestones, whenever he wants to add them.
@@ -259,7 +260,7 @@ Phase 1 go-live requires all of these:
 - Equip, stat, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
 - Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
 
-## 14. Calls made during review (Claude's; the phase 2 ones approved by Oleksandr on 2026-12-19)
+## 14. Calls made during review (Claude's; the phase 2 design calls approved by Oleksandr on 2026-12-19, the planning calls at the end not yet)
 
 - The mockups are direction, not pixel specs. No separate design phase; Oleksandr reviews the built pages.
 - The PDF is A4, at most two pages, with the same bullets as the site.
@@ -276,6 +277,14 @@ Phase 1 go-live requires all of these:
 - Raid bosses are `cv.ts` milestones worded from existing facts; Acteamo is one raid with three bosses (§7.4).
 - A work product's item level is its employer's role start year (§7.3).
 - The design docs (`docs/superpowers/`, `docs/design/`, `docs/adr/`) go into the public repo. His CV highlights spec-driven development, and a public spec is evidence of it. This was Claude's call, and Oleksandr kept it before the first push (launch runbook §1).
+
+Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
+
+- The "Guild invite" panel stays visible at the foot of every tab, and a call to action scrolls to it, picks the topic and briefly highlights it, rather than opening a panel hidden behind a button, so contact is never hidden (§7.1, §8).
+- The switch shows only on `/` and the fantasy pages, so every press of it plays the haze; `/cv`, the 404 page and the contact result pages don't carry it (§7.1).
+- Flavor lines are gold, upright and in quotation marks, because the fonts have no italic face (§7.3).
+- The "interview transmog" label comes with the cutout; the silhouette has none (§7.5).
+- Each companion pet is shown in a portrait, the mascots in their own projects' art (§7.4).
 
 ## 15. Before the first public push
 
