@@ -65,7 +65,7 @@ One typed data source for CV facts, validated against a schema at build time (As
 - Projects: four case studies, each named after its product and linking to its site: Apunterra and Lessonberg, built alone, then Acteamo (at Datacave AG) and Twind (at CTAIMA), the products he worked on in his jobs. On Twind he built the Inspections and Incidents module alone and worked on many of its other modules as part of the team.
 - Skills with a depth tier (core, strong, working). This drives the colored edge on skill tags (§5).
 - Project milestones (phase 2), each done or not, worded from facts already here. Fantasy mode shows them as raid bosses (§7.4).
-- Numbers, each inside the role bullet or case study it belongs to, never in a strip of their own on `/` and `/cv` (Oleksandr found a strip of metrics out of place, 2026-12-18). Fantasy mode restates some of them in character (Equip lines and achievements, and an Attributes panel if he confirms it, §7.1, §14), each checked against the entry it cites (§7.3), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv`. The numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
+- Numbers, each inside the role bullet or case study it belongs to, never in a strip of their own on `/` and `/cv` (Oleksandr found a strip of metrics out of place, 2026-12-18). Fantasy mode restates some of them in character (Equip lines, achievements and an Attributes panel, which he approved on 2026-12-19, §7.1, §14), each checked against the entry it cites (§7.3), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv`. The numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
 - Education (Master's in Applied Mathematics, 2015) and languages (English C1, Spanish B1, Ukrainian and Russian native).
 
 Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, "Equip" lines that reference facts, real-item details, icon reference and icon credit. If a referenced fact is removed, the build fails.
@@ -117,7 +117,7 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
 
 The paper-doll arrangement is a convention shared across RPGs and is fine to use. What must be original: icons, frame art, textures, fonts, logos, and names. Never use "Armory" or any Blizzard asset.
 
-### 7.2 Gear (real items given, and Claude's fills approved, by Oleksandr on 2026-12-19)
+### 7.2 Gear (Oleksandr gave the real items and approved Claude's fills on 2026-12-19)
 
 | Slot | Item (display name) | Rarity | The real thing | Equip draws on (fact in `cv.ts`) |
 |---|---|---|---|---|
@@ -242,7 +242,7 @@ Phase 1 go-live requires all of these:
 ## 12. Content Oleksandr still provides
 
 - A portrait photo. (Done on 2026-12-19, in the hero's ring.)
-- Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. (Done.)
+- Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. Still his: whether he uses the keyboard's wrist rest; until he says so, the Wrist item has no "The real thing" line (§7.3).
 - The photographer's terms: whether his portrait may be shown altered (the hero's crop is already cropped and toned; the fantasy cutout goes further), and whether the site must credit the photographer.
 - Keep the original portrait file to hand for the cutout. It never goes in the repo.
 - Buy `oleksandr-usenko.com` (done) and add Vercel's DNS records. The contact form needs no mail records (§8).
@@ -259,15 +259,15 @@ Phase 1 go-live requires all of these:
 - Equip, stat, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
 - Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
 
-## 14. Calls made during review (Claude's, for Oleksandr to check)
+## 14. Calls made during review (Claude's; the phase 2 ones approved by Oleksandr on 2026-12-19)
 
 - The mockups are direction, not pixel specs. No separate design phase; Oleksandr reviews the built pages.
 - The PDF is A4, at most two pages, with the same bullets as the site.
 - The fantasy JavaScript budget excludes the React runtime: 30 KB gzipped for the island's code, about 100 KB gzipped in total.
 - Phase 1 goes live only when the domain is connected, the quality checks pass and the headline is confirmed. A monogram stands in for a missing photo.
-- Phase 2's content of Claude's, approved by Oleksandr on 2026-12-19: in §7.2 the Neck item, the mouse in Hands, the belt in Waist, the MX Vertical as the work mouse, the wrist rest, the name "Soulbound Band", the glasses as a trinket, every rarity and the fact each Equip line draws on; the three mount names in §7.4; the transmog label in §7.5.
+- Claude's phase 2 content, approved by Oleksandr on 2026-12-19: in §7.2 the Neck item, the mouse in Hands, the belt in Waist, the MX Vertical as the work mouse, the wrist rest, the name "Soulbound Band", the glasses as a trinket, every rarity and the fact each Equip line draws on; the three mount names and the raids' boss lists in §7.4; the transmog label in §7.5.
 - Item level is the start year of the role an item's first fact comes from, a work product counting as its employer's role; items without a dated fact show none (§7.3).
-- Fantasy mode's Attributes keep a few real numbers as stats. He approved it on 2026-12-19. Fantasy copy restates numbers either way (Equip lines, achievements), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
+- Fantasy mode's Attributes keep a few real numbers as stats. He approved it on 2026-12-19. Fantasy copy also restates numbers in Equip lines and achievements, so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
 - Every number in fantasy copy must appear in the `cv.ts` entry it cites, checked by a unit test (§7.3).
 - The character model is his photo, cut out locally from head to mid-thigh; a silhouette if the cutout isn't clean, or until he confirms the photographer's terms (§7.5).
 - `/fantasy`, its tabs and its result pages are `noindex` and left out of the sitemap (§10).
