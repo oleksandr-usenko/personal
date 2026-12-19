@@ -1,6 +1,6 @@
 # Personal website: design
 
-Date: 2026-12-16. Status: approved by Oleksandr on 2026-12-16, and kept in step with the code since.
+Date: 2026-12-16. Status: approved by Oleksandr on 2026-12-16, and kept in step with the code since. §7 was updated on 2026-12-19 with his real gear; its drafts (§7.2, §14) await his approval.
 
 ## 1. Intent
 
@@ -21,7 +21,7 @@ The site is itself a work sample. His CV claims Core Web Vitals work, bundle-siz
 
 **Non-goals (for now)**
 - Blog, CMS, admin interface.
-- Languages other than English (keep content structured so adding them later is possible, but don't build i18n).
+- Languages other than English (keep content structured so adding them later is possible, but don't build i18n). Karla and Cinzel have no Cyrillic, so Ukrainian and Russian will need other body and heading fonts when i18n comes.
 - A light/dark theme switch.
 - Painted item icons at launch (see §7.5).
 
@@ -49,7 +49,7 @@ The `/cv` link is what he puts on job applications and LinkedIn when he wants th
 - `site-armor-off.png`: direction C, the look of `/`.
 - `cv-swiss-grid.png`: direction A, the screen look of `/cv`.
 - `fantasy-sheet.png` and `fantasy-sheet-tooltip-fixed.png`: the character sheet. The second has the tooltip placed correctly, over the keyboard and clear of the right-hand column.
-- `formal-directions.html` and `fantasy-sheet.html`: the HTML behind them, for exact tokens. Their copy is the first draft: where it differs from `src/data/cv.ts`, the data wins (the headline changed when Oleksandr confirmed it, and the strip of proof numbers and the work projects' names went in his content corrections of 2026-12-18). These are fragments that were rendered inside a preview frame, so they don't stand alone. `formal-directions.html` also contains direction B, "Engineer datasheet", which was **not** chosen.
+- `formal-directions.html` and `fantasy-sheet.html`: the HTML behind them, for exact tokens. Their copy is the first draft: where it differs from `src/data/cv.ts`, the data wins (the headline changed when Oleksandr confirmed it, and the strip of proof numbers and the work projects' names went in his content corrections of 2026-12-18). These are fragments that were rendered inside a preview frame, so they don't stand alone. `formal-directions.html` also contains direction B, "Engineer datasheet", which was **not** chosen. The fantasy mockup's slots, gear and names are a first draft too: §7.2 wins.
 
 The mockups set the direction, layout, tokens and copy tone. They are not pixel specs, and there is no separate design phase: Oleksandr reviews the built pages (call made during review, §14).
 
@@ -64,7 +64,8 @@ One typed data source for CV facts, validated against a schema at build time (As
 - Experience: CTAIMA, Datacave AG (Acteamo), Cleveroad, Computools, with dates, stack and bullets exactly as in the CV (`Oleksandr_Usenko_Resume.pdf`, December 2026). The source PDF stays on Oleksandr's machine. Transcribe its content into the data **without the phone number**, and **never commit that PDF** to the repo. The only PDF in the repo or on the site is the one generated from `/cv`.
 - Projects: four case studies, each named after its product and linking to its site: Apunterra and Lessonberg, built alone, then Acteamo (at Datacave AG) and Twind (at CTAIMA), the products he worked on in his jobs. On Twind he built the Inspections and Incidents module alone and worked on many of its other modules as part of the team.
 - Skills with a depth tier (core, strong, working). This drives the colored edge on skill tags (§5).
-- Numbers, each inside the role bullet or case study it belongs to, never in a strip of their own (Oleksandr found a strip of metrics out of place, 2026-12-18): build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
+- Project milestones (phase 2), each done or not, worded from facts already here. Fantasy mode shows them as raid bosses (§7.4).
+- Numbers, each inside the role bullet or case study it belongs to, never in a strip of their own on `/` and `/cv` (Oleksandr found a strip of metrics out of place, 2026-12-18). Fantasy mode restates some of them in character (Equip lines and achievements, and an Attributes panel if he confirms it, §7.1, §14), each checked against the entry it cites (§7.3), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv`. The numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
 - Education (Master's in Applied Mathematics, 2015) and languages (English C1, Spanish B1, Ukrainian and Russian native).
 
 Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, "Equip" lines that reference facts, real-item details, icon reference and icon credit. If a referenced fact is removed, the build fails.
@@ -102,54 +103,82 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
 
 - Top: tabs (Character, Raids, Achievements, Reputation, Mounts and pets) and the Formal | Fantasy switch.
 - Header: name; `<Looking for Guild>` in green (his availability, in character); "Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)"; a buff, "Flask of Espresso: focus +20% for 1 hour".
-- Calls to action: **Invite to guild** (full-time role) and **Invite to group** (B2B contract). Both open the same contact form as the main site, with the matching topic preselected.
-- Character tab: a "paper doll" (slots down both sides of the character art, main hand and off hand underneath) plus a side column with Attributes (real numbers from §4) and Raid progress.
+- Calls to action: **Invite to guild** (full-time role) and **Invite to group** (B2B contract). Both open a "Guild invite" panel on the fantasy page itself: the site's contact form in the sheet's look, with the matching topic picked (§8). Oleksandr chose this on 2026-12-19 over sending visitors to the home page's form, for the sake of the experience.
+- Switching modes: the **Formal | Fantasy** switch is a link between `/` and `/fantasy`, so it works without JavaScript. Switching plays the "golden haze", which Oleksandr picked on 2026-12-19 from a throwaway prototype of three effects (a blur dissolve, a portal opening from the switch, and this):
+  - It is a cross-document view transition, in CSS (`@view-transition`), with no animation code. Only `/` and the fantasy pages opt in, in their own styles, never in the stylesheet `/` shares with `/contact/sent` and the 404 page.
+  - Into fantasy: the leaving page goes to `blur(22px) sepia(.9) saturate(1.8) brightness(1.9)` and opacity 0 over 550 ms (ease-in), in front of a gold radial glow (`#f6dc8e` at the center, through `#b8954a`, to the base). The arriving page comes in from the same filter over 650 ms (ease-out), starting 300 ms in.
+  - Back to formal: a 450 ms blur fade with a hint of gold.
+  - The switch keeps its place through it (its own `view-transition-name`).
+  - Under reduced motion there is no effect: the page simply switches, as every transition on the site turns off then. Browsers without cross-document view transitions switch pages the same way.
+  - Only a switch between modes plays it; every other navigation skips the transition (`/` to `/cv` or to `/contact/sent`, a 404), except that moving between fantasy tabs may get a quick crossfade. The arriving page decides, so `/` and every fantasy page carry a few lines of inline script in the `pagereveal` event that check where the visitor came from (`navigation.activation`, or `document.referrer` in browsers that lack it, skipping the transition when unsure, since the referrer is stale after Back) and skip or label the transition, within their JavaScript budgets.
+- Character tab: a "paper doll" of 16 slots (down both sides of the character model, main hand and off hand underneath; two rings and two trinkets, as players expect) plus a side column with Attributes and Raid progress.
+- Attributes: a few real numbers from §4 written as character stats (for example "Build time −94%", "Largest party led: 8"), each citing its CV fact like an Equip line (§7.3). That is a strip of numbers, which §4 rules out on `/` and `/cv`; on a character sheet stats are the genre, so fantasy mode is the exception if Oleksandr confirms it (§14). If he doesn't, the panel shows the same facts as words.
 - Visual tokens: base `#1B1E33` with a radial glow, panels `#23263F`, gold frame `#B8954A`/`#D9B45A`, parchment text `#E9E2CF`. Rarity: legendary `#FF8A3D`, epic `#A970FF`, rare `#4C9BFF`, uncommon `#3FD06B`. Type: Cinzel for names and headings, Karla for body.
 
 The paper-doll arrangement is a convention shared across RPGs and is fine to use. What must be original: icons, frame art, textures, fonts, logos, and names. Never use "Armory" or any Blizzard asset.
 
-### 7.2 Gear (first draft from the mockup; names to be confirmed by Oleksandr)
+### 7.2 Gear (draft for Oleksandr to confirm; real items given on 2026-12-19)
 
-| Slot | Item (display name) | Real thing |
-|---|---|---|
-| Head | Headset of Endless Standups | his headset |
-| Neck | Pendant of Clear Comms | his microphone |
-| Shoulders | Burden of the On-Call Pager | PagerDuty on-call at CTAIMA |
-| Back | Throne of Lumbar Support | his chair |
-| Chest | Hoodie of Remote Work | his hoodie |
-| Wrist | Wrist Rest of Endurance | keyboard wrist rest |
-| Hands | empty, to fill | |
-| Waist | empty, to fill | |
-| Legs | Sweatpants of the Daily Call | |
-| Feet | Slippers of the Home Office | |
-| Ring | Band of Vite | the Webpack-to-Vite migration |
-| Trinket | Tome of Written Specs | spec-driven development with Claude Code |
-| Main hand | Keyboard of Two Migrations | his keyboard |
-| Off hand | Mouse of Pixel Precision | his mouse |
+| Slot | Item (display name) | Rarity | The real thing | Equip draws on (fact in `cv.ts`) |
+|---|---|---|---|---|
+| Head | Headset of Endless Standups | Epic | SteelSeries Arctis Nova Pro, mic built in | working closely with design, product and backend (CTAIMA) |
+| Neck | Locket of Recorded Decisions | Rare | none: abstract, like the pager | the Architecture Decision Record he authored, and a second he contributed to (CTAIMA) |
+| Shoulders | Burden of the On-Call Pager | Rare | none: abstract | the PagerDuty on-call rotation (CTAIMA) |
+| Back | Throne of Lumbar Support | Rare | Hator Arc chair | 10+ years of B2B SaaS (summary) |
+| Chest | Hoodie of Remote Work | Uncommon | none named | available from Valencia (CET), full-time or B2B |
+| Wrist | Wrist Rest of Endurance | Uncommon | the keyboard's wrist rest, if he uses one | seven years owning the frontend architecture (headline) |
+| Hands | Grip of the Upright Mouse | Epic | Logitech MX Vertical | building to WCAG accessibility standards (CTAIMA) |
+| Waist | Belt of Business Casual | Uncommon | the belt in his photo | mentoring a junior developer (Datacave) |
+| Legs | Sweatpants of the Daily Call | Uncommon | none named | leading a team of 8 through the product cycle (Cleveroad) |
+| Feet | Slippers of the Home Office | Uncommon | none named | shipping whole products on his own (Apunterra, Lessonberg) |
+| Ring 1 | Soulbound Band | Legendary | his wedding ring | none: no CV fact, only flavor ("Soulbound. Unique-Equipped.") |
+| Ring 2 | Band of Vite | Epic | none: abstract | build time cut by 94%, 43 s to 2.6 s (Acteamo) |
+| Trinket 1 | Rubber Duck of Debugging | Rare | a rubber duck | code reviews (CTAIMA), with Vitest and React Testing Library from his testing skills |
+| Trinket 2 | Spectacles of the Long Session | Epic | his screen glasses | initial JS chunk −30% and LCP 1.7 s to 1.1 s (Twind) |
+| Main hand | Keyboard of Two Migrations | Legendary | SteelSeries Apex Pro | AngularJS to Vue 2, then Vue 3 (Acteamo) |
+| Off hand | Tome of Written Specs | Legendary | none: abstract | specs driving implementation, testing and refactoring with Claude Code (CTAIMA, Apunterra) |
 
-Coffee is a buff, not gear (his original idea put it in Hands; we moved it because players expect drinks as consumables). The hoodie moved from Shoulders to Chest for the same reason.
+**What's his and what's a draft.** Oleksandr gave: the headset (its mic is built in, so there is no separate mic item), the Apex Pro, two mice (a Razer DeathAdder and the MX Vertical), the Hator Arc, the three machines (§7.4), the wedding ring ("may be used too"), the tome as an off hand rather than a trinket, a rubber duck ("for instance") and his screen glasses. He left Hands and Waist open. Claude's fills, for him to confirm or replace (§14): the mouse in Hands and the belt in Waist, the MX Vertical as the work mouse (the DeathAdder appears in its flavor line, as the raid-night swap, once he confirms the exact model), the wrist rest, the Neck item, the name "Soulbound Band", the glasses as a trinket, every rarity, and the fact each Equip line draws on. Names the first draft had and he didn't change stay.
+
+Coffee is a buff, not gear (his original idea put it in Hands; we moved it because players expect drinks as consumables). The hoodie moved from Shoulders to Chest for the same reason. The mouse left the off hand for Hands, where the hand rests on it, which frees the off hand for the tome.
 
 ### 7.3 Tooltips
 
-Each item's tooltip: name in its rarity color; "Item level" (a year, for example the year the skill started); slot and type; one or more green **Equip** lines that state real CV facts (for example "Equip: reduces build time by 94% (43 s to 2.6 s)"); a gold italic flavor line (a joke); and a "The real thing" line (model, and later an optional small photo).
+Each item's tooltip, top to bottom:
+- Its name in its rarity color, with the rarity in words too (color never carries meaning alone, WCAG 1.4.1).
+- "Item level": a year, the start year of the role behind the item's first cited fact (a game number, not a dated claim; bought gear has no year of its own). A work product's facts belong to its employer's role: Acteamo to Datacave AG (2018), Twind to CTAIMA (2025). Side projects have no start year in `cv.ts`, so an item whose first fact is a side project's, the summary's, the headline's or the identity's shows no item level.
+- Slot and type.
+- Green **Equip** lines that state real CV facts (for example "Equip: reduces build time by 94% (43 s to 2.6 s)"). An item may have none, like the wedding ring, which carries only its flavor.
+- A gold italic flavor line: a joke, never a fact.
+- "The real thing": the object and its model, only for items that are a real object he named. Abstract items (the pager, the locket, the band, the tome) have none; their Equip lines carry the point. Later, an optional small photo.
+
+**Facts stay in `cv.ts`.** Each item, attribute and achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor and "the real thing" lines carry no CV facts.
 
 ### 7.4 Other tabs
 
 - **Raids**: projects as raids, with milestones as bosses and a progress bar.
-  - Cleared: Acteamo's two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3), Twind's Inspections and Incidents module, and Lessonberg (built and live; no traction claims, see §5).
+  - Cleared: Acteamo, Twind and Lessonberg (built and live; no traction claims, see §5).
   - In progress: Apunterra, at 3 of 4 bosses. Web portal, Go backend and mobile app are down; the mobile app is in App Store review as of 2026-12-16; public launch is the last boss.
-  - Bosses are data. Oleksandr will add later milestones, such as large features (warehouse management), as new bosses, so the progress bar has to handle the boss count changing.
+  - Bosses are milestones, and milestones are facts: each project in `cv.ts` gets an ordered list of them, each done or not, worded only from what `cv.ts` already says, never a new claim (Lessonberg gets no traction boss, §5). Fantasy data may give a boss an in-character name, keyed by its milestone.
+  - Acteamo is one raid; its two migrations and the move to Vite are its bosses. Drafts, all down unless marked: Acteamo (AngularJS to Vue 2, Vue 2 to Vue 3, Webpack to Vite), Twind (the module's Architecture Decision Record, the module itself, the bundle and LCP cut), Lessonberg (the Vue 3 app and Hono API, four interface languages, live), Apunterra (web portal, Go backend, mobile app; public launch still up).
+  - Oleksandr will add later milestones, such as large features (warehouse management), as new bosses, so the progress bar has to handle the boss count changing.
 - **Achievements**: CV accomplishments as achievements ("Build Time −94%", "Led a Party of 8", and so on).
 - **Reputation**: languages as reputation bars: Ukrainian and Russian Exalted, English Revered, Spanish Honored.
-- **Mounts and pets**: his machines as mounts; Lessonberg's mascot, Professor Whiskerstein, as a companion pet.
+- **Mounts and pets**: his machines as mounts, each tooltip with its real specs. The names are drafts (§14):
+  - Armored Tower of 128 Gigabytes: his desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide.
+  - Silver Notebook of the Road: a MacBook Pro M6 with 32 GB.
+  - Couch Strider of Leisure: a PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun.
+  - Lessonberg's mascot, Professor Whiskerstein, as a companion pet.
 
 Each tab is its own static route (for example `/fantasy/raids`) so tabs are shareable and work without JavaScript.
 
 ### 7.5 Icons and art
 
 - Launch: icons from **game-icons.net**, licensed CC BY 3.0. Download the SVGs into the repo (no hotlinking) and recolor them to fit. Attribution is per author: record author and source for each icon in the fantasy data, and render a credits list (footer or a credits page).
-- Later: replace the signature items (headset, mic, keyboard, mouse) and the character portrait with painted icons made with AI from photos of his real gear, in one consistent style. Tooltips can show a small photo of the real item.
-- The character art in the center is a placeholder at launch: a stylized silhouette, or his photo treated to match.
+- Later: replace the signature items (headset, keyboard, mouse, chair) and the character model with painted icons and art made with AI from photos of his real gear, in one consistent style. Tooltips can show a small photo of the real item.
+- The character model in the center is his portrait photo (the one in the hero ring), at the full length it was taken: standing, facing the camera, framed from the head to mid-thigh, cut out from its background and color-graded toward the sheet's palette. He wears a blazer while his gear says hoodie and sweatpants, so a label under the model reads "Appearance: interview transmog" (in MMOs, transmog changes how gear looks without changing the gear).
+- The builder makes the cutout on his machine from his copy of the original, never by uploading the photo to an online service. Until he confirms the photographer's terms allow an altered version, the silhouette ships, and the cutout replaces it once he does. Whether it comes out clean is the first thing phase 2 finds out: the background's near-white highlights and the grey blazer are hard to tell apart. If it doesn't, a stylized silhouette stands in, as this section always allowed.
+- The committed cutout gets the portrait's guard: no metadata and a size cap, checked by a test like `portrait.test.ts`. The 8 MB original never enters the repo; Oleksandr keeps his copy to hand for the cutout. Whether the photographer's terms allow an altered version, and ask for a credit, is open (§12).
 
 ### 7.6 Phones, keyboard, assistive tech (required; WCAG is on his CV)
 
@@ -166,6 +195,11 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 - A one-line privacy note under the form: what is collected, that it's used only to reply, and that nothing is stored beyond the email itself. This is GDPR, and he's in Spain.
 - For now, Mailgun sends through Lessonberg's domain, `lessonberg.com`, rather than one of the site's own (decided on 2026-12-17), so the site needs no second Mailgun domain and no mail DNS records. The site uses a sending key of its own on that domain, which can be revoked without touching Lessonberg. The sender, `Site contact <contact@lessonberg.com>`, is seen only in his inbox, and Reply goes to the visitor. The cost: the form shares the domain's reputation and its suppression list with Lessonberg's mail, and depends on Lessonberg's Mailgun domain. Moving to the site's own domain later changes only `MAILGUN_DOMAIN`, `CONTACT_FROM_EMAIL` and the key, not the code.
 - Copy: the button says **Send message**, and success says "Message sent. I'll reply within a day or two." Errors say what went wrong and offer the email address.
+- **Fantasy mode's form** (§7.1): the same form in the sheet's look, as a "Guild invite" panel on every fantasy page, posting to the same function with the same checks, honeypot and rate limit.
+  - Its headings are in character. The field labels, the privacy note and the error messages stay in plain words, so nobody misreads them. The button says **Send invite**, and success says "Invite sent. I'll reply within a day or two."
+  - With JavaScript, each call to action opens the panel with its topic picked, and the form sends inline.
+  - Without JavaScript, the calls to action are links to the panel, the topic starts at full-time role (visible and changeable), and a post lands on fantasy-styled result pages (`/fantasy/sent`, and an error page to match).
+  - The form names itself in the address it posts to (`/api/contact?form=fantasy`), checked against a fixed list, because the rate limit answers before the body is read. Every answer to a plain post, the rate limit's and the honeypot's quiet success included, goes to that form's result page; the function never redirects to an address taken from the request.
 
 ## 9. Approaches considered
 
@@ -182,10 +216,10 @@ Record the choice as an ADR in the repo (`docs/adr/0001-astro-with-react-islands
 - **Stack**: Astro, React for islands, TypeScript strict.
 - **Hosting**: Vercel, on his existing Hobby account, as a new project next to Apunterra (Hobby allows 200 projects and includes functions and custom domains). The GitHub repo must be under his **personal** account, because Hobby can't connect repos owned by a GitHub organization. The repo is public; it's a work sample.
 - **Domain**: **`oleksandr-usenko.com`**. It was available on 2026-12-16 and matches his LinkedIn handle. He buys it before launch, and phase 1 launches on it, so canonical URLs, Open Graph, the sitemap, JSON-LD and the PDF's links all use the final address from day one. During development the `*.vercel.app` preview address is fine.
-- **Performance budgets** (mobile, Lighthouse lab): Performance, Accessibility, Best Practices and SEO all ≥ 95 on `/`, `/cv` and `/fantasy`; LCP ≤ 1.5 s; CLS ≤ 0.05. `/` and `/cv` ship no framework JavaScript beyond the optional contact-form enhancement. On `/fantasy`, the island's own code stays at or under 30 KB gzipped, **excluding** the React runtime, and total JavaScript on the page stays at or under about 100 KB gzipped. React stays: fantasy mode is where React shows (call made during review, §14).
+- **Performance budgets** (mobile, Lighthouse lab): Performance, Accessibility, Best Practices and SEO all ≥ 95 on `/`, `/cv` and `/fantasy` (SEO on `/fantasy` without the crawlability audit, see SEO below); LCP ≤ 1.5 s; CLS ≤ 0.05. `/` and `/cv` ship no framework JavaScript beyond the optional contact-form enhancement. On `/fantasy`, the island's own code stays at or under 30 KB gzipped, **excluding** the React runtime, and total JavaScript on the page stays at or under about 100 KB gzipped. React stays: fantasy mode is where React shows (call made during review, §14).
 - **Fonts**: self-hosted, subset, `font-display: swap`, the hero face preloaded.
 - **Images**: the portrait goes through Astro's image pipeline (AVIF or WebP, explicit sizes). The committed file is a square crop of his photo, at most 1024 px, with its file details stripped, its green background toned down to sit on the dark base.
-- **SEO and sharing**: page titles and descriptions, Open Graph images (one for `/`, and one for `/fantasy` that shows the character sheet, since that's the page people share), Person structured data (JSON-LD), sitemap.
+- **SEO and sharing**: page titles and descriptions, Open Graph images (one for `/`, and one for `/fantasy` that shows the character sheet, since that's the page people share), Person structured data (JSON-LD), sitemap. `/fantasy`, its tab routes and its result pages carry `noindex` and stay out of the sitemap, so a search for his name never lands on fantasy mode first (§2); people reach them by link, with their Open Graph image. Their Lighthouse SEO budget leaves out the crawlability audit, which `noindex` fails by design, so `/fantasy` gets a Lighthouse run of its own with that audit off.
 - **Analytics**: cookieless only, so no consent banner is needed. Vercel Web Analytics is the default candidate if its Hobby tier covers it; the builder confirms that.
 - **Quality**: typecheck, unit tests for the data schema and the fantasy-to-fact mapping, end-to-end tests for the contact form and fantasy keyboard navigation, automated accessibility checks (axe), and a Lighthouse CI run with the budgets above.
 
@@ -201,14 +235,16 @@ Phase 1 go-live requires all of these:
 
 (Calls made during review, §14.)
 
-**Phase 2: fantasy mode.** `/fantasy` with all tabs, game-icons.net icons and credits, the phone and keyboard behavior from §7.6, and its own Open Graph image. Then the switch appears on `/`.
+**Phase 2: fantasy mode.** `/fantasy` with all tabs, game-icons.net icons and credits, the phone and keyboard behavior from §7.6, the fantasy contact form (§8) and its own Open Graph image. Then the switch appears on `/`, with its golden-haze transition (§7.1).
 
 **Later.** Painted icons for the signature items, real item photos in tooltips, character art, and maybe more languages.
 
 ## 12. Content Oleksandr still provides
 
 - A portrait photo. (Done on 2026-12-19, in the hero's ring.)
-- Real gear: headset, mic, keyboard, mouse and chair models; machines for Mounts; items for the two empty slots; approve or rename item names.
+- Real gear: given on 2026-12-19 (§7.2, §7.4). Still his to do: confirm or replace Claude's fills in §7.2 and the mount names in §7.4, give the DeathAdder's exact model, and confirm fantasy mode's Attributes keep numbers (§7.1).
+- The photographer's terms: whether his portrait may be shown altered (the hero's crop is already cropped and toned; the fantasy cutout goes further), and whether the site must credit the photographer.
+- Keep the original portrait file to hand for the cutout. It never goes in the repo.
 - Buy `oleksandr-usenko.com` (done) and add Vercel's DNS records. The contact form needs no mail records (§8).
 - Later Apunterra milestones, whenever he wants to add them.
 
@@ -219,6 +255,8 @@ Phase 1 go-live requires all of these:
 - Rate-limiting mechanism and honeypot details.
 - Exact responsive breakpoints and the tooltip implementation (popover vs dialog), within §7.6.
 - Which game-icons.net icons to use for each slot.
+- The cutout tool, as long as it runs locally (§7.5).
+- Equip, stat, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
 - Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
 
 ## 14. Calls made during review (Claude's, for Oleksandr to check)
@@ -227,6 +265,16 @@ Phase 1 go-live requires all of these:
 - The PDF is A4, at most two pages, with the same bullets as the site.
 - The fantasy JavaScript budget excludes the React runtime: 30 KB gzipped for the island's code, about 100 KB gzipped in total.
 - Phase 1 goes live only when the domain is connected, the quality checks pass and the headline is confirmed. A monogram stands in for a missing photo.
+- Phase 2's draft content (2026-12-19): in §7.2 the Neck item, the mouse in Hands, the belt in Waist, the MX Vertical as the work mouse, the wrist rest, the name "Soulbound Band", the glasses as a trinket, every rarity and the fact each Equip line draws on; the three mount names in §7.4; the transmog label in §7.5.
+- Item level is the start year of the role an item's first fact comes from, a work product counting as its employer's role; items without a dated fact show none (§7.3).
+- Fantasy mode's Attributes keep a few real numbers as stats. It waits for his confirmation. Fantasy copy restates numbers either way (Equip lines, achievements), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
+- Every number in fantasy copy must appear in the `cv.ts` entry it cites, checked by a unit test (§7.3).
+- The character model is his photo, cut out locally from head to mid-thigh; a silhouette if the cutout isn't clean, or until he confirms the photographer's terms (§7.5).
+- `/fantasy`, its tabs and its result pages are `noindex` and left out of the sitemap (§10).
+- The fantasy form's wording: in-character headings, plain labels and errors, **Send invite**, "Invite sent. I'll reply within a day or two.", and its own result pages (§8).
+- The golden haze plays only on a mode switch; fantasy tabs get at most a quick crossfade (§7.1).
+- Raid bosses are `cv.ts` milestones worded from existing facts; Acteamo is one raid with three bosses (§7.4).
+- A work product's item level is its employer's role start year (§7.3).
 - The design docs (`docs/superpowers/`, `docs/design/`, `docs/adr/`) go into the public repo. His CV highlights spec-driven development, and a public spec is evidence of it. This was Claude's call, and Oleksandr kept it before the first push (launch runbook §1).
 
 ## 15. Before the first public push
