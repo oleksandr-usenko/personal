@@ -1,6 +1,8 @@
 ---
 paths:
   - "src/components/**"
+  - "src/assets/**"
+  - "tests/unit/portrait.test.ts"
   - "src/styles/site.css"
   - "src/styles/base.css"
   - "src/scripts/**"
@@ -22,6 +24,7 @@ paths:
 - Color never carries meaning alone (WCAG 1.4.1): a skill tag's edge color has a legend in words, and each tag carries its tier as visually hidden text.
 - A link to another site goes through `ExternalLink.astro`: it opens in a new tab, with `rel="noopener noreferrer"`, and ends in a visually hidden "(opens in a new tab)" (`home-sections.spec.ts`).
 - The email address shows through `ObfuscatedEmail.astro`: the HTML holds "user [at] domain" and two data attributes, and `email-link.ts` turns it into a mailto link in the browser. Never write the address into markup.
+- The hero's portrait is `src/assets/portrait.jpg`, the only file `Portrait.astro` takes: a square crop of 340 to 1024 px, its greens toned down to sit on the dark base, whose only metadata block is the plain JFIF header (no EXIF, XMP, IPTC, color profile or comment, which carry the photographer, camera and dates). Never the original photo, which the public repo would publish (`portrait.test.ts`). The monogram is only a fallback: without the file, `home-hero.spec.ts` fails.
 - An unknown address gets `404.astro`: the header and footer, a line saying what happened, and links home, to the CV and to the contact form. Vercel serves it as a static file with status 404. The favicon is `favicon.svg`, the gold monogram on the base color.
 - Nothing mentions the fantasy mode, its toggle or its address until phase 2 ships it (site spec §11).
 - Every page works at 320 px wide without horizontal scrolling, has one `h1` and headings that never skip a level, keeps a visible focus outline (the gold one in `site.css`), and turns transitions off under `prefers-reduced-motion`.

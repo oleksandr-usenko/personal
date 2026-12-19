@@ -47,9 +47,12 @@ test.describe('home hero', () => {
     expect(preloaded).toEqual(['Cormorant Garamond 600', 'Karla 400', 'Karla 600']);
   });
 
-  test('shows the monogram when there is no portrait photo', async ({ page }) => {
-    await expect(page.getByTestId('portrait-monogram')).toHaveText('OU');
-    await expect(page.getByTestId('portrait-monogram')).toBeVisible();
+  test('shows the portrait photo in the gold ring, at the sizes the ring needs', async ({ page }) => {
+    const photo = page.getByRole('img', { name: `Portrait of ${cv.identity.name}` });
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(photo).toHaveAttribute('srcset', /170w.*340w/);
+    await expect(page.getByTestId('portrait-monogram')).toHaveCount(0);
   });
 
   test('names each skill tag with its tier', async ({ page }) => {

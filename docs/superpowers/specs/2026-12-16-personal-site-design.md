@@ -184,7 +184,7 @@ Record the choice as an ADR in the repo (`docs/adr/0001-astro-with-react-islands
 - **Domain**: **`oleksandr-usenko.com`**. It was available on 2026-12-16 and matches his LinkedIn handle. He buys it before launch, and phase 1 launches on it, so canonical URLs, Open Graph, the sitemap, JSON-LD and the PDF's links all use the final address from day one. During development the `*.vercel.app` preview address is fine.
 - **Performance budgets** (mobile, Lighthouse lab): Performance, Accessibility, Best Practices and SEO all ≥ 95 on `/`, `/cv` and `/fantasy`; LCP ≤ 1.5 s; CLS ≤ 0.05. `/` and `/cv` ship no framework JavaScript beyond the optional contact-form enhancement. On `/fantasy`, the island's own code stays at or under 30 KB gzipped, **excluding** the React runtime, and total JavaScript on the page stays at or under about 100 KB gzipped. React stays: fantasy mode is where React shows (call made during review, §14).
 - **Fonts**: self-hosted, subset, `font-display: swap`, the hero face preloaded.
-- **Images**: the portrait goes through Astro's image pipeline (AVIF or WebP, explicit sizes).
+- **Images**: the portrait goes through Astro's image pipeline (AVIF or WebP, explicit sizes). The committed file is a square crop of his photo, at most 1024 px, with its file details stripped, its green background toned down to sit on the dark base.
 - **SEO and sharing**: page titles and descriptions, Open Graph images (one for `/`, and one for `/fantasy` that shows the character sheet, since that's the page people share), Person structured data (JSON-LD), sitemap.
 - **Analytics**: cookieless only, so no consent banner is needed. Vercel Web Analytics is the default candidate if its Hobby tier covers it; the builder confirms that.
 - **Quality**: typecheck, unit tests for the data schema and the fantasy-to-fact mapping, end-to-end tests for the contact form and fantasy keyboard navigation, automated accessibility checks (axe), and a Lighthouse CI run with the budgets above.
@@ -207,7 +207,7 @@ Phase 1 go-live requires all of these:
 
 ## 12. Content Oleksandr still provides
 
-- A portrait photo.
+- A portrait photo. (Done on 2026-12-19, in the hero's ring.)
 - Real gear: headset, mic, keyboard, mouse and chair models; machines for Mounts; items for the two empty slots; approve or rename item names.
 - Buy `oleksandr-usenko.com` (done) and add Vercel's DNS records. The contact form needs no mail records (§8).
 - Later Apunterra milestones, whenever he wants to add them.

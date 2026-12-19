@@ -3,15 +3,15 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 /**
- * The portrait in a gold ring. Drop a photo at src/assets/portrait.{jpg,png,webp} and it appears;
- * until then a monogram stands in (site spec §11: never a placeholder label).
+ * The portrait in a gold ring: src/assets/portrait.jpg, a small crop with its file details stripped (portrait.test.ts).
+ * Without it a monogram stands in (site spec §11: never a placeholder label).
  */
 interface Props {
   name: string;
 }
 const { name } = Astro.props;
 
-const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/portrait.{jpg,png,webp}', { eager: true });
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/portrait.jpg', { eager: true });
 const photo = Object.values(photos)[0]?.default;
 const initials = name
   .split(/\s+/)
