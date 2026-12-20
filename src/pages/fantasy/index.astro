@@ -4,13 +4,14 @@ import Attributes from '../../components/fantasy/Attributes.astro';
 import CharacterModel from '../../components/fantasy/CharacterModel.astro';
 import GearList from '../../components/fantasy/GearList.astro';
 import ItemSheet from '../../components/fantasy/ItemSheet.tsx';
+import RaidProgress from '../../components/fantasy/RaidProgress.astro';
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
 import { RARITY_LABELS } from '../../data/fantasy-schema';
 import { gearItems } from '../../lib/fantasy/sheet';
 
-// The paper doll beside the attributes (site spec §7.1). The island gets plain strings only; the icons it names come
-// from the layout's sprite, so the gear's icons go to the layout, which adds the buff's.
+// The paper doll beside the attributes and raid progress (site spec §7.1). The island gets plain strings only; the
+// icons it names come from the layout's sprite, so the gear's icons go to the layout, which adds the buff's.
 const items = gearItems(cv, fantasy);
 const rarities = Object.entries(RARITY_LABELS);
 ---
@@ -42,6 +43,9 @@ const rarities = Object.entries(RARITY_LABELS);
       </ItemSheet>
       <GearList items={items} />
     </section>
-    <Attributes />
+    <div class="side-panels">
+      <Attributes />
+      <RaidProgress />
+    </div>
   </div>
 </FantasyLayout>

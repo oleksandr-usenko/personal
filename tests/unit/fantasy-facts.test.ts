@@ -96,7 +96,37 @@ describe('citationProblems', () => {
       'gear ring-2',
       'gear main-hand',
       'attribute "Build time"',
+      'boss acteamo/angularjs-to-vue-2',
+      'boss acteamo/vue-2-to-vue-3',
+      'boss acteamo/webpack-to-vite',
     ]);
     for (const problem of removed) expect(problem).toContain('acteamo');
+  });
+
+  it('reports a boss without its milestone', () => {
+    const copy = structuredClone(fantasy);
+    copy.bosses.push({ milestone: 'apunterra/no-such', name: 'The Phantom' });
+    expect(citationProblems(cv, copy)).toEqual(['boss apunterra/no-such: no milestone "no-such" in project "apunterra"']);
+  });
+
+  it("reports a number a boss's project or an achievement's entry doesn't have", () => {
+    const copy = structuredClone(fantasy);
+    const polyglot = copy.bosses.find((boss) => boss.milestone === 'lessonberg/four-languages')!;
+    polyglot.name = polyglot.name.replace(/four/i, 'Five');
+    const party = copy.achievements.find((achievement) => achievement.title === 'Led a Party of 8')!;
+    party.text = party.text.replace('8', '9');
+    expect(citationProblems(cv, copy)).toEqual([
+      'boss lessonberg/four-languages: five is not in the entry it cites',
+      'achievement "Led a Party of 8": 9 is not in the entry it cites',
+    ]);
+  });
+
+  it('reports a language without a standing', () => {
+    const languages = cv.languages.map((language) =>
+      language.name === 'Spanish' ? { ...language, level: 'A2' } : language,
+    );
+    expect(citationProblems({ ...cv, languages }, fantasy)).toEqual([
+      'language "Spanish": no standing for the level "A2"',
+    ]);
   });
 });

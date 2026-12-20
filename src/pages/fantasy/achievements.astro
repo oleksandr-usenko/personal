@@ -1,0 +1,31 @@
+---
+import FantasyLayout from '../../layouts/FantasyLayout.astro';
+import { fantasy } from '../../data/fantasy';
+
+// Accomplishments from the CV data as achievements (site spec §7.4): an in-character title and one plain sentence of
+// the fact it cites. The emblem is decoration.
+---
+<FantasyLayout
+  tab="achievements"
+  path="/fantasy/achievements"
+  title="Achievements, Oleksandr Usenko's character sheet"
+  description="Oleksandr Usenko's accomplishments as achievements, each restating a fact of his CV."
+>
+  <div class="tab-page container">
+    <div class="tab-head">
+      <h2 class="tab-title">Achievements</h2>
+      <p class="tab-intro">Accomplishments from the CV, each earned in a real role or project.</p>
+    </div>
+    <ul class="achievement-grid">
+      {
+        fantasy.achievements.map((achievement) => (
+          <li class="panel achievement">
+            <span class="achievement-emblem" aria-hidden="true"></span>
+            <h3 class="achievement-title">{achievement.title}</h3>
+            <p class="achievement-text">{achievement.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</FantasyLayout>

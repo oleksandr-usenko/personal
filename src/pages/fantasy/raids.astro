@@ -1,0 +1,58 @@
+---
+import FantasyLayout from '../../layouts/FantasyLayout.astro';
+import { cv } from '../../data/cv';
+import { fantasy } from '../../data/fantasy';
+import { raids } from '../../lib/fantasy/raids';
+
+// Projects as raids, their milestones as bosses (site spec §7.4). A boss shows its in-character name when it has one,
+// and its milestone's label always. The bar is decoration: the status says the same in words.
+const list = raids(cv, fantasy);
+---
+<FantasyLayout
+  tab="raids"
+  path="/fantasy/raids"
+  title="Raids, Oleksandr Usenko's character sheet"
+  description="Oleksandr Usenko's projects as raids and their milestones as bosses: which are down and which are still up."
+>
+  <div class="tab-page container">
+    <div class="tab-head">
+      <h2 class="tab-title">Raids</h2>
+      <p class="tab-intro">Each project is a raid, and its milestones are the bosses. A boss is down once its milestone is done.</p>
+    </div>
+    <div class="raid-grid">
+      {
+        list.map((raid) => (
+          <section class="panel raid" id={raid.id} aria-labelledby={`${raid.id}-title`}>
+            <div class="raid-head">
+              <h3 class="raid-name" id={`${raid.id}-title`}>
+                {raid.name}
+              </h3>
+              <p class="raid-status" data-cleared={raid.cleared ? '' : undefined}>
+                {raid.status}
+              </p>
+            </div>
+            <span class="bar" data-cleared={raid.cleared ? '' : undefined} aria-hidden="true">
+              <span class="bar-fill" style={`--fill: ${raid.down / raid.total}`}></span>
+            </span>
+            <ol class="bosses">
+              {raid.bosses.map((boss) => (
+                <li class="boss" data-down={boss.down ? '' : undefined}>
+                  <p class="boss-text">
+                    {boss.name && (
+                      <>
+                        <span class="boss-name">{boss.name}</span>
+                        <span class="visually-hidden">: </span>
+                      </>
+                    )}
+                    <span class={boss.name ? 'boss-fact' : 'boss-name'}>{boss.fact}</span>
+                  </p>
+                  <p class="boss-state">{boss.down ? 'Down' : 'Still up'}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</FantasyLayout>

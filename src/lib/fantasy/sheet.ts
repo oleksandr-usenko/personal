@@ -61,3 +61,21 @@ export function classLine(cv: Cv, fantasy: Fantasy): string {
   const { city, timezone } = cv.identity.location;
   return `${fantasy.header.classLine} Realm: ${city} (${timezone})`;
 }
+
+/** A language as reputation: its standing, its rank out of `STANDING_RANKS`, and its real level. */
+export interface Reputation {
+  language: string;
+  level: string;
+  standing: string;
+  rank: number;
+}
+
+/** His languages as reputation (site spec §7.4), in the CV data's order. The page shows each level beside its standing. */
+export function reputation(cv: Cv, fantasy: Fantasy): Reputation[] {
+  return cv.languages.map(({ name, level }) => {
+    const standing = fantasy.standings[level];
+    // `fantasy.ts` refuses this on import; a copy of the data can still get here.
+    if (standing === undefined) throw new Error(`No standing for the level "${level}" of ${name}`);
+    return { language: name, level, standing: standing.name, rank: standing.rank };
+  });
+}

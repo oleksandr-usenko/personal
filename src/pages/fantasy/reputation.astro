@@ -1,0 +1,44 @@
+---
+import FantasyLayout from '../../layouts/FantasyLayout.astro';
+import { cv } from '../../data/cv';
+import { fantasy } from '../../data/fantasy';
+import { STANDING_RANKS } from '../../data/fantasy-schema';
+import { reputation } from '../../lib/fantasy/sheet';
+
+// His languages as reputation (site spec §7.4): each standing beside its real level, so the game word never stands in
+// for the fact. The bar is decoration, filled to the standing's rank.
+const standings = reputation(cv, fantasy);
+---
+<FantasyLayout
+  tab="reputation"
+  path="/fantasy/reputation"
+  title="Reputation, Oleksandr Usenko's character sheet"
+  description="Oleksandr Usenko's languages as reputation standings, each beside its real level."
+>
+  <div class="tab-page container">
+    <div class="tab-head">
+      <h2 class="tab-title">Reputation</h2>
+      <p class="tab-intro">His languages as reputation: each standing, then the real level.</p>
+    </div>
+    <div class="panel reputation">
+      <ul class="standings">
+        {
+          standings.map((entry) => (
+            <li class="standing">
+              <p class="standing-line">
+                <span class="standing-language">{entry.language}</span>
+                <span class="visually-hidden">: </span>
+                <span class="standing-level">
+                  <span class="standing-name">{entry.standing}</span> ({entry.level})
+                </span>
+              </p>
+              <span class="bar bar-ranks" style={`--ranks: ${STANDING_RANKS}`} aria-hidden="true">
+                <span class="bar-fill" style={`--fill: ${entry.rank / STANDING_RANKS}`}></span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</FantasyLayout>

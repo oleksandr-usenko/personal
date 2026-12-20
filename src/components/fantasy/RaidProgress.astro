@@ -1,0 +1,32 @@
+---
+import { cv } from '../../data/cv';
+import { fantasy } from '../../data/fantasy';
+import { raids } from '../../lib/fantasy/raids';
+
+// Each raid's progress on the character tab (site spec §7.1), linking to it on the raids tab. The bar is decoration:
+// the status says the same in words.
+const list = raids(cv, fantasy);
+---
+<section class="panel raid-progress" aria-labelledby="raid-progress-title">
+  <h2 class="panel-title" id="raid-progress-title">Raid progress</h2>
+  <ul class="raid-summary">
+    {
+      list.map((raid) => (
+        <li class="raid-summary-row">
+          <p class="raid-line">
+            <a class="raid-link" href={`/fantasy/raids#${raid.id}`}>
+              {raid.name}
+            </a>
+            <span class="visually-hidden">: </span>
+            <span class="raid-status" data-cleared={raid.cleared ? '' : undefined}>
+              {raid.status}
+            </span>
+          </p>
+          <span class="bar" data-cleared={raid.cleared ? '' : undefined} aria-hidden="true">
+            <span class="bar-fill" style={`--fill: ${raid.down / raid.total}`}></span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</section>

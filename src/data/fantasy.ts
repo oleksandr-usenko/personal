@@ -4,9 +4,10 @@ import { fantasySchema, type Fantasy } from './fantasy-schema';
 
 /**
  * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, the real things, icons,
- * and Equip lines and attributes that restate CV facts in character. The facts stay in `cv.ts`: every Equip line and
- * attribute cites the entry it states, and every number it has must be a number of that entry, written the same way.
- * Flavor, the real things and the buff carry no CV fact and cite nothing. Item levels are derived, never written here.
+ * and Equip lines, attributes, boss names and achievements that restate CV facts in character. The facts stay in
+ * `cv.ts`: every Equip line, attribute and achievement cites the entry it states, a boss names its milestone, and every
+ * number in them must be a number of that entry, written the same way. Flavor, the real things and the buff carry no
+ * CV fact and cite nothing. Item levels, raids and their progress are derived, never written here.
  */
 export const fantasy: Fantasy = fantasySchema.parse({
   header: {
@@ -265,6 +266,77 @@ export const fantasy: Fantasy = fantasySchema.parse({
       cite: { in: 'role', id: 'datacave', has: 'around 100 client companies' },
     },
   ],
+
+  // In-character names for the projects' milestones, which the raids tab shows as bosses beside their labels.
+  bosses: [
+    { milestone: 'apunterra/web-portal', name: 'The Booking Portal Warden' },
+    { milestone: 'apunterra/go-backend', name: 'The Gopher in the Deep' },
+    { milestone: 'apunterra/mobile-app', name: 'The Pocket Wyrm' },
+    { milestone: 'apunterra/public-launch', name: 'The Herald of Launch Day' },
+    { milestone: 'lessonberg/app-and-api', name: 'The Elephant in the Vault' },
+    { milestone: 'lessonberg/four-languages', name: 'The Four-Tongued Polyglot' },
+    { milestone: 'lessonberg/live', name: 'The Keeper of the Open Gate' },
+    { milestone: 'acteamo/angularjs-to-vue-2', name: 'The Revenant of AngularJS' },
+    { milestone: 'acteamo/vue-2-to-vue-3', name: 'The Vue Shapeshifter' },
+    { milestone: 'acteamo/webpack-to-vite', name: 'The Webpack Behemoth' },
+    { milestone: 'twind/module-adr', name: 'The Archivist of Decisions' },
+    { milestone: 'twind/module', name: 'The Inquisitor of Incidents' },
+    { milestone: 'twind/bundle-and-lcp', name: 'The Bloated Chunk' },
+  ],
+
+  achievements: [
+    {
+      title: 'Build Time −94%',
+      text: 'Cut build time by 94% (43s to 2.6s) by moving the build tooling from Webpack to Vite.',
+      cites: [{ in: 'role', id: 'datacave', has: 'Cut build time by 94%' }],
+    },
+    {
+      title: 'Led a Party of 8',
+      text: 'Led a team of 8 engineers through the full product cycle, from roadmap to delivery and maintenance.',
+      cites: [{ in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' }],
+    },
+    {
+      title: 'Two Migrations',
+      text: 'Led two frontend migrations with a redesign, AngularJS to Vue 2 and then Vue 2 to Vue 3, and made the architectural decisions for each.',
+      cites: [{ in: 'role', id: 'datacave', has: 'Led two frontend migrations' }],
+    },
+    {
+      title: 'Solo Clear',
+      text: "Built Twind's Inspections and Incidents module on his own, in React and TypeScript, to WCAG accessibility standards.",
+      cites: [{ in: 'role', id: 'ctaima', has: 'Built the Inspections and Incidents module on my own' }],
+    },
+    {
+      title: 'Lighter Pack',
+      text: 'Cut the initial JS chunk by 30% (1.3 MB to 0.9 MB) by lazy-loading a large third-party library, which also improved LCP from 1.7s to 1.1s.',
+      cites: [{ in: 'role', id: 'ctaima', has: 'Cut the initial JS chunk' }],
+    },
+    {
+      // Built, not shipped or launched: Apunterra's last boss is still up.
+      title: 'Lone Shipwright',
+      text: 'Built Apunterra and Lessonberg on his own, each a whole product, from design to operations.',
+      cites: [
+        { in: 'project', id: 'apunterra' },
+        { in: 'project', id: 'lessonberg' },
+      ],
+    },
+    {
+      title: 'Keeper of Records',
+      text: "Authored the Architecture Decision Record defining a module's architecture, and contributed to a second.",
+      cites: [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }],
+    },
+    {
+      title: 'From Recruit to Raid Leader',
+      text: 'Progressed from Frontend Developer to Tech Lead at Computools, delivering 4 major projects along the way.',
+      cites: [{ in: 'role', id: 'computools', has: 'Progressed from Frontend Developer to Tech Lead' }],
+    },
+  ],
+
+  // Reputation, from the highest rank down: the page shows the real level beside each standing.
+  standings: {
+    Native: { name: 'Exalted', rank: 8 },
+    C1: { name: 'Revered', rank: 7 },
+    B1: { name: 'Honored', rank: 6 },
+  },
 });
 
 // A removed or reworded fact fails the build here, naming the item that cited it, rather than ship a stale line.

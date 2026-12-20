@@ -54,6 +54,9 @@ export type FactRef = z.infer<typeof factRefSchema>;
 
 const iconSchema = z.enum(ICONS);
 
+/** A reputation's ranks, from the lowest standing to Exalted: a standing's bar fills to its rank out of these. */
+export const STANDING_RANKS = 8;
+
 export const fantasySchema = z.strictObject({
   header: z.strictObject({
     // One tag per availability status, so a change of status stays one field of the CV data.
@@ -78,6 +81,13 @@ export const fantasySchema = z.strictObject({
     }),
   ),
   attributes: z.array(z.strictObject({ label: text, value: text, cite: factRefSchema })),
+  // A boss is a milestone of the CV data, keyed '<project id>/<milestone id>'. Its name is optional per milestone and
+  // never adds a claim: a number in it must be a number of its project.
+  bosses: z.array(z.strictObject({ milestone: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/), name: text })),
+  // Each states the entries it cites, its title and text alike, and no more.
+  achievements: z.array(z.strictObject({ title: text, text, cites: z.array(factRefSchema).min(1) })),
+  // A standing for each language level of the CV data, keyed by the level as the CV writes it.
+  standings: z.record(text, z.strictObject({ name: text, rank: z.number().int().min(1).max(STANDING_RANKS) })),
 });
 
 export type Fantasy = z.infer<typeof fantasySchema>;

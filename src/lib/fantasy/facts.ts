@@ -104,7 +104,9 @@ export function uncitedNumbers(line: string, cited: string): string[] {
 
 /**
  * One line per citation that doesn't resolve and per number its cited entries lack, each naming its item. Checked: each
- * Equip line against its cites together, and each attribute's label and value against its cite.
+ * Equip line against its cites together, each attribute's label and value against its cite, each boss's name against
+ * its milestone's project (a boss whose milestone is gone is a problem of its own), and each achievement's title and
+ * text against its cites together. A language level without a standing is a problem too.
  */
 export function citationProblems(cv: Cv, fantasy: Fantasy): string[] {
   const check = (item: string, line: string, cites: FactRef[]): string[] => {
@@ -122,10 +124,26 @@ export function citationProblems(cv: Cv, fantasy: Fantasy): string[] {
     const where = cites.length > 1 ? 'the entries it cites' : 'the entry it cites';
     return uncitedNumbers(line, texts.join('\n')).map((number) => `${item}: ${number} is not in ${where}`);
   };
+  const checkBoss = (boss: Fantasy['bosses'][number]): string[] => {
+    const [projectId = '', milestoneId = ''] = boss.milestone.split('/');
+    const project = cv.projects.find((entry) => entry.id === projectId);
+    if (project !== undefined && !project.milestones.some((milestone) => milestone.id === milestoneId)) {
+      return [`boss ${boss.milestone}: no milestone "${milestoneId}" in project "${projectId}"`];
+    }
+    // A missing project is the citation's own problem, which the check reports.
+    return check(`boss ${boss.milestone}`, boss.name, [{ in: 'project', id: projectId }]);
+  };
   return [
     ...fantasy.gear.flatMap((item) => item.equip.flatMap((line) => check(`gear ${item.slot}`, line.text, line.cites))),
     ...fantasy.attributes.flatMap((attribute) =>
       check(`attribute "${attribute.label}"`, `${attribute.label} ${attribute.value}`, [attribute.cite]),
     ),
+    ...fantasy.bosses.flatMap(checkBoss),
+    ...fantasy.achievements.flatMap((achievement) =>
+      check(`achievement "${achievement.title}"`, `${achievement.title} ${achievement.text}`, achievement.cites),
+    ),
+    ...cv.languages
+      .filter((language) => fantasy.standings[language.level] === undefined)
+      .map((language) => `language "${language.name}": no standing for the level "${language.level}"`),
   ];
 }

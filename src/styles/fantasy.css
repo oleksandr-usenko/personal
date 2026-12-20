@@ -370,7 +370,29 @@ a:hover {
   letter-spacing: 0.06em;
 }
 
-.attributes {
+/*
+ * The side panels: the attributes, then the raid progress. Beside the equipment from 75 rem; narrower, they follow it,
+ * side by side once both fit.
+ */
+.side-panels {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 42rem) {
+  .side-panels {
+    grid-template-columns: repeat(2, minmax(0, 24rem));
+  }
+}
+
+@media (min-width: 75rem) {
+  .side-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.attributes,
+.raid-progress {
   max-width: 24rem;
 }
 
@@ -403,6 +425,87 @@ a:hover {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Each raid's name, linking to it on the raids tab, its status, and its bar. */
+.raid-summary {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.35rem 0 0.15rem;
+  padding: 0;
+  list-style: none;
+}
+
+.raid-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.raid-link {
+  font-weight: 600;
+}
+
+.raid-link:hover {
+  color: var(--fz-gold);
+}
+
+.raid-status {
+  color: var(--fz-gold);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.raid-status[data-cleared] {
+  color: var(--fz-green);
+}
+
+/*
+ * A bar is decoration, hidden from assistive tech: the words beside it say the same. It fills to --fill, from 0 to 1:
+ * gold while a raid is in progress, green once it is cleared. A bar of ranks marks off its --ranks along its length.
+ */
+.bar {
+  position: relative;
+  display: block;
+  height: 0.55rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--fz-frame) 55%, transparent);
+  border-radius: 999px;
+  background: var(--fz-base);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--fz-tooltip) 80%, transparent);
+}
+
+.bar-fill {
+  display: block;
+  width: calc(var(--fill) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fz-frame) 60%, var(--fz-base)), var(--fz-gold));
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--fz-gold) 40%, transparent);
+}
+
+.bar[data-cleared] .bar-fill {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fz-green) 40%, var(--fz-base)), var(--fz-green));
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--fz-green) 35%, transparent);
+}
+
+.bar-ranks {
+  height: 0.75rem;
+}
+
+.bar-ranks::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / var(--ranks) - 2px),
+    color-mix(in srgb, var(--fz-base) 85%, transparent) calc(100% / var(--ranks) - 2px) calc(100% / var(--ranks))
+  );
 }
 
 /* The equipment panel: its title and the rarity legend, the paper doll, then every item as a list. */
@@ -973,6 +1076,278 @@ a:hover {
 
 .gear-list-real {
   color: var(--fz-muted);
+}
+
+/* A tab's own page under the character header: its title, a line on what it shows, then its panels. */
+.tab-page {
+  padding-top: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.tab-head {
+  margin-bottom: 1.5rem;
+}
+
+.tab-title {
+  color: var(--fz-gold);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  letter-spacing: 0.06em;
+}
+
+.tab-intro {
+  max-width: 50rem;
+  margin-top: 0.4rem;
+  color: var(--fz-muted);
+  text-wrap: pretty;
+}
+
+/* The raids, two to a row from 900 px: each its name and status, its bar, then its bosses in order. */
+.raid-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 56.25rem) {
+  .raid-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.raid {
+  scroll-margin-top: 1.5rem;
+}
+
+.raid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.raid-name {
+  color: var(--fz-text);
+  font-size: 1.375rem;
+}
+
+.bosses {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * A diamond marks each boss: filled once it is down, hollow and lit while it is still up. Narrower than 30 rem, the
+ * state goes under the boss's words, so they keep the row's width.
+ */
+.boss {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.2rem 0.9rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid color-mix(in srgb, var(--fz-muted) 18%, transparent);
+}
+
+.boss-state {
+  grid-column: 2;
+}
+
+@media (min-width: 30rem) {
+  .boss {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .boss-state {
+    grid-column: auto;
+  }
+}
+
+.boss:last-child {
+  padding-bottom: 0;
+}
+
+.boss::before {
+  content: '';
+  align-self: start;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0.45rem 0.1rem 0;
+  border: 1px solid var(--fz-gold);
+  background: var(--fz-base);
+  box-shadow: 0 0 0.55rem color-mix(in srgb, var(--fz-gold) 65%, transparent);
+  rotate: 45deg;
+}
+
+.boss[data-down]::before {
+  border-color: var(--fz-green);
+  background: color-mix(in srgb, var(--fz-green) 55%, var(--fz-base));
+  box-shadow: none;
+}
+
+.boss-name {
+  display: block;
+  color: var(--fz-text);
+  font-family: var(--font-fantasy);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.boss-fact {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--fz-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.boss-state {
+  color: var(--fz-gold);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.boss[data-down] .boss-state {
+  color: var(--fz-green);
+}
+
+/* The achievements, two to a row from 900 px: each an emblem, its title and the fact it states. */
+.achievement-grid {
+  display: grid;
+  gap: 1.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 56.25rem) {
+  .achievement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Narrower than 30 rem, the emblem sits beside the title only, and the sentence takes the card's whole width. */
+.achievement {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.achievement-text {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 30rem) {
+  .achievement {
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    row-gap: 0.35rem;
+  }
+
+  .achievement-emblem {
+    grid-row: 1 / span 2;
+  }
+
+  .achievement-text {
+    grid-column: 2;
+  }
+}
+
+/* A gold medal with a diamond at its heart, lit like a slot's frame. */
+.achievement-emblem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--fz-frame);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 25%,
+    color-mix(in srgb, var(--fz-gold) 28%, var(--fz-panel)),
+    var(--fz-base) 80%
+  );
+  box-shadow:
+    inset 0 0 0.9rem color-mix(in srgb, var(--fz-gold) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--fz-tooltip) 80%, transparent),
+    0 0 0.8rem color-mix(in srgb, var(--fz-gold) 22%, transparent);
+}
+
+.achievement-emblem::after {
+  content: '';
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid var(--fz-gold);
+  background: linear-gradient(135deg, var(--fz-gold), color-mix(in srgb, var(--fz-frame) 60%, var(--fz-base)));
+  rotate: 45deg;
+}
+
+.achievement-title {
+  color: var(--fz-gold);
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.achievement-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The reputation: each language, its standing and real level, then a bar of ranks. */
+.reputation {
+  max-width: 44rem;
+}
+
+.standings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.standing {
+  padding-block: 0.85rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--fz-muted) 18%, transparent);
+}
+
+.standing:first-child {
+  padding-top: 0.25rem;
+}
+
+.standing:last-child {
+  padding-bottom: 0.25rem;
+  border-bottom: 0;
+}
+
+.standing-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.standing-language {
+  color: var(--fz-text);
+  font-family: var(--font-fantasy);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.standing-level {
+  color: var(--fz-muted);
+  font-size: 0.95rem;
+}
+
+.standing-name {
+  color: var(--fz-gold);
+  font-weight: 600;
 }
 
 /* The footer: the ways to write, then the icons' credits. */

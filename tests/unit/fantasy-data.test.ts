@@ -131,6 +131,61 @@ describe('the attributes', () => {
   });
 });
 
+describe('the raids', () => {
+  it('names every boss of this plan', () => {
+    // Written out, not read from the CV data: a milestone added later may come without a name.
+    expect(fantasy.bosses.map((boss) => boss.milestone)).toEqual([
+      'apunterra/web-portal',
+      'apunterra/go-backend',
+      'apunterra/mobile-app',
+      'apunterra/public-launch',
+      'lessonberg/app-and-api',
+      'lessonberg/four-languages',
+      'lessonberg/live',
+      'acteamo/angularjs-to-vue-2',
+      'acteamo/vue-2-to-vue-3',
+      'acteamo/webpack-to-vite',
+      'twind/module-adr',
+      'twind/module',
+      'twind/bundle-and-lcp',
+    ]);
+  });
+});
+
+describe('the achievements', () => {
+  it('has the eight achievements', () => {
+    expect(fantasy.achievements.map((achievement) => [achievement.title, achievement.cites])).toEqual([
+      [`Build Time ${MINUS}94%`, [{ in: 'role', id: 'datacave', has: 'Cut build time by 94%' }]],
+      ['Led a Party of 8', [{ in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' }]],
+      ['Two Migrations', [{ in: 'role', id: 'datacave', has: 'Led two frontend migrations' }]],
+      ['Solo Clear', [{ in: 'role', id: 'ctaima', has: 'Built the Inspections and Incidents module on my own' }]],
+      ['Lighter Pack', [{ in: 'role', id: 'ctaima', has: 'Cut the initial JS chunk' }]],
+      [
+        'Lone Shipwright',
+        [
+          { in: 'project', id: 'apunterra' },
+          { in: 'project', id: 'lessonberg' },
+        ],
+      ],
+      ['Keeper of Records', [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }]],
+      [
+        'From Recruit to Raid Leader',
+        [{ in: 'role', id: 'computools', has: 'Progressed from Frontend Developer to Tech Lead' }],
+      ],
+    ]);
+  });
+});
+
+describe('the reputation', () => {
+  it('gives each level its standing', () => {
+    expect(fantasy.standings).toEqual({
+      Native: { name: 'Exalted', rank: 8 },
+      C1: { name: 'Revered', rank: 7 },
+      B1: { name: 'Honored', rank: 6 },
+    });
+  });
+});
+
 describe('the wording', () => {
   it('speaks in character without new claims', () => {
     const all = JSON.stringify(fantasy);
@@ -145,8 +200,11 @@ describe('the wording', () => {
     const entries = [
       ...fantasy.gear.filter((item) => item.equip.some((line) => citesLessonberg(line.cites))),
       ...fantasy.attributes.filter((attribute) => citesLessonberg([attribute.cite])),
+      ...fantasy.achievements.filter((achievement) => citesLessonberg(achievement.cites)),
+      ...fantasy.bosses.filter((boss) => boss.milestone.startsWith('lessonberg/')),
     ];
-    expect(entries.length).toBeGreaterThan(0);
+    // The slippers, the achievement for the products built alone, and the three bosses.
+    expect(entries).toHaveLength(5);
     for (const entry of entries) expect(JSON.stringify(entry)).not.toMatch(/\busers?\b|used by|tutors use|customers?/i);
   });
 
