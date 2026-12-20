@@ -1,11 +1,12 @@
 ---
 paths:
-  - "src/components/**"
-  - "src/assets/**"
+  - "src/components/site/**"
+  - "src/components/*.astro"
+  - "src/assets/portrait.jpg"
   - "tests/unit/portrait.test.ts"
   - "src/styles/site.css"
   - "src/styles/base.css"
-  - "src/scripts/**"
+  - "src/scripts/{contact-form,email-link}.ts"
   - "src/pages/index.astro"
   - "tests/e2e/home-*.spec.ts"
   - "src/pages/404.astro"
