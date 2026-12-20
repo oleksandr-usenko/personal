@@ -34,7 +34,7 @@ const icons = fantasy.mounts.flatMap((entry) => (entry.icon === undefined ? [] :
       <h2 class="tab-title">Mounts and pets</h2>
       <p class="tab-intro">His machines as mounts, with the real specs in each tooltip, and his companion pets.</p>
     </div>
-    <div class="panel stable">
+    <div class="panel">
       <ItemSheet client:idle layout="grid" items={items} />
       <GearList items={items} />
     </div>

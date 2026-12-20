@@ -251,6 +251,24 @@ test.describe('the mounts and pets', () => {
     }
   });
 
+  test('keeps a hovered tooltip open while the pointer crosses onto it', async ({ page }) => {
+    const slot = sheet(page).locator('.slot[data-slot="tower"]');
+    await slot.locator(':scope > button').hover();
+    const tip = tooltip(page);
+    await expect(tip).toHaveAttribute('id', 'tip-tower');
+    await settled(tip);
+
+    // Straight down, a pixel at a time, from inside the slot onto the tooltip's first line: no row of the gap between
+    // them may let the pointer leave the item. Past the gap lies the pet beneath, which would open its own tooltip.
+    const [slotBox, nameBox] = await Promise.all([slot.boundingBox(), tip.locator('.tooltip-name').boundingBox()]);
+    expect(slotBox && nameBox).toBeTruthy();
+    const x = slotBox!.x + slotBox!.width / 2;
+    for (let y = slotBox!.y + slotBox!.height - 4; y <= nameBox!.y + nameBox!.height / 2; y += 1) {
+      await page.mouse.move(x, y);
+    }
+    await expect(tip).toHaveAttribute('id', 'tip-tower');
+  });
+
   test('shows each pet in a portrait ring', async ({ page }) => {
     const rings = sheet(page).locator('.portrait-ring');
     await expect(rings).toHaveCount(3);

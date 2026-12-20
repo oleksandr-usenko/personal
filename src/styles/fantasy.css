@@ -1095,8 +1095,9 @@ a:hover {
     left: auto;
   }
 
+  /* Placed against the tooltip's padding box, so it reaches past the 1 px border too, up to the slot's edge. */
   .item-sheet[data-layout='grid'] .tooltip::before {
-    top: calc(-1 * var(--tooltip-gap));
+    top: calc(-1 * var(--tooltip-gap) - 1px);
     bottom: 100%;
   }
 }
