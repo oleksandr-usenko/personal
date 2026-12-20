@@ -59,4 +59,22 @@ describe('cv data', () => {
   it('puts Apunterra and Lessonberg first', () => {
     expect(cv.projects.slice(0, 2).map((p) => p.id)).toEqual(['apunterra', 'lessonberg']);
   });
+  it('gives every project its milestones, in order', () => {
+    expect(Object.fromEntries(cv.projects.map((p) => [p.id, p.milestones.map((m) => m.id)]))).toEqual({
+      apunterra: ['web-portal', 'go-backend', 'mobile-app', 'public-launch'],
+      lessonberg: ['app-and-api', 'four-languages', 'live'],
+      acteamo: ['angularjs-to-vue-2', 'vue-2-to-vue-3', 'webpack-to-vite'],
+      twind: ['module-adr', 'module', 'bundle-and-lcp'],
+    });
+  });
+  it("leaves only Apunterra's public launch undone", () => {
+    const undone = cv.projects.flatMap((p) => p.milestones.filter((m) => !m.done).map((m) => `${p.id}/${m.id}`));
+    expect(undone).toEqual(['apunterra/public-launch']);
+  });
+  it('keeps milestone ids unique within a project', () => {
+    for (const project of cv.projects) {
+      const ids = project.milestones.map((m) => m.id);
+      expect(new Set(ids).size, project.id).toBe(ids.length);
+    }
+  });
 });

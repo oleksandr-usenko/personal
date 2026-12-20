@@ -118,6 +118,12 @@ export const cv: Cv = cvSchema.parse({
         'Build the web portal, mobile app and backend as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
       ],
       showOnCv: true,
+      milestones: [
+        { id: 'web-portal', label: 'React web portal', done: true },
+        { id: 'go-backend', label: 'Go backend', done: true },
+        { id: 'mobile-app', label: 'React Native mobile app', done: true },
+        { id: 'public-launch', label: 'Public launch', done: false },
+      ],
     },
     {
       id: 'lessonberg',
@@ -138,6 +144,11 @@ export const cv: Cv = cvSchema.parse({
         'Sole developer: product, design, frontend, backend and operations',
       ],
       showOnCv: true,
+      milestones: [
+        { id: 'app-and-api', label: 'Vue 3 web app and Hono API on PostgreSQL', done: true },
+        { id: 'four-languages', label: 'Four interface languages', done: true },
+        { id: 'live', label: 'Live and free to use', done: true },
+      ],
     },
     {
       id: 'acteamo',
@@ -152,6 +163,11 @@ export const cv: Cv = cvSchema.parse({
       outcome: 'Build time cut by 94%, from 43 s to 2.6 s, with the move to Vite.',
       cvBullets: [],
       showOnCv: false,
+      milestones: [
+        { id: 'angularjs-to-vue-2', label: 'Migration from AngularJS to Vue 2', done: true },
+        { id: 'vue-2-to-vue-3', label: 'Migration from Vue 2 to Vue 3', done: true },
+        { id: 'webpack-to-vite', label: 'Build moved from Webpack to Vite', done: true },
+      ],
     },
     {
       id: 'twind',
@@ -167,6 +183,15 @@ export const cv: Cv = cvSchema.parse({
         'Initial JS chunk cut by 30% (1.3 MB to 0.9 MB) and LCP improved from 1.7 s to 1.1 s by lazy-loading a large third-party library.',
       cvBullets: [],
       showOnCv: false,
+      milestones: [
+        {
+          id: 'module-adr',
+          label: 'Architecture Decision Record for the Inspections and Incidents module',
+          done: true,
+        },
+        { id: 'module', label: 'Inspections and Incidents module', done: true },
+        { id: 'bundle-and-lcp', label: 'Initial JS chunk and LCP cut', done: true },
+      ],
     },
   ],
 

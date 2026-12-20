@@ -64,6 +64,8 @@ export const cvSchema = z.strictObject({
       outcome: text,
       cvBullets: z.array(text),
       showOnCv: z.boolean(),
+      // In order, each done or not, worded only from what the project already says. Fantasy mode's raid bosses.
+      milestones: z.array(z.strictObject({ id: text, label: text, done: z.boolean() })).min(1),
     }),
   ),
   skillTags: z.array(z.strictObject({ name: text, tier: tierSchema })),
