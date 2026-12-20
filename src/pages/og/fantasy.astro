@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IconSprite from '../../components/fantasy/IconSprite.astro';
+import { cv } from '../../data/cv';
+import { fantasy } from '../../data/fantasy';
+import { classLine, gearItems, guildTag } from '../../lib/fantasy/sheet';
+import { SITE_URL } from '../../lib/site';
+import '../../styles/fantasy.css';
+
+// Not a page for people: `pnpm assets` screenshots it at 1200×630 into public/og/fantasy.png, the image link previews
+// of the character sheet show (site spec §10). The gear stands in two columns of eight around the name, as on a paper
+// doll. Its text is the page's innerText, so every word on it is one you can see: nothing visually hidden.
+const gear = gearItems(cv, fantasy);
+const columns = [gear.slice(0, 8), gear.slice(8)];
+---
+<BaseLayout
+  theme="fantasy"
+  bare
+  noindex
+  path="/og/fantasy"
+  title="Oleksandr Usenko, character sheet social image"
+  description="The picture shown when a link to the character sheet is shared."
+>
+  <div class="og-card">
+    {
+      columns.map((items, index) => (
+        <div class:list={['og-gear', index === 0 ? 'og-gear-left' : 'og-gear-right']} aria-hidden="true">
+          {items.map((item) => (
+            <span class="og-frame" data-tone={item.tone}>
+              {item.icon && (
+                <svg class="icon">
+                  <use href={`#${item.icon}`} />
+                </svg>
+              )}
+            </span>
+          ))}
+        </div>
+      ))
+    }
+    <div class="og-identity">
+      <h1 class="og-name">{cv.identity.name}</h1>
+      <p class="og-guild">{guildTag(cv, fantasy)}</p>
+      <p class="og-class">{classLine(cv, fantasy)}</p>
+    </div>
+    <p class="og-site">{new URL(SITE_URL).host}</p>
+  </div>
+  <IconSprite slot="footer" icons={fantasy.gear.map((item) => item.icon)} />
+</BaseLayout>
+
+<style>
+  .og-card {
+    --frame: 60px;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--frame) 1fr var(--frame);
+    align-items: center;
+    column-gap: 56px;
+    width: 1200px;
+    height: 630px;
+    padding: 0 44px;
+    overflow: hidden;
+    background:
+      radial-gradient(640px 280px at 50% -40px, color-mix(in srgb, var(--fz-gold) 14%, transparent), transparent 72%)
+        no-repeat,
+      radial-gradient(
+          720px 460px at 50% 50%,
+          color-mix(in srgb, var(--fz-panel) 92%, var(--rarity-epic)),
+          transparent 70%
+        )
+        no-repeat,
+      var(--fz-base);
+    box-shadow: inset 0 0 0 10px color-mix(in srgb, var(--fz-frame) 22%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--fz-frame) 55%, transparent);
+    outline-offset: -22px;
+  }
+
+  .og-gear {
+    display: grid;
+    gap: 9px;
+  }
+
+  .og-gear-left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .og-gear-right {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* As a slot on the sheet: a frame in the item's rarity color around its icon. */
+  .og-frame {
+    --tone: var(--fz-frame);
+    --frame-glow: 0 0 0 transparent;
+
+    display: grid;
+    place-items: center;
+    width: var(--frame);
+    height: var(--frame);
+    border: 3px solid var(--tone);
+    border-radius: 10px;
+    background: radial-gradient(
+      circle at 35% 25%,
+      color-mix(in srgb, var(--fz-muted) 30%, var(--fz-panel)),
+      var(--fz-base) 80%
+    );
+    box-shadow:
+      inset 0 0 1rem color-mix(in srgb, var(--tone) 24%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--fz-tooltip) 80%, transparent),
+      var(--frame-glow);
+    color: var(--fz-text);
+  }
+
+  .og-frame[data-tone='legendary'] {
+    --tone: var(--rarity-legendary);
+    --frame-glow: 0 0 0.9rem color-mix(in srgb, var(--tone) 40%, transparent);
+  }
+
+  .og-frame[data-tone='epic'] {
+    --tone: var(--rarity-epic);
+  }
+
+  .og-frame[data-tone='rare'] {
+    --tone: var(--rarity-rare);
+  }
+
+  .og-frame[data-tone='uncommon'] {
+    --tone: var(--rarity-uncommon);
+  }
+
+  .og-frame .icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .og-identity {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: center;
+  }
+
+  .og-name {
+    font-size: 78px;
+    line-height: 1.05;
+    color: var(--fz-text);
+    text-shadow: 0 0 2.5rem color-mix(in srgb, var(--fz-gold) 35%, transparent);
+  }
+
+  /* A gold rule between the name and the tag, as under a panel's title. */
+  .og-name::after {
+    content: '';
+    display: block;
+    width: 220px;
+    height: 2px;
+    margin: 30px auto 0;
+    background: linear-gradient(90deg, transparent, var(--fz-gold), transparent);
+  }
+
+  .og-guild {
+    margin-top: 28px;
+    color: var(--fz-green);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+  }
+
+  .og-class {
+    margin-top: 14px;
+    color: var(--fz-muted);
+    font-size: 27px;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .og-site {
+    position: absolute;
+    bottom: 44px;
+    left: 0;
+    right: 0;
+    color: var(--fz-gold);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+</style>

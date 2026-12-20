@@ -1,14 +1,16 @@
 /**
  * Renders the files the site serves but can't build itself (site spec §6, §10): the CV PDF, printed from /cv, and the
- * social image, a screenshot of /og/home with the card's text kept inside the PNG (`png-text.ts`).
+ * social images in `SOCIAL_IMAGES` (`social-images.ts`), each a screenshot of its page with the card's text kept inside
+ * the PNG (`png-text.ts`).
  * Run after `pnpm build`: `pnpm assets [--out <dir>]`, `public` by default.
  * The built site is served to the browser from disk through request interception, so no server process runs.
  * Any request that fails, and any font that doesn't load, stops the render: a CV in a fallback font must never ship.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
 import { withPngText } from './png-text';
+import { SOCIAL_IMAGES } from './social-images';
 import { requireBuild, staticFileFor } from './static-files';
 
 const ORIGIN = 'http://assets.local';
@@ -84,7 +86,7 @@ async function open(page: Page, path: string, problems: string[]): Promise<void>
 async function main(): Promise<void> {
   requireBuild();
   const out = outDir();
-  mkdirSync(join(out, 'og'), { recursive: true });
+  mkdirSync(out, { recursive: true });
 
   const browser = await chromium.launch();
   try {
@@ -96,14 +98,17 @@ async function main(): Promise<void> {
     await cvPage.pdf({ path: pdf, format: 'A4', preferCSSPageSize: true, printBackground: true, tagged: true });
     console.log(`Wrote ${pdf}`);
 
-    const ogPage = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-    const ogProblems = await serveBuild(ogPage);
-    await open(ogPage, '/og/home', ogProblems);
-    const png = join(out, 'og', 'home.png');
-    // The card's text goes into the PNG, so og-image.test.ts can tell a stale image from the current data.
-    const text = (await ogPage.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim();
-    writeFileSync(png, withPngText(await ogPage.screenshot({ type: 'png' }), 'Description', text));
-    console.log(`Wrote ${png}`);
+    for (const { page, file } of SOCIAL_IMAGES) {
+      const ogPage = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+      const ogProblems = await serveBuild(ogPage);
+      await open(ogPage, page, ogProblems);
+      const png = join(out, file);
+      mkdirSync(dirname(png), { recursive: true });
+      // The card's text goes into the PNG, so og-image.test.ts can tell a stale image from the current data.
+      const text = (await ogPage.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').trim();
+      writeFileSync(png, withPngText(await ogPage.screenshot({ type: 'png' }), 'Description', text));
+      console.log(`Wrote ${png}`);
+    }
   } finally {
     await browser.close();
   }

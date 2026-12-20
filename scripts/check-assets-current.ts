@@ -1,17 +1,18 @@
 /**
  * Proves the committed generated files still match the site (site spec §6, §10): the CV PDF has the same text and
- * page count as one rendered from the current build, and the social image carries the same card text. Text is
- * compared without whitespace (`pdf-text.ts`), because lines can wrap differently on another operating system.
+ * page count as one rendered from the current build, and each social image in `SOCIAL_IMAGES` (`social-images.ts`)
+ * carries the same card text. Text is compared without whitespace (`pdf-text.ts`), because lines can wrap differently
+ * on another operating system.
  * CI runs `pnpm build && pnpm assets --out .tmp/assets && pnpm check:assets`.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { comparableText } from './pdf-text';
 import { pngText } from './png-text';
+import { SOCIAL_IMAGES } from './social-images';
 
 const FRESH = '.tmp/assets';
 const PDF = 'oleksandr-usenko-cv.pdf';
-const PNG = 'og/home.png';
 
 async function pdfSummary(path: string): Promise<string> {
   const pdf = await getDocumentProxy(new Uint8Array(readFileSync(path)));
@@ -23,11 +24,12 @@ function pngSummary(path: string): string {
 }
 
 async function main(): Promise<void> {
-  const stale: string[] = [];
-  for (const [name, summary] of [
+  const files: [string, (path: string) => string | Promise<string>][] = [
     [PDF, pdfSummary],
-    [PNG, pngSummary],
-  ] as const) {
+    ...SOCIAL_IMAGES.map(({ file }): [string, typeof pngSummary] => [file, pngSummary]),
+  ];
+  const stale: string[] = [];
+  for (const [name, summary] of files) {
     if (!existsSync(`${FRESH}/${name}`)) {
       console.error(`${FRESH}/${name} does not exist: run pnpm build && pnpm assets --out ${FRESH} first.`);
       process.exit(1);
@@ -39,7 +41,8 @@ async function main(): Promise<void> {
     for (const file of stale) console.error(`${file} is out of date: run pnpm build && pnpm assets, then commit it`);
     process.exit(1);
   }
-  console.log(`public/${PDF} and public/${PNG} match the current site.`);
+  const checked = files.map(([name]) => `public/${name}`);
+  console.log(`${checked.slice(0, -1).join(', ')} and ${checked.at(-1)} match the current site.`);
 }
 
 main().catch((error: unknown) => {

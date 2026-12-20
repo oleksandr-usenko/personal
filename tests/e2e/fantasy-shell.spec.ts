@@ -33,6 +33,26 @@ test.describe('the character sheet shell', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
 
+  test("shares the character sheet's own image", async ({ page }) => {
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/fantasy\.png$/);
+
+    // The page `pnpm assets` screenshots into that image: out of search, exactly the card, every gear icon on it.
+    await page.setViewportSize({ width: 1200, height: 630 });
+    await page.goto('/og/fantasy');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    const card = page.locator('.og-card');
+    await expect(card).toBeVisible();
+    expect(await card.boundingBox()).toEqual({ x: 0, y: 0, width: 1200, height: 630 });
+    const size = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+    }));
+    expect(size).toEqual({ width: 1200, height: 630 });
+    await expect(page.locator('.og-card .icon')).toHaveCount(fantasy.gear.length);
+    // The card's text is the page's innerText, which keeps visually hidden words: every word on it must be one you see.
+    await expect(page.locator('.visually-hidden')).toHaveCount(0);
+  });
+
   test('has the tab bar and the switch', async ({ page }) => {
     const character = page
       .getByRole('navigation', { name: 'Character sheet' })
