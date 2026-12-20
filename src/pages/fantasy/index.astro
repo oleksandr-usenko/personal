@@ -1,14 +1,47 @@
 ---
 import FantasyLayout from '../../layouts/FantasyLayout.astro';
 import Attributes from '../../components/fantasy/Attributes.astro';
+import CharacterModel from '../../components/fantasy/CharacterModel.astro';
+import GearList from '../../components/fantasy/GearList.astro';
+import ItemSheet from '../../components/fantasy/ItemSheet.tsx';
+import { cv } from '../../data/cv';
+import { fantasy } from '../../data/fantasy';
+import { RARITY_LABELS } from '../../data/fantasy-schema';
+import { gearItems } from '../../lib/fantasy/sheet';
+
+// The paper doll beside the attributes (site spec §7.1). The island gets plain strings only; the icons it names come
+// from the layout's sprite, so the gear's icons go to the layout, which adds the buff's.
+const items = gearItems(cv, fantasy);
+const rarities = Object.entries(RARITY_LABELS);
 ---
 <FantasyLayout
   tab="character"
   path="/fantasy"
   title="Oleksandr Usenko, character sheet"
   description="Oleksandr Usenko's CV as an MMO character sheet: his real gear, projects and numbers, in character."
+  icons={fantasy.gear.map((item) => item.icon)}
 >
   <div class="character-sheet container">
+    <section class="panel equipment" aria-labelledby="equipment-title">
+      <div class="equipment-head">
+        <h2 class="panel-title" id="equipment-title">Equipment</h2>
+        <p class="rarity-legend" data-testid="rarity-legend">
+          Name color shows rarity:{' '}
+          {
+            rarities.map(([rarity, label], index) => (
+              <>
+                <span class={`tone-${rarity}`}>{label}</span>
+                {index < rarities.length - 1 ? ', ' : '.'}
+              </>
+            ))
+          }
+        </p>
+      </div>
+      <ItemSheet client:idle layout="doll" items={items}>
+        <CharacterModel />
+      </ItemSheet>
+      <GearList items={items} />
+    </section>
     <Attributes />
   </div>
 </FantasyLayout>

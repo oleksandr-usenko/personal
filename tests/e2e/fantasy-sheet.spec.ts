@@ -1,0 +1,258 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { fantasy } from '../../src/data/fantasy';
+import { RARITY_LABELS, type SlotId } from '../../src/data/fantasy-schema';
+import { overlaps } from '../helpers/boxes';
+import { islandsReady } from '../helpers/islands';
+
+// The paper doll (site spec §7.3, §7.6): sixteen slots, each a real button whose tooltip opens on hover where there is
+// a mouse and room, and from a click, a key or a tap everywhere; Escape, a press outside, focus leaving and Close shut
+// it. Every item's facts are also in a closed list that works without the island.
+
+function gear(slot: SlotId) {
+  const item = fantasy.gear.find((candidate) => candidate.slot === slot);
+  if (item === undefined) throw new Error(`no item in the slot "${slot}"`);
+  return item;
+}
+
+const KEYBOARD = 'Keyboard of Two Migrations, Legendary, Main hand';
+const keyboard = gear('main-hand');
+const headset = gear('head');
+const ring = gear('ring-1');
+
+/** The button of the item in `slot`, not the Close button its tooltip may hold. */
+const slotButton = (page: Page, slot: SlotId) => page.locator(`.item-sheet .slot[data-slot="${slot}"] > button`);
+const tooltip = (page: Page) => page.locator('.item-sheet .tooltip');
+
+/** Waits for an element's own animations to end, so its box is where it comes to rest. */
+async function settled(locator: Locator): Promise<void> {
+  await locator.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+}
+
+async function open(page: Page, slot: SlotId): Promise<Locator> {
+  await slotButton(page, slot).focus();
+  await page.keyboard.press('Enter');
+  const tip = tooltip(page);
+  await expect(tip).toBeVisible();
+  return tip;
+}
+
+test.describe('the paper doll', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test.beforeEach(async ({ page }) => {
+    const response = await page.goto('/fantasy');
+    expect(response?.status()).toBe(200);
+    await islandsReady(page);
+  });
+
+  test('shows sixteen slots as buttons, named with rarity and slot', async ({ page }) => {
+    const sheet = page.locator('.item-sheet');
+    await expect(sheet.getByRole('button')).toHaveCount(16);
+    await expect(sheet.getByRole('button', { name: KEYBOARD, exact: true })).toHaveCount(1);
+  });
+
+  test('explains the name colors in words', async ({ page }) => {
+    const legend = page.getByTestId('rarity-legend');
+    await expect(legend).toHaveText(/^Name color shows rarity/);
+    for (const [rarity, label] of Object.entries(RARITY_LABELS)) {
+      await expect(legend).toContainText(label);
+      await expect(legend.locator(`.tone-${rarity}`)).toHaveText(label);
+    }
+  });
+
+  test('opens a tooltip from the keyboard and closes it with Escape', async ({ page }) => {
+    const button = page.locator('.item-sheet').getByRole('button', { name: KEYBOARD, exact: true });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+
+    const tip = page.getByRole('group', { name: keyboard.name, exact: true });
+    await expect(tip).toHaveAttribute('id', 'tip-main-hand');
+    await expect(button).toHaveAttribute('aria-controls', 'tip-main-hand');
+    for (const text of ['Legendary', 'Item level 2018', 'Main hand', 'Keyboard', 'The real thing: SteelSeries Apex Pro']) {
+      await expect(tip).toContainText(text);
+    }
+    await expect(tip.getByText(/^Equip: /)).toHaveCount(keyboard.equip.length);
+
+    await page.keyboard.press('Escape');
+    await expect(tooltip(page)).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await page.keyboard.press('Space');
+    await expect(tip).toBeVisible();
+  });
+
+  test('places the keyboard’s tooltip inside the sheet, clear of the right column', async ({ page }) => {
+    const tip = await open(page, 'main-hand');
+    await settled(tip);
+    expect(await tip.evaluate((el) => getComputedStyle(el).position)).toBe('absolute');
+
+    const box = await tip.boundingBox();
+    const sheet = await page.locator('.item-sheet').boundingBox();
+    const right = await page.locator('[data-area="right"]').boundingBox();
+    expect(box && sheet && right).toBeTruthy();
+    expect(box!.x).toBeGreaterThanOrEqual(sheet!.x);
+    expect(box!.y).toBeGreaterThanOrEqual(sheet!.y);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(sheet!.x + sheet!.width);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(sheet!.y + sheet!.height);
+    expect(overlaps(box!, right!)).toBe(false);
+  });
+
+  test('shows one tooltip at a time', async ({ page }) => {
+    await open(page, 'main-hand');
+    await slotButton(page, 'head').click();
+    await expect(tooltip(page)).toHaveCount(1);
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-head');
+  });
+
+  test('closes a pinned tooltip when focus leaves it', async ({ page }) => {
+    const tip = await open(page, 'main-hand');
+    await tip.locator('.flavor').click();
+    await expect(tip).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await expect(tip.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(tooltip(page)).toHaveCount(0);
+  });
+
+  test('gives the wedding ring no Equip line and no item level', async ({ page }) => {
+    const tip = await open(page, 'ring-1');
+    await expect(tip).toContainText('Soulbound. Unique-Equipped.');
+    await expect(tip).toContainText('The real thing: His wedding ring');
+    await expect(tip).not.toContainText('Equip:');
+    await expect(tip).not.toContainText('Item level');
+  });
+
+  test('sets the flavor upright in gold, in quotation marks', async ({ page }) => {
+    const tip = await open(page, 'ring-1');
+    const flavor = tip.locator('.flavor');
+    await expect(flavor).toHaveText(`“${ring.flavor}”`);
+    expect(await flavor.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontStyle])).toEqual([
+      'rgb(217, 180, 90)',
+      'normal',
+    ]);
+  });
+
+  test('opens on hover', async ({ page }) => {
+    await slotButton(page, 'head').hover();
+    await expect(tooltip(page)).toBeVisible();
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-head');
+    // Hover only previews: nothing is pinned, so there is nothing to close.
+    await expect(tooltip(page).getByRole('button', { name: 'Close' })).toHaveCount(0);
+
+    await page.mouse.move(1, 1, { steps: 5 });
+    await expect(tooltip(page)).toHaveCount(0);
+  });
+
+  test('stays open while the pointer is on the tooltip', async ({ page }) => {
+    await slotButton(page, 'head').hover();
+    const tip = tooltip(page);
+    await expect(tip).toBeVisible();
+    await settled(tip);
+
+    // Across to the tooltip's first line, then down to its text, in small steps as a hand moves.
+    for (const part of [tip.locator('.tooltip-name'), tip.locator('.flavor')]) {
+      const box = await part.boundingBox();
+      expect(box).not.toBeNull();
+      await page.mouse.move(box!.x + 8, box!.y + box!.height / 2, { steps: 12 });
+      await expect(tip).toBeVisible();
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(tooltip(page)).toHaveCount(0);
+  });
+
+  test('opens on hover only where there is room', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 800 });
+    const button = slotButton(page, 'head');
+    await button.hover();
+    await page.waitForTimeout(300);
+    await expect(tooltip(page)).toHaveCount(0);
+
+    await button.click();
+    const close = tooltip(page).getByRole('button', { name: 'Close', exact: true });
+    await expect(close).toBeVisible();
+    await close.click();
+    await expect(tooltip(page)).toHaveCount(0);
+    // Focus was in the tooltip, so it goes back to the item.
+    await expect(button).toBeFocused();
+  });
+
+  test('turns motion off for a reduced-motion visitor', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const tip = await open(page, 'main-hand');
+    expect(
+      await tip.evaluate((el) => [getComputedStyle(el).transitionDuration, getComputedStyle(el).animationDuration]),
+    ).toEqual(['0s', '0s']);
+  });
+
+  test('has no accessibility violations with a tooltip open', async ({ page }) => {
+    await open(page, 'main-hand');
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await settled(tooltip(page));
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      expect(results.violations, `at ${width}px`).toEqual([]);
+    }
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
+
+    test('opens as a bottom sheet on a phone', async ({ page }) => {
+      await slotButton(page, 'head').tap();
+      const tip = tooltip(page);
+      await expect(tip).toBeVisible();
+      await settled(tip);
+      expect(await tip.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');
+      const box = await tip.boundingBox();
+      expect(box).not.toBeNull();
+      expect(Math.abs(box!.y + box!.height - 640)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+      await tip.getByRole('button', { name: 'Close', exact: true }).tap();
+      await expect(tooltip(page)).toHaveCount(0);
+    });
+  });
+});
+
+test.describe('the paper doll without its island', () => {
+  /** Opens "Every item, as a list" and checks the keyboard's and the headset's Equip lines, as the data has them. */
+  async function expectGearListed(page: Page) {
+    const list = page.locator('details.gear-list');
+    await expect(list).not.toHaveAttribute('open');
+    await expect(list.locator(':scope > ul')).toBeHidden();
+    await list.getByText('Every item, as a list', { exact: true }).click();
+    await expect(list.locator(':scope > ul > li')).toHaveCount(16);
+    for (const item of [keyboard, headset]) {
+      expect(item.equip.length).toBeGreaterThan(0);
+      for (const line of item.equip) await expect(list.getByText(`Equip: ${line.text}`, { exact: true })).toBeVisible();
+    }
+  }
+
+  test('lists every item’s facts when the island fails to load', async ({ page }) => {
+    const aborted: string[] = [];
+    await page.route('**/ItemSheet*', (route) => {
+      aborted.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto('/fantasy');
+    await expect.poll(() => aborted.length).toBeGreaterThan(0);
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(1);
+    await expectGearListed(page);
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('lists every item’s facts without JavaScript', async ({ page }) => {
+      await page.goto('/fantasy');
+      const sheet = page.locator('.item-sheet');
+      for (const item of fantasy.gear) await expect(sheet.getByText(item.name, { exact: true })).toBeVisible();
+      await expectGearListed(page);
+    });
+  });
+});

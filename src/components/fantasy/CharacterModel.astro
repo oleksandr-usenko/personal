@@ -1,0 +1,43 @@
+---
+/**
+ * The character in the middle of the paper doll: an original silhouette, standing, from the head to mid-thigh, in a
+ * hoodie and a headset, lit from behind in the sheet's gold (site spec §7.5). It is decoration, so it is hidden from
+ * assistive tech, and it carries no label: "Appearance: interview transmog" comes only with the photo it explains.
+ * Its colors come from `fantasy.css` (the `model-*` classes), so it holds no color of its own.
+ */
+---
+<svg class="character-model" viewBox="0 0 240 420" width="240" height="420" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="model-fill" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="420">
+      <stop class="model-fill-top" offset="0" />
+      <stop class="model-fill-mid" offset="0.55" />
+      <stop class="model-fill-end" offset="1" />
+    </linearGradient>
+    <linearGradient id="model-rim" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="420">
+      <stop class="model-rim-top" offset="0" />
+      <stop class="model-rim-end" offset="0.95" />
+    </linearGradient>
+  </defs>
+  <path
+    class="model-body"
+    d="M108 98C108 110 105 116 99 119C84 124 66 128 58 138C51 147 52 162 60 176C68 214 72 246 74 272C76 310 78 360 81 420L117 420C118 386 119 356 120 336C121 356 122 386 123 420L159 420C162 360 164 310 166 272C168 246 172 214 180 176C188 162 189 147 182 138C174 128 156 124 141 119C135 116 132 110 132 98Z"
+  />
+  <path
+    class="model-body"
+    d="M60 134C48 140 42 154 41 172L37 262C36 280 38 296 44 306C48 314 58 314 60 304C62 290 61 274 63 260L67 200C68 186 70 170 70 156C70 144 66 136 60 134Z"
+  />
+  <path
+    class="model-body"
+    d="M180 134C192 140 198 154 199 172L203 262C204 280 202 296 196 306C192 314 182 314 180 304C178 290 179 274 177 260L173 200C172 186 170 170 170 156C170 144 174 136 180 134Z"
+  />
+  <path class="model-hood" d="M92 122C95 105 107 99 120 99C133 99 145 105 148 122C140 130 130 133 120 133C110 133 100 130 92 122Z" />
+  <path
+    class="model-line"
+    d="M112 133L110 170M128 133L130 170M88 248C100 244 140 244 152 248L156 286C140 282 100 282 84 286ZM76 300C100 305 140 305 164 300"
+  />
+  <ellipse class="model-body" cx="120" cy="64" rx="28" ry="34" />
+  <path class="model-headset" d="M90 64C88 16 152 16 150 64" />
+  <rect class="model-cup" x="81" y="53" width="13" height="27" rx="6" />
+  <rect class="model-cup" x="146" y="53" width="13" height="27" rx="6" />
+  <path class="model-mic" d="M87 78C88 92 98 99 110 99" />
+</svg>

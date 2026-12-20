@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
+import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/lib/site';
 import { buildEnv, productionSettingsError } from './src/lib/contact/settings';
@@ -13,6 +14,7 @@ export default defineConfig({
   trailingSlash: 'never',
   adapter: vercel(),
   integrations: [
+    react(),
     sitemap({
       filter: (page) => !page.includes('/og/') && !page.includes('/contact/') && !page.includes('/fantasy'),
     }),

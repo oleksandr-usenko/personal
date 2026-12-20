@@ -1,0 +1,34 @@
+---
+import type { SheetItem } from '../../lib/fantasy/sheet';
+
+/**
+ * Every item's facts as plain text, in a closed list after the paper doll (site spec §7.6). It is static HTML, so it
+ * works when the island fails to load or JavaScript is off, and it suits anyone who'd rather read a list than open
+ * sixteen tooltips.
+ */
+interface Props {
+  items: SheetItem[];
+}
+
+const { items } = Astro.props;
+---
+<details class="gear-list">
+  <summary>Every item, as a list</summary>
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <p>
+            <span class="gear-list-name">{item.name}</span>
+            {`, ${[item.toneLabel, item.slot].filter(Boolean).join(', ')}`}
+          </p>
+          {item.equip.map((line) => (
+            <p class="gear-list-equip">{`Equip: ${line}`}</p>
+          ))}
+          {item.flavor && <p class="gear-list-flavor">{`“${item.flavor}”`}</p>}
+          {item.real && <p class="gear-list-real">{`The real thing: ${item.real}`}</p>}
+        </li>
+      ))
+    }
+  </ul>
+</details>

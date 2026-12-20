@@ -1,0 +1,131 @@
+import { useEffect, useReducer, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
+import type { SheetItem } from '../../lib/fantasy/sheet';
+import { CLOSED, sheetReducer, type SheetAction } from './sheet-state';
+
+/**
+ * The paper doll, and the site's only island (site spec §7.3, §7.6, §9). Each item is a real button that opens its
+ * tooltip, a disclosure rendered right after it: hover previews it where there is a mouse and room beside the slot;
+ * a click, Enter, Space or a tap pins it. Escape, a press outside the sheet, Close, or focus leaving the item close
+ * it. The state is `sheetReducer`'s; this file only wires events to it. In `doll` the items stand down both sides of
+ * the children (the character model), the weapons under it; in `grid` they are one list.
+ */
+interface Props {
+  items: SheetItem[];
+  layout: 'doll' | 'grid';
+  children?: ReactNode;
+}
+
+/** Where hover opens a tooltip: a mouse, and the width at which tooltips sit beside their slots (`fantasy.css`). */
+const HOVER_QUERY = '(hover: hover) and (min-width: 56.25rem)';
+const AREAS = ['left', 'right', 'weapons'] as const;
+
+const tipId = (id: string) => `tip-${id}`;
+
+/** Closes the open tooltip. Focus inside it goes back to its item's button, rather than to nowhere with it. */
+function closeTooltip(id: string, dispatch: Dispatch<SheetAction>): void {
+  const tip = document.getElementById(tipId(id));
+  if (tip?.contains(document.activeElement)) {
+    document.querySelector<HTMLButtonElement>(`button[aria-controls="${tipId(id)}"]`)?.focus();
+  }
+  dispatch({ type: 'close' });
+}
+
+const canHover = (event: PointerEvent) => event.pointerType === 'mouse' && window.matchMedia(HOVER_QUERY).matches;
+
+export default function ItemSheet({ items, layout, children }: Props) {
+  const [state, dispatch] = useReducer(sheetReducer, CLOSED);
+  const sheet = useRef<HTMLDivElement>(null);
+
+  // While a tooltip is open, Escape anywhere and a press outside the sheet close it.
+  const { open } = state;
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeTooltip(open, dispatch);
+    };
+    const onPress = (event: globalThis.PointerEvent) => {
+      if (!(event.target instanceof Node && sheet.current?.contains(event.target))) closeTooltip(open, dispatch);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPress);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPress);
+    };
+  }, [open]);
+
+  const slot = (item: SheetItem) => {
+    const expanded = open === item.id;
+    // One hidden string names the button; the visible parts are hidden from the accessibility tree, since text split
+    // across blocks would be read with stray spaces ("Keyboard of Two Migrations , Legendary").
+    const name = [item.name, item.toneLabel, item.slot].filter(Boolean).join(', ');
+    return (
+      <div
+        key={item.id}
+        className="slot"
+        data-slot={item.id}
+        data-tone={item.tone}
+        onPointerEnter={(event) => canHover(event) && dispatch({ type: 'hover', id: item.id })}
+        onPointerLeave={(event) => canHover(event) && dispatch({ type: 'leave', id: item.id })}
+        onBlur={(event) => {
+          // A null relatedTarget (the window lost focus, or a press on nothing focusable) is the outside press's call.
+          const next = event.relatedTarget;
+          if (next instanceof Node && !event.currentTarget.contains(next)) dispatch({ type: 'blur', id: item.id });
+        }}
+      >
+        <button
+          type="button"
+          className="slot-button"
+          aria-expanded={expanded}
+          aria-controls={tipId(item.id)}
+          onClick={() => dispatch({ type: 'toggle', id: item.id })}
+        >
+          <span className="slot-icon" aria-hidden="true">
+            <svg className="icon">
+              <use href={`#${item.icon}`} />
+            </svg>
+          </span>
+          <span className="slot-text" aria-hidden="true">
+            <span className={`slot-name tone-${item.tone}`}>{item.name}</span>
+            <span className="slot-label">{item.slot}</span>
+          </span>
+          <span className="visually-hidden">{name}</span>
+        </button>
+        {expanded && (
+          <div id={tipId(item.id)} className="tooltip" role="group" aria-label={item.name} tabIndex={-1}>
+            <p className={`tooltip-name tone-${item.tone}`}>{item.name}</p>
+            {item.toneLabel && <p className={`tooltip-rarity tone-${item.tone}`}>{item.toneLabel}</p>}
+            {item.itemLevel !== undefined && <p className="tooltip-level">{`Item level ${item.itemLevel}`}</p>}
+            <p className="tooltip-kind">
+              {/* A ring's type is its slot, said once. */}
+              <span>{item.slot}</span> {item.type && item.type !== item.slot && <span>{item.type}</span>}
+            </p>
+            {item.equip.map((line, index) => (
+              <p key={index} className="equip">{`Equip: ${line}`}</p>
+            ))}
+            {item.flavor && <p className="flavor">{`“${item.flavor}”`}</p>}
+            {item.real && <p className="real">{`The real thing: ${item.real}`}</p>}
+            {state.pinned && (
+              <button type="button" className="tooltip-close" onClick={() => closeTooltip(item.id, dispatch)}>
+                Close
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="item-sheet" data-layout={layout} ref={sheet}>
+      {children && <div className="sheet-model">{children}</div>}
+      {layout === 'doll'
+        ? AREAS.map((area) => (
+            <div key={area} data-area={area}>
+              {items.filter((item) => item.area === area).map(slot)}
+            </div>
+          ))
+        : items.map(slot)}
+    </div>
+  );
+}

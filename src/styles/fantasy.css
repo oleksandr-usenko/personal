@@ -334,9 +334,21 @@ a:hover {
   box-shadow: 0 0 0.6rem color-mix(in srgb, var(--fz-green) 22%, transparent);
 }
 
-/* The page under the header. */
+/*
+ * The page under the header: the equipment, then the side panels. They stand side by side only from 75 rem, where
+ * the paper doll keeps its three columns beside a 20 rem side column; narrower, the side panels go below.
+ */
 .character-sheet {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
   padding-top: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+@media (min-width: 75rem) {
+  .character-sheet {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
 }
 
 /* A panel is flat behind its text, framed in gold with a fine inner rule. */
@@ -393,6 +405,576 @@ a:hover {
   white-space: nowrap;
 }
 
+/* The equipment panel: its title and the rarity legend, the paper doll, then every item as a list. */
+.equipment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.equipment-head .panel-title {
+  margin-bottom: 0;
+}
+
+.rarity-legend {
+  color: var(--fz-muted);
+  font-size: 0.875rem;
+}
+
+.rarity-legend span {
+  font-weight: 600;
+}
+
+/*
+ * The paper doll's slots. Each is a button: a frame in its rarity's color around the icon, then the name in that
+ * color and the slot in muted text, on the flat panel. Hover, focus and an open tooltip light the frame, never the
+ * name's background, so rarity text keeps its contrast.
+ */
+.slot {
+  --tone: var(--fz-muted);
+}
+
+.slot[data-tone='legendary'] {
+  --tone: var(--rarity-legendary);
+}
+
+.slot[data-tone='epic'] {
+  --tone: var(--rarity-epic);
+}
+
+.slot[data-tone='rare'] {
+  --tone: var(--rarity-rare);
+}
+
+.slot[data-tone='uncommon'] {
+  --tone: var(--rarity-uncommon);
+}
+
+/* Narrower than 30 rem, a slot's name sits under its icon, so a long word keeps the cell's whole width. */
+.slot-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+@media (min-width: 30rem) {
+  .slot-button {
+    flex-direction: row;
+    gap: 0.75rem;
+    text-align: left;
+  }
+}
+
+.slot-icon {
+  --frame-glow: 0 0 0 transparent;
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--tone);
+  border-radius: 8px;
+  background: radial-gradient(
+    circle at 35% 25%,
+    color-mix(in srgb, var(--fz-muted) 30%, var(--fz-panel)),
+    var(--fz-base) 80%
+  );
+  box-shadow:
+    inset 0 0 0.9rem color-mix(in srgb, var(--tone) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--fz-tooltip) 80%, transparent),
+    var(--frame-glow);
+  color: var(--fz-text);
+  transition: box-shadow 0.15s ease;
+}
+
+.slot-icon .icon {
+  width: 1.85rem;
+  height: 1.85rem;
+}
+
+.slot[data-tone='legendary'] .slot-icon {
+  --frame-glow: 0 0 0.8rem color-mix(in srgb, var(--tone) 35%, transparent);
+}
+
+.slot-button:hover .slot-icon,
+.slot-button[aria-expanded='true'] .slot-icon {
+  --frame-glow: 0 0 1.1rem color-mix(in srgb, var(--tone) 60%, transparent);
+}
+
+.slot-text {
+  min-width: 0;
+}
+
+.slot-name {
+  display: block;
+  font-family: var(--font-fantasy);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.slot-label {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--fz-muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+/*
+ * The character model, lit from behind. Its silhouette fades out at mid-thigh, so it needs no ground. The headset is
+ * the sheet's gold frame color.
+ */
+.sheet-model {
+  display: grid;
+  place-items: end center;
+  padding-top: 1rem;
+  border-radius: 10px;
+  background:
+    radial-gradient(closest-side at 50% 36%, color-mix(in srgb, var(--fz-gold) 20%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--fz-panel) 70%, var(--fz-base)), var(--fz-panel) 90%);
+}
+
+.character-model {
+  display: block;
+  width: min(60%, 11rem);
+  height: auto;
+}
+
+@media (min-width: 56.25rem) {
+  .character-model {
+    width: min(100%, 14rem);
+  }
+}
+
+.model-fill-top {
+  stop-color: color-mix(in srgb, var(--fz-muted) 42%, var(--fz-panel));
+}
+
+.model-fill-mid {
+  stop-color: color-mix(in srgb, var(--fz-muted) 24%, var(--fz-panel));
+}
+
+.model-fill-end {
+  stop-color: var(--fz-panel);
+  stop-opacity: 0;
+}
+
+.model-rim-top {
+  stop-color: color-mix(in srgb, var(--fz-gold) 70%, transparent);
+}
+
+.model-rim-end {
+  stop-color: var(--fz-gold);
+  stop-opacity: 0;
+}
+
+.model-body {
+  fill: url(#model-fill);
+  stroke: url(#model-rim);
+  stroke-width: 1.25;
+}
+
+.model-hood {
+  fill: color-mix(in srgb, var(--fz-muted) 34%, var(--fz-panel));
+}
+
+.model-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fz-muted) 50%, var(--fz-panel));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.model-headset,
+.model-mic {
+  fill: none;
+  stroke: var(--fz-frame);
+  stroke-linecap: round;
+}
+
+.model-headset {
+  stroke-width: 5;
+}
+
+.model-mic {
+  stroke-width: 2.5;
+}
+
+.model-cup {
+  fill: var(--fz-frame);
+}
+
+/*
+ * The tooltip, an MMO item card on the darkest surface, which rarity text keeps 4.5:1 on. Below 900 px it is a bottom
+ * sheet; from 900 px up it opens beside its slot (the doll's rules further down).
+ */
+.tooltip {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  max-width: 40rem;
+  max-height: 70vh;
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom));
+  border: 1px solid color-mix(in srgb, var(--fz-muted) 40%, var(--fz-tooltip));
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--fz-tooltip);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tone) 50%, transparent),
+    0 -1rem 3rem color-mix(in srgb, var(--fz-tooltip) 80%, transparent);
+  color: var(--fz-text);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: left;
+  cursor: auto;
+  animation: sheet-in 0.22s ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    translate: 0 0.35rem;
+  }
+}
+
+.tooltip:focus {
+  outline: none;
+}
+
+.tooltip-name {
+  font-family: var(--font-fantasy);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.tooltip-rarity {
+  margin-top: 0.1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.tooltip-level {
+  margin-top: 0.15rem;
+  color: var(--fz-muted);
+  font-size: 0.875rem;
+}
+
+.tooltip-kind {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+
+.equip {
+  margin-top: 0.5rem;
+  color: var(--fz-green);
+}
+
+/* Gold, upright, in quotation marks (site spec §7.3): the fonts have no italic face. */
+.flavor {
+  margin-top: 0.65rem;
+  color: var(--fz-gold);
+  font-style: normal;
+}
+
+.real {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid color-mix(in srgb, var(--fz-muted) 25%, transparent);
+  color: var(--fz-muted);
+  font-size: 0.875rem;
+}
+
+.tooltip-close {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--fz-frame);
+  border-radius: 8px;
+  background: none;
+  color: var(--fz-gold);
+  font: 600 0.95rem/1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.tooltip-close:hover {
+  background: color-mix(in srgb, var(--fz-gold) 12%, var(--fz-tooltip));
+}
+
+/*
+ * The doll below 900 px: the model on top, then the slots as a two-column list, in the order the columns read (the
+ * side panels follow the whole equipment panel).
+ */
+.item-sheet[data-layout='doll'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.item-sheet[data-layout='doll'] > [data-area] {
+  display: contents;
+}
+
+.item-sheet[data-layout='doll'] > .sheet-model {
+  grid-column: 1 / -1;
+  margin-bottom: 0.5rem;
+}
+
+/*
+ * From 900 px up: the left column, the model with the weapons under it, the right column. A tooltip opens beside its
+ * slot, toward the middle, touching it so the pointer can cross onto it: the upper slots' run down from their top,
+ * the lower slots' up from their bottom, the weapons' upward. The middle column is a little wider than a tooltip, so
+ * one never reaches the opposite column.
+ */
+@media (min-width: 56.25rem) {
+  .item-sheet[data-layout='doll'] {
+    --tooltip-gap: 0.5rem;
+
+    grid-template-columns: minmax(0, 1fr) 20rem minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      'left model right'
+      'left weapons right';
+    gap: 1rem;
+  }
+
+  .item-sheet[data-layout='doll'] > [data-area] {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .item-sheet[data-layout='doll'] > [data-area='left'] {
+    grid-area: left;
+  }
+
+  .item-sheet[data-layout='doll'] > [data-area='right'] {
+    grid-area: right;
+  }
+
+  .item-sheet[data-layout='doll'] > .sheet-model {
+    grid-area: model;
+    margin-bottom: 0;
+  }
+
+  .item-sheet[data-layout='doll'] > [data-area='weapons'] {
+    grid-area: weapons;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='right'] .slot-button {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot {
+    width: 9.5rem;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot-button {
+    flex-direction: column;
+    gap: 0.45rem;
+    text-align: center;
+  }
+
+  .item-sheet[data-layout='doll'] .slot {
+    position: relative;
+  }
+
+  .item-sheet[data-layout='doll'] .tooltip {
+    position: absolute;
+    inset: auto;
+    z-index: 3;
+    width: 19rem;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+    padding: 0.85rem 1rem 1rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--fz-muted) 40%, var(--fz-tooltip));
+    border-radius: 8px;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--tone) 50%, transparent),
+      0 1.25rem 2.5rem color-mix(in srgb, var(--fz-tooltip) 75%, transparent);
+    font-size: 0.9rem;
+    animation-name: tooltip-in;
+    animation-duration: 0.14s;
+  }
+
+  /* A gap from the slot, which an invisible bridge spans, so the pointer never leaves the item on its way across. */
+  .item-sheet[data-layout='doll'] .tooltip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='left'] .tooltip {
+    top: 0;
+    left: calc(100% + var(--tooltip-gap));
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='left'] .tooltip::before {
+    right: 100%;
+    left: calc(-1 * var(--tooltip-gap));
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='right'] .tooltip {
+    top: 0;
+    right: calc(100% + var(--tooltip-gap));
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='right'] .tooltip::before {
+    right: calc(-1 * var(--tooltip-gap));
+    left: 100%;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='left'] .slot:nth-child(n + 4) .tooltip,
+  .item-sheet[data-layout='doll'] [data-area='right'] .slot:nth-child(n + 5) .tooltip {
+    top: auto;
+    bottom: 0;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip {
+    bottom: calc(100% + var(--tooltip-gap));
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip::before {
+    top: 100%;
+    bottom: calc(-1 * var(--tooltip-gap));
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:first-child .tooltip {
+    left: 0;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:last-child .tooltip {
+    right: 0;
+  }
+
+  .tooltip-close {
+    width: auto;
+    min-height: 2.25rem;
+    margin-left: auto;
+    font-size: 0.875rem;
+  }
+}
+
+/* Every item as plain text: closed until opened, and static, so it works without the island. */
+.gear-list {
+  margin-top: 1.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--fz-muted) 18%, transparent);
+}
+
+.gear-list summary {
+  width: fit-content;
+  color: var(--fz-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.gear-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.gear-list summary::before {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.65rem;
+  border-right: 2px solid var(--fz-gold);
+  border-bottom: 2px solid var(--fz-gold);
+  rotate: -45deg;
+  translate: 0 -0.1rem;
+  transition: rotate 0.15s ease;
+}
+
+.gear-list[open] summary::before {
+  rotate: 45deg;
+}
+
+.gear-list summary:hover {
+  color: var(--fz-text);
+}
+
+.gear-list ul {
+  display: grid;
+  gap: 1rem 2rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 56.25rem) {
+  .gear-list ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.gear-list li > p:first-child {
+  color: var(--fz-muted);
+}
+
+.gear-list-name {
+  color: var(--fz-text);
+  font-weight: 600;
+}
+
+.gear-list-equip {
+  color: var(--fz-green);
+}
+
+.gear-list-flavor {
+  color: var(--fz-gold);
+}
+
+.gear-list-real {
+  color: var(--fz-muted);
+}
+
 /* The footer: the ways to write, then the icons' credits. */
 .fantasy-footer {
   margin-top: clamp(3.5rem, 9vw, 6rem);
@@ -443,12 +1025,13 @@ a:hover {
   text-decoration-color: var(--fz-gold);
 }
 
+/* No motion at all under reduced motion: no script here waits for a transition or an animation to end. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
