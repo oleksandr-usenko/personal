@@ -1,0 +1,19 @@
+---
+/**
+ * The Formal | Fantasy switch (site spec §7.1): two plain links, so it works without JavaScript. The current mode carries
+ * `aria-current="true"`: it marks a mode, not the page. It has no styles of its own: each theme styles `.mode-switch` in
+ * its own stylesheet, at the same position and size, so the switch holds still when the mode changes.
+ */
+interface Props {
+  current: 'formal' | 'fantasy';
+}
+
+const { current } = Astro.props;
+const MODES = [
+  { id: 'formal', label: 'Formal', href: '/' },
+  { id: 'fantasy', label: 'Fantasy', href: '/fantasy' },
+] as const;
+---
+<nav class="mode-switch" aria-label="Site mode">
+  {MODES.map((mode) => <a href={mode.href} aria-current={mode.id === current ? 'true' : undefined}>{mode.label}</a>)}
+</nav>

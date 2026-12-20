@@ -1,0 +1,45 @@
+---
+import ExternalLink from '../ExternalLink.astro';
+import ObfuscatedEmail from '../ObfuscatedEmail.astro';
+import { cv } from '../../data/cv';
+import { ICON_SOURCE, ICONS, type IconRef } from '../../data/fantasy-icons';
+import { iconCredits } from '../../lib/fantasy/icons';
+
+// The ways to write, then the icons' credits: the license asks for each author by name (site spec §7.5).
+const { email, links } = cv.identity;
+const credits = iconCredits(ICONS);
+/** An icon's name as its file has it, in words: 'delapouite/office-chair' reads "office chair". */
+const iconName = (ref: IconRef) => ref.slice(ref.indexOf('/') + 1).replaceAll('-', ' ');
+---
+<footer class="fantasy-footer">
+  <div class="container">
+    <ul class="footer-links">
+      <li><ObfuscatedEmail email={email} /></li>
+      <li><ExternalLink href={links.linkedin}>LinkedIn</ExternalLink></li>
+      <li><ExternalLink href={links.github}>GitHub</ExternalLink></li>
+      <li><a href="/cv">CV</a></li>
+    </ul>
+    <section id="credits" class="credits">
+      <p>
+        Icons from <ExternalLink href={ICON_SOURCE.site}>game-icons.net</ExternalLink>,{' '}
+        <ExternalLink href={ICON_SOURCE.license.url}>{ICON_SOURCE.license.name}</ExternalLink>, recolored
+      </p>
+      <ul>
+        {
+          credits.map((credit) => (
+            <li>
+              Icons made by{' '}
+              {credit.url === undefined ? credit.name : <ExternalLink href={credit.url}>{credit.name}</ExternalLink>}:{' '}
+              {credit.icons.map((icon, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <ExternalLink href={icon.page}>{iconName(icon.ref)}</ExternalLink>
+                </>
+              ))}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</footer>

@@ -6,6 +6,12 @@ paths:
   - "src/data/fantasy-schema.ts"
   - "src/lib/fantasy/**"
   - "tests/unit/fantasy-*.test.ts"
+  - "src/pages/fantasy/**"
+  - "src/components/fantasy/**"
+  - "src/components/ModeSwitch.astro"
+  - "src/layouts/FantasyLayout.astro"
+  - "src/styles/fantasy.css"
+  - "tests/e2e/fantasy-*.spec.ts"
 ---
 
 # Fantasy mode: the character sheet, its data, icons and credits
@@ -21,3 +27,9 @@ paths:
 - Flavor, the real thing, mount specs and the buff carry no CV fact and cite nothing. Flavor is one joke per item, stored without the quotation marks the page adds, as an Equip line is stored without its "Equip: ".
 - Item level is derived, never written: the start year of the role behind the first fact the first Equip line cites, a work product counting as its employer's role (`factYear`, site spec §7.3). An item whose first fact is undated, or with no Equip line, has none.
 - The real thing is named only for an object Oleksandr named, in the third person ("His wedding ring", never "My"), and never depends on what the hero's square crop shows.
+- Every fantasy page renders through `FantasyLayout.astro`: the tab bar and the switch, the character header first in `main` on a tab, the footer with the credits, and the icon sprite. So every one is `noindex`, and the sitemap's filter leaves out every address with `/fantasy` in it.
+- Colors are the twelve tokens in `fantasy.css`'s `:root`; any other color is a `color-mix()` of them, never a new hex. Rarity-colored text sits only on base, panel or the tooltip surface, where it keeps 4.5:1 (`fantasy-contrast.test.ts`), so panels behind text are flat, and the glow's brightest point stays dark enough for muted text.
+- A rarity is always also in words: a name's color never carries it alone (WCAG 1.4.1).
+- Nothing is set in italic, flavor lines included: the fonts have no italic face, and adding one would change the main site's font files.
+- Fantasy pages never ship the main site's styles, nor the reverse: the fantasy layout imports `fantasy.css`, and nothing a formal page renders imports it.
+- `ModeSwitch.astro` has no styles of its own: each theme styles `.mode-switch` at the same position and size (placed against the page, so no ancestor of it is positioned), so it holds still between the modes. The current mode carries `aria-current="true"`, never `"page"`: it marks a mode, not the page.

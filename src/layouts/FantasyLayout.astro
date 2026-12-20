@@ -1,0 +1,51 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ModeSwitch from '../components/ModeSwitch.astro';
+import CharacterHeader from '../components/fantasy/CharacterHeader.astro';
+import FantasyFooter from '../components/fantasy/FantasyFooter.astro';
+import IconSprite from '../components/fantasy/IconSprite.astro';
+import { fantasy } from '../data/fantasy';
+import type { IconRef } from '../data/fantasy-icons';
+import { FANTASY_TABS, type TabId } from '../lib/fantasy/tabs';
+import '../styles/fantasy.css';
+
+/**
+ * Every fantasy page renders through this layout (site spec §7): the sheet's own styles, never the main site's, and out
+ * of search. A page with a `tab` gets the bar's current tab and the character header first in main. The sprite holds
+ * the page's `icons` and the buff's, at the end of the body.
+ */
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  tab?: TabId;
+  icons?: IconRef[];
+}
+
+const { title, description, path, tab, icons = [] } = Astro.props;
+const sprite = [...new Set([...icons, fantasy.header.buff.icon])];
+---
+<BaseLayout theme="fantasy" noindex title={title} description={description} path={path}>
+  <header class="fantasy-bar" slot="header">
+    <nav class="fantasy-tabs" aria-label="Character sheet">
+      <ul>
+        {
+          FANTASY_TABS.map((item) => (
+            <li>
+              <a href={item.path} aria-current={item.id === tab ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <ModeSwitch current="fantasy" />
+  </header>
+  {tab && <CharacterHeader />}
+  <slot />
+  <Fragment slot="footer">
+    <FantasyFooter />
+    <IconSprite icons={sprite} />
+  </Fragment>
+</BaseLayout>

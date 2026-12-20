@@ -14,7 +14,7 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/og/') && !page.includes('/contact/'),
+      filter: (page) => !page.includes('/og/') && !page.includes('/contact/') && !page.includes('/fantasy'),
     }),
   ],
   devToolbar: { enabled: false },
@@ -49,6 +49,15 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
+    },
+    {
+      name: 'Cinzel',
+      cssVariable: '--font-fantasy',
+      provider: fontProviders.fontsource(),
+      weights: [600],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['serif'],
     },
     {
       name: 'Hanken Grotesk',

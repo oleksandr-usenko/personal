@@ -1,0 +1,454 @@
+/*
+ * Fantasy mode: the character sheet (site spec §7). Its colors are the twelve tokens below and nothing else: every
+ * other color is a token or a color-mix() of tokens (fantasy-contrast.test.ts). Rarity-colored text sits only on base,
+ * panel or the tooltip surface. Cinzel 600 sets names and headings, Karla 400 and 600 the rest; nothing is italic.
+ */
+:root {
+  --fz-base: #1b1e33;
+  --fz-panel: #23263f;
+  --fz-frame: #b8954a;
+  --fz-gold: #d9b45a;
+  --fz-text: #e9e2cf;
+  --fz-muted: #9c98b0;
+  --fz-tooltip: #0e101e;
+  --fz-green: #3fd06b;
+  --rarity-legendary: #ff8a3d;
+  --rarity-epic: #a970ff;
+  --rarity-rare: #4c9bff;
+  --rarity-uncommon: #3fd06b;
+
+  color-scheme: dark;
+}
+
+html {
+  background: var(--fz-base);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  --page-width: 75rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  /* The bar's tabs line up with the page's content, however wide the window. */
+  --edge: max(var(--gutter), (100% - var(--page-width)) / 2);
+
+  margin: 0;
+  min-height: 100vh;
+  /*
+   * A warm light over the bar, the glow behind the sheet, and a deepening toward the foot of the page. The glow's
+   * brightest point is the panel with a touch of violet: muted text keeps 4.75:1 even there. The warm light fades out
+   * above the first line of muted text.
+   */
+  background:
+    radial-gradient(44rem 22rem at 50% -6rem, color-mix(in srgb, var(--fz-gold) 12%, transparent), transparent 72%)
+      no-repeat,
+    radial-gradient(70rem 40rem at 38% 12rem, color-mix(in srgb, var(--fz-panel) 92%, var(--rarity-epic)), transparent 70%)
+      no-repeat,
+    linear-gradient(transparent 55%, color-mix(in srgb, var(--fz-base) 40%, var(--fz-tooltip))),
+    var(--fz-base);
+  color: var(--fz-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-fantasy);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
+}
+
+/* Nothing is set in italic: the fonts have no italic face (site spec §7.3). */
+address,
+cite,
+dfn,
+em,
+i,
+var {
+  font-style: normal;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, var(--fz-gold) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+a:hover {
+  text-decoration-color: var(--fz-gold);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fz-gold);
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--page-width));
+  margin-inline: auto;
+}
+
+.skip-link {
+  left: var(--gutter);
+  background: var(--fz-gold);
+  color: var(--fz-base);
+}
+
+.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+/* A name's color by rarity. The rarity is always in words too. */
+.tone-legendary {
+  color: var(--rarity-legendary);
+}
+
+.tone-epic {
+  color: var(--rarity-epic);
+}
+
+.tone-rare {
+  color: var(--rarity-rare);
+}
+
+.tone-uncommon {
+  color: var(--rarity-uncommon);
+}
+
+.tone-plain {
+  color: var(--fz-text);
+}
+
+/*
+ * The Formal | Fantasy switch. The main site's stylesheet repeats this geometry unchanged where it shows the switch, so
+ * the switch holds still when the mode changes. It is placed against the page itself: no ancestor may be positioned.
+ * Only its colors, below, are the theme's.
+ */
+.mode-switch {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.25rem;
+  height: 2.5rem;
+  padding: 0.25rem;
+  border: 1px solid;
+  border-radius: 999px;
+}
+
+.mode-switch a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font: 600 0.9rem/1 var(--font-body);
+}
+
+.mode-switch {
+  border-color: color-mix(in srgb, var(--fz-frame) 70%, var(--fz-panel));
+  background: var(--fz-panel);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--fz-tooltip) 60%, transparent);
+}
+
+.mode-switch a {
+  color: var(--fz-muted);
+  text-decoration: none;
+}
+
+.mode-switch a:hover {
+  color: var(--fz-text);
+}
+
+.mode-switch a[aria-current='true'] {
+  background: var(--fz-gold);
+  color: var(--fz-base);
+}
+
+/*
+ * The bar: the tabs, with room kept for the switch at every width. Below 900 px the tabs sit under the switch and wrap,
+ * each a framed chip; from 900 px up they share its line, end before it, and become folder tabs on the bar's edge.
+ */
+.fantasy-bar {
+  /* The switch's offset from the right edge (1 rem), its width (about 10.5 rem) and 2 rem of air. */
+  --switch-room: 13.5rem;
+
+  padding: 4rem var(--edge) 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--fz-frame) 45%, transparent);
+}
+
+.fantasy-tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fantasy-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--fz-muted) 28%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fz-panel) 55%, var(--fz-base));
+  color: var(--fz-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fantasy-tabs a:hover {
+  border-color: color-mix(in srgb, var(--fz-muted) 50%, transparent);
+  color: var(--fz-text);
+}
+
+.fantasy-tabs a[aria-current='page'] {
+  border-color: var(--fz-frame);
+  background: var(--fz-base);
+  color: var(--fz-gold);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--fz-gold) 70%, transparent);
+}
+
+@media (min-width: 56.25rem) {
+  .fantasy-bar {
+    padding: 0.75rem max(var(--edge), var(--switch-room)) 0 var(--edge);
+  }
+
+  .fantasy-tabs ul {
+    gap: 0.25rem;
+  }
+
+  .fantasy-tabs a {
+    margin-bottom: -1px;
+    border-bottom-color: transparent;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .fantasy-tabs a:hover {
+    border-bottom-color: transparent;
+  }
+
+  /* The current tab opens onto the page, cut out of the bar's line. */
+  .fantasy-tabs a[aria-current='page'] {
+    border-bottom-color: var(--fz-base);
+  }
+}
+
+/* The character header: his name, guild tag, class and buff. Below 900 px it is one column. */
+.character-header {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2 * var(--gutter), var(--page-width));
+  margin-inline: auto;
+  padding-block: clamp(1.75rem, 5vw, 3rem) clamp(1.5rem, 4vw, 2.25rem);
+  background: linear-gradient(90deg, var(--fz-frame), color-mix(in srgb, var(--fz-frame) 30%, transparent) 45%, transparent)
+    bottom / 100% 1px no-repeat;
+}
+
+/* A gold diamond where the header's rule begins. */
+.character-header::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--fz-gold);
+  background: var(--fz-base);
+  transform: rotate(45deg);
+}
+
+@media (min-width: 56.25rem) {
+  .character-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.character-name {
+  font-size: clamp(2.125rem, 1.25rem + 3.6vw, 3.5rem);
+  line-height: 1.05;
+  color: var(--fz-text);
+  text-shadow: 0 0 2.5rem color-mix(in srgb, var(--fz-gold) 35%, transparent);
+}
+
+.guild-tag {
+  margin-top: 0.6rem;
+  color: var(--fz-green);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.class-line {
+  margin-top: 0.2rem;
+  color: var(--fz-muted);
+  text-wrap: pretty;
+}
+
+.buff {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: fit-content;
+  margin-top: 1rem;
+  color: var(--fz-muted);
+  font-size: 0.95rem;
+  text-wrap: pretty;
+}
+
+.buff-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--fz-green);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fz-green) 14%, var(--fz-base));
+  color: var(--fz-text);
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--fz-green) 22%, transparent);
+}
+
+/* The page under the header. */
+.character-sheet {
+  padding-top: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+/* A panel is flat behind its text, framed in gold with a fine inner rule. */
+.panel {
+  padding: 1.1rem 1.35rem 1.25rem;
+  border: 1px solid var(--fz-frame);
+  border-radius: 10px;
+  background: var(--fz-panel);
+  box-shadow:
+    inset 0 0 0 3px var(--fz-panel),
+    inset 0 0 0 4px color-mix(in srgb, var(--fz-frame) 30%, transparent),
+    0 1.25rem 2.5rem color-mix(in srgb, var(--fz-tooltip) 55%, transparent);
+}
+
+.panel-title {
+  margin-bottom: 0.5rem;
+  color: var(--fz-gold);
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+}
+
+.attributes {
+  max-width: 24rem;
+}
+
+.stats {
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--fz-muted) 18%, transparent);
+  font-size: 0.95rem;
+}
+
+.stat:last-child {
+  border-bottom: 0;
+}
+
+.stat dt {
+  color: var(--fz-muted);
+}
+
+.stat dd {
+  margin: 0;
+  color: var(--fz-text);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The footer: the ways to write, then the icons' credits. */
+.fantasy-footer {
+  margin-top: clamp(3.5rem, 9vw, 6rem);
+  padding-block: 2rem 2.5rem;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fz-frame) 60%, transparent), transparent) top /
+    100% 1px no-repeat;
+  color: var(--fz-muted);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fz-text);
+  font-weight: 600;
+}
+
+.footer-links a:hover {
+  color: var(--fz-gold);
+}
+
+.credits {
+  max-width: 62rem;
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.credits ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits a {
+  text-decoration-color: color-mix(in srgb, var(--fz-muted) 45%, transparent);
+}
+
+.credits a:hover {
+  color: var(--fz-text);
+  text-decoration-color: var(--fz-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

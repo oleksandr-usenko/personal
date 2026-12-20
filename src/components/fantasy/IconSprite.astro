@@ -1,0 +1,25 @@
+---
+import type { IconRef } from '../../data/fantasy-icons';
+import { iconId, iconSymbol } from '../../lib/fantasy/icons';
+
+/**
+ * The page's icons as one hidden sprite, built from the vendored files at build (site spec §7.5). An icon is then
+ * `<svg class="icon" aria-hidden="true"><use href="#gi-…" /></svg>`, drawn in `currentColor`.
+ */
+interface Props {
+  icons: IconRef[];
+}
+
+const { icons } = Astro.props;
+const files = import.meta.glob<string>('../../assets/fantasy/icons/*/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const symbols = [...new Set(icons)].map((ref) => {
+  const raw = files[`../../assets/fantasy/icons/${ref}.svg`];
+  if (raw === undefined) throw new Error(`The icon "${ref}" has no vendored file`);
+  return iconSymbol(raw, iconId(ref));
+});
+---
+<svg aria-hidden="true" style="display: none"><Fragment set:html={symbols.join('')} /></svg>

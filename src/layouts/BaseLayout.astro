@@ -7,8 +7,10 @@ import '../styles/base.css';
 
 /**
  * Head, SEO and page frame. Only the shared base.css comes from here: theme CSS is imported by the page itself
- * (site.css or cv.css), because Astro bundles CSS by import graph and the CV must not carry the site's styles.
- * A `bare` page (the social image's render target) gets the head and nothing around its content.
+ * (site.css or cv.css) or by its layout, because Astro bundles CSS by import graph and the CV must not carry the
+ * site's styles. A `bare` page (the social image's render target) gets the head and nothing around its content.
+ * Three named slots let a layout on top of this one add to the page: `head` ends the head, `header` sits between the
+ * skip link and `main`, and `footer` ends the body. Only the main site gets the site's own header and footer.
  */
 interface Props {
   title: string;
@@ -17,12 +19,14 @@ interface Props {
   ogImage?: string;
   noindex?: boolean;
   jsonLd?: object;
-  theme: 'site' | 'cv';
+  theme: 'site' | 'cv' | 'fantasy';
   bare?: boolean;
 }
 
 const { title, description, path, ogImage = '/og/home.png', noindex = false, jsonLd, theme, bare = false } = Astro.props;
 const framed = theme === 'site' && !bare;
+// A meta tag can't read a CSS token, so each theme's base color is repeated here.
+const THEME_COLORS = { site: '#22253a', cv: '#ffffff', fantasy: '#1b1e33' } as const;
 const canonical = canonicalUrl(path);
 const ogImageUrl = new URL(ogImage, SITE_URL).href;
 // Keep "</script>" sequences in data from closing the tag.
@@ -38,7 +42,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content={theme === 'site' ? '#22253a' : '#ffffff'} />
+    <meta name="theme-color" content={THEME_COLORS[theme]} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -48,16 +52,20 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     {theme === 'site' && <Font cssVariable="--font-display" preload />}
-    {theme === 'site' && <Font cssVariable="--font-body" preload={[{ weight: 400 }, { weight: 600 }]} />}
+    {theme === 'fantasy' && <Font cssVariable="--font-fantasy" preload />}
+    {theme !== 'cv' && <Font cssVariable="--font-body" preload={[{ weight: 400 }, { weight: 600 }]} />}
     {theme === 'cv' && <Font cssVariable="--font-cv" preload />}
     {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
+    <slot name="head" />
   </head>
   <body class={`theme-${theme}`}>
     {!bare && <a class="skip-link" href="#main">Skip to content</a>}
+    <slot name="header" />
     {framed && <SiteHeader />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
     {framed && <SiteFooter />}
+    <slot name="footer" />
   </body>
 </html>

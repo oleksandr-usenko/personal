@@ -1,0 +1,164 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { cv } from '../../src/data/cv';
+import { fantasy } from '../../src/data/fantasy';
+import { ICON_SOURCE, ICONS } from '../../src/data/fantasy-icons';
+import { iconPage } from '../../src/lib/fantasy/icons';
+import { overlaps } from '../helpers/boxes';
+import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
+import { PHONE_PATTERN } from '../helpers/phone';
+
+test.describe('the character sheet shell', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/fantasy');
+  });
+
+  test('introduces the character', async ({ page }) => {
+    await expect(page.locator('h1')).toHaveText('Oleksandr Usenko');
+    await expect(page.getByText('<Looking for Guild>', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)', { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText('Flask of Espresso: focus +20% for 1 hour', { exact: true })).toBeVisible();
+  });
+
+  test('opens main with the character header', async ({ page }) => {
+    // The skip link lands on main, so the name is the first thing it reaches.
+    await expect(page.locator('main > .character-header:first-child h1')).toHaveText('Oleksandr Usenko');
+  });
+
+  test('stays out of search, with its own address', async ({ page }) => {
+    await expect(page).toHaveTitle('Oleksandr Usenko, character sheet');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://oleksandr-usenko.com/fantasy');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+
+  test('has the tab bar and the switch', async ({ page }) => {
+    const character = page
+      .getByRole('navigation', { name: 'Character sheet' })
+      .getByRole('link', { name: 'Character', exact: true });
+    await expect(character).toHaveAttribute('href', '/fantasy');
+    await expect(character).toHaveAttribute('aria-current', 'page');
+
+    const modes = page.getByRole('navigation', { name: 'Site mode' });
+    const formal = modes.getByRole('link', { name: 'Formal', exact: true });
+    await expect(formal).toHaveAttribute('href', '/');
+    await expect(formal).not.toHaveAttribute('aria-current');
+    // The switch marks a mode, not the page.
+    const current = modes.getByRole('link', { name: 'Fantasy', exact: true });
+    await expect(current).toHaveAttribute('href', '/fantasy');
+    await expect(current).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('keeps the switch clear of the tabs', async ({ page }) => {
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const modes = await page.getByRole('navigation', { name: 'Site mode' }).boundingBox();
+      expect(modes, `the switch at ${width}px`).not.toBeNull();
+      const tabs = await page.getByRole('navigation', { name: 'Character sheet' }).getByRole('link').all();
+      expect(tabs.length).toBeGreaterThan(0);
+      for (const tab of tabs) {
+        const box = await tab.boundingBox();
+        expect(box, `a tab at ${width}px`).not.toBeNull();
+        expect(overlaps(modes!, box!), `${await tab.textContent()} at ${width}px`).toBe(false);
+      }
+    }
+  });
+
+  test('shows the attributes', async ({ page }) => {
+    const panel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Attributes', exact: true }) });
+    await expect(panel.locator('dt')).toHaveText(fantasy.attributes.map((attribute) => attribute.label));
+    await expect(panel.locator('dd')).toHaveText(fantasy.attributes.map((attribute) => attribute.value));
+    // Each label and its value sit together, in their own row of the list.
+    for (const { label, value } of fantasy.attributes) {
+      await expect(panel.locator('dl > div').filter({ has: page.getByText(label, { exact: true }) })).toContainText(value);
+    }
+  });
+
+  test('credits the icons', async ({ page }) => {
+    const credits = page.locator('#credits');
+    await expect(credits.locator(`a[href="${ICON_SOURCE.site}"]`)).toBeVisible();
+    await expect(credits.locator(`a[href="${ICON_SOURCE.license.url}"]`)).toBeVisible();
+    for (const author of ['Lorc', 'Delapouite', 'Lucas', 'Skoll', 'Caro Asercion']) {
+      await expect(credits).toContainText(author);
+    }
+    // Each icon is credited with a link to its own page.
+    for (const ref of ICONS) await expect(credits.locator(`a[href="${iconPage(ref)}"]`)).toHaveCount(1);
+  });
+
+  test('gives a way to write', async ({ page }) => {
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.locator(`a[href="mailto:${cv.identity.email}"]`)).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'CV', exact: true })).toHaveAttribute('href', '/cv');
+  });
+
+  test('keeps the email address out of the HTML', async ({ request }) => {
+    const html = await (await request.get('/fantasy')).text();
+    expect(html).not.toContain(cv.identity.email);
+  });
+
+  test('opens links to other sites in a new tab', async ({ page }) => {
+    // LinkedIn, GitHub, game-icons.net and the license, then the icons and their authors.
+    await expectExternalLinksOpenInNewTab(page, 4);
+  });
+
+  test('preloads every font its first screen is set in', async ({ page }) => {
+    // A font that arrives after the first paint swaps in and moves what follows it: a layout shift.
+    const preloaded = await page.evaluate(() => {
+      const hrefs = [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].map(
+        (link) => new URL(link.href).pathname,
+      );
+      const faces: string[] = [];
+      for (const sheet of [...document.styleSheets]) {
+        for (const rule of [...sheet.cssRules]) {
+          if (!(rule instanceof CSSFontFaceRule)) continue;
+          const src = rule.style.getPropertyValue('src');
+          if (!hrefs.some((href) => src.includes(href))) continue;
+          // Astro names each face "<family>-<hash>".
+          const family = rule.style
+            .getPropertyValue('font-family')
+            .replace(/["']/g, '')
+            .replace(/-[0-9a-f]{8,}$/, '');
+          faces.push(`${family} ${rule.style.getPropertyValue('font-weight')}`);
+        }
+      }
+      return faces.sort();
+    });
+    expect(preloaded).toEqual(['Cinzel 600', 'Karla 400', 'Karla 600']);
+  });
+
+  test('skip link moves focus to the main content', async ({ page }) => {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main')).toBeFocused();
+  });
+
+  test('shows no phone number', async ({ page }) => {
+    expect(await page.locator('body').innerText()).not.toMatch(PHONE_PATTERN);
+  });
+
+  test('headings never skip a level', async ({ page }) => {
+    await expect(page.locator('h1')).toHaveCount(1);
+    const levels = await page
+      .locator('h1, h2, h3, h4, h5, h6')
+      .evaluateAll((els) => els.map((el) => Number(el.tagName[1])));
+    expect(levels[0]).toBe(1);
+    for (let i = 1; i < levels.length; i++) expect(levels[i]).toBeLessThanOrEqual(levels[i - 1]! + 1);
+  });
+
+  test('no horizontal overflow at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/fantasy');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
+  test('has no accessibility violations', async ({ page }) => {
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      expect(results.violations, `at ${width}px`).toEqual([]);
+    }
+  });
+});

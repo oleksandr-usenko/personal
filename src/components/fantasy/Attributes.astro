@@ -1,0 +1,18 @@
+---
+import { fantasy } from '../../data/fantasy';
+
+// A few of the CV's numbers as character stats (site spec §7.1), each citing its entry in the CV data.
+---
+<section class="panel attributes" aria-labelledby="attributes-title">
+  <h2 class="panel-title" id="attributes-title">Attributes</h2>
+  <dl class="stats">
+    {
+      fantasy.attributes.map((attribute) => (
+        <div class="stat">
+          <dt>{attribute.label}</dt>
+          <dd>{attribute.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

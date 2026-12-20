@@ -1,0 +1,21 @@
+---
+import { cv } from '../../data/cv';
+import { fantasy } from '../../data/fantasy';
+import { iconId } from '../../lib/fantasy/icons';
+import { classLine, guildTag } from '../../lib/fantasy/sheet';
+
+// The name, then his availability as a guild tag, his class and realm, and a buff (site spec §7.1). The layout renders
+// it first in main, so the skip link lands on the name. The buff's icon comes from the sprite the layout adds.
+const { buff } = fantasy.header;
+---
+<header class="character-header">
+  <div class="character-identity">
+    <h1 class="character-name">{cv.identity.name}</h1>
+    <p class="guild-tag">{guildTag(cv, fantasy)}</p>
+    <p class="class-line">{classLine(cv, fantasy)}</p>
+    <p class="buff">
+      <span class="buff-icon"><svg class="icon" aria-hidden="true"><use href={`#${iconId(buff.icon)}`} /></svg></span>
+      <span>{`${buff.name}: ${buff.effect}`}</span>
+    </p>
+  </div>
+</header>
