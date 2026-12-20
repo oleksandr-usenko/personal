@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+import { cv } from '../../src/data/cv';
+import { fantasy } from '../../src/data/fantasy';
+import { SLOTS } from '../../src/data/fantasy-schema';
+import { classLine, gearItems, guildTag } from '../../src/lib/fantasy/sheet';
+import { outsideLatin } from '../helpers/latin';
+import { PHONE_PATTERN } from '../helpers/phone';
+
+// The character sheet's own layer over the CV data (site spec §7.2, §7.3): names, rarities and the real things are the
+// spec's, approved by Oleksandr; the wording is checked here for what it may and may not claim.
+
+const MINUS = '\u2212'; // U+2212, the minus sign
+
+describe('the gear', () => {
+  it('fills the sixteen slots, each once, in order', () => {
+    expect(fantasy.gear.map((item) => item.slot)).toEqual(SLOTS.map((slot) => slot.id));
+    expect(SLOTS).toHaveLength(16);
+  });
+
+  it('names and ranks the gear as the spec does', () => {
+    expect(Object.fromEntries(fantasy.gear.map((item) => [item.slot, [item.name, item.rarity]]))).toEqual({
+      head: ['Headset of Endless Standups', 'epic'],
+      neck: ['Locket of Recorded Decisions', 'rare'],
+      shoulders: ['Burden of the On-Call Pager', 'rare'],
+      back: ['Throne of Lumbar Support', 'rare'],
+      chest: ['Hoodie of Remote Work', 'uncommon'],
+      wrist: ['Wrist Rest of Endurance', 'uncommon'],
+      hands: ['Grip of the Upright Mouse', 'epic'],
+      waist: ['Belt of Business Casual', 'uncommon'],
+      legs: ['Sweatpants of the Daily Call', 'uncommon'],
+      feet: ['Slippers of the Home Office', 'uncommon'],
+      'ring-1': ['Soulbound Band', 'legendary'],
+      'ring-2': ['Band of Vite', 'epic'],
+      'trinket-1': ['Rubber Duck of Debugging', 'rare'],
+      'trinket-2': ['Spectacles of the Long Session', 'epic'],
+      'main-hand': ['Keyboard of Two Migrations', 'legendary'],
+      'off-hand': ['Tome of Written Specs', 'legendary'],
+    });
+  });
+
+  it('names the real thing only for real objects', () => {
+    const real = fantasy.gear.flatMap((item) => (item.real === undefined ? [] : [[item.slot, item.real]]));
+    expect(Object.fromEntries(real)).toEqual({
+      head: 'SteelSeries Arctis Nova Pro, mic built in',
+      back: 'Hator Arc chair',
+      hands: 'Logitech MX Vertical',
+      waist: 'The belt he wore for his portrait photo',
+      'ring-1': 'His wedding ring',
+      'trinket-1': 'A rubber duck',
+      'trinket-2': 'His screen glasses',
+      'main-hand': 'SteelSeries Apex Pro',
+    });
+    expect(fantasy.gear.filter((item) => item.real === undefined).map((item) => item.slot)).toEqual([
+      'neck',
+      'shoulders',
+      'chest',
+      'wrist',
+      'legs',
+      'feet',
+      'ring-2',
+      'off-hand',
+    ]);
+    for (const item of fantasy.gear) expect(item.real ?? '', item.slot).not.toMatch(/\bmy\b/i);
+  });
+
+  it('gives every item but the wedding ring an Equip line', () => {
+    for (const item of fantasy.gear) {
+      if (item.slot === 'ring-1') expect(item.equip).toEqual([]);
+      else expect(item.equip.length, item.slot).toBeGreaterThan(0);
+    }
+    const bySlot = (slot: string) => fantasy.gear.find((item) => item.slot === slot)!;
+    expect(bySlot('ring-1').flavor).toBe('Soulbound. Unique-Equipped.');
+    expect(bySlot('hands').flavor).toContain('DeathAdder V3 Pro');
+  });
+
+  it('shows an item level only for a dated fact', () => {
+    expect(Object.fromEntries(gearItems(cv, fantasy).map((item) => [item.id, item.itemLevel]))).toEqual({
+      head: 2025,
+      neck: 2025,
+      shoulders: 2025,
+      back: undefined,
+      chest: undefined,
+      wrist: undefined,
+      hands: 2025,
+      waist: 2018,
+      legs: 2018,
+      feet: undefined,
+      'ring-1': undefined,
+      'ring-2': 2018,
+      'trinket-1': 2025,
+      'trinket-2': 2025,
+      'main-hand': 2018,
+      'off-hand': 2025,
+    });
+  });
+
+  it('turns each item into plain values for the island', () => {
+    const items = gearItems(cv, fantasy);
+    expect(items.map((item) => item.id)).toEqual(SLOTS.map((slot) => slot.id));
+    expect(JSON.parse(JSON.stringify(items))).toEqual(items);
+    const keyboard = fantasy.gear.find((item) => item.slot === 'main-hand')!;
+    expect(items.find((item) => item.id === 'main-hand')).toEqual({
+      id: 'main-hand',
+      name: 'Keyboard of Two Migrations',
+      tone: 'legendary',
+      toneLabel: 'Legendary',
+      slot: 'Main hand',
+      type: 'Keyboard',
+      itemLevel: 2018,
+      equip: keyboard.equip.map((line) => line.text),
+      flavor: keyboard.flavor,
+      real: 'SteelSeries Apex Pro',
+      icon: 'gi-delapouite-keyboard',
+      area: 'weapons',
+    });
+    expect(items.find((item) => item.id === 'ring-1')).not.toHaveProperty('itemLevel');
+    expect(items.find((item) => item.id === 'neck')).not.toHaveProperty('real');
+  });
+});
+
+describe('the attributes', () => {
+  it('has the six attributes', () => {
+    expect(fantasy.attributes.map((attribute) => [attribute.label, attribute.value])).toEqual([
+      ['Experience', '10+ years'],
+      ['Build time', `${MINUS}94%`],
+      ['Initial JS chunk', `${MINUS}30%`],
+      ['Largest party led', '8'],
+      ['Screens built', 'about 50'],
+      ['Client companies using Acteamo', 'about 100'],
+    ]);
+  });
+});
+
+describe('the wording', () => {
+  it('speaks in character without new claims', () => {
+    const all = JSON.stringify(fantasy);
+    expect(all).not.toMatch(PHONE_PATTERN);
+    expect(all).not.toMatch(/armory|blizzard|warcraft/i);
+    expect(outsideLatin(all)).toEqual([]);
+  });
+
+  it('makes no traction claims for Lessonberg', () => {
+    const citesLessonberg = (cites: { in: string; id?: string }[]) =>
+      cites.some((cite) => cite.in === 'project' && cite.id === 'lessonberg');
+    const entries = [
+      ...fantasy.gear.filter((item) => item.equip.some((line) => citesLessonberg(line.cites))),
+      ...fantasy.attributes.filter((attribute) => citesLessonberg([attribute.cite])),
+    ];
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) expect(JSON.stringify(entry)).not.toMatch(/\busers?\b|used by|tutors use|customers?/i);
+  });
+
+  it('puts the header in character', () => {
+    expect(guildTag(cv, fantasy)).toBe('<Looking for Guild>');
+    expect(classLine(cv, fantasy)).toBe('Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)');
+    const availability = { ...cv.identity.availability, status: 'open' as const };
+    expect(guildTag({ ...cv, identity: { ...cv.identity, availability } }, fantasy)).toBe('<Open to Guild Invites>');
+  });
+});

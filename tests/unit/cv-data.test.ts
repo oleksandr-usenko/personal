@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cvSchema } from '../../src/data/schema';
 import { cv } from '../../src/data/cv';
+import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 
 describe('cv data', () => {
@@ -39,18 +40,7 @@ describe('cv data', () => {
     }
   });
   it('uses only characters the fonts can draw', () => {
-    // The latin subset's unicode-range, as the Fonts API declares it for every family the site loads. A character
-    // outside it (an arrow, say) is drawn in the fallback font: Arial on Windows, whatever the CI runner has on Linux.
-    const LATIN: [number, number][] = [
-      [0x0000, 0x00ff], [0x0131, 0x0131], [0x0152, 0x0153], [0x02bb, 0x02bc], [0x02c6, 0x02c6], [0x02da, 0x02da],
-      [0x02dc, 0x02dc], [0x0304, 0x0304], [0x0308, 0x0308], [0x0329, 0x0329], [0x2000, 0x206f], [0x20ac, 0x20ac],
-      [0x2122, 0x2122], [0x2191, 0x2191], [0x2193, 0x2193], [0x2212, 0x2212], [0x2215, 0x2215], [0xfeff, 0xfeff],
-      [0xfffd, 0xfffd],
-    ];
-    const outside = [...new Set(JSON.stringify(cv))].filter(
-      (ch) => !LATIN.some(([from, to]) => ch.codePointAt(0)! >= from && ch.codePointAt(0)! <= to),
-    );
-    expect(outside).toEqual([]);
+    expect(outsideLatin(JSON.stringify(cv))).toEqual([]);
   });
   it('names every project after its product, and links to it', () => {
     expect(cv.projects.map((p) => p.name)).toEqual(['Apunterra', 'Lessonberg', 'Acteamo', 'Twind']);

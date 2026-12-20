@@ -1,0 +1,274 @@
+import { citationProblems } from '../lib/fantasy/facts';
+import { cv } from './cv';
+import { fantasySchema, type Fantasy } from './fantasy-schema';
+
+/**
+ * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, the real things, icons,
+ * and Equip lines and attributes that restate CV facts in character. The facts stay in `cv.ts`: every Equip line and
+ * attribute cites the entry it states, and every number it has must be a number of that entry, written the same way.
+ * Flavor, the real things and the buff carry no CV fact and cite nothing. Item levels are derived, never written here.
+ */
+export const fantasy: Fantasy = fantasySchema.parse({
+  header: {
+    guildTags: {
+      'available-now': '<Looking for Guild>',
+      open: '<Open to Guild Invites>',
+      'not-looking': '<Not Recruiting>',
+    },
+    classLine: 'Max-level Frontend Engineer, Architect specialization.',
+    buff: { name: 'Flask of Espresso', effect: 'focus +20% for 1 hour', icon: 'lorc/coffee-mug' },
+  },
+
+  gear: [
+    {
+      slot: 'head',
+      name: 'Headset of Endless Standups',
+      rarity: 'epic',
+      type: 'Headset',
+      equip: [
+        {
+          text: 'grants close collaboration with design, product and backend, in a large monorepo of 4 apps and 3 teams',
+          cites: [{ in: 'role', id: 'ctaima', has: 'collaborating closely with design, product and backend' }],
+        },
+      ],
+      flavor: 'Fifteen minutes, they said.',
+      real: 'SteelSeries Arctis Nova Pro, mic built in',
+      icon: 'delapouite/headphones',
+    },
+    {
+      slot: 'neck',
+      name: 'Locket of Recorded Decisions',
+      rarity: 'rare',
+      type: 'Locket',
+      equip: [
+        {
+          text: "holds the Architecture Decision Record he authored, defining a module's architecture, and a second he contributed to",
+          cites: [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }],
+        },
+      ],
+      flavor: 'Opened whenever someone asks why it was built this way.',
+      icon: 'delapouite/heart-necklace',
+    },
+    {
+      slot: 'shoulders',
+      name: 'Burden of the On-Call Pager',
+      rarity: 'rare',
+      type: 'Pager',
+      equip: [
+        {
+          text: 'puts him on the PagerDuty on-call rotation for production incidents',
+          cites: [{ in: 'role', id: 'ctaima', has: 'PagerDuty on-call rotation' }],
+        },
+      ],
+      flavor: 'Silent all week, until Saturday night.',
+      icon: 'delapouite/walkie-talkie',
+    },
+    {
+      slot: 'back',
+      name: 'Throne of Lumbar Support',
+      rarity: 'rare',
+      type: 'Chair',
+      equip: [
+        {
+          text: 'supports 10+ years of building complex B2B SaaS applications in React, Vue and TypeScript',
+          cites: [{ in: 'summary' }],
+        },
+      ],
+      flavor: 'Deadlines come and go. The posture holds.',
+      real: 'Hator Arc chair',
+      icon: 'delapouite/office-chair',
+    },
+    {
+      slot: 'chest',
+      name: 'Hoodie of Remote Work',
+      rarity: 'uncommon',
+      type: 'Hoodie',
+      equip: [
+        {
+          // No "now": the status changes in one field of the CV data, and the guild tag already says it.
+          text: 'fits full-time roles and B2B contracts alike, from Valencia (CET)',
+          cites: [{ in: 'availability' }],
+        },
+      ],
+      flavor: 'The commute is a hallway, so the hood is purely ceremonial.',
+      icon: 'delapouite/hoodie',
+    },
+    {
+      slot: 'wrist',
+      name: 'Wrist Rest of Endurance',
+      rarity: 'uncommon',
+      type: 'Wrist rest',
+      equip: [
+        {
+          text: 'endures seven years of owning the frontend architecture, out of ten building B2B products',
+          cites: [{ in: 'headline' }],
+        },
+      ],
+      flavor: 'Rests nothing, endures everything.',
+      icon: 'delapouite/bracer',
+    },
+    {
+      slot: 'hands',
+      name: 'Grip of the Upright Mouse',
+      rarity: 'epic',
+      type: 'Mouse',
+      equip: [
+        {
+          text: "builds to WCAG accessibility standards, as he did for Twind's Inspections and Incidents module",
+          cites: [{ in: 'role', id: 'ctaima', has: 'WCAG accessibility standards' }],
+        },
+      ],
+      flavor: 'Ergonomic by day. On raid nights, a Razer DeathAdder V3 Pro takes its place.',
+      real: 'Logitech MX Vertical',
+      icon: 'delapouite/mouse',
+    },
+    {
+      slot: 'waist',
+      name: 'Belt of Business Casual',
+      rarity: 'uncommon',
+      type: 'Belt',
+      equip: [
+        {
+          text: 'mentors a junior developer through code reviews and day-to-day guidance',
+          cites: [{ in: 'role', id: 'datacave', has: 'Mentored a junior developer' }],
+        },
+      ],
+      flavor: 'Business above the desk, casual below it.',
+      real: 'The belt he wore for his portrait photo',
+      icon: 'lucasms/belt',
+    },
+    {
+      slot: 'legs',
+      name: 'Sweatpants of the Daily Call',
+      rarity: 'uncommon',
+      type: 'Sweatpants',
+      equip: [
+        {
+          text: 'leads a team of 8 engineers and coordinates the full product cycle, from roadmap to delivery and maintenance',
+          cites: [{ in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' }],
+        },
+      ],
+      flavor: 'Never once seen on camera, which is the whole point.',
+      icon: 'lorc/trousers',
+    },
+    {
+      slot: 'feet',
+      name: 'Slippers of the Home Office',
+      rarity: 'uncommon',
+      type: 'Slippers',
+      equip: [
+        {
+          text: 'walks whole products from design to operations alone: Apunterra and Lessonberg',
+          cites: [
+            { in: 'project', id: 'apunterra' },
+            { in: 'project', id: 'lessonberg' },
+          ],
+        },
+      ],
+      flavor: 'The bunny ears are not up for code review.',
+      icon: 'caro-asercion/bunny-slippers',
+    },
+    {
+      slot: 'ring-1',
+      name: 'Soulbound Band',
+      rarity: 'legendary',
+      type: 'Ring',
+      equip: [],
+      flavor: 'Soulbound. Unique-Equipped.',
+      real: 'His wedding ring',
+      icon: 'delapouite/ring',
+    },
+    {
+      slot: 'ring-2',
+      name: 'Band of Vite',
+      rarity: 'epic',
+      type: 'Ring',
+      equip: [{ text: 'reduces build time by 94% (43 s to 2.6 s)', cites: [{ in: 'project', id: 'acteamo' }] }],
+      flavor: 'Vite is French for quick. The ring took it personally.',
+      icon: 'delapouite/power-ring',
+    },
+    {
+      slot: 'trinket-1',
+      name: 'Rubber Duck of Debugging',
+      rarity: 'rare',
+      type: 'Duck',
+      equip: [
+        {
+          text: 'conducts code reviews and writes technical documentation for the codebase',
+          cites: [{ in: 'role', id: 'ctaima', has: 'Conducted code reviews' }],
+        },
+        { text: 'tests with Vitest and React Testing Library', cites: [{ in: 'skills', label: 'Testing' }] },
+      ],
+      flavor: 'It has heard every bug explained out loud, and never once interrupted.',
+      real: 'A rubber duck',
+      icon: 'delapouite/plastic-duck',
+    },
+    {
+      slot: 'trinket-2',
+      name: 'Spectacles of the Long Session',
+      rarity: 'epic',
+      type: 'Glasses',
+      equip: [
+        {
+          text: 'cuts the initial JS chunk by 30% (1.3 MB to 0.9 MB) and improves LCP from 1.7 s to 1.1 s',
+          cites: [{ in: 'project', id: 'twind' }],
+        },
+      ],
+      flavor: 'For staring at a diff until it confesses.',
+      real: 'His screen glasses',
+      icon: 'lorc/spectacles',
+    },
+    {
+      slot: 'main-hand',
+      name: 'Keyboard of Two Migrations',
+      rarity: 'legendary',
+      type: 'Keyboard',
+      equip: [
+        {
+          text: 'leads two frontend migrations with a redesign: AngularJS to Vue 2, then Vue 2 to Vue 3, about a year each',
+          cites: [{ in: 'project', id: 'acteamo' }],
+        },
+      ],
+      flavor: 'The Escape key is the most worn, for legacy reasons.',
+      real: 'SteelSeries Apex Pro',
+      icon: 'delapouite/keyboard',
+    },
+    {
+      slot: 'off-hand',
+      name: 'Tome of Written Specs',
+      rarity: 'legendary',
+      type: 'Tome',
+      equip: [
+        {
+          text: 'applies spec-driven development: specs are challenged and refined first, then drive Claude Code through implementation, testing and refactoring',
+          cites: [
+            { in: 'role', id: 'ctaima', has: 'Applied spec-driven development' },
+            { in: 'project', id: 'apunterra' },
+          ],
+        },
+      ],
+      flavor: 'The rare tome read before the battle, not after.',
+      icon: 'delapouite/spell-book',
+    },
+  ],
+
+  attributes: [
+    { label: 'Experience', value: '10+ years', cite: { in: 'summary' } },
+    { label: 'Build time', value: '−94%', cite: { in: 'project', id: 'acteamo' } },
+    { label: 'Initial JS chunk', value: '−30%', cite: { in: 'project', id: 'twind' } },
+    { label: 'Largest party led', value: '8', cite: { in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' } },
+    { label: 'Screens built', value: 'about 50', cite: { in: 'role', id: 'datacave', has: 'around 50 screens' } },
+    {
+      // The bullet says the product he built was used by them: never word it as his own clients.
+      label: 'Client companies using Acteamo',
+      value: 'about 100',
+      cite: { in: 'role', id: 'datacave', has: 'around 100 client companies' },
+    },
+  ],
+});
+
+// A removed or reworded fact fails the build here, naming the item that cited it, rather than ship a stale line.
+const problems = citationProblems(cv, fantasy);
+if (problems.length > 0) {
+  throw new Error(`The fantasy data states what the CV data no longer says:\n${problems.join('\n')}`);
+}
