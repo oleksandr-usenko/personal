@@ -7,7 +7,7 @@ They are licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/
 ## Icons made by
 
 - Lorc ([lorcblog.blogspot.com](http://lorcblog.blogspot.com)): cat, coffee-mug, spectacles, trousers
-- Delapouite ([delapouite.com](http://delapouite.com)): bracer, game-console, headphones, heart-necklace, hoodie, keyboard, laptop, mouse, office-chair, plastic-duck, power-ring, ring, spell-book, walkie-talkie
+- Delapouite ([delapouite.com](http://delapouite.com)): bracer, game-console, headphones, heart-necklace, hoodie, horse-head, keyboard, laptop, mouse, office-chair, plastic-duck, power-ring, ring, spell-book, walkie-talkie
 - Lucas: belt
 - Skoll: pc
 - Caro Asercion: bunny-slippers

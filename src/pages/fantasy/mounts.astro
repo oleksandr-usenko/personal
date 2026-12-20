@@ -5,11 +5,14 @@ import FantasyLayout from '../../layouts/FantasyLayout.astro';
 import GearList from '../../components/fantasy/GearList.astro';
 import ItemSheet from '../../components/fantasy/ItemSheet.tsx';
 import { fantasy } from '../../data/fantasy';
+import type { IconRef } from '../../data/fantasy-icons';
+import { iconId } from '../../lib/fantasy/icons';
 import { mountItems, type Portrait } from '../../lib/fantasy/sheet';
 
 // His machines as mounts, each tooltip with its real specs, and his companion pets in portrait rings (site spec §7.4).
 // Each pet's file becomes a 64 w and a 128 w image, the ring's size at 1x and 2x, keyed by its file name. The island
-// gets plain strings only; the icons it names come from the layout's sprite.
+// gets plain strings only; the icons it names come from the layout's sprite. From 900 px the mounts stand to the left
+// of a stable's emblem and the pets to its right, and the tooltips open over it.
 const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/fantasy/pets/*', { eager: true });
 const portraits: Record<string, Portrait> = Object.fromEntries(
   await Promise.all(
@@ -20,7 +23,8 @@ const portraits: Record<string, Portrait> = Object.fromEntries(
   ),
 );
 const items = mountItems(fantasy, portraits);
-const icons = fantasy.mounts.flatMap((entry) => (entry.icon === undefined ? [] : [entry.icon]));
+const EMBLEM: IconRef = 'delapouite/horse-head';
+const icons = [...fantasy.mounts.flatMap((entry) => (entry.icon === undefined ? [] : [entry.icon])), EMBLEM];
 ---
 <FantasyLayout
   tab="mounts"
@@ -35,7 +39,9 @@ const icons = fantasy.mounts.flatMap((entry) => (entry.icon === undefined ? [] :
       <p class="tab-intro">His machines as mounts, with the real specs in each tooltip, and his companion pets.</p>
     </div>
     <div class="panel">
-      <ItemSheet client:idle layout="grid" items={items} />
+      <ItemSheet client:idle layout="grid" items={items}>
+        <svg class="stable-emblem" aria-hidden="true" focusable="false"><use href={`#${iconId(EMBLEM)}`} /></svg>
+      </ItemSheet>
       <GearList items={items} />
     </div>
   </div>

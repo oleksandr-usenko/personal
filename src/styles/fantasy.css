@@ -731,7 +731,7 @@ a:hover {
 
 /*
  * The tooltip, an MMO item card on the darkest surface, which rarity text keeps 4.5:1 on. Below 900 px it is a bottom
- * sheet; from 900 px up it opens beside its slot in the doll, under it in the grid (each layout's rules further down).
+ * sheet; from 900 px up it opens beside its slot, into the sheet's middle (each layout's rules further down).
  */
 .tooltip {
   position: fixed;
@@ -928,7 +928,7 @@ a:hover {
     position: relative;
   }
 
-  /* In both layouts, a tooltip is a card from here up: beside its slot in the doll, under it in the grid (below). */
+  /* In both layouts, a tooltip is a card from here up, beside its slot (the grid's placement is further down). */
   .item-sheet[data-layout='doll'] .tooltip,
   .item-sheet[data-layout='grid'] .tooltip {
     position: absolute;
@@ -950,7 +950,10 @@ a:hover {
     animation-duration: 0.14s;
   }
 
-  /* A gap from the slot, which an invisible bridge spans, so the pointer never leaves the item on its way across. */
+  /*
+   * A gap from the slot, which an invisible bridge spans, so the pointer never leaves the item on its way across. The
+   * bridge is placed against the tooltip's padding box, so each side's reaches 1 px further, past the border, to the slot.
+   */
   .item-sheet[data-layout='doll'] .tooltip::before,
   .item-sheet[data-layout='grid'] .tooltip::before {
     content: '';
@@ -965,7 +968,7 @@ a:hover {
 
   .item-sheet[data-layout='doll'] [data-area='left'] .tooltip::before {
     right: 100%;
-    left: calc(-1 * var(--tooltip-gap));
+    left: calc(-1 * var(--tooltip-gap) - 1px);
   }
 
   .item-sheet[data-layout='doll'] [data-area='right'] .tooltip {
@@ -974,7 +977,7 @@ a:hover {
   }
 
   .item-sheet[data-layout='doll'] [data-area='right'] .tooltip::before {
-    right: calc(-1 * var(--tooltip-gap));
+    right: calc(-1 * var(--tooltip-gap) - 1px);
     left: 100%;
   }
 
@@ -990,7 +993,7 @@ a:hover {
 
   .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip::before {
     top: 100%;
-    bottom: calc(-1 * var(--tooltip-gap));
+    bottom: calc(-1 * var(--tooltip-gap) - 1px);
   }
 
   .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:first-child .tooltip {
@@ -1012,13 +1015,21 @@ a:hover {
 }
 
 /*
- * The grid: the items in rows (on the mounts tab, the machines, then the pets), each a framed tile on a flat surface a
- * little darker than the panel. One column on a phone, two from 37.5 rem, three from 900 px, so the last slot of a row
- * is always a third one. Below 900 px a tooltip is the bottom sheet, as in the doll.
+ * The grid: each item a framed tile on a flat surface a little darker than the panel. Below 900 px they are one list
+ * in data order, the mounts then the pets, wrapping in rows: one column on a phone, two from 37.5 rem; the
+ * centrepiece steps aside, and a tooltip is the bottom sheet, as in the doll.
  */
 .item-sheet[data-layout='grid'] {
   display: grid;
   gap: 0.75rem;
+}
+
+.item-sheet[data-layout='grid'] > [data-area] {
+  display: contents;
+}
+
+.item-sheet[data-layout='grid'] > .sheet-model {
+  display: none;
 }
 
 @media (min-width: 37.5rem) {
@@ -1044,7 +1055,7 @@ a:hover {
   border-color: color-mix(in srgb, var(--fz-frame) 80%, transparent);
 }
 
-/* A mount's frame matches a pet's ring in size, so the rows line up. */
+/* A mount's frame matches a pet's ring in size, so the tiles line up. */
 .item-sheet[data-layout='grid'] .slot-icon {
   width: 4rem;
   height: 4rem;
@@ -1067,39 +1078,109 @@ a:hover {
 }
 
 /*
- * From 900 px up a tooltip hangs under its slot, as wide as the slot or a card, whichever is wider: from its left edge,
- * or, for the last slot of a row, back from its right edge, so it stays inside the sheet. The bridge spans the gap.
- * Under the first row it covers the second, above it in stacking order; it stays open while the pointer is on it
- * (WCAG 1.4.13), so the pointer leaves it to reach the slot underneath.
+ * From 900 px up, the doll's pattern: the left area (on the mounts tab, the mounts) stacked in a column, the
+ * centrepiece in the middle, and the right area (the pets) in a column on the other side. A tooltip opens beside its
+ * slot, into the middle, over the centrepiece: the top slot's from its top edge, the bottom slot's ending at its bottom
+ * edge, the one between centred on it. The middle column is a card's width and its gap wide, so no tooltip reaches the
+ * far column; the centrepiece is a little taller than the tallest card (a pinned one, with Close), so every tooltip
+ * stays inside the sheet. The tiles stretch to fill their column's height.
  */
 @media (min-width: 56.25rem) {
   .item-sheet[data-layout='grid'] {
     --tooltip-gap: 0.5rem;
 
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) calc(19rem + var(--tooltip-gap)) minmax(0, 1fr);
+    grid-template-areas: 'left model right';
     gap: 1rem;
+  }
+
+  .item-sheet[data-layout='grid'] > [data-area] {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+  }
+
+  .item-sheet[data-layout='grid'] > [data-area='left'] {
+    grid-area: left;
+  }
+
+  .item-sheet[data-layout='grid'] > [data-area='right'] {
+    grid-area: right;
+  }
+
+  /* The side columns are narrow here: a long name goes under its picture, so it breaks into two lines at most. */
+  .item-sheet[data-layout='grid'] .slot-button {
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-inline: 0.75rem;
+    text-align: center;
+  }
+
+  .item-sheet[data-layout='grid'] > .sheet-model {
+    display: grid;
+    grid-area: model;
+    place-items: center;
+    min-height: 23rem;
+    padding: 1.5rem;
   }
 
   .item-sheet[data-layout='grid'] .slot {
     position: relative;
   }
 
-  .item-sheet[data-layout='grid'] .tooltip {
-    top: calc(100% + var(--tooltip-gap));
-    left: 0;
-    width: max(100%, 19rem);
+  .item-sheet[data-layout='grid'] [data-area='left'] .tooltip {
+    left: calc(100% + var(--tooltip-gap));
   }
 
-  .item-sheet[data-layout='grid'] .slot:nth-child(3n) .tooltip {
-    right: 0;
-    left: auto;
+  .item-sheet[data-layout='grid'] [data-area='right'] .tooltip {
+    right: calc(100% + var(--tooltip-gap));
   }
 
-  /* Placed against the tooltip's padding box, so it reaches past the 1 px border too, up to the slot's edge. */
-  .item-sheet[data-layout='grid'] .tooltip::before {
-    top: calc(-1 * var(--tooltip-gap) - 1px);
-    bottom: 100%;
+  .item-sheet[data-layout='grid'] .slot:first-child .tooltip {
+    top: 0;
   }
+
+  .item-sheet[data-layout='grid'] .slot:last-child .tooltip {
+    bottom: 0;
+  }
+
+  /* Centred with transform, since the cards' entrance animates translate. */
+  .item-sheet[data-layout='grid'] .slot:not(:first-child, :last-child) .tooltip {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .item-sheet[data-layout='grid'] [data-area='left'] .tooltip::before {
+    right: 100%;
+    left: calc(-1 * var(--tooltip-gap) - 1px);
+  }
+
+  .item-sheet[data-layout='grid'] [data-area='right'] .tooltip::before {
+    right: calc(-1 * var(--tooltip-gap) - 1px);
+    left: 100%;
+  }
+}
+
+/* From 62.5 rem a name fits beside its picture again, mirrored in the right column: each picture at the outer edge. */
+@media (min-width: 62.5rem) {
+  .item-sheet[data-layout='grid'] .slot-button {
+    flex-direction: row;
+    gap: 1rem;
+    padding-inline: 1rem;
+    text-align: left;
+  }
+
+  .item-sheet[data-layout='grid'] [data-area='right'] .slot-button {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+}
+
+/* The mounts tab's centrepiece, a stable's emblem: large and quiet, in the frame's gold sunk into the backdrop. */
+.stable-emblem {
+  width: min(100%, 13rem);
+  aspect-ratio: 1;
+  fill: color-mix(in srgb, var(--fz-frame) 22%, transparent);
 }
 
 /*

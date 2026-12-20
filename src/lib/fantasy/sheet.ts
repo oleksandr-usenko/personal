@@ -28,7 +28,8 @@ export interface SheetItem {
   portrait?: Portrait;
   /** Shown in a portrait ring, as a companion pet is (site spec §7.4). */
   ring?: true;
-  area?: 'left' | 'right' | 'weapons';
+  /** Where it stands from 900 px: the left or the right column beside the sheet's middle, or the doll's weapons' row. */
+  area: 'left' | 'right' | 'weapons';
 }
 
 /**
@@ -62,8 +63,9 @@ export function gearItems(cv: Cv, fantasy: Fantasy): SheetItem[] {
 
 /**
  * His mounts and pets, in the data's order, as items of a sheet: plain, with no rarity, item level or Equip line, since
- * they are his things and state no CV fact. Every pet sits in a portrait ring, with its portrait from `portraits`
- * (keyed by file name) when it names one; a pet naming a file `portraits` lacks throws, naming the pet.
+ * they are his things and state no CV fact. The mounts stand in the left column, the pets in the right. Every pet sits
+ * in a portrait ring, with its portrait from `portraits` (keyed by file name) when it names one; a pet naming a file
+ * `portraits` lacks throws, naming the pet.
  */
 export function mountItems(fantasy: Fantasy, portraits: Record<string, Portrait>): SheetItem[] {
   return fantasy.mounts.map((entry) => {
@@ -82,6 +84,7 @@ export function mountItems(fantasy: Fantasy, portraits: Record<string, Portrait>
       ...(entry.icon === undefined ? {} : { icon: iconId(entry.icon) }),
       ...(portrait === undefined ? {} : { portrait }),
       ...(entry.kind === 'pet' ? { ring: true as const } : {}),
+      area: entry.kind === 'pet' ? 'right' : 'left',
     };
   });
 }

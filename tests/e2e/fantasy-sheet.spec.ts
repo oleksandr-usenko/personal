@@ -4,6 +4,7 @@ import { fantasy } from '../../src/data/fantasy';
 import { RARITY_LABELS, type SlotId } from '../../src/data/fantasy-schema';
 import { overlaps } from '../helpers/boxes';
 import { islandsReady } from '../helpers/islands';
+import { settled, walk } from '../helpers/tooltips';
 
 // The paper doll (site spec §7.3, §7.6): sixteen slots, each a real button whose tooltip opens on hover where there is
 // a mouse and room, and from a click, a key or a tap everywhere; Escape, a press outside, focus leaving and Close shut
@@ -23,11 +24,6 @@ const ring = gear('ring-1');
 /** The button of the item in `slot`, not the Close button its tooltip may hold. */
 const slotButton = (page: Page, slot: SlotId) => page.locator(`.item-sheet .slot[data-slot="${slot}"] > button`);
 const tooltip = (page: Page) => page.locator('.item-sheet .tooltip');
-
-/** Waits for an element's own animations to end, so its box is where it comes to rest. */
-async function settled(locator: Locator): Promise<void> {
-  await locator.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
-}
 
 async function open(page: Page, slot: SlotId): Promise<Locator> {
   await slotButton(page, slot).focus();
@@ -221,6 +217,44 @@ test.describe('the paper doll', () => {
     await page.keyboard.press('Escape');
     await expect(tooltip(page)).toHaveCount(0);
   });
+
+  // One slot behind each of the three bridges: the left column's tooltips open to the right, the right column's to the
+  // left, the weapons' upward.
+  for (const [slot, direction] of [
+    ['neck', 'right'],
+    ['hands', 'left'],
+    ['main-hand', 'up'],
+  ] as const) {
+    test(`keeps the ${slot} slot's tooltip open while the pointer crosses onto it a pixel at a time`, async ({ page }) => {
+      await slotButton(page, slot).hover();
+      const tip = tooltip(page);
+      await expect(tip).toHaveAttribute('id', `tip-${slot}`);
+      await settled(tip);
+
+      // From inside the slot to inside the tooltip, along a line that lies in both: no pixel of the gap between them
+      // may let the pointer leave the item.
+      const item = page.locator(`.item-sheet .slot[data-slot="${slot}"]`);
+      const [slotBox, box] = await Promise.all([item.boundingBox(), tip.boundingBox()]);
+      expect(slotBox && box).toBeTruthy();
+      const middle = { x: slotBox!.x + slotBox!.width / 2, y: slotBox!.y + slotBox!.height / 2 };
+      const [from, to] = {
+        right: [
+          { x: slotBox!.x + slotBox!.width - 4, y: middle.y },
+          { x: box!.x + 12, y: middle.y },
+        ],
+        left: [
+          { x: slotBox!.x + 4, y: middle.y },
+          { x: box!.x + box!.width - 12, y: middle.y },
+        ],
+        up: [
+          { x: middle.x, y: slotBox!.y + 4 },
+          { x: middle.x, y: box!.y + box!.height - 12 },
+        ],
+      }[direction];
+      await walk(page, from!, to!);
+      await expect(tip).toHaveAttribute('id', `tip-${slot}`);
+    });
+  }
 
   test('opens on hover only where there is room', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 800 });

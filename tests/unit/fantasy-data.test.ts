@@ -280,6 +280,20 @@ describe('the mounts and pets', () => {
     expect(() => mountItems(fantasy, {})).toThrow(/whiskerstein/);
   });
 
+  it('stands the mounts in the left column and the pets in the right', () => {
+    const portraits = Object.fromEntries(
+      fantasy.mounts.flatMap((mount) => (mount.portrait === undefined ? [] : [[mount.portrait, { src: '/p', srcset: '/p 64w' }]])),
+    );
+    expect(Object.fromEntries(mountItems(fantasy, portraits).map((item) => [item.id, item.area]))).toEqual({
+      tower: 'left',
+      notebook: 'left',
+      strider: 'left',
+      whiskerstein: 'right',
+      slotly: 'right',
+      orpheus: 'right',
+    });
+  });
+
   it('makes no traction claims for the mascots', () => {
     const pets = fantasy.mounts.filter((mount) => mount.kind === 'pet');
     expect(pets).toHaveLength(3);

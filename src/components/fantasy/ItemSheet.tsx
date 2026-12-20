@@ -6,9 +6,10 @@ import { CLOSED, sheetReducer, type SheetAction } from './sheet-state';
  * The paper doll, and the site's only island (site spec §7.3, §7.6, §9). Each item is a real button that opens its
  * tooltip, a disclosure rendered right after it: hover previews it where there is a mouse and room beside the slot;
  * a click, Enter, Space or a tap pins it. Escape, a press outside the sheet, Close, or focus leaving the item close
- * it. The state is `sheetReducer`'s; this file only wires events to it. In `doll` the items stand down both sides of
- * the children (the character model), the weapons under it; in `grid` they are one list, wrapping in rows. An item in a
- * ring (a companion pet) shows its portrait there, or its icon until it has one.
+ * it. The state is `sheetReducer`'s; this file only wires events to it. Each item stands in its area's column: in `doll`
+ * down both sides of the children (the character model), the weapons under it; in `grid` down both sides of the
+ * children (a centrepiece) from 900 px, and in one list, wrapping in rows, below. An item in a ring (a companion pet)
+ * shows its portrait there, or its icon until it has one.
  */
 interface Props {
   items: SheetItem[];
@@ -151,13 +152,11 @@ export default function ItemSheet({ items, layout, children }: Props) {
   return (
     <div className="item-sheet" data-layout={layout} ref={sheet}>
       {children && <div className="sheet-model">{children}</div>}
-      {layout === 'doll'
-        ? AREAS.map((area) => (
-            <div key={area} data-area={area}>
-              {items.filter((item) => item.area === area).map(slot)}
-            </div>
-          ))
-        : items.map(slot)}
+      {AREAS.filter((area) => items.some((item) => item.area === area)).map((area) => (
+        <div key={area} data-area={area}>
+          {items.filter((item) => item.area === area).map(slot)}
+        </div>
+      ))}
     </div>
   );
 }

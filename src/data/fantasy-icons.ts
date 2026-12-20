@@ -44,6 +44,8 @@ export const ICONS = [
   'delapouite/game-console',
   // Orpheus, his cat, until he sends a photo.
   'lorc/cat',
+  // The mounts tab's centrepiece, between the mounts and the pets: decoration only.
+  'delapouite/horse-head',
 ] as const satisfies readonly `${IconAuthor}/${string}`[];
 
 export type IconRef = (typeof ICONS)[number];
