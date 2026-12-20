@@ -25,6 +25,6 @@ Only the tooltips hold state in the browser that changes with what the visitor d
 ## Consequences
 
 - The formal pages ship no React. An island's renderer loads only where a page uses one, and `/`, `/cv`, the 404 page and `/contact/sent` build byte for byte as they did before React was added.
-- `/fantasy` loads React and react-dom, 68 704 bytes gzipped, which keeps it well within the page's 102 400-byte budget. The page's own JavaScript, the island and Astro's island loader, is 3 752 bytes of its 30 720. Lighthouse holds every budget on the page: each category scores 1.00, LCP is 1.06 s, CLS is 0 and Total Blocking Time is 0 ms.
+- `/fantasy` loads React and react-dom, 68 704 bytes gzipped, which keeps it well within the page's 102 400-byte budget. The page's own JavaScript, the island and Astro's island loader, is 3 770 bytes of its 30 720. Lighthouse holds every budget on the page: each category scores 1.00, LCP is 1.06 s, CLS is 0 and Total Blocking Time is 0 ms.
 - Until React hydrates, at the first idle moment, a slot's button does nothing. The list below the doll has every fact in the meantime, and end-to-end tests wait for hydration before they press anything.
-- The server entry imports every renderer. So the contact function now carries React's server renderer, even though no on-demand route uses React, and the release gate checks that the function still answers.
+- The server entry imports every renderer, so the contact function now carries React's server renderer, though no on-demand route uses React. A change to the function is checked on a deployed preview before release.

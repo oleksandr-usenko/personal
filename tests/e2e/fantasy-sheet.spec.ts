@@ -100,6 +100,63 @@ test.describe('the paper doll', () => {
     expect(overlaps(box!, right!)).toBe(false);
   });
 
+  test('keeps the lowest side slots’ tooltips clear of the weapons', async ({ page }) => {
+    const weapon = (slot: SlotId) => page.locator(`.item-sheet .slot[data-slot="${slot}"]`);
+
+    for (const slot of ['wrist', 'trinket-2'] as const) {
+      await slotButton(page, slot).hover();
+      const tip = tooltip(page);
+      await expect(tip).toHaveAttribute('id', `tip-${slot}`);
+      await settled(tip);
+      // Measured after the hover, which may have scrolled the page: boxes are relative to the viewport.
+      const [box, keyboardBox, tomeBox] = await Promise.all([
+        tip.boundingBox(),
+        weapon('main-hand').boundingBox(),
+        weapon('off-hand').boundingBox(),
+      ]);
+      expect(box && keyboardBox && tomeBox).toBeTruthy();
+      expect(overlaps(box!, keyboardBox!), `the ${slot} tooltip over the keyboard`).toBe(false);
+      expect(overlaps(box!, tomeBox!), `the ${slot} tooltip over the tome`).toBe(false);
+    }
+  });
+
+  test('closes on a press outside without moving focus back or scrolling', async ({ page }) => {
+    // Reduced motion turns smooth scrolling off, so a scroll the press caused has fully happened when scrollY is read.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 420 });
+    const tip = await open(page, 'head');
+    await page.keyboard.press('Tab');
+    await expect(tip.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+
+    // A link outside the sheet that records a click reaching it, and stays on the page.
+    const link = page.getByRole('contentinfo').getByRole('link', { name: 'CV', exact: true });
+    await link.evaluate((el) =>
+      el.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (event.target instanceof Node && el.contains(event.target)) el.setAttribute('data-clicked', '');
+      }),
+    );
+    await link.scrollIntoViewIfNeeded();
+    await expect(slotButton(page, 'head')).not.toBeInViewport();
+    const scrollY = await page.evaluate(() => window.scrollY);
+    const box = await link.boundingBox();
+    expect(box).not.toBeNull();
+
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await expect(tooltip(page)).toHaveCount(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+    await expect(link).toHaveAttribute('data-clicked', '');
+  });
+
+  test('closes a hover’s tooltip when the mouse leaves after the window narrows', async ({ page }) => {
+    await slotButton(page, 'neck').hover();
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-neck');
+
+    await page.setViewportSize({ width: 800, height: 800 });
+    await page.mouse.move(1, 1, { steps: 5 });
+    await expect(tooltip(page)).toHaveCount(0);
+  });
+
   test('shows one tooltip at a time', async ({ page }) => {
     await open(page, 'main-hand');
     await slotButton(page, 'head').click();

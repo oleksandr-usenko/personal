@@ -21,30 +21,36 @@ const AREAS = ['left', 'right', 'weapons'] as const;
 
 const tipId = (id: string) => `tip-${id}`;
 
-/** Closes the open tooltip. Focus inside it goes back to its item's button, rather than to nowhere with it. */
-function closeTooltip(id: string, dispatch: Dispatch<SheetAction>): void {
+/**
+ * Closes the open tooltip from Escape or Close. Focus inside it goes back to its item's button, rather than to nowhere
+ * with it, and the page stays where the visitor left it.
+ */
+function closeAndRefocus(id: string, dispatch: Dispatch<SheetAction>): void {
   const tip = document.getElementById(tipId(id));
   if (tip?.contains(document.activeElement)) {
-    document.querySelector<HTMLButtonElement>(`button[aria-controls="${tipId(id)}"]`)?.focus();
+    document.querySelector<HTMLButtonElement>(`button[aria-controls="${tipId(id)}"]`)?.focus({ preventScroll: true });
   }
   dispatch({ type: 'close' });
 }
 
-const canHover = (event: PointerEvent) => event.pointerType === 'mouse' && window.matchMedia(HOVER_QUERY).matches;
+const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';
+// Only opening needs the room: a tooltip a hover opened still closes when the mouse leaves after the window narrows.
+const canHover = (event: PointerEvent) => isMouse(event) && window.matchMedia(HOVER_QUERY).matches;
 
 export default function ItemSheet({ items, layout, children }: Props) {
   const [state, dispatch] = useReducer(sheetReducer, CLOSED);
   const sheet = useRef<HTMLDivElement>(null);
 
-  // While a tooltip is open, Escape anywhere and a press outside the sheet close it.
+  // While a tooltip is open, Escape anywhere and a press outside the sheet close it. The press leaves focus alone: it
+  // goes where the press lands, and sending it back to the item would scroll the page away from what was pressed.
   const { open } = state;
   useEffect(() => {
     if (open === null) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeTooltip(open, dispatch);
+      if (event.key === 'Escape') closeAndRefocus(open, dispatch);
     };
     const onPress = (event: globalThis.PointerEvent) => {
-      if (!(event.target instanceof Node && sheet.current?.contains(event.target))) closeTooltip(open, dispatch);
+      if (!(event.target instanceof Node && sheet.current?.contains(event.target))) dispatch({ type: 'close' });
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPress);
@@ -66,7 +72,7 @@ export default function ItemSheet({ items, layout, children }: Props) {
         data-slot={item.id}
         data-tone={item.tone}
         onPointerEnter={(event) => canHover(event) && dispatch({ type: 'hover', id: item.id })}
-        onPointerLeave={(event) => canHover(event) && dispatch({ type: 'leave', id: item.id })}
+        onPointerLeave={(event) => isMouse(event) && dispatch({ type: 'leave', id: item.id })}
         onBlur={(event) => {
           // A null relatedTarget (the window lost focus, or a press on nothing focusable) is the outside press's call.
           const next = event.relatedTarget;
@@ -106,7 +112,7 @@ export default function ItemSheet({ items, layout, children }: Props) {
             {item.flavor && <p className="flavor">{`“${item.flavor}”`}</p>}
             {item.real && <p className="real">{`The real thing: ${item.real}`}</p>}
             {state.pinned && (
-              <button type="button" className="tooltip-close" onClick={() => closeTooltip(item.id, dispatch)}>
+              <button type="button" className="tooltip-close" onClick={() => closeAndRefocus(item.id, dispatch)}>
                 Close
               </button>
             )}

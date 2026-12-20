@@ -859,10 +859,11 @@ a:hover {
 }
 
 /*
- * From 900 px up: the left column, the model with the weapons under it, the right column. A tooltip opens beside its
- * slot, toward the middle, touching it so the pointer can cross onto it: the upper slots' run down from their top,
- * the lower slots' up from their bottom, the weapons' upward. The middle column is a little wider than a tooltip, so
- * one never reaches the opposite column.
+ * From 900 px up: the left column, the model and the right column side by side, and the weapons in a row of their own
+ * under the model, as the mockups have them. A tooltip opens beside its slot, toward the middle, touching it so the
+ * pointer can cross onto it: the upper slots' run down from their top, the lower slots' up from their bottom, the
+ * weapons' upward. The side columns end above the weapons' row, so no side slot's tooltip reaches the weapons; the
+ * middle column is a little wider than a tooltip, so none reaches the opposite column.
  */
 @media (min-width: 56.25rem) {
   .item-sheet[data-layout='doll'] {
@@ -872,7 +873,7 @@ a:hover {
     grid-template-rows: 1fr auto;
     grid-template-areas:
       'left model right'
-      'left weapons right';
+      '. weapons .';
     gap: 1rem;
   }
 
