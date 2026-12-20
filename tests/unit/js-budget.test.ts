@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { importsOf, scriptsOf } from '../../scripts/js-budget';
+import { gzipBytes, importsOf, reachable, scriptsOf } from '../../scripts/js-budget';
 
 describe('importsOf', () => {
   it('finds static imports and re-exports as Vite writes them', () => {
@@ -32,6 +32,46 @@ describe('scriptsOf', () => {
     expect(scriptsOf(html)).toEqual({
       inline: ['console.log(1)'],
       srcs: ['/_astro/a.js', '/_astro/Sheet.js', '/_astro/client.js'],
+      renderers: ['/_astro/client.js'],
     });
+  });
+});
+
+describe('reachable', () => {
+  const files: Record<string, string> = {
+    '/_astro/Sheet.js': 'import"./react.js";',
+    '/_astro/client.js': 'import"./react.js";import"./dom.js";',
+    '/_astro/react.js': '',
+    '/_astro/dom.js': '',
+  };
+  const read = (path: string) => {
+    const source = files[path];
+    if (source === undefined) throw new Error(`${path} is not in the fixture`);
+    return source;
+  };
+
+  it('follows imports from the entries it is given', () => {
+    expect([...reachable(['/_astro/client.js'], read).keys()].sort()).toEqual([
+      '/_astro/client.js',
+      '/_astro/dom.js',
+      '/_astro/react.js',
+    ]);
+    expect([...reachable(['/_astro/Sheet.js'], read).keys()].sort()).toEqual(['/_astro/Sheet.js', '/_astro/react.js']);
+  });
+
+  it('returns each file with its source', () => {
+    expect(reachable(['/_astro/Sheet.js'], read).get('/_astro/Sheet.js')).toBe('import"./react.js";');
+  });
+
+  it('reaches nothing from no entries, as on a page without an island', () => {
+    expect(reachable([], read).size).toBe(0);
+  });
+});
+
+describe('gzipBytes', () => {
+  it('sums gzipped sizes', () => {
+    expect(gzipBytes(['a'.repeat(10_000)])).toBeLessThan(100);
+    expect(gzipBytes(['a'.repeat(10_000), 'a'.repeat(10_000)])).toBe(2 * gzipBytes(['a'.repeat(10_000)]));
+    expect(gzipBytes([])).toBe(0);
   });
 });

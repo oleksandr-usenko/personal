@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import lighthouse from '../../lighthouserc.json';
+import main from '../../lighthouserc.json';
+import fantasy from '../../lighthouserc.fantasy.json';
+import pkg from '../../package.json';
 
-const { collect, assert } = lighthouse.ci;
-const assertions: Record<string, [string, Record<string, unknown>]> = assert.assertions as never;
+const assertions: Record<string, [string, Record<string, unknown>]> = main.ci.assert.assertions as never;
 
 describe('the Lighthouse budgets', () => {
-  it('cover the home page and the CV', () => {
-    expect(collect.url).toEqual(['http://localhost/', 'http://localhost/cv']);
+  it('cover the home page and the CV, and the character sheet in a run of its own', () => {
+    expect(main.ci.collect.url).toEqual(['http://localhost/', 'http://localhost/cv']);
+    expect(fantasy.ci.collect.url).toEqual(['http://localhost/fantasy']);
+  });
+
+  it('hold both runs to the same budgets', () => {
+    expect(fantasy.ci.assert.assertions).toEqual(main.ci.assert.assertions);
   });
 
   it('hold every category at 0.95 or more', () => {
@@ -24,5 +30,20 @@ describe('the Lighthouse budgets', () => {
     // LHCI's default checks a metric against its best run, so a shift that hits every other visit still passes.
     expect(assertions['largest-contentful-paint']?.[1].aggregationMethod).toBe('pessimistic');
     expect(assertions['cumulative-layout-shift']?.[1].aggregationMethod).toBe('pessimistic');
+  });
+
+  it('skip only the crawlability audit, and only on the character sheet', () => {
+    // The sheet carries noindex on purpose (site spec §10), which is-crawlable fails by design.
+    expect(fantasy.ci.collect.settings).toEqual({ skipAudits: ['is-crawlable'] });
+    expect(main.ci.collect).not.toHaveProperty('settings');
+  });
+
+  it('keep the character sheet’s reports apart', () => {
+    expect(fantasy.ci.upload.outputDir).toBe('.lighthouseci/reports/fantasy');
+  });
+
+  it('run both', () => {
+    // The plain run reads lighthouserc.json, the second the character sheet's file.
+    expect(pkg.scripts.lhci.split(' && ')).toEqual(['lhci autorun', 'lhci autorun --config=lighthouserc.fantasy.json']);
   });
 });

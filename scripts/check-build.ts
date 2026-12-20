@@ -2,18 +2,25 @@
  * Checks the built site against the promises the CV makes about it (site spec §10). Run after `pnpm build`.
  * - JS budget: each of `/` and `/cv` ships at most 10 240 bytes of JavaScript (the plan's figure), counting inline
  *   scripts (not JSON-LD), script files, what an island hydrates with, and every file those import (`js-budget.ts`).
+ * - Fantasy JS budget: on every page at or under `/fantasy`, found in the build, the page's own JavaScript (all of it
+ *   but the framework runtime, which is what its islands' renderer loads) is at most 30 720 bytes gzipped, and all of
+ *   it at most 102 400.
+ * - Fantasy noindex: every one of those pages carries a robots meta with `noindex`.
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
  * Exits 1, naming each failed check.
  */
-import { readFileSync } from 'node:fs';
-import { posix } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { canonicalUrl } from '../src/lib/site';
-import { importsOf, scriptsOf } from './js-budget';
-import { requireBuild, staticFileFor } from './static-files';
+import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
+import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
 
 const JS_BUDGET_BYTES = 10_240;
+const FANTASY_OWN_JS_GZIP_BYTES = 30_720;
+const FANTASY_TOTAL_JS_GZIP_BYTES = 102_400;
 const PAGES = ['/', '/cv'];
+const FANTASY_ROOT = '/fantasy';
 
 const failures: string[] = [];
 
@@ -23,45 +30,67 @@ function readBuilt(urlPath: string): string {
   return readFileSync(file, 'utf8');
 }
 
-/** The URL path a specifier points to, from the script at `fromPath`. */
-function resolveSpecifier(specifier: string, fromPath: string): string {
-  if (specifier.startsWith('/')) return specifier;
-  if (specifier.startsWith('./') || specifier.startsWith('../')) return posix.resolve(posix.dirname(fromPath), specifier);
-  throw new Error(`can't follow the import "${specifier}" in ${fromPath}`);
-}
-
-/** Bytes of JavaScript a page loads: its inline scripts and every script file it reaches. */
-function pageJsBytes(pagePath: string): number {
-  const html = readBuilt(pagePath);
-  const files = new Set<string>();
-  let bytes = 0;
-
-  function load(path: string): void {
-    if (files.has(path)) return;
-    files.add(path);
-    const source = readBuilt(path);
-    bytes += Buffer.byteLength(source);
-    follow(source, path);
-  }
-
-  function follow(code: string, fromPath: string): void {
-    for (const specifier of importsOf(code)) load(resolveSpecifier(specifier, fromPath));
-  }
-
-  const { inline, srcs } = scriptsOf(html);
-  for (const body of inline) {
-    bytes += Buffer.byteLength(body);
-    follow(body, pagePath);
-  }
-  for (const src of srcs) load(resolveSpecifier(src, pagePath));
-  return bytes;
+/**
+ * What a page loads: its inline scripts' bodies, every script file it reaches (by URL path, with its source), and the
+ * part of those its islands' renderers reach, the framework runtime. A page without an island has no runtime.
+ */
+function pageScripts(pagePath: string): { inline: string[]; files: Map<string, string>; runtime: Map<string, string> } {
+  const { inline, srcs, renderers } = scriptsOf(readBuilt(pagePath));
+  const entries = [
+    ...srcs.map((src) => resolveImport(src, pagePath)),
+    ...inline.flatMap((body) => importsOf(body).map((specifier) => resolveImport(specifier, pagePath))),
+  ];
+  const runtime = reachable(renderers.map((url) => resolveImport(url, pagePath)), readBuilt);
+  return { inline, files: reachable(entries, readBuilt), runtime };
 }
 
 function checkJsBudget(): void {
   for (const page of PAGES) {
-    const bytes = pageJsBytes(page);
+    const { inline, files } = pageScripts(page);
+    const bytes = [...inline, ...files.values()].reduce((sum, code) => sum + Buffer.byteLength(code), 0);
     console.log(`JS budget: ${page} loads ${bytes} bytes of JavaScript (limit ${JS_BUDGET_BYTES}).`);
     if (bytes > JS_BUDGET_BYTES) failures.push(`JS budget: ${page} loads ${bytes} bytes, over ${JS_BUDGET_BYTES}.`);
+  }
+}
+
+/** Every built page at `/fantasy` or under it, found by walking the build's `fantasy` folder for HTML files. */
+function fantasyPages(): string[] {
+  const folder = join(STATIC_DIR, 'fantasy');
+  if (!existsSync(folder)) throw new Error(`${FANTASY_ROOT} is not in the build`);
+  const pages = readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .map((file) => file.split(sep).join('/'))
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => `${FANTASY_ROOT}/${file}`.replace(/\/index\.html$/, '').replace(/\.html$/, ''))
+    .sort();
+  if (!pages.includes(FANTASY_ROOT)) throw new Error(`${FANTASY_ROOT} is not in the build`);
+  return pages;
+}
+
+function checkFantasyJsBudget(): void {
+  for (const page of fantasyPages()) {
+    const { inline, files, runtime } = pageScripts(page);
+    const own = gzipBytes([...inline, ...[...files].filter(([path]) => !runtime.has(path)).map(([, code]) => code)]);
+    const total = gzipBytes([...inline, ...files.values()]);
+    console.log(
+      `Fantasy JS budget: ${page} loads ${own} bytes gzipped of its own JavaScript (limit ${FANTASY_OWN_JS_GZIP_BYTES}) ` +
+        `and ${total} in all (limit ${FANTASY_TOTAL_JS_GZIP_BYTES}).`,
+    );
+    if (own > FANTASY_OWN_JS_GZIP_BYTES) {
+      failures.push(`Fantasy JS budget: ${page} loads ${own} bytes gzipped of its own, over ${FANTASY_OWN_JS_GZIP_BYTES}.`);
+    }
+    if (total > FANTASY_TOTAL_JS_GZIP_BYTES) {
+      failures.push(`Fantasy JS budget: ${page} loads ${total} bytes gzipped in all, over ${FANTASY_TOTAL_JS_GZIP_BYTES}.`);
+    }
+  }
+}
+
+function checkFantasyNoindex(): void {
+  for (const page of fantasyPages()) {
+    const tag = /<meta\b[^>]*\bname\s*=\s*["']robots["'][^>]*>/i.exec(readBuilt(page))?.[0];
+    const content = tag ? /\bcontent\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] : undefined;
+    if (!content?.split(/[\s,]+/).includes('noindex')) {
+      failures.push(`Search: ${page} has ${tag ? `robots "${content ?? ''}"` : 'no robots meta'}, expected one with noindex.`);
+    }
   }
 }
 
@@ -85,7 +114,7 @@ function checkCanonical(): void {
 }
 
 requireBuild();
-for (const check of [checkJsBudget, checkSitemap, checkCanonical]) {
+for (const check of [checkJsBudget, checkFantasyJsBudget, checkFantasyNoindex, checkSitemap, checkCanonical]) {
   try {
     check();
   } catch (error) {
@@ -97,4 +126,4 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(failure);
   process.exit(1);
 }
-console.log('Build checks passed: JS budget, sitemap, canonical URLs.');
+console.log('Build checks passed: JS budgets, noindex on fantasy pages, sitemap, canonical URLs.');

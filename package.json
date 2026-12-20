@@ -15,7 +15,7 @@
     "assets": "tsx scripts/render-assets.ts",
     "check:assets": "tsx scripts/check-assets-current.ts",
     "check:build": "tsx scripts/check-build.ts",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun && lhci autorun --config=lighthouserc.fantasy.json"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
