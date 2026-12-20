@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
-import { SLOTS } from '../../src/data/fantasy-schema';
-import { classLine, gearItems, guildTag } from '../../src/lib/fantasy/sheet';
+import { fantasySchema, SLOTS } from '../../src/data/fantasy-schema';
+import { classLine, gearItems, guildTag, mountItems } from '../../src/lib/fantasy/sheet';
 import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 
@@ -10,6 +10,9 @@ import { PHONE_PATTERN } from '../helpers/phone';
 // spec's, approved by Oleksandr; the wording is checked here for what it may and may not claim.
 
 const MINUS = '\u2212'; // U+2212, the minus sign
+
+/** Wording that would claim an audience: Lessonberg and Apunterra are presented on what was built (site spec \u00a75). */
+const TRACTION = /\busers?\b|used by|tutors use|customers?/i;
 
 describe('the gear', () => {
   it('fills the sixteen slots, each once, in order', () => {
@@ -186,6 +189,106 @@ describe('the reputation', () => {
   });
 });
 
+describe('the mounts and pets', () => {
+  const entry = (id: string) => {
+    const found = fantasy.mounts.find((candidate) => candidate.id === id);
+    if (found === undefined) throw new Error(`no mount or pet "${id}"`);
+    return found;
+  };
+  const without = (object: object, key: string) => Object.fromEntries(Object.entries(object).filter(([k]) => k !== key));
+
+  it('has the three mounts and the three pets', () => {
+    // His things, not CV facts: the spec's names, and the real things in his words (site spec §7.4).
+    expect(fantasy.mounts.map((mount) => [mount.id, [mount.kind, mount.name, mount.real]])).toEqual([
+      [
+        'tower',
+        [
+          'mount',
+          'Armored Tower of 128 Gigabytes',
+          'His desktop: a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+        ],
+      ],
+      ['notebook', ['mount', 'Silver Notebook of the Road', 'A MacBook Pro M6 with 32 GB']],
+      ['strider', ['mount', 'Couch Strider of Leisure', 'A PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun']],
+      ['whiskerstein', ['pet', 'Professor Whiskerstein', "Lessonberg's mascot"]],
+      ['slotly', ['pet', 'Slotly the Sloth', "Apunterra's mascot"]],
+      ['orpheus', ['pet', 'Orpheus', 'His cat']],
+    ]);
+    for (const mount of fantasy.mounts) expect(mount.real, mount.id).not.toMatch(/\bmy\b/i);
+  });
+
+  it('draws the mounts with icons and the pets with a portrait or an icon', () => {
+    expect(Object.fromEntries(fantasy.mounts.map((mount) => [mount.id, mount.icon ?? mount.portrait]))).toEqual({
+      tower: 'skoll/pc',
+      notebook: 'delapouite/laptop',
+      strider: 'delapouite/game-console',
+      whiskerstein: 'whiskerstein.webp',
+      slotly: 'slotly.png',
+      orpheus: 'lorc/cat',
+    });
+  });
+
+  it('refuses a mount or a pet drawn the wrong way', () => {
+    expect(fantasySchema.safeParse(fantasy).success).toBe(true);
+    for (const mount of fantasy.mounts) {
+      expect(fantasySchema.safeParse({ ...fantasy, mounts: [mount] }).success, mount.id).toBe(true);
+    }
+    const wrong = {
+      'a mount with a portrait': { ...entry('tower'), portrait: 'whiskerstein.webp' },
+      'a mount without an icon': without(entry('tower'), 'icon'),
+      'a pet with an icon and a portrait': { ...entry('whiskerstein'), icon: 'lorc/cat' },
+      'a pet with neither': without(entry('whiskerstein'), 'portrait'),
+    };
+    for (const [what, mount] of Object.entries(wrong)) {
+      expect(fantasySchema.safeParse({ ...fantasy, mounts: [mount] }).success, what).toBe(false);
+    }
+  });
+
+  it('shows each pet in a ring, with its portrait where there is one', () => {
+    const portraits = {
+      'whiskerstein.webp': { src: '/w.webp', srcset: '/w.webp 64w' },
+      'slotly.png': { src: '/s.webp', srcset: '/s.webp 64w' },
+    };
+    const items = mountItems(fantasy, portraits);
+    expect(items).toHaveLength(6);
+    expect(JSON.parse(JSON.stringify(items))).toEqual(items);
+    for (const item of items) {
+      expect(item, item.id).not.toHaveProperty('itemLevel');
+      expect(item, item.id).not.toHaveProperty('toneLabel');
+      expect(item.equip, item.id).toEqual([]);
+      expect(item.tone, item.id).toBe('plain');
+    }
+    const byId = Object.fromEntries(items.map((item) => [item.id, item]));
+
+    for (const id of ['whiskerstein', 'slotly', 'orpheus']) {
+      expect(byId[id], id).toMatchObject({ ring: true, slot: 'Companion pet' });
+    }
+    expect(byId.whiskerstein?.portrait).toEqual(portraits['whiskerstein.webp']);
+    expect(byId.slotly?.portrait).toEqual(portraits['slotly.png']);
+    expect(byId.whiskerstein).not.toHaveProperty('icon');
+    expect(byId.slotly).not.toHaveProperty('icon');
+    expect(byId.orpheus?.icon).toBe('gi-lorc-cat');
+    expect(byId.orpheus).not.toHaveProperty('portrait');
+
+    for (const id of ['tower', 'notebook', 'strider']) {
+      expect(byId[id]?.slot, id).toBe('Mount');
+      expect(byId[id]?.icon, id).toMatch(/^gi-/);
+      expect(byId[id], id).not.toHaveProperty('ring');
+      expect(byId[id], id).not.toHaveProperty('portrait');
+    }
+
+    expect(() => mountItems(fantasy, {})).toThrow(/whiskerstein/);
+  });
+
+  it('makes no traction claims for the mascots', () => {
+    const pets = fantasy.mounts.filter((mount) => mount.kind === 'pet');
+    expect(pets).toHaveLength(3);
+    for (const pet of pets) {
+      for (const text of [pet.name, pet.real, pet.flavor]) expect(text, pet.id).not.toMatch(TRACTION);
+    }
+  });
+});
+
 describe('the wording', () => {
   it('speaks in character without new claims', () => {
     const all = JSON.stringify(fantasy);
@@ -202,10 +305,12 @@ describe('the wording', () => {
       ...fantasy.attributes.filter((attribute) => citesLessonberg([attribute.cite])),
       ...fantasy.achievements.filter((achievement) => citesLessonberg(achievement.cites)),
       ...fantasy.bosses.filter((boss) => boss.milestone.startsWith('lessonberg/')),
+      ...fantasy.mounts.filter((mount) => mount.kind === 'pet'),
     ];
-    // The slippers, the achievement for the products built alone, and the three bosses.
-    expect(entries).toHaveLength(5);
-    for (const entry of entries) expect(JSON.stringify(entry)).not.toMatch(/\busers?\b|used by|tutors use|customers?/i);
+    // The slippers, the achievement for the products built alone, the three bosses, and the three pets, two of them
+    // the products' mascots.
+    expect(entries).toHaveLength(8);
+    for (const entry of entries) expect(JSON.stringify(entry)).not.toMatch(TRACTION);
   });
 
   it('puts the header in character', () => {

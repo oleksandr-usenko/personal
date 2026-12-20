@@ -6,8 +6,8 @@ import { fantasySchema, type Fantasy } from './fantasy-schema';
  * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, the real things, icons,
  * and Equip lines, attributes, boss names and achievements that restate CV facts in character. The facts stay in
  * `cv.ts`: every Equip line, attribute and achievement cites the entry it states, a boss names its milestone, and every
- * number in them must be a number of that entry, written the same way. Flavor, the real things and the buff carry no
- * CV fact and cite nothing. Item levels, raids and their progress are derived, never written here.
+ * number in them must be a number of that entry, written the same way. Flavor, the real things, the buff and the mounts
+ * and pets carry no CV fact and cite nothing. Item levels, raids and their progress are derived, never written here.
  */
 export const fantasy: Fantasy = fantasySchema.parse({
   header: {
@@ -337,6 +337,60 @@ export const fantasy: Fantasy = fantasySchema.parse({
     C1: { name: 'Revered', rank: 7 },
     B1: { name: 'Honored', rank: 6 },
   },
+
+  // His machines and his companion pets: his things, not CV facts, so they live here and cite nothing. A mascot's flavor
+  // jokes about the mascot, never about the product: no audience, no traction.
+  mounts: [
+    {
+      id: 'tower',
+      kind: 'mount',
+      name: 'Armored Tower of 128 Gigabytes',
+      real: 'His desktop: a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+      flavor: 'Roars like a dragon whenever a build starts.',
+      icon: 'skoll/pc',
+    },
+    {
+      id: 'notebook',
+      kind: 'mount',
+      name: 'Silver Notebook of the Road',
+      real: 'A MacBook Pro M6 with 32 GB',
+      flavor: 'The only mount that fits in a backpack.',
+      icon: 'delapouite/laptop',
+    },
+    {
+      id: 'strider',
+      kind: 'mount',
+      name: 'Couch Strider of Leisure',
+      real: 'A PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun',
+      flavor: 'Never leaves the couch, and still crosses whole worlds.',
+      icon: 'delapouite/game-console',
+    },
+    {
+      id: 'whiskerstein',
+      kind: 'pet',
+      name: 'Professor Whiskerstein',
+      real: "Lessonberg's mascot",
+      flavor: 'Holds a quill, a doctorate and a very low opinion of typos.',
+      portrait: 'whiskerstein.webp',
+    },
+    {
+      id: 'slotly',
+      kind: 'pet',
+      name: 'Slotly the Sloth',
+      real: "Apunterra's mascot",
+      flavor: 'Never in a hurry, and never late for a slot.',
+      portrait: 'slotly.png',
+    },
+    {
+      id: 'orpheus',
+      kind: 'pet',
+      name: 'Orpheus',
+      real: 'His cat',
+      flavor: 'Reviews the code by walking across the keyboard.',
+      // His real cat, drawn with an icon until he sends a photo.
+      icon: 'lorc/cat',
+    },
+  ],
 });
 
 // A removed or reworded fact fails the build here, naming the item that cited it, rather than ship a stale line.

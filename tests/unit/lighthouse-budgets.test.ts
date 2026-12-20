@@ -8,7 +8,8 @@ const assertions: Record<string, [string, Record<string, unknown>]> = main.ci.as
 describe('the Lighthouse budgets', () => {
   it('cover the home page and the CV, and the character sheet in a run of its own', () => {
     expect(main.ci.collect.url).toEqual(['http://localhost/', 'http://localhost/cv']);
-    expect(fantasy.ci.collect.url).toEqual(['http://localhost/fantasy']);
+    // The two fantasy pages that hydrate React: the paper doll and the mounts.
+    expect(fantasy.ci.collect.url).toEqual(['http://localhost/fantasy', 'http://localhost/fantasy/mounts']);
   });
 
   it('hold both runs to the same budgets', () => {

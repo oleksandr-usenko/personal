@@ -88,6 +88,31 @@ export const fantasySchema = z.strictObject({
   achievements: z.array(z.strictObject({ title: text, text, cites: z.array(factRefSchema).min(1) })),
   // A standing for each language level of the CV data, keyed by the level as the CV writes it.
   standings: z.record(text, z.strictObject({ name: text, rank: z.number().int().min(1).max(STANDING_RANKS) })),
+  // His machines as mounts and his companion pets (site spec §7.4): his things, not CV facts, so they cite nothing. The
+  // real thing is in the third person. A mount is drawn with an icon; a pet with a portrait, a file in
+  // src/assets/fantasy/pets/, or with an icon until there is one, never both.
+  mounts: z.array(
+    z
+      .strictObject({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        kind: z.enum(['mount', 'pet']),
+        name: text,
+        real: text,
+        flavor: text,
+        icon: iconSchema.optional(),
+        portrait: z
+          .string()
+          .regex(/^[a-z0-9-]+\.(?:webp|png)$/)
+          .optional(),
+      })
+      .refine(
+        (entry) =>
+          entry.kind === 'mount'
+            ? entry.icon !== undefined && entry.portrait === undefined
+            : (entry.icon === undefined) !== (entry.portrait === undefined),
+        { message: 'A mount has an icon and no portrait; a pet has an icon or a portrait, not both' },
+      ),
+  ),
 });
 
 export type Fantasy = z.infer<typeof fantasySchema>;

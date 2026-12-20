@@ -1,22 +1,30 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { cv } from '../../src/data/cv';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
+import { islandsReady } from '../helpers/islands';
 import { PHONE_PATTERN } from '../helpers/phone';
 
 // The sheet's other tabs (site spec §7.4): each its own static route, which works without JavaScript, rendered through
 // the fantasy layout with the character header, the tab's label as its first heading under the name, and out of search.
+// Mounts and pets is a sheet of items like the character tab's, so it hydrates an island, checked once it has.
 
 const PAGES = [
-  { label: 'Raids', path: '/fantasy/raids' },
-  { label: 'Achievements', path: '/fantasy/achievements' },
-  { label: 'Reputation', path: '/fantasy/reputation' },
+  { label: 'Raids', path: '/fantasy/raids', island: false },
+  { label: 'Achievements', path: '/fantasy/achievements', island: false },
+  { label: 'Reputation', path: '/fantasy/reputation', island: false },
+  { label: 'Mounts and pets', path: '/fantasy/mounts', island: true },
 ] as const;
 
 /** Opens `path`, failing on anything but a page: a test must never pass on the dev server's 404. */
 async function visit(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), path).toBe(200);
+}
+
+/** Waits for an element's own animations to end, so its box is where it comes to rest. */
+async function settled(locator: Locator): Promise<void> {
+  await locator.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
 }
 
 const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Character sheet' });
@@ -28,6 +36,7 @@ test('links the tabs to their own addresses', async ({ page }) => {
     ['Raids', '/fantasy/raids'],
     ['Achievements', '/fantasy/achievements'],
     ['Reputation', '/fantasy/reputation'],
+    ['Mounts and pets', '/fantasy/mounts'],
   ]);
   await visit(page, '/fantasy');
   const links = tabBar(page).getByRole('link');
@@ -37,10 +46,16 @@ test('links the tabs to their own addresses', async ({ page }) => {
   );
 });
 
-for (const { label, path } of PAGES) {
+for (const { label, path, island } of PAGES) {
+  /** Opens the tab's page, and waits for its island when it has one: before React has hydrated, it does nothing. */
+  async function open(page: Page): Promise<void> {
+    await visit(page, path);
+    if (island) await islandsReady(page);
+  }
+
   test.describe(`the ${label} tab`, () => {
     test.beforeEach(async ({ page }) => {
-      await visit(page, path);
+      await open(page);
     });
 
     test('is a tab of the character sheet', async ({ page }) => {
@@ -58,14 +73,16 @@ for (const { label, path } of PAGES) {
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://oleksandr-usenko.com${path}`);
     });
 
-    test('ships no island', async ({ page }) => {
-      // Each tab works without JavaScript.
-      await expect(page.locator('astro-island')).toHaveCount(0);
-    });
+    if (!island) {
+      test('ships no island', async ({ page }) => {
+        // Each tab works without JavaScript.
+        await expect(page.locator('astro-island')).toHaveCount(0);
+      });
+    }
 
     test('no horizontal overflow at 320px', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
-      await visit(page, path);
+      await open(page);
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     });
@@ -161,4 +178,115 @@ test('sums up the raids on the character tab', async ({ page }) => {
     await expect(row.getByRole('link')).toHaveAttribute('href', `/fantasy/raids#${name!.toLowerCase()}`);
     await expect(row).toContainText(status!);
   }
+});
+
+test.describe('the mounts and pets', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test.beforeEach(async ({ page }) => {
+    await visit(page, '/fantasy/mounts');
+    await islandsReady(page);
+  });
+
+  const sheet = (page: Page) => page.locator('.item-sheet');
+  const tooltip = (page: Page) => page.locator('.item-sheet .tooltip');
+
+  /** Opens the tooltip of the item named `name` from the keyboard. */
+  async function openByName(page: Page, name: string): Promise<Locator> {
+    await sheet(page).getByRole('button', { name, exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(tooltip(page)).toBeVisible();
+    return tooltip(page);
+  }
+
+  test('shows each machine’s real specs in its tooltip', async ({ page }) => {
+    await expect(sheet(page).getByRole('button')).toHaveCount(6);
+    const tower = await openByName(page, 'Armored Tower of 128 Gigabytes, Mount');
+    await expect(tower).toContainText('The real thing: His desktop: a Core i9-12900K');
+    // The ring is the slot's, never the tooltip's.
+    await expect(tower.locator('img')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(tooltip(page)).toHaveCount(0);
+
+    for (const [name, real] of [
+      ['Professor Whiskerstein', "Lessonberg's mascot"],
+      ['Slotly the Sloth', "Apunterra's mascot"],
+      ['Orpheus', 'His cat'],
+    ] as const) {
+      const tip = await openByName(page, `${name}, Companion pet`);
+      await expect(tip, name).toContainText('Companion pet');
+      await expect(tip, name).toContainText(real);
+      await expect(tip.locator('img'), name).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(tooltip(page)).toHaveCount(0);
+    }
+  });
+
+  test('places each tooltip under its slot, inside the sheet', async ({ page }) => {
+    const slots = page.locator('.item-sheet .slot');
+    for (const width of [1280, 900]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(slots).toHaveCount(6);
+      for (let index = 0; index < 6; index++) {
+        const slot = slots.nth(index);
+        const name = `slot ${index + 1} at ${width}px`;
+        await slot.locator(':scope > button').focus();
+        await page.keyboard.press('Enter');
+        const tip = tooltip(page);
+        await expect(tip, name).toBeVisible();
+        await settled(tip);
+        expect(await tip.evaluate((el) => getComputedStyle(el).position), name).toBe('absolute');
+
+        // Measured together, after the focus may have scrolled the page: boxes are relative to the viewport.
+        const [box, slotBox, sheetBox] = await Promise.all([tip.boundingBox(), slot.boundingBox(), sheet(page).boundingBox()]);
+        expect(box && slotBox && sheetBox, name).toBeTruthy();
+        expect(box!.x, name).toBeGreaterThanOrEqual(sheetBox!.x);
+        expect(box!.x + box!.width, name).toBeLessThanOrEqual(sheetBox!.x + sheetBox!.width);
+        expect(box!.y, name).toBeGreaterThanOrEqual(slotBox!.y + slotBox!.height - 1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(width);
+
+        await page.keyboard.press('Escape');
+        await expect(tooltip(page), name).toHaveCount(0);
+      }
+    }
+  });
+
+  test('shows each pet in a portrait ring', async ({ page }) => {
+    const rings = sheet(page).locator('.portrait-ring');
+    await expect(rings).toHaveCount(3);
+    for (const ring of await rings.all()) {
+      await expect(ring).toHaveAttribute('aria-hidden', 'true');
+      const box = await ring.boundingBox();
+      expect(box).not.toBeNull();
+      expect([Math.round(box!.width), Math.round(box!.height)]).toEqual([64, 64]);
+    }
+
+    for (const pet of ['whiskerstein', 'slotly']) {
+      const img = sheet(page).locator(`.slot[data-slot="${pet}"] .portrait-ring img`);
+      await expect(img, pet).toHaveCount(1);
+      // Lazy: it loads once it is near the viewport.
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), pet).toBeGreaterThan(0);
+      await expect(img, pet).toHaveAttribute('alt', '');
+    }
+    await expect(sheet(page).locator('.slot[data-slot="orpheus"] .portrait-ring svg.icon')).toHaveCount(1);
+  });
+});
+
+test.describe('the mounts and pets without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('lists every machine without JavaScript', async ({ page }) => {
+    await visit(page, '/fantasy/mounts');
+    const rings = page.locator('.item-sheet .portrait-ring');
+    await expect(rings).toHaveCount(3);
+    for (const ring of await rings.all()) await expect(ring).toBeVisible();
+
+    const list = page.locator('details.gear-list');
+    await list.getByText('Every item, as a list', { exact: true }).click();
+    for (const text of ['His desktop: a Core i9-12900K', "Lessonberg's mascot", "Apunterra's mascot"]) {
+      await expect(list.getByText(text), text).toBeVisible();
+    }
+    await expect(list.getByText('Orpheus', { exact: true })).toBeVisible();
+  });
 });

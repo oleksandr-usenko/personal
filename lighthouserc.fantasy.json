@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": ".vercel/output/static",
-      "url": ["http://localhost/fantasy"],
+      "url": ["http://localhost/fantasy", "http://localhost/fantasy/mounts"],
       "numberOfRuns": 3,
       "settings": { "skipAudits": ["is-crawlable"] }
     },

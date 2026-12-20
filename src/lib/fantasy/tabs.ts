@@ -7,6 +7,7 @@ export const FANTASY_TABS = [
   { id: 'raids', label: 'Raids', path: '/fantasy/raids' },
   { id: 'achievements', label: 'Achievements', path: '/fantasy/achievements' },
   { id: 'reputation', label: 'Reputation', path: '/fantasy/reputation' },
+  { id: 'mounts', label: 'Mounts and pets', path: '/fantasy/mounts' },
 ] as const;
 
 export type TabId = (typeof FANTASY_TABS)[number]['id'];

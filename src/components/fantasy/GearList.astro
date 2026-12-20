@@ -2,9 +2,9 @@
 import type { SheetItem } from '../../lib/fantasy/sheet';
 
 /**
- * Every item's facts as plain text, in a closed list after the paper doll (site spec §7.6). It is static HTML, so it
- * works when the island fails to load or JavaScript is off, and it suits anyone who'd rather read a list than open
- * sixteen tooltips.
+ * Every item's facts as plain text, in a closed list after the sheet of items, the paper doll or the mounts' grid (site
+ * spec §7.6). It is static HTML, so it works when the island fails to load or JavaScript is off, and it suits anyone
+ * who'd rather read a list than open every tooltip.
  */
 interface Props {
   items: SheetItem[];

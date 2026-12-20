@@ -7,7 +7,8 @@ import { CLOSED, sheetReducer, type SheetAction } from './sheet-state';
  * tooltip, a disclosure rendered right after it: hover previews it where there is a mouse and room beside the slot;
  * a click, Enter, Space or a tap pins it. Escape, a press outside the sheet, Close, or focus leaving the item close
  * it. The state is `sheetReducer`'s; this file only wires events to it. In `doll` the items stand down both sides of
- * the children (the character model), the weapons under it; in `grid` they are one list.
+ * the children (the character model), the weapons under it; in `grid` they are one list, wrapping in rows. An item in a
+ * ring (a companion pet) shows its portrait there, or its icon until it has one.
  */
 interface Props {
   items: SheetItem[];
@@ -32,6 +33,13 @@ function closeAndRefocus(id: string, dispatch: Dispatch<SheetAction>): void {
   }
   dispatch({ type: 'close' });
 }
+
+/** An icon from the page's sprite. */
+const Icon = ({ id }: { id: string }) => (
+  <svg className="icon">
+    <use href={`#${id}`} />
+  </svg>
+);
 
 const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';
 // Only opening needs the room: a tooltip a hover opened still closes when the mouse leaves after the window narrows.
@@ -86,11 +94,29 @@ export default function ItemSheet({ items, layout, children }: Props) {
           aria-controls={tipId(item.id)}
           onClick={() => dispatch({ type: 'toggle', id: item.id })}
         >
-          <span className="slot-icon" aria-hidden="true">
-            <svg className="icon">
-              <use href={`#${item.icon}`} />
-            </svg>
-          </span>
+          {item.ring ? (
+            // A pet's portrait ring. Its picture says nothing the button's name doesn't, so it has no text of its own.
+            <span className="portrait-ring" aria-hidden="true">
+              {item.portrait ? (
+                <img
+                  src={item.portrait.src}
+                  srcSet={item.portrait.srcset}
+                  sizes="4rem"
+                  width={64}
+                  height={64}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                item.icon && <Icon id={item.icon} />
+              )}
+            </span>
+          ) : (
+            <span className="slot-icon" aria-hidden="true">
+              {item.icon && <Icon id={item.icon} />}
+            </span>
+          )}
           <span className="slot-text" aria-hidden="true">
             <span className={`slot-name tone-${item.tone}`}>{item.name}</span>
             <span className="slot-label">{item.slot}</span>

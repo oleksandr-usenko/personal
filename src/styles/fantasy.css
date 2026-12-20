@@ -556,6 +556,11 @@ a:hover {
   --tone: var(--rarity-uncommon);
 }
 
+/* An item with no rarity, a mount, is framed in the sheet's gold, like a pet's ring. */
+.slot[data-tone='plain'] {
+  --tone: var(--fz-frame);
+}
+
 /* Narrower than 30 rem, a slot's name sits under its icon, so a long word keeps the cell's whole width. */
 .slot-button {
   display: flex;
@@ -726,7 +731,7 @@ a:hover {
 
 /*
  * The tooltip, an MMO item card on the darkest surface, which rarity text keeps 4.5:1 on. Below 900 px it is a bottom
- * sheet; from 900 px up it opens beside its slot (the doll's rules further down).
+ * sheet; from 900 px up it opens beside its slot in the doll, under it in the grid (each layout's rules further down).
  */
 .tooltip {
   position: fixed;
@@ -923,7 +928,9 @@ a:hover {
     position: relative;
   }
 
-  .item-sheet[data-layout='doll'] .tooltip {
+  /* In both layouts, a tooltip is a card from here up: beside its slot in the doll, under it in the grid (below). */
+  .item-sheet[data-layout='doll'] .tooltip,
+  .item-sheet[data-layout='grid'] .tooltip {
     position: absolute;
     inset: auto;
     z-index: 3;
@@ -944,7 +951,8 @@ a:hover {
   }
 
   /* A gap from the slot, which an invisible bridge spans, so the pointer never leaves the item on its way across. */
-  .item-sheet[data-layout='doll'] .tooltip::before {
+  .item-sheet[data-layout='doll'] .tooltip::before,
+  .item-sheet[data-layout='grid'] .tooltip::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -993,12 +1001,145 @@ a:hover {
     right: 0;
   }
 
-  .tooltip-close {
+  /* A card's Close, in either layout, is a small button at its right, not the bottom sheet's full-width one. */
+  .item-sheet[data-layout='doll'] .tooltip-close,
+  .item-sheet[data-layout='grid'] .tooltip-close {
     width: auto;
     min-height: 2.25rem;
     margin-left: auto;
     font-size: 0.875rem;
   }
+}
+
+/*
+ * The grid: the items in rows (on the mounts tab, the machines, then the pets), each a framed tile on a flat surface a
+ * little darker than the panel. One column on a phone, two from 37.5 rem, three from 900 px, so the last slot of a row
+ * is always a third one. Below 900 px a tooltip is the bottom sheet, as in the doll.
+ */
+.item-sheet[data-layout='grid'] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 37.5rem) {
+  .item-sheet[data-layout='grid'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.item-sheet[data-layout='grid'] .slot-button {
+  flex-direction: row;
+  gap: 1rem;
+  height: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--fz-frame) 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fz-base) 45%, var(--fz-panel));
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.item-sheet[data-layout='grid'] .slot-button:hover,
+.item-sheet[data-layout='grid'] .slot-button[aria-expanded='true'] {
+  border-color: color-mix(in srgb, var(--fz-frame) 80%, transparent);
+}
+
+/* A mount's frame matches a pet's ring in size, so the rows line up. */
+.item-sheet[data-layout='grid'] .slot-icon {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 12px;
+}
+
+.item-sheet[data-layout='grid'] .slot-icon .icon {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Long names break into even lines, and a tooltip's last line never holds one short word ("GB"). */
+.item-sheet[data-layout='grid'] .slot-name {
+  font-size: 0.95rem;
+  text-wrap: balance;
+}
+
+.item-sheet[data-layout='grid'] .tooltip {
+  text-wrap: pretty;
+}
+
+/*
+ * From 900 px up a tooltip hangs under its slot, as wide as the slot or a card, whichever is wider: from its left edge,
+ * or, for the last slot of a row, back from its right edge, so it stays inside the sheet. The bridge spans the gap.
+ * Under the first row it covers the second, above it in stacking order; it stays open while the pointer is on it
+ * (WCAG 1.4.13), so the pointer leaves it to reach the slot underneath.
+ */
+@media (min-width: 56.25rem) {
+  .item-sheet[data-layout='grid'] {
+    --tooltip-gap: 0.5rem;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .item-sheet[data-layout='grid'] .slot {
+    position: relative;
+  }
+
+  .item-sheet[data-layout='grid'] .tooltip {
+    top: calc(100% + var(--tooltip-gap));
+    left: 0;
+    width: max(100%, 19rem);
+  }
+
+  .item-sheet[data-layout='grid'] .slot:nth-child(3n) .tooltip {
+    right: 0;
+    left: auto;
+  }
+
+  .item-sheet[data-layout='grid'] .tooltip::before {
+    top: calc(-1 * var(--tooltip-gap));
+    bottom: 100%;
+  }
+}
+
+/*
+ * A companion pet's portrait ring (site spec §7.4): a circle framed in gold on the panel, its portrait filling it, or
+ * its icon in the middle until it has one. It lights like a slot's frame.
+ */
+.portrait-ring {
+  --frame-glow: 0 0 0 transparent;
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border: 2px solid var(--fz-frame);
+  border-radius: 50%;
+  background: var(--fz-panel);
+  box-shadow:
+    inset 0 0 0.9rem color-mix(in srgb, var(--fz-tooltip) 70%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--fz-frame) 16%, transparent),
+    var(--frame-glow);
+  color: var(--fz-text);
+  transition: box-shadow 0.15s ease;
+}
+
+.portrait-ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portrait-ring .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.slot-button:hover .portrait-ring,
+.slot-button[aria-expanded='true'] .portrait-ring {
+  --frame-glow: 0 0 1.1rem color-mix(in srgb, var(--fz-gold) 55%, transparent);
 }
 
 /* Every item as plain text: closed until opened, and static, so it works without the island. */

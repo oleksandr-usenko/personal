@@ -3,6 +3,12 @@ import type { Cv } from '../../data/schema';
 import { factYear } from './facts';
 import { iconId } from './icons';
 
+/** A portrait's image as the page's image pipeline made it: its 1x address and its `srcset`. */
+export interface Portrait {
+  src: string;
+  srcset: string;
+}
+
 /** One item as the island shows it. It is the island's prop, so it holds only plain values: no CV object, no markup. */
 export interface SheetItem {
   id: string;
@@ -17,8 +23,11 @@ export interface SheetItem {
   equip: string[];
   flavor?: string;
   real?: string;
-  /** The icon's symbol id in the page's sprite. */
-  icon: string;
+  /** The icon's symbol id in the page's sprite. An item has an icon or a portrait; gear and mounts always an icon. */
+  icon?: string;
+  portrait?: Portrait;
+  /** Shown in a portrait ring, as a companion pet is (site spec §7.4). */
+  ring?: true;
   area?: 'left' | 'right' | 'weapons';
 }
 
@@ -49,6 +58,32 @@ export function gearItems(cv: Cv, fantasy: Fantasy): SheetItem[] {
         };
       }),
   );
+}
+
+/**
+ * His mounts and pets, in the data's order, as items of a sheet: plain, with no rarity, item level or Equip line, since
+ * they are his things and state no CV fact. Every pet sits in a portrait ring, with its portrait from `portraits`
+ * (keyed by file name) when it names one; a pet naming a file `portraits` lacks throws, naming the pet.
+ */
+export function mountItems(fantasy: Fantasy, portraits: Record<string, Portrait>): SheetItem[] {
+  return fantasy.mounts.map((entry) => {
+    const portrait = entry.portrait === undefined ? undefined : portraits[entry.portrait];
+    if (entry.portrait !== undefined && portrait === undefined) {
+      throw new Error(`The pet "${entry.id}" names the portrait "${entry.portrait}", which has no file`);
+    }
+    return {
+      id: entry.id,
+      name: entry.name,
+      tone: 'plain',
+      slot: entry.kind === 'pet' ? 'Companion pet' : 'Mount',
+      equip: [],
+      flavor: entry.flavor,
+      real: entry.real,
+      ...(entry.icon === undefined ? {} : { icon: iconId(entry.icon) }),
+      ...(portrait === undefined ? {} : { portrait }),
+      ...(entry.kind === 'pet' ? { ring: true as const } : {}),
+    };
+  });
 }
 
 /** The guild tag for his availability status: `<Looking for Guild>` while he is available now. */
