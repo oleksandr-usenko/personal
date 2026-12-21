@@ -350,9 +350,26 @@ test.describe('the paper doll without its island', () => {
 
 test.describe('the island’s loading', () => {
   // `client:afterpaint` (after-paint.ts): React loads at the first idle moment after the name has painted, never
-  // while a cold browser is still preparing that first frame.
+  // while a cold browser is still preparing that first frame (ADR 3). A render-blocking script that answers late holds
+  // the first frame back while the main thread idles, as a cold browser's shader compiles do.
+  const HOLD_MS = 1500;
+
   for (const path of ['/fantasy', '/fantasy/mounts']) {
     test(`loads the island on ${path} only after the first contentful paint`, async ({ page }) => {
+      await page.route('**/__hold-first-paint.js', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, HOLD_MS));
+        await route.fulfill({ contentType: 'text/javascript', body: '' });
+      });
+      await page.route(
+        (url) => url.pathname === path,
+        async (route) => {
+          const response = await route.fetch();
+          const html = await response.text();
+          expect(html).toContain('<head>');
+          const held = html.replace('<head>', '<head><script async blocking="render" src="/__hold-first-paint.js"></script>');
+          await route.fulfill({ status: response.status(), contentType: 'text/html', body: held });
+        },
+      );
       await page.goto(path);
       await islandsReady(page);
       const timing = await page.evaluate(() => {
@@ -370,6 +387,7 @@ test.describe('the island’s loading', () => {
       });
       expect(timing.directive).toBe('afterpaint');
       expect(timing.paint).not.toBeNull();
+      expect(timing.paint!, 'the first paint was held back').toBeGreaterThanOrEqual(HOLD_MS);
       for (const script of timing.scripts) {
         expect(script).not.toBeNull();
         expect(script!).toBeGreaterThanOrEqual(timing.paint!);
