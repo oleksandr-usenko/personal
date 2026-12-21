@@ -39,7 +39,7 @@ const icons = [...fantasy.mounts.flatMap((entry) => (entry.icon === undefined ? 
       <p class="tab-intro">His machines as mounts, with the real specs in each tooltip, and his companion pets.</p>
     </div>
     <div class="panel">
-      <ItemSheet client:idle layout="grid" items={items}>
+      <ItemSheet client:afterpaint layout="grid" items={items}>
         <svg class="stable-emblem" aria-hidden="true" focusable="false"><use href={`#${iconId(EMBLEM)}`} /></svg>
       </ItemSheet>
       <GearList items={items} />

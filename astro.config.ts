@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import type { AstroIntegration } from 'astro';
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import react from '@astrojs/react';
@@ -9,12 +10,23 @@ import { buildEnv, productionSettingsError } from './src/lib/contact/settings';
 const settingsError = productionSettingsError(buildEnv(fileURLToPath(new URL('.', import.meta.url)), process.env));
 if (settingsError) throw new Error(settingsError);
 
+/** The character sheet's hydration, `client:afterpaint`: see src/lib/fantasy/after-paint.ts. */
+const afterPaint: AstroIntegration = {
+  name: 'after-paint',
+  hooks: {
+    'astro:config:setup': ({ addClientDirective }) => {
+      addClientDirective({ name: 'afterpaint', entrypoint: new URL('./src/lib/fantasy/after-paint.ts', import.meta.url) });
+    },
+  },
+};
+
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'never',
   adapter: vercel(),
   integrations: [
     react(),
+    afterPaint,
     sitemap({
       filter: (page) => !page.includes('/og/') && !page.includes('/contact/') && !page.includes('/fantasy'),
     }),

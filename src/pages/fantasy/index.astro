@@ -38,7 +38,7 @@ const rarities = Object.entries(RARITY_LABELS);
           }
         </p>
       </div>
-      <ItemSheet client:idle layout="doll" items={items}>
+      <ItemSheet client:afterpaint layout="doll" items={items}>
         <CharacterModel />
       </ItemSheet>
       <GearList items={items} />

@@ -1,6 +1,6 @@
 # 2. One React island: the paper doll
 
-Date: 2026-12-20. Status: accepted.
+Date: 2026-12-20. Status: accepted; its hydration amended by ADR 3.
 
 ## Context
 
@@ -15,7 +15,7 @@ Only the tooltips hold state in the browser that changes with what the visitor d
 
 ## Decision
 
-- `ItemSheet.tsx`, the paper doll, is the site's only island, hydrated with `client:idle`.
+- `ItemSheet.tsx`, the paper doll, is the site's only island, hydrated with `client:idle` (`client:afterpaint` since ADR 3).
 - Its state lives in a plain reducer, `sheet-state.ts`, tested on its own. The component only wires events to it.
 - Its props are plain strings: each item's name, rarity in words, slot, type, lines and icon id. It never receives the CV object or icon markup, and the icons come from the page's sprite.
 - Its markup renders on the server. Every item's facts are also in a closed list after it, `GearList.astro`, which is static HTML, so nothing depends on the island loading.

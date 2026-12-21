@@ -347,3 +347,33 @@ test.describe('the paper doll without its island', () => {
     });
   });
 });
+
+test.describe('the island’s loading', () => {
+  // `client:afterpaint` (after-paint.ts): React loads at the first idle moment after the name has painted, never
+  // while a cold browser is still preparing that first frame.
+  for (const path of ['/fantasy', '/fantasy/mounts']) {
+    test(`loads the island on ${path} only after the first contentful paint`, async ({ page }) => {
+      await page.goto(path);
+      await islandsReady(page);
+      const timing = await page.evaluate(() => {
+        const island = document.querySelector('astro-island');
+        if (island === null) throw new Error('no island on the page');
+        const start = (attribute: string) => {
+          const url = new URL(island.getAttribute(attribute) ?? '', location.href).href;
+          return performance.getEntriesByName(url)[0]?.startTime ?? null;
+        };
+        return {
+          directive: island.getAttribute('client'),
+          paint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
+          scripts: [start('component-url'), start('renderer-url')],
+        };
+      });
+      expect(timing.directive).toBe('afterpaint');
+      expect(timing.paint).not.toBeNull();
+      for (const script of timing.scripts) {
+        expect(script).not.toBeNull();
+        expect(script!).toBeGreaterThanOrEqual(timing.paint!);
+      }
+    });
+  }
+});
