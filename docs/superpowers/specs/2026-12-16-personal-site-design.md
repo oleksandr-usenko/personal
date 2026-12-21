@@ -177,8 +177,8 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 - Launch: icons from **game-icons.net**, licensed CC BY 3.0. Download the SVGs into the repo (no hotlinking) and recolor them to fit. Attribution is per author: record author and source for each icon in the fantasy data, and render a credits list (footer or a credits page).
 - Later: replace the signature items (headset, keyboard, mouse, chair) and the character model with painted icons and art made with AI from photos of his real gear, in one consistent style. Tooltips can show a small photo of the real item.
 - The character model in the center is his portrait photo (the one in the hero ring), at the full length it was taken: standing, facing the camera, framed from the head to mid-thigh, cut out from its background and color-graded toward the sheet's palette. He wears a blazer while his gear says hoodie and sweatpants, so once the cutout is in, a label under the model reads "Appearance: interview transmog" (in MMOs, transmog changes how gear looks without changing the gear). The silhouette carries no label.
-- The builder makes the cutout on his machine from his copy of the original, never by uploading the photo to an online service. Until he confirms the photographer's terms allow an altered version, the silhouette ships, and the cutout replaces it once he does. Whether it comes out clean is the first thing phase 2 finds out: the background's near-white highlights and the grey blazer are hard to tell apart. If it doesn't, a stylized silhouette stands in, as this section always allowed.
-- The committed cutout gets the portrait's guard: no metadata and a size cap, checked by a test like `portrait.test.ts`. The 8 MB original never enters the repo; Oleksandr keeps his copy to hand for the cutout. Whether the photographer's terms allow an altered version, and ask for a credit, is open (§12).
+- The builder makes the cutout on his machine from his copy of the original, never by uploading the photo to an online service. The photo is his to show altered, with no credit (Oleksandr confirmed on 2026-12-22), so the cutout is no longer held back; the silhouette stands in until it is made. Whether it comes out clean is the first thing phase 2 finds out: the background's near-white highlights and the grey blazer are hard to tell apart. If it doesn't, a stylized silhouette stands in, as this section always allowed.
+- The committed cutout gets the portrait's guard: no metadata and a size cap, checked by a test like `portrait.test.ts`. The 8 MB original never enters the repo; Oleksandr keeps his copy to hand for the cutout.
 
 ### 7.6 Phones, keyboard, assistive tech (required; WCAG is on his CV)
 
@@ -243,7 +243,7 @@ Phase 1 go-live requires all of these:
 
 - A portrait photo. (Done on 2026-12-19, in the hero's ring.)
 - Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. He doesn't use the keyboard's wrist rest, so the Wrist item stays abstract, with no "The real thing" line (2026-12-19).
-- The photographer's terms: whether his portrait may be shown altered (the hero's crop is already cropped and toned; the fantasy cutout goes further), and whether the site must credit the photographer.
+- The portrait's rights: settled on 2026-12-22. Oleksandr confirmed the photo is his to show altered (the hero's crop and toning, the fantasy cutout), and the site credits no photographer.
 - A photo of Orpheus, optional: until he sends one, his entry uses a cat icon (§7.4).
 - Keep the original portrait file to hand for the cutout. It never goes in the repo.
 - Buy `oleksandr-usenko.com` (done) and add Vercel's DNS records. The contact form needs no mail records (§8).
@@ -270,7 +270,7 @@ Phase 1 go-live requires all of these:
 - Item level is the start year of the role an item's first fact comes from, a work product counting as its employer's role; items without a dated fact show none (§7.3).
 - Fantasy mode's Attributes keep a few real numbers as stats. He approved it on 2026-12-19. Fantasy copy also restates numbers in Equip lines and achievements, so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
 - Every number in fantasy copy must appear in the `cv.ts` entry it cites, checked by a unit test (§7.3).
-- The character model is his photo, cut out locally from head to mid-thigh; a silhouette if the cutout isn't clean, or until he confirms the photographer's terms (§7.5).
+- The character model is his photo, cut out locally from head to mid-thigh; a silhouette until the cutout is made, or if it isn't clean (§7.5).
 - `/fantasy`, its tabs and its result pages are `noindex` and left out of the sitemap (§10).
 - The fantasy form's wording: in-character headings, plain labels and errors, **Send invite**, "Invite sent. I'll reply within a day or two.", and its own result pages (§8).
 - The golden haze plays only on a mode switch; fantasy tabs get at most a quick crossfade (§7.1).
