@@ -50,7 +50,7 @@ The GitHub repository is already public, so the first push publishes everything 
 - [x] The reply promise, "I'll reply within a day or two", in the contact section's intro and in the message a sender sees (site spec §8): kept as written on 2026-12-16.
 - [x] The GitHub link in the footer, which your CV doesn't have: kept on 2026-12-16.
 - [x] **(Claude)** Once you've confirmed everything above, remove the one draft comment left in the code: the one in `src/data/cv.ts` that calls the case studies a draft. (The headline's markers went when you confirmed it.)
-- [x] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The tests fail when the social image's text is stale, but only your eyes check how it looks.
+- [x] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png`, `public/og/fantasy.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The tests fail when a social image's text is stale, but only your eyes check how it looks.
 
 ## 3. GitHub
 

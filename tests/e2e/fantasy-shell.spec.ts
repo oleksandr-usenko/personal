@@ -4,7 +4,7 @@ import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { ICON_SOURCE, ICONS } from '../../src/data/fantasy-icons';
 import { iconPage } from '../../src/lib/fantasy/icons';
-import { overlaps } from '../helpers/boxes';
+import { inside, overlaps } from '../helpers/boxes';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { PHONE_PATTERN } from '../helpers/phone';
 
@@ -49,6 +49,31 @@ test.describe('the character sheet shell', () => {
     }));
     expect(size).toEqual({ width: 1200, height: 630 });
     await expect(page.locator('.og-card .icon')).toHaveCount(fantasy.gear.length);
+
+    // The card hides its overflow, so the size above can't see clipped text: each line's text, measured by a range over
+    // it rather than its block, stays inside the card's inner outline and clear of every other line.
+    await page.evaluate(() => document.fonts.ready);
+    const { frame, lines } = await card.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const inset = -parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      const box = element.getBoundingClientRect();
+      const range = document.createRange();
+      return {
+        frame: { x: box.x + inset, y: box.y + inset, width: box.width - 2 * inset, height: box.height - 2 * inset },
+        lines: [...element.querySelectorAll('h1, p')].map((line) => {
+          range.selectNodeContents(line);
+          const { x, y, width, height } = range.getBoundingClientRect();
+          return { text: line.textContent ?? '', box: { x, y, width, height } };
+        }),
+      };
+    });
+    expect(lines.length).toBe(5);
+    for (const [index, { text, box }] of lines.entries()) {
+      expect(inside(box, frame), `"${text}" inside the outline`).toBe(true);
+      for (const other of lines.slice(index + 1)) {
+        expect(overlaps(box, other.box), `"${text}" clear of "${other.text}"`).toBe(false);
+      }
+    }
     // The card's text is the page's innerText, which keeps visually hidden words: every word on it must be one you see.
     await expect(page.locator('.visually-hidden')).toHaveCount(0);
   });

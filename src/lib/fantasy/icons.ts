@@ -38,3 +38,13 @@ export function iconCredits(refs: readonly IconRef[]): IconCredit[] {
     return [{ name: author.name, ...(author.url === undefined ? {} : { url: author.url }), icons }];
   });
 }
+
+/**
+ * The credits for these icons as one line of plain text, for an image, which can't link to each icon's page: the authors
+ * from `iconCredits`, then the site, the license and that the icons are recolored, as the footer says.
+ */
+export function iconCreditLine(refs: readonly IconRef[]): string {
+  const names = iconCredits(refs).map((credit) => credit.name);
+  const authors = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('');
+  return `Icons made by ${authors}, from ${new URL(ICON_SOURCE.site).host}, ${ICON_SOURCE.license.name}, recolored`;
+}

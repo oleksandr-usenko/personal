@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ICON_AUTHORS, ICON_SOURCE, ICONS } from '../../src/data/fantasy-icons';
-import { iconCredits, iconId, iconPage, iconSymbol } from '../../src/lib/fantasy/icons';
+import { iconCreditLine, iconCredits, iconId, iconPage, iconSymbol } from '../../src/lib/fantasy/icons';
 
 // The sheet's icons are game-icons.net's, CC BY 3.0, vendored byte for byte (site spec §7.5): the credits name each author,
 // and the sprite recolors them at build, so a file in any other shape must fail here before it reaches a page.
@@ -51,6 +51,15 @@ describe('iconCredits', () => {
     expect(credits.map((credit) => credit.name)).toEqual(['Lorc', 'Delapouite', 'Lucas', 'Skoll', 'Caro Asercion']);
     expect(credits.flatMap((credit) => credit.icons.map((icon) => icon.ref)).sort()).toEqual([...ICONS].sort());
     expect(iconCredits(['lorc/cat'])).toHaveLength(1);
+  });
+});
+
+describe('iconCreditLine', () => {
+  it('credits the authors of these icons in one line of plain text, for an image that carries no links', () => {
+    expect(iconCreditLine(['delapouite/ring', 'caro-asercion/bunny-slippers', 'lorc/cat', 'delapouite/mouse'])).toBe(
+      'Icons made by Lorc, Delapouite and Caro Asercion, from game-icons.net, CC BY 3.0, recolored',
+    );
+    expect(iconCreditLine(['lorc/cat'])).toBe('Icons made by Lorc, from game-icons.net, CC BY 3.0, recolored');
   });
 });
 
