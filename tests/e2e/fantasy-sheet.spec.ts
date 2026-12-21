@@ -355,7 +355,7 @@ test.describe('the island’s loading', () => {
   const HOLD_MS = 1500;
 
   for (const path of ['/fantasy', '/fantasy/mounts']) {
-    test(`loads the island on ${path} only after the first contentful paint`, async ({ page }) => {
+    test(`waits for a late first contentful paint before loading the island on ${path}`, async ({ page }) => {
       await page.route('**/__hold-first-paint.js', async (route) => {
         await new Promise((resolve) => setTimeout(resolve, HOLD_MS));
         await route.fulfill({ contentType: 'text/javascript', body: '' });
