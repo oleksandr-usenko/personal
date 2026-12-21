@@ -12,7 +12,7 @@ paths:
   - "tests/unit/{og-image,png-text,pdf-text,js-budget}.test.ts"
 ---
 
-# The CV page, its PDF, the social image and the build checks
+# The CV page, its PDF, the social images and the build checks
 
 - `/cv` is the CV in the Swiss style (site spec §6, mockup A): white, black ink and one red, set in Hanken Grotesk. Its colors are the tokens in `cv.css`'s `:root`. The page imports `cv.css` and `cv-print.css` itself, never the main site's styles. It shows every role with every bullet, and only the projects with `showOnCv`.
 - Its `h2`s are exactly Summary, Experience, Projects, Skills, Education and Languages, in that order (`cv.spec.ts` checks them). The facts column has no heading of its own.

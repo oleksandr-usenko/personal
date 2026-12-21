@@ -15,7 +15,7 @@ paths:
   - "tests/e2e/fantasy-*.spec.ts"
 ---
 
-# Fantasy mode: the character sheet, its data, icons and credits
+# Fantasy mode: the character sheet, its data and citations, icons and credits
 
 - The icons are game-icons.net's, licensed CC BY 3.0, vendored unmodified from the commit `fantasy-icons.ts` names in `ICON_SOURCE`: byte for byte, in the repo, never hotlinked (site spec §7.5). They live in `src/assets/fantasy/icons/` at their path in the source repository, beside a README giving the source, the license and the icons per author.
 - A new icon is downloaded from that commit, never edited, and added to `ICONS`; a new author goes into `ICON_AUTHORS` with the name and address the repository's license.txt gives. `fantasy-icons.test.ts` fails on a file without a reference, a reference without a file, a file in another shape, or an author it doesn't know.

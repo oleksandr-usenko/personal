@@ -3,7 +3,7 @@
 The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its one job is that they get in touch. Astro 7, static output on Vercel, with one on-demand function for the contact form. React comes in as islands with the fantasy sheet (phase 2).
 
 - `/`: the main site (direction C, "armor off"). `/cv`: a one-page CV in the Swiss style that also prints to the downloadable PDF. `/fantasy`: the character sheet, phase 2.
-- `src/data/`: the CV data and its schema. `src/components/site/`, `src/layouts/`, `src/styles/`: the pages' parts. `src/lib/`: URLs and formatting, and `contact/`, the contact endpoint's logic. `scripts/`: rendering the PDF and the social image, and checking the build. `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
+- `src/data/`: the CV data and its schema, and fantasy mode's data. `src/components/site/`, `src/components/fantasy/`, `src/layouts/`, `src/styles/`: the pages' parts; `src/assets/`: the portrait, and the fantasy icons and pets' images. `src/lib/`: URLs and formatting; `contact/`, the contact endpoint's logic; `fantasy/`, the character sheet's logic. `scripts/`: rendering the PDF and the social images, and checking the build. `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
 - Specs are in `docs/superpowers/specs/`, listed in its `README.md` under the names code and rules cite them by ("site spec §8"); keep a spec in step with the code when review changes a decision. Implementation plans stay out of git, in the ignored `.superpowers/plans/`, and out of pull requests: once built they only repeat the code and go stale. The phase 1 plan in `docs/superpowers/plans/` was committed before this rule and stays. Decisions with lasting consequences get an ADR in `docs/adr/`. The mockups the design was chosen from are in `docs/design/mockups/`.
 
 ## Commands
@@ -13,8 +13,8 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 - Type-check: `pnpm check`
 - Unit tests: `pnpm test`. One file: `pnpm exec vitest run tests/unit/format.test.ts`
 - End-to-end tests: `pnpm test:e2e` (starts its own dev server on :4321, or on `E2E_PORT`, with test settings, and fails if that port is taken). One file: `pnpm test:e2e tests/e2e/seo.spec.ts`
-- Generated files: `pnpm build && pnpm assets` renders the CV PDF and the social image into `public/`; run it after any change to `/cv` or the CV data, and commit both. `pnpm check:build` checks a build (JavaScript budget, sitemap, canonical URLs); `pnpm check:assets` checks that the committed PDF and social image match ones rendered with `pnpm assets --out .tmp/assets`.
-- Lighthouse: `pnpm build && pnpm lhci` runs the performance, accessibility, best-practice and SEO budgets on `/` and `/cv`; reports land in `.lighthouseci/`.
+- Generated files: `pnpm build && pnpm assets` renders the CV PDF and the two social images, the home page's and the character sheet's, into `public/`; run it after any change to `/cv`, to what a social card shows or to the CV data, and commit the files whose content changed, restoring the rest. `pnpm check:build` checks a build (the JavaScript budgets of `/`, `/cv` and the fantasy pages, the fantasy pages' `noindex`, the sitemap, canonical URLs); `pnpm check:assets` checks that the committed PDF and social images match ones rendered with `pnpm assets --out .tmp/assets`.
+- Lighthouse: `pnpm build && pnpm lhci` runs the performance, accessibility, best-practice and SEO budgets on `/` and `/cv`, then on `/fantasy` and `/fantasy/mounts` (`lighthouserc.fantasy.json`); reports land in `.lighthouseci/`.
 - Build: `pnpm build`. Static files land in `.vercel/output/static`, the function in `.vercel/output/functions`. It needs the settings in `.env` or the environment, because `astro:env` checks them at build.
 - Launch: the checklist in `docs/runbooks/launch.md`, most of it Oleksandr's own steps.
 - Deploy: Vercel deploys `main` to production. Never push or merge to `main` without the user's go-ahead. The repository (`oleksandr-usenko/personal`) is public, so a push publishes.
@@ -24,7 +24,7 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 - TypeScript strict, ESM. Pages and anything static are Astro components; React only for an island that needs state in the browser.
 - Write or update tests with every change. Run `pnpm check`, `pnpm test` and `pnpm test:e2e` before committing.
 - No phone number anywhere: not on the site, in the PDF, the data, the tests, the docs or a commit. Tests look for one with `PHONE_PATTERN`, never with the real number. The source CV PDF is never committed.
-- Every fact about Oleksandr lives once, in `src/data/cv.ts`: the home page, `/cv`, the PDF and later the fantasy sheet all read it from there.
+- Every fact about Oleksandr lives once, in `src/data/cv.ts`: the home page, `/cv`, the PDF and the fantasy sheet all read it from there.
 - Everything in the repo is written to be public: no local file paths, private notes or unconfirmed claims in code, docs or these rules.
 - A new dependency or an upgrade, and everything it pulls in, uses versions released at least two weeks ago. Pin direct dependencies exactly. `.npmrc`'s `resolution-mode=time-based` keeps transitive ones close to their parents' release dates; hold a younger one back with `pnpm.overrides` in `package.json`, and drop the override at the next upgrade of the package that pulled it in.
 - Keys and secrets come only from the environment: Vercel's environment variables in production. `.env` is gitignored and holds the dummy values from `.env.example` for local work; never put a real key in it or in any tracked file.
@@ -45,7 +45,7 @@ The rules for one part of the code live in `.claude/rules/`, a file per topic. E
 - `.claude/rules/site-ui.md`: the main site's look, sections and accessibility
 - `.claude/rules/seo.md`: the layout's head: titles, canonical URLs, social cards and structured data
 - `.claude/rules/contact.md`: the contact form and its endpoint: validation, spam defence, Mailgun and settings
-- `.claude/rules/cv.md`: the CV page, its PDF, the social image and the build checks
+- `.claude/rules/cv.md`: the CV page, its PDF, the social images and the build checks
 - `.claude/rules/fantasy.md`: fantasy mode: the character sheet, its data and citations, icons and credits
 - `.claude/rules/testing.md`: tests
 
