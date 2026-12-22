@@ -59,6 +59,13 @@ describe('the character sheet colors', () => {
     }
   });
 
+  it('keeps error text readable', () => {
+    // The Guild invite's field errors sit on the panel; the base is checked too, as for every other text color.
+    for (const surface of ['fz-panel', 'fz-base']) {
+      expect(contrast(token('fz-error'), token(surface)), `fz-error on ${surface}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('keeps frames visible', () => {
     for (const surface of ['fz-base', 'fz-panel']) {
       expect(contrast(token('fz-frame'), token(surface)), `fz-frame on ${surface}`).toBeGreaterThanOrEqual(3);
@@ -85,6 +92,7 @@ describe('the character sheet colors', () => {
       '--fz-muted': '#9c98b0',
       '--fz-tooltip': '#0e101e',
       '--fz-green': '#3fd06b',
+      '--fz-error': '#ffa39a',
       '--rarity-legendary': '#ff8a3d',
       '--rarity-epic': '#a970ff',
       '--rarity-rare': '#4c9bff',

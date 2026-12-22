@@ -6,8 +6,9 @@ import { fantasySchema, type Fantasy } from './fantasy-schema';
  * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, the real things, icons,
  * and Equip lines, attributes, boss names and achievements that restate CV facts in character. The facts stay in
  * `cv.ts`: every Equip line, attribute and achievement cites the entry it states, a boss names its milestone, and every
- * number in them must be a number of that entry, written the same way. Flavor, the real things, the buff and the mounts
- * and pets carry no CV fact and cite nothing. Item levels, raids and their progress are derived, never written here.
+ * number in them must be a number of that entry, written the same way. Flavor, the real things, the buff, the Guild
+ * invite's wording and the mounts and pets carry no CV fact and cite nothing. Item levels, raids and their progress are
+ * derived, never written here.
  */
 export const fantasy: Fantasy = fantasySchema.parse({
   header: {
@@ -18,6 +19,12 @@ export const fantasy: Fantasy = fantasySchema.parse({
     },
     classLine: 'Max-level Frontend Engineer, Architect specialization.',
     buff: { name: 'Flask of Espresso', effect: 'focus +20% for 1 hour', icon: 'lorc/coffee-mug' },
+  },
+
+  invite: {
+    title: 'Guild invite',
+    intro: 'Recruiting for your guild, or forming a group? Tell me about the role or the contract.',
+    calls: { 'full-time': 'Invite to guild', 'b2b-contract': 'Invite to group' },
   },
 
   gear: [

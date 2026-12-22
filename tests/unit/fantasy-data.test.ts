@@ -333,4 +333,10 @@ describe('the wording', () => {
     const availability = { ...cv.identity.availability, status: 'open' as const };
     expect(guildTag({ ...cv, identity: { ...cv.identity, availability } }, fantasy)).toBe('<Open to Guild Invites>');
   });
+
+  it('words the invitations as the spec does', () => {
+    // Site spec §7.1, §8: each call to action names its topic in character, and the panel is the Guild invite.
+    expect(fantasy.invite.title).toBe('Guild invite');
+    expect(fantasy.invite.calls).toEqual({ 'full-time': 'Invite to guild', 'b2b-contract': 'Invite to group' });
+  });
 });

@@ -1,0 +1,19 @@
+---
+import FantasyLayout from '../../layouts/FantasyLayout.astro';
+import { CONTACT_FORMS } from '../../lib/contact/forms';
+import { SENT_DETAIL } from '../../lib/contact/messages';
+
+// Where the Guild invite lands after a plain post that went through (site spec §8): the bar and the footer, without the
+// character header or the panel, since a page that reports a sent message doesn't offer the form again.
+---
+<FantasyLayout
+  path="/fantasy/sent"
+  title="Invite sent, Oleksandr Usenko"
+  description="Your invite reached Oleksandr Usenko."
+>
+  <section class="result-page container">
+    <h1>{CONTACT_FORMS.fantasy.sentTitle}</h1>
+    <p>{SENT_DETAIL}</p>
+    <p><a href="/fantasy">Back to the character sheet</a></p>
+  </section>
+</FantasyLayout>

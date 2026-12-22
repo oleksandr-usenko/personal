@@ -1,0 +1,49 @@
+---
+import ContactFields from '../ContactFields.astro';
+import ObfuscatedEmail from '../ObfuscatedEmail.astro';
+import { cv } from '../../data/cv';
+import { fantasy } from '../../data/fantasy';
+import { sentMessage } from '../../lib/contact/forms';
+
+/**
+ * The Guild invite panel (site spec §7.1, §8): the site's contact form in the sheet's look, at the foot of every tab and
+ * never hidden. Its heading and intro are in character; the fields, the privacy note and every error are the home
+ * form's, in plain words. It names itself in the address it posts to, so a plain post lands on the fantasy result
+ * pages. The home form's script sends it in place; the calls to action in the character header lead here.
+ */
+const [emailUser, emailDomain] = cv.identity.email.split('@');
+const { title, intro } = fantasy.invite;
+---
+<section id="guild-invite" class="guild-invite panel container" aria-labelledby="guild-invite-title">
+  <h2 class="panel-title" id="guild-invite-title">{title}</h2>
+  <p class="invite-intro">{intro}</p>
+  <div class="invite-layout">
+    <div class="invite-main">
+      <form class="contact-form" method="post" action="/api/contact?form=fantasy" data-contact-form>
+        <ContactFields submitLabel="Send invite" />
+      </form>
+      <p
+        class="contact-status"
+        role="status"
+        aria-live="polite"
+        data-contact-status
+        data-sent-message={sentMessage('fantasy')}
+        data-email-user={emailUser}
+        data-email-domain={emailDomain}
+      >
+      </p>
+      <p class="privacy-note">
+        I use what you send only to reply to you. It reaches me by email and isn't stored anywhere else.
+      </p>
+    </div>
+    <aside class="invite-direct" aria-label="Email">
+      <p>Or email me directly:</p>
+      <ObfuscatedEmail email={cv.identity.email} class="invite-email" />
+    </aside>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/contact-form';
+  import '../../scripts/guild-invite';
+</script>

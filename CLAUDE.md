@@ -46,7 +46,8 @@ The rules for one part of the code live in `.claude/rules/`, a file per topic. E
 - `.claude/rules/seo.md`: the layout's head: titles, canonical URLs, social cards and structured data
 - `.claude/rules/contact.md`: the contact form and its endpoint: validation, spam defence, Mailgun and settings
 - `.claude/rules/cv.md`: the CV page, its PDF, the social images and the build checks
-- `.claude/rules/fantasy.md`: fantasy mode: the character sheet, its data and citations, icons and credits
+- `.claude/rules/fantasy-data.md`: fantasy mode's data: its citations of the CV data, the real things, the social image, icons and credits
+- `.claude/rules/fantasy-pages.md`: fantasy mode's pages: the layout and tabs, the look, the island and its tooltips, the Guild invite panel
 - `.claude/rules/testing.md`: tests
 
 The specs are listed in `docs/superpowers/specs/README.md`, under the names the code and these rules cite them by.

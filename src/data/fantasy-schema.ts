@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { ICONS } from './fantasy-icons';
-import { cvSchema } from './schema';
+import { cvSchema, openToSchema } from './schema';
 
 const text = z.string().min(1);
 
@@ -65,6 +65,9 @@ export const fantasySchema = z.strictObject({
     // A buff carries no CV fact, so it cites nothing.
     buff: z.strictObject({ name: text, effect: text, icon: iconSchema }),
   }),
+  // The Guild invite panel, the contact form in character (site spec §7.1, §8): its heading, one line under it, and a
+  // call to action per kind of work the CV data says he is open to, each picking that topic in the form.
+  invite: z.strictObject({ title: text, intro: text, calls: z.record(openToSchema, text) }),
   gear: z.array(
     z.strictObject({
       slot: z.enum(SLOTS.map((slot) => slot.id)),

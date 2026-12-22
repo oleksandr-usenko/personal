@@ -1,21 +1,15 @@
 ---
 paths:
-  - "src/assets/fantasy/**"
-  - "src/data/fantasy-icons.ts"
   - "src/data/fantasy.ts"
   - "src/data/fantasy-schema.ts"
-  - "src/lib/fantasy/**"
-  - "tests/unit/fantasy-*.test.ts"
-  - "src/pages/fantasy/**"
-  - "src/components/fantasy/**"
-  - "src/components/ModeSwitch.astro"
-  - "src/layouts/FantasyLayout.astro"
+  - "src/data/fantasy-icons.ts"
+  - "src/lib/fantasy/{facts,icons,raids,sheet}.ts"
+  - "src/assets/fantasy/**"
   - "src/pages/og/fantasy.astro"
-  - "src/styles/fantasy.css"
-  - "tests/e2e/fantasy-*.spec.ts"
+  - "tests/unit/fantasy-{data,facts,icons,pets,raids}.test.ts"
 ---
 
-# Fantasy mode: the character sheet, its data and citations, icons and credits
+# Fantasy mode's data: its citations of the CV data, the real things, the social image, icons and credits
 
 - The icons are game-icons.net's, licensed CC BY 3.0, vendored unmodified from the commit `fantasy-icons.ts` names in `ICON_SOURCE`: byte for byte, in the repo, never hotlinked (site spec §7.5). They live in `src/assets/fantasy/icons/` at their path in the source repository, beside a README giving the source, the license and the icons per author.
 - A new icon is downloaded from that commit, never edited, and added to `ICONS`; a new author goes into `ICON_AUTHORS` with the name and address the repository's license.txt gives. `fantasy-icons.test.ts` fails on a file without a reference, a reference without a file, a file in another shape, or an author it doesn't know.
@@ -30,20 +24,6 @@ paths:
 - Item level is derived, never written: the start year of the role behind the first fact the first Equip line cites, a work product counting as its employer's role (`factYear`, site spec §7.3). An item whose first fact is undated, or with no Equip line, has none.
 - A boss is a milestone of the CV data: `raids.ts` reads each project's raid off its milestones, in order, so the boss count and the progress follow the data. Its in-character name (`bosses`, keyed `<project id>/<milestone id>`) is optional and never adds a claim: a number in it must be its project's, a name whose milestone is gone fails the import, and the milestone's label always shows beside it, or alone when there is no name.
 - The real thing is named only for an object Oleksandr named, in the third person ("His wedding ring", never "My"), and never depends on what the hero's square crop shows.
-- Every fantasy page renders through `FantasyLayout.astro`: the tab bar and the switch, the character header first in `main` on a tab, the footer with the credits, and the icon sprite. So every one is `noindex`, and the sitemap's filter leaves out every address with `/fantasy` in it.
 - The character sheet's social image, the screenshot of /og/fantasy, shows the name, the guild tag, the class line, the sixteen gear icons in their rarity frames, the site's host and the gear icons' credit. A change to a guild tag, the class line or the gear changes it: run `pnpm build && pnpm assets` and commit the new image with the change. The social image's unit test and `pnpm check:assets` fail on a stale tag, class line or credit; nothing catches a stale icon or rarity, since pixels are never compared. The unit test also keeps the image under 300 000 bytes, since some link previews leave out a large one: gradients compress poorly, so the card keeps one small glow and the glows of its frames and name.
-- Each tab is its own static route in `src/pages/fantasy/`, listed in `FANTASY_TABS` in the bar's order, so it can be shared and works without JavaScript (site spec §7.4). It renders through the layout with its `tab`: the name is the `h1`, the tab's label the first `h2`.
-- A bar is decoration, `aria-hidden` and filled by a custom property, and its words say the same: a raid's status ("Cleared", or "3/4 bosses"), a standing and its level. Never a `progress` element or a `progressbar` role, which would say it twice.
 - Reputation shows the real level beside the standing ("Revered (C1)"), so the game word never stands in for the fact. `standings` gives each level the CV data has a standing and a rank out of `STANDING_RANKS`; a level without one fails the import.
-- Colors are the twelve tokens in `fantasy.css`'s `:root`; any other color is a `color-mix()` of them, never a new hex. Rarity-colored text sits only on base, panel or the tooltip surface, where it keeps 4.5:1 (`fantasy-contrast.test.ts`), so panels behind text are flat, and the glow's brightest point stays dark enough for muted text.
-- A rarity is always also in words: a name's color never carries it alone (WCAG 1.4.1).
-- Nothing is set in italic, flavor lines included: the fonts have no italic face, and adding one would change the main site's font files.
-- Fantasy pages never ship the main site's styles, nor the reverse: the fantasy layout imports `fantasy.css`, and nothing a formal page renders imports it.
-- `ModeSwitch.astro` has no styles of its own: each theme styles `.mode-switch` at the same position and size (placed against the page, so no ancestor of it is positioned), so it holds still between the modes. The current mode carries `aria-current="true"`, never `"page"`: it marks a mode, not the page.
-- `ItemSheet.tsx`, the paper doll and the mounts' grid, is the site's only island, and its state lives in `sheet-state.ts`, a reducer tested on its own. Its props are plain strings, never the CV object or icon markup. A new island needs state in the browser that CSS or a few lines of script can't hold, and an ADR.
-- An island hydrates `client:afterpaint` (`after-paint.ts`), never `client:idle`: React waits for the first paint, at most 3 s (not at all in a browser that reports no paints), then for an idle moment. On the Windows machine measured, a cold browser spent half a second compiling the sheet's shaders before that frame, and Lighthouse counts whatever loaded meanwhile toward LCP whenever Chrome logs the LCP a microsecond after the FCP (ADR 3, and the testing rules).
-- A tooltip is a disclosure: a real button with `aria-expanded`, its content right after it, never hover-only. Hover opens it only on a wide screen with a mouse; a click, a key or a tap pins it. From 900 px, in both layouts, it opens beside its slot into the middle column (the doll's model, the grid's centrepiece), never over another slot and always inside the sheet, placed by CSS alone; its bridge reaches the slot's edge, so a pointer crossing a pixel at a time keeps it open. Below, it is a bottom sheet with a Close button.
-- A tooltip shows, top to bottom: the name in its rarity's color, the rarity in words, the item level when there is one, the slot and the type, the Equip lines in green, the flavor in gold, upright and in quotation marks (site spec §7.3), and the real thing when there is one.
-- Every item's facts are also in `GearList.astro`'s closed list after the sheet, static HTML that works when the island fails to load or JavaScript is off.
 - Each pet sits on its slot in a portrait ring, its portrait or its icon; the tooltip shows no image. The pets' images in `src/assets/fantasy/pets/` are 128 px squares of the projects' own art, under 16 000 bytes, WebP or PNG with no metadata chunk (`fantasy-pets.test.ts`); the full-size sources stay out of the repo. A photo of Orpheus, when he sends one, is made the same way and replaces the cat icon.
-- An end-to-end test of the island waits for `islandsReady` first: before React has hydrated, the slots render but do nothing.

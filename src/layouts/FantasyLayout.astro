@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import ModeSwitch from '../components/ModeSwitch.astro';
 import CharacterHeader from '../components/fantasy/CharacterHeader.astro';
 import FantasyFooter from '../components/fantasy/FantasyFooter.astro';
+import GuildInvite from '../components/fantasy/GuildInvite.astro';
 import IconSprite from '../components/fantasy/IconSprite.astro';
 import { fantasy } from '../data/fantasy';
 import type { IconRef } from '../data/fantasy-icons';
@@ -11,8 +12,9 @@ import '../styles/fantasy.css';
 
 /**
  * Every fantasy page renders through this layout (site spec §7): the sheet's own styles, never the main site's, out of
- * search, and shared with the sheet's own social image (§10). A page with a `tab` gets the bar's current tab and the
- * character header first in main. The sprite holds the page's `icons` and the buff's, at the end of the body.
+ * search, and shared with the sheet's own social image (§10). A page with a `tab` gets the bar's current tab, the
+ * character header first in main and the Guild invite panel last (§8); a page without one, such as a contact result
+ * page, gets neither. The sprite holds the page's `icons` and the buff's, at the end of the body.
  */
 interface Props {
   title: string;
@@ -44,6 +46,7 @@ const sprite = [...new Set([...icons, fantasy.header.buff.icon])];
   </header>
   {tab && <CharacterHeader />}
   <slot />
+  {tab && <GuildInvite />}
   <Fragment slot="footer">
     <FantasyFooter />
     <IconSprite icons={sprite} />
