@@ -10,7 +10,8 @@ import '../styles/base.css';
  * (site.css or cv.css) or by its layout, because Astro bundles CSS by import graph and the CV must not carry the
  * site's styles. A `bare` page (the social image's render target) gets the head and nothing around its content.
  * Three named slots let a layout on top of this one add to the page: `head` ends the head, `header` sits between the
- * skip link and `main`, and `footer` ends the body. Only the main site gets the site's own header and footer.
+ * skip link and `main`, and `footer` ends the body. Only the main site gets the site's own header and footer, and the
+ * header carries the Formal | Fantasy switch only on a page that passes `modeSwitch`.
  */
 interface Props {
   title: string;
@@ -21,9 +22,20 @@ interface Props {
   jsonLd?: object;
   theme: 'site' | 'cv' | 'fantasy';
   bare?: boolean;
+  modeSwitch?: boolean;
 }
 
-const { title, description, path, ogImage = '/og/home.png', noindex = false, jsonLd, theme, bare = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  ogImage = '/og/home.png',
+  noindex = false,
+  jsonLd,
+  theme,
+  bare = false,
+  modeSwitch = false,
+} = Astro.props;
 const framed = theme === 'site' && !bare;
 // A meta tag can't read a CSS token, so each theme's base color is repeated here.
 const THEME_COLORS = { site: '#22253a', cv: '#ffffff', fantasy: '#1b1e33' } as const;
@@ -61,7 +73,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   <body class={`theme-${theme}`}>
     {!bare && <a class="skip-link" href="#main">Skip to content</a>}
     <slot name="header" />
-    {framed && <SiteHeader />}
+    {framed && <SiteHeader modeSwitch={modeSwitch} />}
     <main id="main" tabindex="-1">
       <slot />
     </main>

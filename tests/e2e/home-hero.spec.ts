@@ -73,8 +73,25 @@ test.describe('home hero', () => {
     await expect(legend).toContainText('working');
   });
 
-  test('never mentions fantasy mode in phase 1', async ({ page }) => {
-    expect((await page.content()).toLowerCase()).not.toContain('fantasy');
+  test('offers the switch to fantasy mode', async ({ page }) => {
+    const modes = page.getByRole('navigation', { name: 'Site mode' });
+    await expect(modes.getByRole('link', { name: 'Formal', exact: true })).toHaveAttribute('aria-current', 'true');
+    const fantasy = modes.getByRole('link', { name: 'Fantasy', exact: true });
+    await expect(fantasy).toHaveAttribute('href', '/fantasy');
+    await expect(fantasy).not.toHaveAttribute('aria-current');
+  });
+
+  test('fits the switch at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+    const fantasy = page.getByRole('navigation', { name: 'Site mode' }).getByRole('link', { name: 'Fantasy', exact: true });
+    await expect(fantasy).toBeVisible();
+    const isFocused = () => fantasy.evaluate((link) => link === document.activeElement);
+    for (let presses = 0; presses < 20 && !(await isFocused()); presses++) await page.keyboard.press('Tab');
+    await expect(fantasy).toBeFocused();
+    await expect(fantasy).not.toHaveCSS('outline-style', 'none');
   });
 
   test('no horizontal overflow at 320px', async ({ page }) => {

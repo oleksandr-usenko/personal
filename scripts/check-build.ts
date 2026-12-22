@@ -10,16 +10,17 @@
  *   paint, and pushes LCP over its budget whenever Lighthouse's estimate counts it (ADR 3).
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
- * - View transition opt-in: of all the built pages, exactly those at or under `/fantasy` carry `@view-transition` in
- *   their styles, inline or in a stylesheet they link (site spec §7.1).
+ * - View transition opt-in: of all the built pages, exactly the home page and those at or under `/fantasy` carry
+ *   `@view-transition` in their styles, inline or in a stylesheet they link (site spec §7.1).
  * - No switch styles on the CV: `/cv`'s styles never mention `.mode-switch`.
- * - Reveal script: the script `/fantasy` ships for `pagereveal`, run as built (`reveal-harness.ts`), plays the haze for
- *   a visitor from `/`, and nothing for a page revealed again with only its referrer to go by.
+ * - Reveal script: the scripts `/` and `/fantasy` ship for `pagereveal`, run as built (`reveal-harness.ts`), each play
+ *   the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go by.
  * A page rendered on demand, such as `/fantasy/error`, isn't in the static build: the end-to-end tests cover it.
  * Exits 1, naming each failed check.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { sep } from 'node:path';
+import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
 import { stylesOf } from './page-styles';
@@ -141,7 +142,7 @@ function pageStyles(pagePath: string): string {
 }
 
 function checkTransitionOptIn(): void {
-  const allowed = fantasyPages();
+  const allowed = ['/', ...fantasyPages()];
   for (const page of builtPages()) {
     const optsIn = pageStyles(page).includes('@view-transition');
     if (optsIn && !allowed.includes(page)) failures.push(`View transition: ${page} opts in, and it may not.`);
@@ -153,9 +154,13 @@ function checkNoSwitchOnCv(): void {
   if (pageStyles('/cv').includes('.mode-switch')) failures.push("Switch styles: /cv's styles mention .mode-switch.");
 }
 
-/** The copy of the reveal script a visitor gets: bundling must not have left it calling something it doesn't ship. */
+/** The copies of the reveal script a visitor gets: bundling must not have left one calling something it doesn't ship. */
 function checkRevealScript(): void {
-  const page = FANTASY_ROOT;
+  checkRevealOn(FANTASY_ROOT, '/', 'into-fantasy');
+  checkRevealOn('/', FANTASY_ROOT, 'into-formal');
+}
+
+function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   const source = pageScripts(page).inline.find((body) => body.includes('pagereveal'));
   if (source === undefined) throw new Error(`${page} has no inline script for pagereveal`);
   const setup = { pathname: page, origin: SITE_URL, referrer: '' };
@@ -163,13 +168,14 @@ function checkRevealScript(): void {
     if (JSON.stringify(actual) === JSON.stringify(expected)) return;
     failures.push(`Reveal script: ${page}, ${when}: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}.`);
   };
-  const played = { types: ['into-fantasy'], skipped: 0, readyCaught: 0, arrival: 'into-fantasy' };
+  const played = { types: [arrival], skipped: 0, readyCaught: 0, arrival };
   const skipped = { types: [], skipped: 1, readyCaught: 1, arrival: 'none' };
 
-  const told = runReveal(source, { ...setup, navigation: { activation: { from: { url: `${SITE_URL}/` } } } });
-  expectReveal('from / by the Navigation API', told.fire(true), played);
-  const guessing = runReveal(source, { ...setup, referrer: `${SITE_URL}/`, navigationType: 'navigate' });
-  expectReveal('from / by the referrer', guessing.fire(true), played);
+  const url = `${SITE_URL}${from}`;
+  const told = runReveal(source, { ...setup, navigation: { activation: { from: { url } } } });
+  expectReveal(`from ${from} by the Navigation API`, told.fire(true), played);
+  const guessing = runReveal(source, { ...setup, referrer: url, navigationType: 'navigate' });
+  expectReveal(`from ${from} by the referrer`, guessing.fire(true), played);
   expectReveal('revealed again', guessing.fire(true), skipped);
 }
 
@@ -198,5 +204,5 @@ if (failures.length > 0) {
 }
 console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, sitemap, canonical URLs, ' +
-    'the view transition only on fantasy pages, no switch styles on the CV, the reveal script.',
+    'the view transition only on the home page and fantasy pages, no switch styles on the CV, the reveal script.',
 );

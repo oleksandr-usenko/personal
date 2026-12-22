@@ -69,7 +69,7 @@ test.describe('CV page', () => {
     }
   });
 
-  test('never mentions fantasy mode in phase 1', async ({ page }) => {
+  test('never mentions fantasy mode', async ({ page }) => {
     await expect(page.locator('body')).not.toContainText(/fantasy/i);
   });
 

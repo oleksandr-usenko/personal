@@ -1,8 +1,8 @@
 # Oleksandr Usenko's personal site
 
-The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its one job is that they get in touch. Astro 7, static output on Vercel, with one on-demand function for the contact form. React comes in as islands with the fantasy sheet (phase 2).
+The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its one job is that they get in touch. Astro 7, static output on Vercel, with one on-demand function for the contact form. React is one island, on the fantasy sheet.
 
-- `/`: the main site (direction C, "armor off"). `/cv`: a one-page CV in the Swiss style that also prints to the downloadable PDF. `/fantasy`: the character sheet, phase 2.
+- `/`: the main site (direction C, "armor off"). `/cv`: a one-page CV in the Swiss style that also prints to the downloadable PDF. `/fantasy` and its tabs: the character sheet, never the default and never indexed, reached by the switch on `/`.
 - `src/data/`: the CV data and its schema, and fantasy mode's data. `src/components/site/`, `src/components/fantasy/`, `src/layouts/`, `src/styles/`: the pages' parts; `src/assets/`: the portrait, and the fantasy icons and pets' images. `src/lib/`: URLs and formatting; `contact/`, the contact endpoint's logic; `fantasy/`, the character sheet's logic. `scripts/`: rendering the PDF and the social images, and checking the build. `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
 - Specs are in `docs/superpowers/specs/`, listed in its `README.md` under the names code and rules cite them by ("site spec §8"); keep a spec in step with the code when review changes a decision. Implementation plans stay out of git, in the ignored `.superpowers/plans/`, and out of pull requests: once built they only repeat the code and go stale. The phase 1 plan in `docs/superpowers/plans/` was committed before this rule and stays. Decisions with lasting consequences get an ADR in `docs/adr/`. The mockups the design was chosen from are in `docs/design/mockups/`.
 

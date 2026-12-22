@@ -5,6 +5,7 @@ paths:
   - "src/assets/portrait.jpg"
   - "tests/unit/portrait.test.ts"
   - "src/styles/site.css"
+  - "src/styles/site-switch.css"
   - "src/styles/base.css"
   - "src/scripts/{contact-form,email-link}.ts"
   - "src/pages/index.astro"
@@ -27,7 +28,10 @@ paths:
 - The email address shows through `ObfuscatedEmail.astro`: the HTML holds "user [at] domain" and two data attributes, and `email-link.ts` turns it into a mailto link in the browser. Never write the address into markup.
 - The hero's portrait is `src/assets/portrait.jpg`, the only file `Portrait.astro` takes: a square crop of 340 to 1024 px, its greens toned down to sit on the dark base, whose only metadata block is the plain JFIF header (no EXIF, XMP, IPTC, color profile or comment, which carry the photographer, camera and dates). Never the original photo, which the public repo would publish (`portrait.test.ts`). The monogram is only a fallback: without the file, `home-hero.spec.ts` fails.
 - An unknown address gets `404.astro`: the header and footer, a line saying what happened, and links home, to the CV and to the contact form. Vercel serves it as a static file with status 404. The favicon is `favicon.svg`, the gold monogram on the base color.
-- Nothing mentions the fantasy mode, its toggle or its address until phase 2 ships it (site spec §11).
+- The home page's header carries the Formal | Fantasy switch, a plain link that works without JavaScript. The header shows it only when the page asks (`modeSwitch`), and only the home page does, because only the home page opts in to the view transition, so every press of it plays the haze. The CV page, the 404 page and the contact result pages have none.
+- `site-switch.css`, which only `index.astro` imports, gives `.mode-switch` the position and size fantasy mode's stylesheet gives it, so it holds still between the modes, and gives the header room for it. Its selectors outweigh the `site.css` rules they change: in the build the two arrive in the other order.
+- `site.css` stays under 4 096 bytes in the build (3 628 now): Astro writes a stylesheet into the page only up to there. Past it, it becomes a file that every page of the main site loads before its first paint, which took `/` to 1 504 ms in ADR 3's forced case, over the budget. Styles that only one page needs go into that page's own file.
+- The footer links to the icon credits on the character sheet.
 - Every page works at 320 px wide without horizontal scrolling, has one `h1` and headings that never skip a level, keeps a visible focus outline (the gold one in `site.css`), and turns transitions off under `prefers-reduced-motion`.
 - Copy is plain and in sentence case, in the words a recruiter uses. The strings the spec fixes ("Write to me", "Download CV (PDF)", "Send message", the contact form's messages) are quoted from it, never reworded.
 - As in JSX, a line break between two inline elements renders no space (Astro's `compressHTML` default): write `{' '}` where a space must stay.
