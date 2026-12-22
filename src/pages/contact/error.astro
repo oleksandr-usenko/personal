@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ObfuscatedEmail from '../../components/ObfuscatedEmail.astro';
 import { cv } from '../../data/cv';
+import { CONTACT_FORMS } from '../../lib/contact/forms';
 import { contactErrorMessage } from '../../lib/contact/messages';
 import '../../styles/site.css';
 
@@ -18,7 +19,7 @@ const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
   noindex
 >
   <section class="result-page container">
-    <h1>Message not sent.</h1>
+    <h1>{CONTACT_FORMS.site.notSentTitle}</h1>
     <p>{message} <ObfuscatedEmail email={cv.identity.email} /></p>
     <p><a href="/#contact">Back to the form</a></p>
   </section>

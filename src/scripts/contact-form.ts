@@ -1,8 +1,9 @@
-import { GENERIC_ERROR, SENT_MESSAGE, contactErrorMessage } from '../lib/contact/messages';
+import { GENERIC_ERROR, contactErrorMessage } from '../lib/contact/messages';
 
 /**
  * Sends the contact form in place. Without this script the form still works: a plain POST, then a result page. The
- * endpoint's JSON contract is `handler.ts`'s.
+ * endpoint's JSON contract is `handler.ts`'s. The success line is the form's own, rendered into its status element
+ * (`data-sent-message`), so this script carries no form's copy.
  */
 
 type FieldName = 'name' | 'email' | 'topic' | 'message';
@@ -123,7 +124,7 @@ export function enhanceContactForm(form: HTMLFormElement, status: HTMLElement): 
 
     if (answer?.ok) {
       form.hidden = true;
-      status.textContent = SENT_MESSAGE;
+      status.textContent = status.dataset.sentMessage ?? '';
       // The button that had focus is gone: hand focus to the message rather than to the page.
       status.tabIndex = -1;
       status.focus();

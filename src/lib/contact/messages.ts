@@ -1,11 +1,10 @@
 /**
- * What the visitor reads after sending the contact form: inline when JavaScript runs (`contact-form.ts`), on the result
- * pages when it doesn't. The success line and the error lines are fixed copy (site spec §8).
+ * What the visitor reads after sending a contact form: inline when JavaScript runs (`contact-form.ts`), on the result
+ * pages when it doesn't. The error lines and the reply time are fixed copy (site spec §8); each form's titles, and so
+ * its success line, are in `forms.ts`, which the browser's script never imports.
  */
 
-export const SENT_TITLE = 'Message sent.';
 export const SENT_DETAIL = "I'll reply within a day or two.";
-export const SENT_MESSAGE = `${SENT_TITLE} ${SENT_DETAIL}`;
 
 export const GENERIC_ERROR = "Something went wrong and your message wasn't sent. Please email me directly.";
 

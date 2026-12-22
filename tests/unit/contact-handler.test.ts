@@ -34,8 +34,9 @@ function setup(overrides: Partial<ContactDeps> = {}) {
   return { deps, sent, logs, limiterKeys };
 }
 
-function post(fields: Record<string, string>, accept?: string) {
-  return new Request('https://oleksandr-usenko.com/api/contact', {
+/** A post to the endpoint; `query` is the address's query string, without its "?". */
+function post(fields: Record<string, string>, accept?: string, query?: string) {
+  return new Request(`https://oleksandr-usenko.com/api/contact${query === undefined ? '' : `?${query}`}`, {
     method: 'POST',
     headers: accept ? { accept } : {},
     body: new URLSearchParams(fields),
@@ -43,6 +44,7 @@ function post(fields: Record<string, string>, accept?: string) {
 }
 
 const JSON_ACCEPT = 'application/json';
+const FANTASY = 'form=fantasy';
 
 describe('handleContact', () => {
   it('form post success', async () => {
@@ -161,5 +163,100 @@ describe('handleContact', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.subject).not.toMatch(/[\r\n]/);
     expect(sent[0]!.subject).toBe('Site contact (Full-time role): Eve  Bcc: x@example.test');
+  });
+
+  it('sends a fantasy post to the fantasy pages', async () => {
+    const { deps, sent } = setup();
+
+    const ok = await handleContact(post(validFields, undefined, FANTASY), IP, deps);
+    expect(ok.status).toBe(303);
+    expect(ok.headers.get('location')).toBe('/fantasy/sent');
+    expect(sent).toHaveLength(1);
+
+    const invalid = await handleContact(post({ ...validFields, email: 'nope' }, undefined, FANTASY), IP, deps);
+    expect(invalid.status).toBe(303);
+    expect(invalid.headers.get('location')).toBe('/fantasy/error?reason=invalid');
+
+    const failing = setup({
+      send: async () => {
+        throw new Error('Mailgun refused the email: HTTP 401 Forbidden');
+      },
+    });
+    const notSent = await handleContact(post(validFields, undefined, FANTASY), IP, failing.deps);
+    expect(notSent.status).toBe(303);
+    expect(notSent.headers.get('location')).toBe('/fantasy/error?reason=send_failed');
+  });
+
+  it("answers the rate limit on the fantasy form's page", async () => {
+    const { deps, sent } = setup({ limiter: { hit: () => false } });
+
+    const response = await handleContact(post(validFields, undefined, FANTASY), IP, deps);
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/fantasy/error?reason=rate_limited');
+    expect(sent).toHaveLength(0);
+  });
+
+  it('tells a bot on the fantasy form it succeeded, on the fantasy page', async () => {
+    const { deps, sent, logs } = setup();
+
+    const response = await handleContact(
+      post({ ...validFields, website: 'https://spam.example.test' }, undefined, FANTASY),
+      IP,
+      deps,
+    );
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/fantasy/sent');
+    expect(sent).toHaveLength(0);
+    expect(logs).toEqual(['Contact form: the honeypot was filled, so the message was dropped']);
+  });
+
+  it('never redirects to an address from the request', async () => {
+    // Only a name on the fixed list picks a form; anything else, an address or a path included, is the site's.
+    const forms = ['https://evil.example', '//evil.example', '/fantasy/sent', '__proto__', 'constructor', 'FANTASY', ''];
+    for (const form of forms) {
+      const query = new URLSearchParams({ form }).toString();
+
+      const sent = await handleContact(post(validFields, undefined, query), IP, setup().deps);
+      expect(sent.headers.get('location'), form).toBe('/contact/sent');
+
+      const limited = setup({ limiter: { hit: () => false } });
+      const refused = await handleContact(post(validFields, undefined, query), IP, limited.deps);
+      expect(refused.headers.get('location'), form).toBe('/contact/error?reason=rate_limited');
+    }
+  });
+
+  it('takes the first form parameter', async () => {
+    const { deps } = setup();
+
+    const response = await handleContact(post(validFields, undefined, 'form=fantasy&form=site'), IP, deps);
+
+    expect(response.headers.get('location')).toBe('/fantasy/sent');
+  });
+
+  it('answers a script the same for both forms', async () => {
+    const { deps } = setup();
+
+    const ok = await handleContact(post(validFields, JSON_ACCEPT, FANTASY), IP, deps);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ ok: true });
+    expect(ok.headers.get('location')).toBeNull();
+
+    const limited = setup({ limiter: { hit: () => false } });
+    const refused = await handleContact(post(validFields, JSON_ACCEPT, FANTASY), IP, limited.deps);
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({ ok: false, error: 'rate_limited' });
+  });
+
+  it('marks a fantasy message in the email', async () => {
+    const { deps, sent } = setup();
+
+    await handleContact(post(validFields, undefined, FANTASY), IP, deps);
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.text).toBe(
+      'Name: Ada Lovelace\nEmail: ada@example.test\nTopic: Full-time role\nForm: Fantasy sheet\n\nWe have a senior frontend role for you.',
+    );
   });
 });

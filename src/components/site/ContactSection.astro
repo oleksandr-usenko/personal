@@ -1,6 +1,7 @@
 ---
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { cv } from '../../data/cv';
+import { sentMessage } from '../../lib/contact/forms';
 import { TOPIC_LABELS, type ContactTopic } from '../../lib/contact/validate';
 
 const topics = Object.entries(TOPIC_LABELS) as [ContactTopic, string][];
@@ -66,6 +67,7 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
         role="status"
         aria-live="polite"
         data-contact-status
+        data-sent-message={sentMessage('site')}
         data-email-user={emailUser}
         data-email-domain={emailDomain}
       >

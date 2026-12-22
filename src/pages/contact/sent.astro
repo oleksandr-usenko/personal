@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SENT_DETAIL, SENT_TITLE } from '../../lib/contact/messages';
+import { CONTACT_FORMS } from '../../lib/contact/forms';
+import { SENT_DETAIL } from '../../lib/contact/messages';
 import '../../styles/site.css';
 ---
 <BaseLayout
@@ -11,7 +12,7 @@ import '../../styles/site.css';
   noindex
 >
   <section class="result-page container">
-    <h1>{SENT_TITLE}</h1>
+    <h1>{CONTACT_FORMS.site.sentTitle}</h1>
     <p>{SENT_DETAIL}</p>
     <p><a href="/">Back to the home page</a></p>
   </section>
