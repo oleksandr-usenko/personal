@@ -65,12 +65,17 @@ test.describe('home hero', () => {
     }
   });
 
-  test('explains the tag colors in words', async ({ page }) => {
-    const legend = page.getByTestId('skill-legend');
-    await expect(legend).toHaveText(/^Edge color shows depth of experience/);
-    await expect(legend).toContainText('core');
-    await expect(legend).toContainText('strong');
-    await expect(legend).toContainText('working');
+  test('shows the skill tags without a legend, strongest first', async ({ page }) => {
+    await expect(page.getByTestId('skill-legend')).toHaveCount(0);
+    await expect(page.locator('.hero')).not.toContainText('Edge color');
+    // With no legend, the order is the only visible hint of depth besides the color: core, then strong, then working.
+    const tiers = await page
+      .getByTestId('skill-tags')
+      .getByRole('listitem')
+      .evaluateAll((tags) => tags.map((tag) => ['core', 'strong', 'working'].findIndex((t) => tag.classList.contains(`tag-${t}`))));
+    expect(tiers).toHaveLength(cv.skillTags.length);
+    expect(tiers).not.toContain(-1);
+    expect(tiers).toEqual([...tiers].sort());
   });
 
   test('never mentions fantasy mode in phase 1', async ({ page }) => {

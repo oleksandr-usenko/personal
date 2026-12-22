@@ -133,6 +133,11 @@ a:hover {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.button:active {
+  transform: scale(0.975);
 }
 
 .button-primary {

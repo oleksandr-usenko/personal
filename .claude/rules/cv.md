@@ -9,13 +9,13 @@ paths:
   - "public/og/**"
   - "tests/e2e/cv.spec.ts"
   - "tests/unit/cv-pdf.test.ts"
-  - "tests/unit/{og-image,png-text,pdf-text,js-budget}.test.ts"
+  - "tests/unit/{og-image,png-text,pdf-text,js-budget,page-styles}.test.ts"
 ---
 
 # The CV page, its PDF, the social image and the build checks
 
 - `/cv` is the CV in the Swiss style (site spec §6, mockup A): white, black ink and one red, set in Hanken Grotesk. Its colors are the tokens in `cv.css`'s `:root`. The page imports `cv.css` and `cv-print.css` itself, never the main site's styles. It shows every role with every bullet, and only the projects with `showOnCv`.
-- Its `h2`s are exactly Summary, Experience, Projects, Skills, Education and Languages, in that order (`cv.spec.ts` checks them). The facts column has no heading of its own.
+- Its `h2`s are exactly Summary, Experience, Portfolio, Skills, Education and Languages, in that order (`cv.spec.ts` checks them, and `cv-pdf.test.ts` finds Portfolio in the PDF). Portfolio is the home page's word too. The facts column has no heading of its own.
 - Printed (`cv-print.css`), the page is one column in reading order, because applicant tracking systems read a PDF's text in order: the name, a role line, a contact line, then the sections. The top bar and the facts column hide, and the contact line (`.print-only`) shows. A4, a 10 pt body, at most two pages, the same bullets as the screen.
 - Printed, a project link's visually hidden "(opens in a new tab)" hides too (`.new-tab-note` in `cv-print.css`): an applicant tracking system would read it as part of the CV (`cv-pdf.test.ts`).
 - Nothing printed may be wider than A4's text column: Chromium would shrink the whole PDF to fit, silently. A link stays on one line, and the contact line wraps after each bar. `cv.spec.ts` prints at 680 px and checks.
@@ -24,4 +24,4 @@ paths:
 - The social image carries its card's text inside the PNG (an iTXt chunk, `png-text.ts`), so `og-image.test.ts` fails when the headline or the availability changed and the image didn't. Pixels are never compared: they differ between machines.
 - `pnpm check:assets` compares the committed PDF (its text and page count) and the social image (its text) with ones rendered into `.tmp/assets`, so CI fails on a stale file. Text is compared without whitespace (`pdf-text.ts`): lines can wrap differently on Linux, and a word broken at its hyphen reads "on- call". Each render embeds its own timestamp, so when nothing changed, restore the committed files rather than commit new ones.
 - /og/home exists only to be screenshotted: it renders through the layout with `bare` (no header, footer or skip link) and `noindex`, stays out of the sitemap, and fills exactly 1200×630 with the name, the headline and the availability line.
-- `pnpm check:build` checks the build (site spec §10, with the plan's 10 240-byte figure): `/` and `/cv` each load at most 10 240 bytes of JavaScript (inline scripts except JSON-LD, script files, what an island hydrates with, and every file those import, including dynamic imports; `js-budget.ts`), the sitemap lists exactly the home page and the CV, and each names its own canonical URL. `static-files.ts` resolves a URL to its built file the way Vercel does, for both scripts.
+- `pnpm check:build` checks the build (site spec §10, with the plan's 10 240-byte figure): `/` and `/cv` each load at most 10 240 bytes of JavaScript (inline scripts except JSON-LD, script files, what an island hydrates with, and every file those import, including dynamic imports; `js-budget.ts`), the sitemap lists exactly the home page and the CV, each names its own canonical URL, and the home page's styles (`page-styles.ts`) keep the career line's `animation-timeline` declarations. `static-files.ts` resolves a URL to its built file the way Vercel does, for both scripts.
