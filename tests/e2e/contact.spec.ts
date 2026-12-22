@@ -157,6 +157,14 @@ test.describe('contact section', () => {
     }
   });
 
+  test('keeps the honeypot off-screen', async ({ page }) => {
+    await page.goto('/');
+    const wrapper = page.locator('[name="website"]').locator('xpath=..');
+    await expect(wrapper).toHaveAttribute('aria-hidden', 'true');
+    const box = await wrapper.boundingBox();
+    expect(box!.x + box!.width).toBeLessThan(0);
+  });
+
   test('has no accessibility violations', async ({ page }) => {
     await page.goto('/#contact');
     await expectNoAxeViolations(page);

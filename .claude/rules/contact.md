@@ -6,6 +6,7 @@ paths:
   - "astro.config.ts"
   - ".env.example"
   - "src/components/site/ContactSection.astro"
+  - "src/components/ContactFields.astro"
   - "src/scripts/contact-form.ts"
   - "src/pages/contact/**"
   - "tests/e2e/contact.spec.ts"
@@ -15,6 +16,7 @@ paths:
 # The contact form and its endpoint: validation, spam defence, Mailgun and settings
 
 - The form (`ContactSection.astro`) works without JavaScript: a plain POST, then `/contact/sent`, or `/contact/error`, which renders on demand from its `reason`. `contact-form.ts` sends it in place: it posts the `FormData` asking for JSON, and disables the button ("Sending…") so a double click sends once. It marks each rejected field with `aria-invalid` and its message through `aria-describedby`, then focuses the first. A network failure, or any answer that isn't the JSON contract, shows the generic error and never what came back.
+- Both forms render `ContactFields.astro`, so the fields, their ids and the honeypot exist once. It has no styles and no script: each theme styles its classes, and each form names its button (`submitLabel`).
 - Each form's titles, result pages and success line live in `forms.ts`, which only server code imports. A form renders its success line into its status element (`data-sent-message`) and `contact-form.ts` reads it there, so the browser's script never carries the form list. The error lines live in `messages.ts`, shared by the script and the result pages, and each ends with the email address as a link.
 - The honeypot input sits off-screen in an `aria-hidden` wrapper, with `tabindex="-1"`, `autocomplete="off"` and the common password managers' ignore attributes, and its label reads "Leave this field empty" for anyone who meets it without CSS. No person, keyboard or screen reader reaches it; nothing can promise that no autofill ever fills it, so each hit is logged.
 - `POST /api/contact` is the site's only server code. `src/pages/api/contact.ts` renders on demand (`prerender = false`) and only wires the settings and dependencies into `handleContact` (`handler.ts`), which holds the behavior and is tested without Astro.

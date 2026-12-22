@@ -1,0 +1,62 @@
+---
+import { TOPIC_LABELS, type ContactTopic } from '../lib/contact/validate';
+
+/**
+ * The contact form's fields, its honeypot and its button: both forms render them, so each field, its id and the
+ * honeypot exist once. No styles and no script: each theme styles the classes, and the form around them sends it.
+ */
+interface Props {
+  submitLabel: string;
+}
+
+const { submitLabel } = Astro.props;
+const topics = Object.entries(TOPIC_LABELS) as [ContactTopic, string][];
+---
+<div class="field">
+  <label for="contact-name">Name</label>
+  <input id="contact-name" name="name" type="text" required maxlength="100" autocomplete="name" />
+  <p class="field-error" id="contact-name-error" hidden></p>
+</div>
+<div class="field">
+  <label for="contact-email">Email</label>
+  <input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email" />
+  <p class="field-error" id="contact-email-error" hidden></p>
+</div>
+<fieldset class="field topics">
+  <legend>What is this about?</legend>
+  <div class="topic-options">
+    {
+      topics.map(([value, label]) => (
+        <label class="topic">
+          <input type="radio" name="topic" value={value} checked={value === 'full-time'} />
+          {label}
+        </label>
+      ))
+    }
+  </div>
+  <p class="field-error" id="contact-topic-error" hidden></p>
+</fieldset>
+<div class="field">
+  <label for="contact-message">Message</label>
+  <textarea id="contact-message" name="message" required minlength="10" maxlength="5000" rows="6"></textarea>
+  <p class="field-error" id="contact-message-error" hidden></p>
+</div>
+<!-- The honeypot: people never see or reach it, so only a bot fills it in. The data attributes tell the
+     common password managers not to fill it, and the label tells anyone who meets it without CSS. -->
+<div class="honeypot" aria-hidden="true">
+  <label for="contact-website">Leave this field empty</label>
+  <input
+    id="contact-website"
+    name="website"
+    type="text"
+    tabindex="-1"
+    autocomplete="off"
+    data-1p-ignore
+    data-lpignore="true"
+    data-bwignore
+    data-form-type="other"
+  />
+</div>
+<div>
+  <button class="button button-primary" type="submit">{submitLabel}</button>
+</div>

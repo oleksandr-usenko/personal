@@ -34,6 +34,15 @@ main:focus {
   border: 0;
 }
 
+/* The contact form's honeypot (ContactFields.astro), off-screen where no person sees it: both themes' forms need it. */
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* Its position and colors come from the theme. */
 .skip-link {
   position: absolute;

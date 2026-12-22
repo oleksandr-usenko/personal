@@ -1,10 +1,9 @@
 ---
+import ContactFields from '../ContactFields.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { cv } from '../../data/cv';
 import { sentMessage } from '../../lib/contact/forms';
-import { TOPIC_LABELS, type ContactTopic } from '../../lib/contact/validate';
 
-const topics = Object.entries(TOPIC_LABELS) as [ContactTopic, string][];
 const [emailUser, emailDomain] = cv.identity.email.split('@');
 ---
 <section id="contact" class="section container" aria-labelledby="contact-title">
@@ -13,54 +12,7 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
   <div class="contact-layout">
     <div class="contact-main">
       <form class="contact-form" method="post" action="/api/contact" data-contact-form>
-        <div class="field">
-          <label for="contact-name">Name</label>
-          <input id="contact-name" name="name" type="text" required maxlength="100" autocomplete="name" />
-          <p class="field-error" id="contact-name-error" hidden></p>
-        </div>
-        <div class="field">
-          <label for="contact-email">Email</label>
-          <input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email" />
-          <p class="field-error" id="contact-email-error" hidden></p>
-        </div>
-        <fieldset class="field topics">
-          <legend>What is this about?</legend>
-          <div class="topic-options">
-            {
-              topics.map(([value, label]) => (
-                <label class="topic">
-                  <input type="radio" name="topic" value={value} checked={value === 'full-time'} />
-                  {label}
-                </label>
-              ))
-            }
-          </div>
-          <p class="field-error" id="contact-topic-error" hidden></p>
-        </fieldset>
-        <div class="field">
-          <label for="contact-message">Message</label>
-          <textarea id="contact-message" name="message" required minlength="10" maxlength="5000" rows="6"></textarea>
-          <p class="field-error" id="contact-message-error" hidden></p>
-        </div>
-        <!-- The honeypot: people never see or reach it, so only a bot fills it in. The data attributes tell the
-             common password managers not to fill it, and the label tells anyone who meets it without CSS. -->
-        <div class="honeypot" aria-hidden="true">
-          <label for="contact-website">Leave this field empty</label>
-          <input
-            id="contact-website"
-            name="website"
-            type="text"
-            tabindex="-1"
-            autocomplete="off"
-            data-1p-ignore
-            data-lpignore="true"
-            data-bwignore
-            data-form-type="other"
-          />
-        </div>
-        <div>
-          <button class="button button-primary" type="submit">Send message</button>
-        </div>
+        <ContactFields submitLabel="Send message" />
       </form>
       <p
         class="contact-status"
@@ -100,35 +52,36 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
     gap: 1.35rem;
   }
 
-  .field {
+  /* The fields are ContactFields.astro's, outside this component's scope, so they are styled through the form. */
+  .contact-form :global(.field) {
     display: grid;
     gap: 0.4rem;
   }
 
-  .field > label,
-  .topics legend {
+  .contact-form :global(.field > label),
+  .contact-form :global(.topics legend) {
     font-weight: 600;
   }
 
-  .topics {
+  .contact-form :global(.topics) {
     min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .topics legend {
+  .contact-form :global(.topics legend) {
     padding: 0;
     margin-bottom: 0.5rem;
   }
 
-  .topic-options {
+  .contact-form :global(.topic-options) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem 1.5rem;
   }
 
-  .topic {
+  .contact-form :global(.topic) {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -136,7 +89,7 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
     cursor: pointer;
   }
 
-  .topic input {
+  .contact-form :global(.topic input) {
     width: 1.1rem;
     height: 1.1rem;
     margin: 0;
@@ -144,8 +97,8 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
   }
 
   /* Direct children only: the topic radios sit deeper and keep their own size. */
-  .field > input,
-  .field > textarea {
+  .contact-form :global(.field > input),
+  .contact-form :global(.field > textarea) {
     width: 100%;
     padding: 0.65rem 0.8rem;
     border: 1px solid var(--color-line);
@@ -155,25 +108,17 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
     font: inherit;
   }
 
-  .field > textarea {
+  .contact-form :global(.field > textarea) {
     resize: vertical;
   }
 
-  .field [aria-invalid='true'] {
+  .contact-form :global(.field [aria-invalid='true']) {
     border-color: var(--color-error);
   }
 
-  .field-error {
+  .contact-form :global(.field-error) {
     color: var(--color-error);
     font-size: 0.92rem;
-  }
-
-  .honeypot {
-    position: absolute;
-    left: -10000px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
   }
 
   .contact-status {
