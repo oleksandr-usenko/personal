@@ -311,7 +311,7 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - A milestone's label never repeats Apunterra's status line, which changes on its own: the mobile app's label is "React Native mobile app", not "in App Store review" (§7.4).
 - The pets' portraits are 128 px squares, served at 1x and 2x, each under 16 000 bytes with no metadata. Each sits on its slot, not in the tooltip, and Orpheus's cat icon sits in the same ring (§7.4).
 - The mode switch is one shared, unstyled component. Each theme styles it at the same position and size (the main site's half arrives with the switch on `/`), so it holds still through the haze; the current mode carries `aria-current="true"` (§7.1).
-- A legend under "Equipment" says that name color shows rarity, as the home page's skill legend does (§7.3).
+- A legend under "Equipment" says that name color shows rarity (§7.3).
 - The "Guild invite" form isn't a React island: the home form's script sends it, so that behavior and its tests exist once (§8).
 - A post whose address names a form that isn't on the list is treated as the main site's form, not refused, so a plain post lands on the main site's result pages (§8).
 - An email from the fantasy form carries one extra line, "Form: Fantasy sheet"; its subject reads like the home form's (§8).
