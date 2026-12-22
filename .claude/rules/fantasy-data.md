@@ -5,6 +5,10 @@ paths:
   - "src/data/fantasy-icons.ts"
   - "src/lib/fantasy/{facts,icons,raids,sheet}.ts"
   - "src/assets/fantasy/**"
+  - "src/components/fantasy/**"
+  - "src/pages/fantasy/**"
+  - "src/layouts/FantasyLayout.astro"
+  - "src/styles/fantasy.css"
   - "src/pages/og/fantasy.astro"
   - "tests/unit/fantasy-{data,facts,icons,pets,raids}.test.ts"
 ---
