@@ -475,6 +475,19 @@ test.describe('the paper doll without its island', () => {
     }
   }
 
+  // WCAG 2.2's smallest target (2.5.8), without leaning on its exception for spacing.
+  for (const path of ['/fantasy', '/fantasy/mounts']) {
+    test(`gives the list's control a target of at least 24px on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      for (const width of [320, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const box = await page.locator('.gear-list summary').boundingBox();
+        expect(box!.height, `at ${width}px`).toBeGreaterThanOrEqual(24);
+        expect(box!.width, `at ${width}px`).toBeGreaterThanOrEqual(24);
+      }
+    });
+  }
+
   test('lists every item’s facts when the island fails to load', async ({ page }) => {
     const aborted: string[] = [];
     await page.route('**/ItemSheet*', (route) => {

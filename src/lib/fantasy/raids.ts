@@ -8,6 +8,8 @@ import type { Cv } from '../../data/schema';
 export interface Raid {
   id: string;
   name: string;
+  /** The product's site. */
+  url: string;
   bosses: { id: string; fact: string; name?: string; down: boolean }[];
   down: number;
   total: number;
@@ -33,6 +35,7 @@ export function raids(cv: Cv, fantasy: Fantasy): Raid[] {
     return {
       id: project.id,
       name: project.name,
+      url: project.url,
       bosses,
       down,
       total,

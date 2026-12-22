@@ -205,7 +205,7 @@ describe('the mounts and pets', () => {
         [
           'mount',
           'Armored Tower of 128 Gigabytes',
-          'His desktop: a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+          'His desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
         ],
       ],
       ['notebook', ['mount', 'Silver Notebook of the Road', 'A MacBook Pro M6 with 32 GB']],
@@ -215,6 +215,11 @@ describe('the mounts and pets', () => {
       ['orpheus', ['pet', 'Orpheus', 'His cat']],
     ]);
     for (const mount of fantasy.mounts) expect(mount.real, mount.id).not.toMatch(/\bmy\b/i);
+  });
+
+  it('leaves the colon to "The real thing: "', () => {
+    // The page puts those words before each, and a second colon reads as a slip.
+    for (const { name, real } of [...fantasy.gear, ...fantasy.mounts]) expect(real ?? '', name).not.toContain(':');
   });
 
   it('draws the mounts with icons and the pets with a portrait or an icon', () => {

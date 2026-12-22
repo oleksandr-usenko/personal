@@ -54,6 +54,20 @@
 }
 
 /*
+ * In forced colors (Windows high contrast) the browser drops the fill. The current mode takes the palette's own pair for
+ * what is selected, as on the sheet, and its focus outline that color, which shows against the page. The adjustment is
+ * off for it, or the browser would draw a plate in the page's color behind its word.
+ */
+@media (forced-colors: active) {
+  .mode-switch a[aria-current='true'] {
+    forced-color-adjust: none;
+    outline-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/*
  * The header's row takes the switch's line, and the CV link its height, so the two sit side by side at the right as one
  * group; the sections' links still start where the page's content does. Each selector outweighs the site.css rule it
  * changes, since the two files can reach the page in either order.

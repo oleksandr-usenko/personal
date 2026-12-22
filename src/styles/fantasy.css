@@ -1,7 +1,8 @@
 /*
  * Fantasy mode: the character sheet (site spec §7). Its colors are the thirteen tokens below and nothing else: every
- * other color is a token or a color-mix() of tokens (fantasy-contrast.test.ts). Rarity-colored text sits only on base,
- * panel or the tooltip surface. Cinzel 600 sets names and headings, Karla 400 and 600 the rest; nothing is italic.
+ * other color is a token or a color-mix() of tokens (fantasy-contrast.test.ts), or in forced colors one of the system's.
+ * Rarity-colored text sits only on base, panel or the tooltip surface. Cinzel 600 sets names and headings, Karla 400 and
+ * 600 the rest; nothing is italic.
  */
 :root {
   --fz-base: #1b1e33;
@@ -296,6 +297,23 @@ a:hover {
   /* The current tab opens onto the page, cut out of the bar's line. */
   .fantasy-tabs a[aria-current='page'] {
     border-bottom-color: var(--fz-base);
+  }
+}
+
+/*
+ * In forced colors (Windows high contrast) the browser drops the fills above. The current mode and the current tab take
+ * the palette's own pair for what is selected, and their focus outline its color, which shows against the page. The
+ * adjustment is off for them, or the browser would draw a plate in the page's color behind their words.
+ */
+@media (forced-colors: active) {
+  .mode-switch a[aria-current='true'],
+  .fantasy-tabs a[aria-current='page'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    outline-color: Highlight;
+    background: Highlight;
+    box-shadow: none;
+    color: HighlightText;
   }
 }
 
@@ -1295,6 +1313,7 @@ a:hover {
 
 .gear-list summary {
   width: fit-content;
+  min-height: 1.5rem;
   color: var(--fz-muted);
   font-size: 0.9rem;
   font-weight: 600;
@@ -1416,6 +1435,13 @@ a:hover {
   font-size: 1.375rem;
 }
 
+.raid-site {
+  display: inline-block;
+  margin-top: 0.15rem;
+  color: var(--fz-gold);
+  font-size: 0.95rem;
+}
+
 .bosses {
   margin: 1rem 0 0;
   padding: 0;
@@ -1487,6 +1513,7 @@ a:hover {
   color: var(--fz-muted);
   font-size: 0.875rem;
   line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .boss-state {
@@ -1772,6 +1799,7 @@ a:hover {
   margin-top: 1rem;
   color: var(--fz-muted);
   font-size: 0.9rem;
+  text-wrap: pretty;
 }
 
 .invite-direct p {

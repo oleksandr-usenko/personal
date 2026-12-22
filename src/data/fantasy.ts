@@ -352,7 +352,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'tower',
       kind: 'mount',
       name: 'Armored Tower of 128 Gigabytes',
-      real: 'His desktop: a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+      real: 'His desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
       flavor: 'Roars like a dragon whenever a build starts.',
       icon: 'skoll/pc',
     },

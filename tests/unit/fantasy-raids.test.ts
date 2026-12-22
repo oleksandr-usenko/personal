@@ -31,6 +31,12 @@ describe('raids', () => {
     }
   });
 
+  it("gives each raid its product's address", () => {
+    expect(raids(cv, fantasy).map((raid) => [raid.name, raid.url])).toEqual(
+      cv.projects.map((project) => [project.name, project.url]),
+    );
+  });
+
   it('follows the boss count', () => {
     const apunterra = (data: typeof cv) => raids(data, fantasy).find((raid) => raid.id === 'apunterra')!;
     expect(apunterra(withFifthMilestone(false))).toMatchObject({ down: 4, total: 5, cleared: false, status: '4/5 bosses' });

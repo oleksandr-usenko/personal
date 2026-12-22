@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { cv } from '../../src/data/cv';
+import { expectCurrentLinkFilled } from '../helpers/forced-colors';
 
 test.describe('home hero', () => {
   test.beforeEach(async ({ page }) => {
@@ -79,6 +80,10 @@ test.describe('home hero', () => {
     const fantasy = modes.getByRole('link', { name: 'Fantasy', exact: true });
     await expect(fantasy).toHaveAttribute('href', '/fantasy');
     await expect(fantasy).not.toHaveAttribute('aria-current');
+  });
+
+  test('fills the current mode in forced colors', async ({ page }) => {
+    await expectCurrentLinkFilled(page.getByRole('navigation', { name: 'Site mode' }));
   });
 
   test('fits the switch at 320px', async ({ page }) => {

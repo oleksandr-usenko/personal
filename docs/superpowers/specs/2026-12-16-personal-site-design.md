@@ -156,7 +156,7 @@ Each item's tooltip, top to bottom:
 
 ### 7.4 Other tabs
 
-- **Raids**: projects as raids, with milestones as bosses and a progress bar.
+- **Raids**: projects as raids, with milestones as bosses and a progress bar. Each raid links to its product's site, as the home page's projects do (§5).
   - Cleared: Acteamo, Twind and Lessonberg (built and live; no traction claims, see §5).
   - In progress: Apunterra, at 3 of 4 bosses. Web portal, Go backend and mobile app are down; the mobile app is in App Store review as of 2026-12-16; public launch is the last boss.
   - Bosses are milestones, and milestones are facts: each project in `cv.ts` gets an ordered list of them, each done or not, worded only from what `cv.ts` already says, never a new claim (Lessonberg gets no traction boss, §5). Fantasy data may give a boss an in-character name, keyed by its milestone.

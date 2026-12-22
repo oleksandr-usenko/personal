@@ -6,6 +6,7 @@ import { ICON_SOURCE, ICONS } from '../../src/data/fantasy-icons';
 import { iconPage } from '../../src/lib/fantasy/icons';
 import { inside, overlaps } from '../helpers/boxes';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
+import { expectCurrentLinkFilled } from '../helpers/forced-colors';
 import { PHONE_PATTERN } from '../helpers/phone';
 
 test.describe('the character sheet shell', () => {
@@ -93,6 +94,11 @@ test.describe('the character sheet shell', () => {
     const current = modes.getByRole('link', { name: 'Fantasy', exact: true });
     await expect(current).toHaveAttribute('href', '/fantasy');
     await expect(current).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('fills the current tab and the current mode in forced colors', async ({ page }) => {
+    await expectCurrentLinkFilled(page.getByRole('navigation', { name: 'Character sheet' }));
+    await expectCurrentLinkFilled(page.getByRole('navigation', { name: 'Site mode' }));
   });
 
   test('keeps the switch clear of the tabs', async ({ page }) => {

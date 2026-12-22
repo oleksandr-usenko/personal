@@ -1,11 +1,13 @@
 ---
 import FantasyLayout from '../../layouts/FantasyLayout.astro';
+import ExternalLink from '../../components/ExternalLink.astro';
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
 import { raids } from '../../lib/fantasy/raids';
 
-// Projects as raids, their milestones as bosses (site spec §7.4). A boss shows its in-character name when it has one,
-// and its milestone's label always. The bar is decoration: the status says the same in words.
+// Projects as raids, their milestones as bosses (site spec §7.4), each raid linking to its product's site as on the home
+// page. A boss shows its in-character name when it has one, and its milestone's label always. The bar is decoration: the
+// status says the same in words.
 const list = raids(cv, fantasy);
 ---
 <FantasyLayout
@@ -24,9 +26,14 @@ const list = raids(cv, fantasy);
         list.map((raid) => (
           <section class="panel raid" id={raid.id} aria-labelledby={`${raid.id}-title`}>
             <div class="raid-head">
-              <h3 class="raid-name" id={`${raid.id}-title`}>
-                {raid.name}
-              </h3>
+              <div>
+                <h3 class="raid-name" id={`${raid.id}-title`}>
+                  {raid.name}
+                </h3>
+                <ExternalLink class="raid-site" href={raid.url}>
+                  {new URL(raid.url).hostname}
+                </ExternalLink>
+              </div>
               <p class="raid-status" data-cleared={raid.cleared ? '' : undefined}>
                 {raid.status}
               </p>

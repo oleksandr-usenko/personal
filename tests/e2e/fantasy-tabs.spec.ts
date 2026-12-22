@@ -5,6 +5,7 @@ import { fantasy } from '../../src/data/fantasy';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { inside, overlaps } from '../helpers/boxes';
 import { SWEEP } from '../helpers/direct-email';
+import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { islandsReady } from '../helpers/islands';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { settled, walk } from '../helpers/tooltips';
@@ -143,6 +144,34 @@ for (const { label, path } of FANTASY_TABS) {
   });
 }
 
+// One short word alone on a text's last line looks like a mistake. A word that fills a third of its line doesn't.
+for (const { label, path } of FANTASY_TABS) {
+  test(`leaves no short word alone under a note on the ${label} tab`, async ({ page }) => {
+    await visit(page, path);
+    await page.evaluate(() => document.fonts.ready);
+    const problems: string[] = [];
+    for (const width of [...SWEEP, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      const alone = await page.locator('.privacy-note, .boss-fact').evaluateAll((els) =>
+        els.flatMap((el) => {
+          const text = el.firstChild as Text;
+          const words = [...text.data.matchAll(/\S+/g)].map((word) => {
+            const range = document.createRange();
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            return range.getBoundingClientRect();
+          });
+          const [before, last] = words.slice(-2);
+          const alone = last !== undefined && last.top > before!.top + 1 && last.width < el.clientWidth / 3;
+          return alone ? [text.data.trim()] : [];
+        }),
+      );
+      problems.push(...alone.map((text) => `${width}px: ${text}`));
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
 test('shows each raid with its bosses', async ({ page }) => {
   await visit(page, '/fantasy/raids');
   const names = ['Apunterra', 'Lessonberg', 'Acteamo', 'Twind'];
@@ -164,6 +193,19 @@ test('shows each raid with its bosses', async ({ page }) => {
     await expect(raid(name).getByText('Cleared', { exact: true }), name).toHaveCount(1);
     await expect(raid(name).getByText('Still up', { exact: true }), name).toHaveCount(0);
   }
+});
+
+test("links each raid to its product's site", async ({ page }) => {
+  await visit(page, '/fantasy/raids');
+  for (const project of cv.projects) {
+    const link = page.locator(`section#${project.id}`).getByRole('link');
+    // As on the home page: the site's name, and the same address.
+    await expect(link).toHaveText(`${new URL(project.url).hostname} (opens in a new tab)`);
+    await expect(link).toHaveAttribute('href', project.url);
+    expect((await link.boundingBox())!.height, project.name).toBeGreaterThanOrEqual(24);
+  }
+  // The footer's links to other sites follow the same rule.
+  await expectExternalLinksOpenInNewTab(page, cv.projects.length + 2);
 });
 
 test('shows the achievements', async ({ page }) => {
@@ -288,7 +330,7 @@ test.describe('the mounts and pets', () => {
   test('shows each machine’s real specs in its tooltip', async ({ page }) => {
     await expect(sheet(page).getByRole('button')).toHaveCount(6);
     const tower = await openByName(page, 'Armored Tower of 128 Gigabytes, Mount');
-    await expect(tower).toContainText('The real thing: His desktop: a Core i9-12900K');
+    await expect(tower).toContainText('The real thing: His desktop, a Core i9-12900K');
     // The ring is the slot's, never the tooltip's.
     await expect(tower.locator('img')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -422,7 +464,7 @@ test.describe('the mounts and pets without JavaScript', () => {
 
     const list = page.locator('details.gear-list');
     await list.getByText('Every item, as a list', { exact: true }).click();
-    for (const text of ['His desktop: a Core i9-12900K', "Lessonberg's mascot", "Apunterra's mascot"]) {
+    for (const text of ['His desktop, a Core i9-12900K', "Lessonberg's mascot", "Apunterra's mascot"]) {
       await expect(list.getByText(text), text).toBeVisible();
     }
     await expect(list.getByText('Orpheus', { exact: true })).toBeVisible();
