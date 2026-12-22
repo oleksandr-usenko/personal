@@ -88,7 +88,8 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
 <style>
   .contact-layout {
     display: grid;
-    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    /* On a tablet the form gives way: the address beside it always keeps the width of its one line. */
+    grid-template-columns: minmax(0, 40rem) minmax(max-content, 1fr);
     gap: 2.5rem clamp(2rem, 6vw, 5rem);
     margin-top: clamp(2rem, 5vw, 2.75rem);
   }
