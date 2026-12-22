@@ -1,8 +1,9 @@
 /*
  * The golden haze between the site's two modes (site spec §7.1), as a view transition across two documents. Only a page
- * that offers the switch imports this file: importing it is what opts the page in, so the opt-in never sits in a
- * stylesheet another page shares. The arriving page names what plays, or skips it (mode-switch.ts). The colors are the
- * spec's own, not a theme's tokens: both themes play this.
+ * that offers the switch gets this file: a fantasy page from its layout, the home page through site-switch.css, which no
+ * other page loads. Getting it is what opts the page in, so the opt-in never sits in a stylesheet another page shares.
+ * The arriving page names what plays, or skips it (mode-switch.ts). The colors are the spec's own, not a theme's tokens:
+ * both themes play this.
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
