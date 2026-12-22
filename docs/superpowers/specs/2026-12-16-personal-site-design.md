@@ -285,6 +285,24 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - Flavor lines are gold, upright and in quotation marks, because the fonts have no italic face (§7.3).
 - The "interview transmog" label comes with the cutout; the silhouette has none (§7.5).
 - Each companion pet is shown in a portrait, the mascots in their own projects' art (§7.4).
+- Tooltips need JavaScript, so every item's facts are also in a closed "Every item, as a list" under the sheet: a visitor without JavaScript, or whose island fails to load, still reads them all (§7.6).
+- A tooltip is a disclosure: from 900 px wide a card placed by CSS next to its slot, over the sheet's middle, and below that a panel from the bottom of the screen (§13). Hover opens it only with a mouse on a screen at least 900 px wide; a click, a key or a tap pins it at any width, and it closes when focus leaves its item (§7.6).
+- From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, a horse-head emblem between them, and tooltips that open into the middle and stay inside the sheet (§7.4; ruled while building).
+- A role's bullet is cited by a phrase only it contains, and a project by its id, since bullets have no IDs of their own (§4).
+- The numbers check reads digits, and number words from "two" up ("one" is ordinary prose); each must appear in the cited CV entry written the same way ("eight" is not "8"). Flavor lines, "The real thing" lines, mount specs and the buff are exempt (§7.3).
+- Each availability status has its own guild tag, so a change of status stays one field in the CV data (§7.1).
+- In the JavaScript budget, "the React runtime" is every file the island's renderer loads. The rest of the page's JavaScript, inline scripts included, counts toward the 30 KB (30 720 bytes), and "about 100 KB" is 102 400 bytes for all of it (§10).
+- The sheet's React loads after the page's first paint, then at an idle moment, so its scripts don't compete with that paint. It waits at most 3 s, and not at all in a browser that reports no paints (§10, ADR 3; ruled while building).
+- Lighthouse runs on `/fantasy` and `/fantasy/mounts`, the two tabs that load React, not on every tab (§10).
+- Icons are vendored unmodified from a pinned commit of game-icons.net and recolored at build; their credits are in every fantasy page's footer (§7.5).
+- The character sheet's social image carries the credit for the icons it shows, and stays under 300 000 bytes, since messengers are reported to drop larger previews (§7.5, §10; ruled while building).
+- A mount or a pet has no rarity; where an item names its slot, it says "Mount" or "Companion pet" (§7.4).
+- On the Reputation tab, Exalted, Revered and Honored fill 8, 7 and 6 of a bar's 8 steps, with the real level in words beside each (§7.4).
+- Raids are listed in the CV's project order (§7.4).
+- A milestone's label never repeats Apunterra's status line, which changes on its own: the mobile app's label is "React Native mobile app", not "in App Store review" (§7.4).
+- The pets' portraits are 128 px squares, served at 1x and 2x, each under 16 000 bytes with no metadata. Each sits on its slot, not in the tooltip, and Orpheus's cat icon sits in the same ring (§7.4).
+- The mode switch is one shared, unstyled component. Each theme styles it at the same position and size (the main site's half arrives with the switch on `/`), so it holds still through the haze; the current mode carries `aria-current="true"` (§7.1).
+- A legend under "Equipment" says that name color shows rarity, as the home page's skill legend does (§7.3).
 
 ## 15. Before the first public push
 
