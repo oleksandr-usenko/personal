@@ -102,7 +102,7 @@ export const cv: Cv = cvSchema.parse({
       id: 'apunterra',
       name: 'Apunterra',
       url: 'https://apunterra.com',
-      role: 'Full-stack engineer, side project',
+      role: 'Sole owner and developer, side project',
       status: 'Closed beta. The mobile app went to App Store review on 16 December 2026.',
       stack: ['React', 'React Native', 'Go'],
       product:
@@ -113,7 +113,7 @@ export const cv: Cv = cvSchema.parse({
         'Web portal, mobile app and backend built by one engineer, with written specs driving Claude Code through implementation, testing and refactoring.',
       cvBullets: [
         'Side project that grew into a complete online booking platform for beauty and wellness services: a React web portal, a React Native mobile app and a Go backend',
-        'Sole owner and developer: product design, UX, frontend architecture, backend, deployment and operations',
+        'Responsible for all of it: product design, UX, frontend architecture, backend, deployment and operations',
         'Designed the end-to-end booking flow (service selection, time-slot availability, appointment confirmation) across web and mobile',
         'Build the web portal, mobile app and backend as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
       ],
@@ -129,44 +129,25 @@ export const cv: Cv = cvSchema.parse({
       id: 'lessonberg',
       name: 'Lessonberg',
       url: 'https://lessonberg.com',
-      role: 'Solo developer, side project',
+      role: 'Sole owner and developer, side project',
       status: 'Live and free to use.',
       stack: ['Vue 3', 'TypeScript', 'Hono', 'PostgreSQL', 'Claude API'],
       product:
-        'A homework generator for language tutors: AI writes the exercises for each lesson, and the answers are checked automatically.',
+        'A workspace for language tutors, built around its homework generator: AI writes the exercises for each lesson, and the answers are checked automatically. It also has a lesson calendar and storage for teaching files.',
       built:
         'A TypeScript monorepo: a Vue 3 web app and a Hono API on PostgreSQL. The interface comes in English, Spanish, Ukrainian and Russian, and the project has its own GDPR record of processing and DPIA.',
       outcome: 'Designed, built and run by me alone.',
       cvBullets: [
-        'Homework generator for language tutors: AI-generated exercises with automatic answer checking',
+        'AI homework generator for language tutors, with answer checking, a lesson calendar and file storage',
         'TypeScript monorepo with a Vue 3 web app and a Hono API on PostgreSQL',
         'Four interface languages (English, Spanish, Ukrainian, Russian), with a GDPR record of processing and a DPIA',
-        'Sole developer: product, design, frontend, backend and operations',
+        'Responsible for all of it: product, design, frontend, backend and operations',
       ],
       showOnCv: true,
       milestones: [
         { id: 'app-and-api', label: 'Vue 3 web app and Hono API on PostgreSQL', done: true },
         { id: 'four-languages', label: 'Four interface languages', done: true },
         { id: 'live', label: 'Live and free to use', done: true },
-      ],
-    },
-    {
-      id: 'acteamo',
-      name: 'Acteamo',
-      url: 'https://acteamo.com',
-      role: 'Senior frontend developer, Datacave AG',
-      stack: ['AngularJS', 'Vue 2', 'Vue 3', 'Pinia', 'TypeScript', 'Vite'],
-      product:
-        'A B2B productivity SaaS for task management, time tracking and project planning, used by around 100 client companies.',
-      built:
-        'Most of the frontend: around 50 screens across 8 modules. I led two frontend migrations with a redesign, AngularJS to Vue 2 and then Vue 2 to Vue 3, about a year each, made the architectural decisions for both, and moved the build from Webpack to Vite.',
-      outcome: 'Build time cut by 94%, from 43 s to 2.6 s, with the move to Vite.',
-      cvBullets: [],
-      showOnCv: false,
-      milestones: [
-        { id: 'angularjs-to-vue-2', label: 'Migration from AngularJS to Vue 2', done: true },
-        { id: 'vue-2-to-vue-3', label: 'Migration from Vue 2 to Vue 3', done: true },
-        { id: 'webpack-to-vite', label: 'Build moved from Webpack to Vite', done: true },
       ],
     },
     {
@@ -193,18 +174,39 @@ export const cv: Cv = cvSchema.parse({
         { id: 'bundle-and-lcp', label: 'Initial JS chunk and LCP cut', done: true },
       ],
     },
+    {
+      id: 'acteamo',
+      name: 'Acteamo',
+      url: 'https://acteamo.com',
+      role: 'Senior frontend developer, Datacave AG',
+      stack: ['AngularJS', 'Vue 2', 'Vue 3', 'Pinia', 'TypeScript', 'Vite'],
+      product:
+        'A B2B productivity SaaS for task management, time tracking and project planning, used by around 100 client companies.',
+      built:
+        'Most of the frontend: around 50 screens across 8 modules. I led two frontend migrations with a redesign, AngularJS to Vue 2 and then Vue 2 to Vue 3, about a year each, made the architectural decisions for both, and moved the build from Webpack to Vite.',
+      outcome: 'Build time cut by 94%, from 43 s to 2.6 s, with the move to Vite.',
+      cvBullets: [],
+      showOnCv: false,
+      milestones: [
+        { id: 'angularjs-to-vue-2', label: 'Migration from AngularJS to Vue 2', done: true },
+        { id: 'vue-2-to-vue-3', label: 'Migration from Vue 2 to Vue 3', done: true },
+        { id: 'webpack-to-vite', label: 'Build moved from Webpack to Vite', done: true },
+      ],
+    },
   ],
 
   skillTags: [
     { name: 'React', tier: 'core' },
     { name: 'TypeScript', tier: 'core' },
     { name: 'Vue 3', tier: 'core' },
+    { name: 'AI-assisted development', tier: 'core' },
     { name: 'TanStack', tier: 'strong' },
     { name: 'Vite', tier: 'strong' },
     { name: 'Frontend architecture', tier: 'strong' },
     { name: 'Performance', tier: 'strong' },
     { name: 'React Native', tier: 'working' },
     { name: 'Go', tier: 'working' },
+    { name: 'Nuxt', tier: 'working' },
     { name: 'Accessibility', tier: 'working' },
   ],
 
@@ -212,7 +214,7 @@ export const cv: Cv = cvSchema.parse({
     { label: 'Languages', items: ['TypeScript', 'JavaScript', 'HTML5', 'CSS', 'SCSS', 'Go'] },
     {
       label: 'Frameworks & State',
-      items: ['React', 'React Native', 'TanStack', 'Vue 2/3', 'Pinia', 'Vuex', 'Angular', 'NgRx'],
+      items: ['React', 'React Native', 'TanStack', 'Vue 2/3', 'Nuxt', 'Pinia', 'Vuex', 'Angular', 'NgRx'],
     },
     { label: 'Styling & Design', items: ['Tailwind CSS', 'Figma'] },
     { label: 'Build & Tooling', items: ['Vite', 'Webpack', 'pnpm', 'Monorepos', 'GitHub Actions (CI/CD)'] },

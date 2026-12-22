@@ -174,7 +174,7 @@ for (const { label, path } of FANTASY_TABS) {
 
 test('shows each raid with its bosses', async ({ page }) => {
   await visit(page, '/fantasy/raids');
-  const names = ['Apunterra', 'Lessonberg', 'Acteamo', 'Twind'];
+  const names = ['Apunterra', 'Lessonberg', 'Twind', 'Acteamo'];
   await expect(page.locator('main h3')).toHaveText(names);
 
   // Each boss's milestone shows, in words, whether or not it has a name of its own.
@@ -283,8 +283,8 @@ test('sums up the raids on the character tab', async ({ page }) => {
   const statuses = [
     ['Apunterra', '3/4 bosses'],
     ['Lessonberg', 'Cleared'],
-    ['Acteamo', 'Cleared'],
     ['Twind', 'Cleared'],
+    ['Acteamo', 'Cleared'],
   ];
   await expect(panel.getByRole('link')).toHaveText(statuses.map(([name]) => name!));
   for (const [name, status] of statuses) {

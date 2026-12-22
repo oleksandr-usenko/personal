@@ -2,8 +2,8 @@
 import { cv } from '../../data/cv';
 import { formatPeriod } from '../../lib/format';
 
-// The home page is the condensed view (site spec §5); /cv lists every bullet.
-const HOME_BULLETS = 3;
+// The home page is the condensed view (site spec §5); /cv lists every bullet. Four, so the build-time cut is on it.
+const HOME_BULLETS = 4;
 ---
 <section id="experience" class="section container" aria-labelledby="experience-title">
   <h2 id="experience-title">Experience</h2>
@@ -36,7 +36,10 @@ const HOME_BULLETS = 3;
 </section>
 
 <style>
+  /* --line is where the career line runs, down through every role's dot. */
   .roles {
+    --line: 14rem;
+    position: relative;
     margin: clamp(2rem, 5vw, 3rem) 0 0;
     padding: 0;
     list-style: none;
@@ -44,13 +47,85 @@ const HOME_BULLETS = 3;
 
   .role {
     display: grid;
-    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
-    gap: 0.75rem clamp(1.5rem, 5vw, 4rem);
-    padding-block: 1.75rem;
+    position: relative;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 0.75rem 4rem;
+    padding-bottom: 3rem;
   }
 
-  .role + .role {
-    border-top: 1px solid color-mix(in srgb, var(--color-muted) 14%, transparent);
+  .role:last-child {
+    padding-bottom: 0;
+  }
+
+  /* A border, not a background: when the system forces its palette, a background vanishes into the page. */
+  .roles::before,
+  .roles::after {
+    content: '';
+    position: absolute;
+    top: 0.9rem;
+    bottom: 0;
+    left: calc(var(--line) - 1px);
+    width: 2px;
+    border-left: 2px solid color-mix(in srgb, var(--color-muted) 28%, transparent);
+  }
+
+  .roles::after {
+    border-color: var(--color-gold);
+    transform-origin: top;
+  }
+
+  .role::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: calc(var(--line) - 5px);
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--color-gold);
+    border-radius: 50%;
+    background: var(--color-gold);
+    box-shadow: 0 0 0 5px var(--color-base);
+  }
+
+  /* The line fills to the middle of the window as the reader scrolls. Where the browser can't, it is simply full.
+     Longhands, because the build folds a timeline into the `animation` shorthand, which browsers then reject
+     (`pnpm check:build` looks for it). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .roles {
+        view-timeline: --roles block;
+      }
+
+      .roles::after {
+        animation-name: roles-grow;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --roles;
+        animation-range: cover 40vh cover calc(100% - 60vh);
+      }
+
+      .role::before {
+        animation-name: roles-reach;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 39vh cover 41vh;
+      }
+    }
+  }
+
+  @keyframes roles-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes roles-reach {
+    from {
+      border-color: var(--color-line);
+      background: var(--color-base);
+    }
   }
 
   .role-meta {
@@ -108,8 +183,13 @@ const HOME_BULLETS = 3;
   }
 
   @media (max-width: 48rem) {
+    .roles {
+      --line: 0.5rem;
+    }
+
     .role {
       grid-template-columns: minmax(0, 1fr);
+      padding-left: 2.25rem;
     }
   }
 </style>

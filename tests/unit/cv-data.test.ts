@@ -33,6 +33,22 @@ describe('cv data', () => {
       expect(project.role.slice(0, -`, ${job!.company}`.length).toLowerCase()).toBe(job!.title.toLowerCase());
     }
   });
+  it('calls Oleksandr the sole owner and developer of both side projects', () => {
+    const own = cv.projects.filter((p) => p.role.endsWith(', side project'));
+    expect(own.map((p) => [p.id, p.role])).toEqual([
+      ['apunterra', 'Sole owner and developer, side project'],
+      ['lessonberg', 'Sole owner and developer, side project'],
+    ]);
+  });
+  it('lists the skill tags by depth: core, strong, working', () => {
+    const byTier = (tier: string) => cv.skillTags.filter((tag) => tag.tier === tier).map((tag) => tag.name);
+    expect(byTier('core')).toContain('AI-assisted development');
+    expect(byTier('working')).toContain('Nuxt');
+    expect(cv.skillTags.map((tag) => tag.name)).toEqual([...byTier('core'), ...byTier('strong'), ...byTier('working')]);
+  });
+  it('backs the Nuxt tag in the CV skills list', () => {
+    expect(cv.skillGroups.find((group) => group.label === 'Frameworks & State')?.items).toContain('Nuxt');
+  });
   it('gives a status line to side projects only', () => {
     for (const project of cv.projects) {
       if (project.role.endsWith(', side project')) expect(project.status, project.id).toBeDefined();
@@ -43,7 +59,7 @@ describe('cv data', () => {
     expect(outsideLatin(JSON.stringify(cv))).toEqual([]);
   });
   it('names every project after its product, and links to it', () => {
-    expect(cv.projects.map((p) => p.name)).toEqual(['Apunterra', 'Lessonberg', 'Acteamo', 'Twind']);
+    expect(cv.projects.map((p) => p.name)).toEqual(['Apunterra', 'Lessonberg', 'Twind', 'Acteamo']);
     for (const project of cv.projects) expect(project.url, project.id).toMatch(/^https:\/\//);
   });
   it('puts Apunterra and Lessonberg first', () => {

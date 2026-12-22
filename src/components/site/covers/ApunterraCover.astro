@@ -1,0 +1,267 @@
+---
+import { Image } from 'astro:assets';
+import slotly from '../../../assets/covers/slotly.png';
+
+/**
+ * Apunterra: a client books a haircut on a phone, and the news reaches the professional over a coffee. Slotly, the
+ * sloth, is Apunterra's own character.
+ * Sizes are in cqw, a hundredth of the cover's width (site-ui.md, "A cover").
+ */
+---
+<div class="scene ap" aria-hidden="true">
+  <svg class="ap-land" viewBox="40 20 700 180" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <g id="ap-palm"><path d="M-6,0 Q0,-48 -7,-92 Q-2,-96 4,-92 Q9,-48 6,0 Z" fill="currentColor"/><g transform="translate(0,-92)" fill="currentColor"><path d="M0,0 C26,-12 50,-9 66,3 C47,1 24,6 0,4 Z" transform="rotate(-170)"/><path d="M0,0 C26,-12 50,-9 66,3 C47,1 24,6 0,4 Z" transform="rotate(-146)"/><path d="M0,0 C26,-12 50,-9 66,3 C47,1 24,6 0,4 Z" transform="rotate(-122)"/><path d="M0,0 C26,-14 52,-12 70,2 C48,0 24,7 0,4 Z" transform="rotate(-98)"/><path d="M0,0 C26,-12 50,-9 66,3 C47,1 24,6 0,4 Z" transform="rotate(-74)"/><path d="M0,0 C26,-12 50,-9 66,3 C47,1 24,6 0,4 Z" transform="rotate(-50)"/><path d="M0,0 C26,-12 50,-9 66,3 C47,1 24,6 0,4 Z" transform="rotate(-26)"/><circle r="5"/></g></g>
+    </defs>
+    <path d="M0,96 C180,60 360,88 560,72 C760,56 960,86 1180,64 L1180,200 L0,200 Z" fill="#DD9670"/>
+    <g color="#C9835D"><use href="#ap-palm" transform="translate(470,96) scale(.5)"/><use href="#ap-palm" transform="translate(425,100) scale(.38)"/></g>
+    <path d="M0,120 C220,88 430,120 640,104 C840,88 1010,120 1180,98 L1180,200 L0,200 Z" fill="#CE8058"/>
+    <g color="#9A4E35"><use href="#ap-palm" transform="translate(712,168) scale(.95) scale(-1,1)"/><use href="#ap-palm" transform="translate(66,170) scale(.8)"/></g>
+    <path d="M0,158 C240,134 470,168 720,150 C920,136 1050,162 1180,152 L1180,200 L0,200 Z" fill="#b9694a"/>
+  </svg>
+  <Image src={slotly} alt="" widths={[257, 340, 514, 723]} sizes="(max-width: 48rem) 44vw, (max-width: 75rem) 22vw, 257px" loading="lazy" class="ap-slotly" />
+  <div class="ap-note"><i></i><span><b>New booking</b>Haircut, Thu at 10:30</span></div>
+  <div class="ap-phone">
+    <p class="ap-who">Ann Smith</p>
+    <p class="ap-what">Haircut</p>
+    <p class="ap-meta">60 min, €30</p>
+    <div class="ap-days"><span>Wed<b>14</b></span><span class="on">Thu<b>15</b></span><span>Fri<b>16</b></span></div>
+    <div class="ap-slots"><span>09:00</span><span>09:45</span><span class="pick">10:30</span><span>11:15</span><span>12:00</span><span>14:30</span></div>
+    <div class="ap-done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17 9"/></svg><span><b>You're booked</b>Thu 15 Oct, 10:30</span></div>
+  </div>
+</div>
+
+<style>
+  .ap {
+    background: radial-gradient(120% 130% at 22% 10%, #e6a585 0%, #ce835f 46%, #a85a3f 100%);
+    color: #2f241f;
+  }
+
+  .ap-land {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 27cqw;
+  }
+
+  .ap-slotly {
+    position: absolute;
+    left: 5cqw;
+    bottom: -1.5cqw;
+    width: 47cqw;
+    height: auto;
+    filter: drop-shadow(0 2cqw 2.4cqw #40342d42);
+  }
+
+  .ap-phone {
+    position: absolute;
+    right: 8cqw;
+    top: 6cqw;
+    width: 32cqw;
+    height: 70cqw;
+    padding: 3.4cqw 2.6cqw;
+    border: 1.1cqw solid #2b201b;
+    border-radius: 5cqw;
+    background: #faf6f2;
+    box-shadow: 0 3cqw 6cqw -2cqw #3a1d1080;
+  }
+
+  .ap-who {
+    font-size: 2.1cqw;
+    color: #75645b;
+  }
+
+  .ap-what {
+    font: 600 5.2cqw/1.05 var(--font-display);
+  }
+
+  .ap-meta {
+    font-size: 2.2cqw;
+    color: #6d5b52;
+    margin-top: 0.5cqw;
+  }
+
+  .ap-days,
+  .ap-slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.1cqw;
+    margin-top: 2.2cqw;
+  }
+
+  .ap-days span {
+    display: grid;
+    justify-items: center;
+    font-size: 1.8cqw;
+    color: #75645b;
+    padding: 0.8cqw 0;
+    border-radius: 1.6cqw;
+  }
+
+  .ap-days b {
+    font-size: 2.8cqw;
+    color: #2f241f;
+  }
+
+  .ap-days .on {
+    background: #f3ded3;
+  }
+
+  .ap-days .on,
+  .ap-days .on b {
+    color: #8f4a22;
+  }
+
+  .ap-slots {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 1.8cqw;
+  }
+
+  .ap-slots span {
+    display: grid;
+    place-items: center;
+    height: 5.4cqw;
+    border: 0.25cqw solid #e2d8d0;
+    border-radius: 1.5cqw;
+    background: #fff;
+    font-size: 2.5cqw;
+    font-weight: 600;
+  }
+
+  .ap-slots .pick {
+    background: #af6031;
+    border-color: #af6031;
+    color: #fff;
+  }
+
+  .ap-done {
+    position: absolute;
+    inset: auto 1.4cqw 13.6cqw;
+    display: flex;
+    gap: 1.3cqw;
+    align-items: center;
+    padding: 1.9cqw 1.6cqw;
+    border-radius: 2.4cqw;
+    background: #fff;
+    box-shadow: 0 0.6cqw 3cqw #40221452;
+    font-size: 2.05cqw;
+    color: #6d5b52;
+    white-space: nowrap;
+  }
+
+  .ap-done b,
+  .ap-note b {
+    display: block;
+    font-size: 2.6cqw;
+    color: #2f241f;
+  }
+
+  .ap-done svg {
+    flex: none;
+    width: 4.6cqw;
+    fill: #2e8b57;
+  }
+
+  .ap-done path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ap-note {
+    position: absolute;
+    left: 7cqw;
+    top: 8cqw;
+    display: flex;
+    gap: 1.8cqw;
+    align-items: center;
+    padding: 1.9cqw 2.8cqw 1.9cqw 2cqw;
+    border-radius: 3cqw;
+    background: #fffaf6;
+    box-shadow: 0 1.4cqw 3.4cqw -1cqw #40221480;
+    font-size: 2.4cqw;
+    color: #6d5b52;
+  }
+
+  .ap-note i {
+    width: 5cqw;
+    height: 5cqw;
+    border-radius: 1.4cqw;
+    background: #af6031
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 7h14v12H5zM5 11h14M9 4v4M15 4v4'/%3E%3C/svg%3E")
+      center/70% no-repeat;
+  }
+
+  .ap-done b {
+    font-size: 2.45cqw;
+  }
+
+  /* Paused on the first frame until covers.ts plays them; without a mouse, motion or scripts the picture is finished. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .ap-slots .pick {
+      animation: ap-pick 0.3s 0.5s ease-out both paused;
+      /* While it waits on a layer of its own, Windows would tint its text and give the answer away. */
+      will-change: transform;
+    }
+
+    .ap-done {
+      animation: ap-sheet 0.55s 1s cubic-bezier(0.2, 0.9, 0.25, 1.05) both paused;
+    }
+
+    .ap-done path {
+      stroke-dasharray: 20;
+      animation: ap-draw 0.35s 1.4s ease-out both paused;
+    }
+
+    .ap-note {
+      animation: ap-pop 0.45s 1.8s cubic-bezier(0.2, 0.9, 0.25, 1.2) both paused;
+      transform-origin: 10% 100%;
+    }
+
+    .ap-slotly {
+      animation: ap-sip 0.7s 1.95s ease-in-out both paused;
+      transform-origin: 35% 100%;
+    }
+  }
+
+  @keyframes ap-pick {
+    from {
+      background: #fff;
+      border-color: #e2d8d0;
+      color: #2f241f;
+    }
+    60% {
+      transform: scale(0.94);
+    }
+  }
+
+  @keyframes ap-sheet {
+    from {
+      transform: translateY(26cqw);
+    }
+  }
+
+  @keyframes ap-draw {
+    from {
+      stroke-dashoffset: 20;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes ap-pop {
+    from {
+      transform: scale(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ap-sip {
+    40% {
+      transform: rotate(-2.4deg);
+    }
+  }
+</style>

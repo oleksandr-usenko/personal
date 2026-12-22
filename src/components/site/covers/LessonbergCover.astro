@@ -1,0 +1,220 @@
+---
+import { Image } from 'astro:assets';
+import pleased from '../../../assets/covers/professor-pleased.webp';
+import search from '../../../assets/covers/professor-search.webp';
+
+/**
+ * Lessonberg: an answer is picked, Professor Whiskerstein looks at it through his magnifying glass, and he is pleased. The
+ * ribbon in the artwork is blank: his name is text over it, as on Lessonberg itself.
+ * Sizes are in cqw, a hundredth of the cover's width (site-ui.md, "A cover").
+ */
+---
+<div class="scene lb" aria-hidden="true">
+  <div class="lb-card">
+    <p class="lb-title">Pretérito indefinido</p>
+    <div class="lb-bar"><i></i></div>
+    <p class="lb-line">Ayer <span class="lb-gap"><span>tomé</span></span> el tren a Madrid.</p>
+    <div class="lb-opts"><span>tomaba</span><span class="pick">tomé</span><span>tomo</span><span>tomaré</span></div>
+    <p class="lb-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>Correct</p>
+  </div>
+  <div class="lb-prof">
+    <Image src={pleased} alt="" widths={[224, 300, 440]} sizes="(max-width: 48rem) 38vw, (max-width: 75rem) 19vw, 224px" loading="lazy" />
+    <Image src={search} alt="" widths={[224, 300, 440]} sizes="(max-width: 48rem) 38vw, (max-width: 75rem) 19vw, 224px" loading="lazy" class="lb-search" />
+    <span class="lb-name">Professor Whiskerstein</span>
+  </div>
+</div>
+
+<style>
+  .lb {
+    background: radial-gradient(90% 110% at 74% 42%, #2d4fc4 0%, #20398f 55%, #182a6b 100%);
+    color: #1d2333;
+  }
+
+  .lb-prof {
+    position: absolute;
+    right: 3cqw;
+    top: 9.5cqw;
+    width: 41cqw;
+  }
+
+  .lb-prof img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .lb-search {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .lb-card {
+    position: absolute;
+    left: 5cqw;
+    top: 10.5cqw;
+    width: 49cqw;
+    padding: 3.6cqw;
+    border-radius: 2.4cqw;
+    background: #fffdf8;
+    box-shadow: 0 3cqw 6cqw -2.4cqw #0a1440;
+  }
+
+  .lb-title {
+    font: 600 4.6cqw/1 var(--font-display);
+    color: #20398f;
+  }
+
+  .lb-bar {
+    height: 1cqw;
+    margin: 2.2cqw 0 3cqw;
+    border-radius: 1cqw;
+    background: #e9e4d8;
+    overflow: hidden;
+  }
+
+  .lb-bar i {
+    display: block;
+    height: 100%;
+    width: 34%;
+    border-radius: inherit;
+    background: #20398f;
+  }
+
+  .lb-line {
+    font-size: 3.1cqw;
+    white-space: nowrap;
+  }
+
+  .lb-gap {
+    display: inline-block;
+    min-width: 7.6cqw;
+    border-bottom: 0.3cqw solid #20398f;
+    text-align: center;
+    font-weight: 600;
+    color: #20398f;
+  }
+
+  .lb-gap span {
+    display: inline-block;
+  }
+
+  .lb-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.3cqw;
+    margin: 2.8cqw 0 2.6cqw;
+  }
+
+  .lb-opts span {
+    padding: 1.2cqw 2.1cqw;
+    border: 0.25cqw solid #8b8674;
+    border-radius: 9cqw;
+    font-size: 2.7cqw;
+  }
+
+  .lb-opts .pick {
+    background: #20398f;
+    border-color: #20398f;
+    color: #fff;
+  }
+
+  .lb-ok {
+    display: flex;
+    gap: 1cqw;
+    align-items: center;
+    font-size: 2.9cqw;
+    font-weight: 600;
+    color: #23744a;
+  }
+
+  .lb-ok svg {
+    width: 3.6cqw;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lb-name {
+    position: absolute;
+    left: 11.22%;
+    top: 81.13%;
+    width: 77.56%;
+    height: 6.61%;
+    display: grid;
+    place-items: center;
+    font: 600 2.15cqw/1 var(--font-display);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #f2dc96;
+  }
+
+  /* Paused on the first frame until covers.ts plays them; without a mouse, motion or scripts the picture is finished. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .lb-opts .pick {
+      animation: lb-pick 0.3s 0.5s ease-out both paused;
+      /* While it waits on a layer of its own, Windows would tint its text and give the answer away. */
+      will-change: transform;
+    }
+
+    .lb-gap span {
+      animation: lb-drop 0.35s 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) both paused;
+    }
+
+    .lb-search {
+      animation: lb-inspect 1.7s linear both paused;
+    }
+
+    .lb-ok {
+      animation: lb-rise 0.35s 1.65s ease-out both paused;
+    }
+
+    .lb-bar i {
+      animation: lb-fill 0.5s 1.85s cubic-bezier(0.3, 0, 0.1, 1) both paused;
+    }
+  }
+
+  @keyframes lb-pick {
+    from {
+      background: #fffdf8;
+      border-color: #8b8674;
+      color: #1d2333;
+    }
+    60% {
+      transform: scale(0.94);
+    }
+  }
+
+  @keyframes lb-drop {
+    from {
+      transform: translateY(5cqw);
+      opacity: 0;
+    }
+  }
+
+  @keyframes lb-inspect {
+    0%,
+    92% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes lb-rise {
+    from {
+      transform: translateY(1.4cqw);
+      opacity: 0;
+    }
+  }
+
+  @keyframes lb-fill {
+    from {
+      width: 0;
+    }
+  }
+</style>

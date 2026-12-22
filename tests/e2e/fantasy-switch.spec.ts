@@ -237,6 +237,10 @@ test.describe('switching modes', () => {
       await expect(page).toHaveURL('/');
     });
 
+    // The home page's own animations, in CSS alone: the portrait's ring and the career line. DevTools reports the ones
+    // already on a page as soon as it is asked to listen, however long after the load, and the career line's never end.
+    const OWN_ANIMATIONS = ['portrait-ring', 'roles-grow', 'roles-reach'];
+
     // Both pages opt in, so with no script to name or skip the transition the browser would play a fade of its own.
     for (const [from, bar, link, to] of [
       ['/', 'Site mode', 'Fantasy', '/fantasy'],
@@ -245,9 +249,9 @@ test.describe('switching modes', () => {
       test(`animates nothing without JavaScript, from ${from} to ${to}`, async ({ page }) => {
         const played: string[] = [];
         const devtools = await page.context().newCDPSession(page);
-        // Of the page's own animations: a hovered link's color change is a CSSTransition.
+        // A hovered link's color change is a CSSTransition.
         devtools.on('Animation.animationStarted', ({ animation }) => {
-          if (animation.type === 'CSSAnimation') played.push(animation.name);
+          if (animation.type === 'CSSAnimation' && !OWN_ANIMATIONS.includes(animation.name)) played.push(animation.name);
         });
         await page.goto(from);
         await devtools.send('Animation.enable');

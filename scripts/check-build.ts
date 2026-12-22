@@ -20,6 +20,9 @@
  * - Reveal script: the scripts `/` and `/fantasy` ship for `pagereveal`, run as built (`reveal-harness.ts`), each play
  *   the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go by. A
  *   visitor leaving for the CV gets no transition, so the CV page logs no error for one it can't handle.
+ * - Career line: the home page's styles keep each `animation-timeline` as a declaration of its own. Vite's minifier folds
+ *   one into the `animation` shorthand, where browsers reject it, and the line in Experience no longer fills on scroll.
+ *   The end-to-end tests can't see that: the dev server doesn't minify.
  * The pages rendered on demand, `/contact/error` and `/fantasy/error`, aren't in the static build, so nothing here sees
  * them; the end-to-end tests do, but on the dev server, which bundles styles differently.
  * Exits 1, naming each failed check.
@@ -202,6 +205,14 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   expectReveal(`leaving for ${from}`, leaveFor(from), { skipped: 0, readyCaught: 0 });
 }
 
+function checkCareerLine(): void {
+  const css = pageStyles('/').replace(/\s+/g, '');
+  for (const timeline of ['--roles', 'view()']) {
+    // After a brace or a semicolon it is a declaration; after a parenthesis it is only the `@supports` condition.
+    if (![';', '{'].some((before) => css.includes(`${before}animation-timeline:${timeline}`))) failures.push(`Career line: / lost \`animation-timeline: ${timeline}\`.`);
+  }
+}
+
 requireBuild();
 for (const check of [
   checkJsBudget,
@@ -214,6 +225,7 @@ for (const check of [
   checkTransitionOptIn,
   checkNoSwitchOnCv,
   checkRevealScript,
+  checkCareerLine,
 ]) {
   try {
     check();
@@ -229,5 +241,5 @@ if (failures.length > 0) {
 console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
     'sitemap, canonical URLs, the view transition only on the home page and fantasy pages, no switch styles on the CV, ' +
-    'the reveal script.',
+    'the reveal script, the career line.',
 );

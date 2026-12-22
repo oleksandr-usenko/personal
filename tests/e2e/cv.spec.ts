@@ -4,7 +4,7 @@ import { cv } from '../../src/data/cv';
 import { formatPeriod } from '../../src/lib/format';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 
-const SECTIONS = ['Summary', 'Experience', 'Projects', 'Skills', 'Education', 'Languages'];
+const SECTIONS = ['Summary', 'Experience', 'Portfolio', 'Skills', 'Education', 'Languages'];
 
 test.describe('CV page', () => {
   test.beforeEach(async ({ page }) => {
@@ -53,11 +53,11 @@ test.describe('CV page', () => {
   test('shows only the projects meant for the CV', async ({ page }) => {
     const shown = cv.projects.filter((project) => project.showOnCv);
     expect(shown.map((project) => project.name)).toContain('Lessonberg');
-    expect(await page.locator('#cv-projects').getByRole('heading', { level: 3 }).allTextContents()).toEqual(
+    expect(await page.locator('#cv-portfolio').getByRole('heading', { level: 3 }).allTextContents()).toEqual(
       shown.map((project) => project.name),
     );
     for (const project of shown) {
-      for (const bullet of project.cvBullets) await expect(page.locator('#cv-projects')).toContainText(bullet);
+      for (const bullet of project.cvBullets) await expect(page.locator('#cv-portfolio')).toContainText(bullet);
     }
   });
 

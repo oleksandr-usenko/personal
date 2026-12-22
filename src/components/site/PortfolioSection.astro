@@ -1,0 +1,202 @@
+---
+import ExternalLink from '../ExternalLink.astro';
+import ActeamoCover from './covers/ActeamoCover.astro';
+import ApunterraCover from './covers/ApunterraCover.astro';
+import LessonbergCover from './covers/LessonbergCover.astro';
+import TwindCover from './covers/TwindCover.astro';
+import { cv } from '../../data/cv';
+
+/**
+ * The projects as big tiles, each under a drawn scene of what the product does (site spec §5). Experience tells what
+ * Oleksandr did on a work project, so its tile says only what the product is.
+ */
+const COVERS: Record<string, typeof ApunterraCover> = {
+  apunterra: ApunterraCover,
+  lessonberg: LessonbergCover,
+  twind: TwindCover,
+  acteamo: ActeamoCover,
+};
+
+const tiles = cv.projects.map((project) => {
+  const Cover = COVERS[project.id];
+  if (!Cover) throw new Error(`The project ${project.id} has no cover in PortfolioSection.astro`);
+  return { ...project, Cover, isWork: cv.experience.some((job) => project.role.endsWith(`, ${job.company}`)) };
+});
+---
+<section id="portfolio" class="section container" aria-labelledby="portfolio-title">
+  <h2 id="portfolio-title">Portfolio</h2>
+  <p class="section-intro">Apunterra and Lessonberg are products I built alone. Twind and Acteamo are the products I worked on at CTAIMA and Datacave.</p>
+  <div class="tiles">
+    {
+      tiles.map((project) => (
+        <article class="tile">
+          <div class="tile-cover">
+            <project.Cover />
+          </div>
+          <div class="tile-body">
+            <div class="tile-head">
+              <h3>{project.name}</h3>
+              <ExternalLink class="tile-link" href={project.url}>
+                {new URL(project.url).hostname}
+              </ExternalLink>
+            </div>
+            <p class="tile-role">{project.role}</p>
+            {project.status && <p class="tile-status">{project.status}</p>}
+            <dl class="tile-story">
+              <div>
+                <dt>The product</dt>
+                <dd>{project.product}</dd>
+              </div>
+              {!project.isWork && (
+                <div>
+                  <dt>What I built</dt>
+                  <dd>{project.built}</dd>
+                </div>
+              )}
+            </dl>
+            <ul class="tile-stack" aria-label={`${project.name} stack`}>
+              {project.stack.map((tech) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import '../../scripts/covers';
+</script>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.25rem 1.75rem;
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The scenes are sized in cqw, a hundredth of the cover's width. */
+  .tile-cover {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px -22px #0a0b16;
+    transition: box-shadow 0.35s ease;
+  }
+
+  .tile:has(.tile-link:hover) .tile-cover {
+    box-shadow:
+      0 0 0 2px var(--color-gold),
+      0 26px 50px -24px #0a0b16;
+  }
+
+  /* A scene is a picture: when the system forces its palette, it keeps its own colors, as a photo would. */
+  .tile-cover > :global(.scene) {
+    position: absolute;
+    inset: 0;
+    forced-color-adjust: none;
+    line-height: 1.25;
+  }
+
+  .tile-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-top: 1.35rem;
+  }
+
+  .tile-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .tile h3 {
+    font-size: 2.1rem;
+    color: var(--color-heading);
+  }
+
+  .tile-link {
+    color: var(--color-gold);
+    font-size: 0.95rem;
+  }
+
+  /* The link reaches over the cover, so the picture opens the product too. The text below stays selectable, and a
+     stray tap on it opens nothing. */
+  .tile-link::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+  }
+
+  .tile-link:focus-visible::after {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  .tile-role {
+    margin-top: 0.4rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .tile-status {
+    margin-top: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+
+  .tile-story {
+    display: grid;
+    gap: 1rem;
+    margin: 1.1rem 0 1.35rem;
+  }
+
+  .tile-story dt {
+    color: var(--color-gold);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .tile-story dd {
+    margin: 0.2rem 0 0;
+  }
+
+  .tile-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tile-stack li {
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    background: var(--color-surface);
+    font-size: 0.8rem;
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 48rem) {
+    .tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

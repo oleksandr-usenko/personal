@@ -1,0 +1,470 @@
+---
+/**
+ * Acteamo: a teammate drags a task to Done, live, the timer stops, and a colleague answers. A drawing of his own with
+ * invented names: nothing of the product's screens, logo or data.
+ * Sizes are in cqw, a hundredth of the cover's width (site-ui.md, "A cover").
+ */
+---
+<div class="scene ac" aria-hidden="true">
+  <svg class="ac-alps" viewBox="0 0 100 62.5" preserveAspectRatio="xMidYMin slice">
+    <g transform="translate(9 0)">
+    <path d="M-10 9L0 15L8 9L15 13L27 2.5L37 11L44 7.5L53 13L62 5.5L70 11.5L80 3L91 12L100 7V62.5H0Z" fill="#9cc9f7"/>
+    <path d="M27 2.5L37 11L44 7.5L39 15L31 20L25 13L28.5 9ZM62 5.5L70 11.5L66 18L60 12L63 9.5ZM80 3L91 12L86 18L78 12L81.5 8.5ZM8 9L15 13L11 18L6.5 13Z" fill="#6fa9e8"/>
+    <path d="M27 2.5L20.5 8.2L23.4 7.8L25.3 10L28.5 9L27.6 6.8ZM62 5.5L57.4 9.3L60 9.1L61.6 11L63 9.5L62.4 7.8ZM80 3L73.6 8L76.8 7.7L78.8 10L81.5 8.5L80.6 6.3Z" fill="#fff"/>
+    <path d="M27 2.5L27.6 6.8L28.5 9L31.2 8L33.5 8ZM62 5.5L62.4 7.8L63 9.5L66.2 8.7ZM80 3L80.6 6.3L81.5 8.5L84 7.6L86.5 8.3Z" fill="#dbeafb"/>
+    </g>
+    <path d="M0 21L10 15.5L22 19L40 14L58 19L74 14.5L88 19L100 14V62.5H0Z" fill="#3f7fcb"/>
+  </svg>
+  <svg class="ac-jonas" viewBox="0 0 60 70">
+    <path d="M1 70C1 55 9 48 22 44.5H38C51 48 59 55 59 70Z" fill="#17877e"/><path d="M38 44.5C51 48 59 55 59 70H46C46 58 43 50 36 47Z" fill="#127068"/>
+    <path d="M23.5 33h13v11.5q-6.5 6-13 0z" fill="#d4936a"/>
+    <path d="M17 47.5Q18.5 43.5 22.5 42.5Q30 52 37.5 42.5Q41.5 43.5 43 47.5Q37 55.5 30 55.5T17 47.5Z" fill="#0f5f58"/>
+    <path d="M25.5 54.5l-.6 8.5M34.5 54.5l.6 7" stroke="#e9f7f5" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+    <g class="ac-nod">
+      <ellipse cx="15.8" cy="25" rx="2.7" ry="3.7" fill="#dfa079"/><ellipse cx="44.2" cy="25" rx="2.7" ry="3.7" fill="#dfa079"/>
+      <path d="M15.3 12H44.7L43.9 24.5H16.1Z" fill="#7a482b"/>
+      <path d="M16.5 20C16.5 10 21.5 5 30 5S43.5 10 43.5 20C43.5 32 38.5 40 30 40S16.5 32 16.5 20Z" fill="#f0b890"/>
+      <path d="M16.4 23C16.4 36 21.5 42.5 30 42.5S43.6 36 43.6 23C42 27.5 40.2 29.5 37.6 29.8C35.2 28.3 32.5 28.2 30 29.3C27.5 28.2 24.8 28.3 22.4 29.8C19.8 29.5 18 27.5 16.4 23Z" fill="#6b3f25"/>
+      <path d="M25 32.8Q30 34.3 35 32.8Q33.8 36.6 30 36.6T25 32.8Z" fill="#fff"/>
+      <path d="M30.2 22.5l-1.3 4.2q1.3.9 2.6.1" stroke="#cf8f66" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="ac-brow" fill="none" stroke="#5b3420" stroke-width="1.5" stroke-linecap="round"><path d="M21 15.4q3-1.7 5.8-.3M33.2 15.1q2.8-1.4 5.8.3"/></g>
+      <g fill="#ffffff2e" stroke="#2b2320" stroke-width="1.15"><circle cx="24" cy="21.5" r="4.7"/><circle cx="36" cy="21.5" r="4.7"/><path d="M28.7 21q1.3-.9 2.6 0M19.4 20.8l-3-.7M40.6 20.8l3-.7" fill="none"/></g>
+      <g fill="#2b2320"><circle cx="24" cy="21.7" r="1.35"/><circle cx="36" cy="21.7" r="1.35"/></g>
+      <path d="M15.3 22C12.3 8 18 .8 31 .8C43 .8 47.7 9 44.7 22C44 16.5 42.8 13 40 10.5C34 13.8 25.5 13.5 20.5 10C17.7 12.5 16 16.5 15.3 22Z" fill="#7a482b"/>
+      <path d="M20.5 7.5C24 3.6 30 2.8 36 4.2" stroke="#99623f" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div class="ac-app">
+    <p class="ac-title">Website relaunch</p>
+    <div class="ac-tabs"><span>Overview</span><span class="on">Kanban</span><span>Calendar</span></div>
+    <p class="ac-col" style="--x:3;--c:#3fa9f5">In progress</p><p class="ac-col" style="--x:31;--c:#4fc46a">Done</p>
+    <p class="ac-add">Add task</p>
+    <div class="ac-card ac-up" style="--x:3;--y:0"><b><i></i>Photo shoot</b><span>Thursday</span></div>
+    <div class="ac-card done" style="--x:31;--y:0"><b><i><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>Sitemap</b><span>Last week</span></div>
+    <div class="ac-move">
+      <div class="ac-card done"><b><i><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>Landing page</b><span>Today</span></div>
+      <div class="ac-cursor"><svg viewBox="0 0 24 24"><path d="M4 2.5l15.5 8-6.8 2-3.2 6.5z"/></svg><span>Nina</span></div>
+    </div>
+  </div>
+  <div class="ac-timer"><span class="ac-stop"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.8 2.8h4.4M12 2.8V6"/></svg><i></i></span><span class="ac-time">1:24:<span class="ac-sec"><span>36<br>37<br>38</span></span></span></div>
+  <div class="ac-chat">Landing page<br>looks great!<i></i></div>
+</div>
+
+<style>
+  .ac {
+    background: linear-gradient(#2f7fd8, #8cc0f2 40cqw);
+    color: #22262e;
+  }
+
+  .ac-alps {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: calc(100% + 2px);
+  }
+
+  .ac-app {
+    position: absolute;
+    left: 35cqw;
+    top: 12.5cqw;
+    width: 60cqw;
+    height: 46cqw;
+    border-radius: 2.6cqw;
+    background: #eef1f5;
+    box-shadow: 0 3cqw 6cqw -2cqw #0a2a55;
+  }
+
+  .ac-title {
+    position: absolute;
+    left: 3cqw;
+    top: 2.3cqw;
+    font: 600 4.7cqw/1.1 var(--font-display);
+  }
+
+  .ac-tabs {
+    position: absolute;
+    inset: 8.6cqw 0 auto;
+    display: flex;
+    gap: 3.4cqw;
+    padding: 0 3cqw;
+    border-bottom: 0.2cqw solid #d3d9e2;
+    font-size: 2.7cqw;
+    color: #5b6472;
+  }
+
+  .ac-tabs span {
+    padding: 0.4cqw 0 1.2cqw;
+  }
+
+  .ac-tabs .on {
+    color: #22262e;
+    font-weight: 600;
+    box-shadow: 0 0.4cqw 0 -0.05cqw #2a78d0;
+  }
+
+  .ac-col {
+    position: absolute;
+    left: calc(var(--x) * 1cqw);
+    top: 15.2cqw;
+    display: flex;
+    align-items: center;
+    gap: 1.1cqw;
+    font-size: 2.7cqw;
+    font-weight: 600;
+    color: #4b5463;
+  }
+
+  .ac-col::before {
+    content: '';
+    width: 2.2cqw;
+    height: 2.2cqw;
+    border-radius: 0.5cqw;
+    background: var(--c);
+  }
+
+  .ac-card {
+    position: absolute;
+    left: calc(var(--x) * 1cqw);
+    top: calc((19.8 + var(--y) * 12.4) * 1cqw);
+    width: 26cqw;
+    height: 11.2cqw;
+    padding: 1.9cqw 1.6cqw;
+    border-radius: 1.5cqw;
+    background: #fff;
+    box-shadow: 0 0.3cqw 1cqw #0d35661f;
+  }
+
+  .ac-card b {
+    display: flex;
+    align-items: center;
+    gap: 1.1cqw;
+    font-size: 2.85cqw;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .ac-card span {
+    display: block;
+    margin: 0.6cqw 0 0 4.6cqw;
+    font-size: 2.6cqw;
+    color: #5b6472;
+  }
+
+  .ac-card i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.5cqw;
+    height: 3.5cqw;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.3cqw #a9b2c0;
+  }
+
+  .ac-card svg {
+    width: 2.6cqw;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ac-card.done i {
+    background: #2f9e4d;
+    box-shadow: none;
+  }
+
+  .ac-add {
+    position: absolute;
+    left: 3cqw;
+    top: 32.2cqw;
+    width: 26cqw;
+    height: 11.2cqw;
+    display: grid;
+    place-items: center;
+    border: 0.25cqw dashed #aeb7c4;
+    border-radius: 1.5cqw;
+    font-size: 2.6cqw;
+    color: #5b6472;
+  }
+
+  .ac-move {
+    position: absolute;
+    left: 31cqw;
+    top: 32.2cqw;
+    width: 26cqw;
+    height: 11.2cqw;
+    z-index: 2;
+  }
+
+  .ac-move .ac-card {
+    inset: 0;
+  }
+
+  .ac-move .ac-card path {
+    stroke-dasharray: 1;
+  }
+
+  .ac-cursor {
+    position: absolute;
+    left: 15.2cqw;
+    top: 5.6cqw;
+  }
+
+  .ac-cursor svg {
+    display: block;
+    width: 4.6cqw;
+    fill: #7a35d8;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .ac-cursor span {
+    position: absolute;
+    left: 3.4cqw;
+    top: 3.5cqw;
+    padding: 0.4cqw 1.2cqw;
+    border-radius: 0.4cqw 1.6cqw 1.6cqw;
+    background: #7a35d8;
+    color: #fff;
+    font-size: 2.5cqw;
+    font-weight: 600;
+  }
+
+  .ac-timer {
+    position: absolute;
+    right: 2.5cqw;
+    top: 10.6cqw;
+    display: flex;
+    align-items: center;
+    gap: 1.2cqw;
+    padding: 0.9cqw 2.2cqw 0.9cqw 1cqw;
+    border-radius: 4cqw;
+    background: #fff;
+    font-size: 3.1cqw;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1.4cqw 3cqw -0.8cqw #0a2a55b3;
+  }
+
+  .ac-stop {
+    position: relative;
+    width: 4.8cqw;
+    height: 4.8cqw;
+    border-radius: 50%;
+    background: #12857c;
+  }
+
+  .ac-stop svg {
+    position: absolute;
+    inset: 0.7cqw;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ac-stop i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #e04747 linear-gradient(#fff, #fff) center/1.7cqw 1.7cqw no-repeat;
+    opacity: 0;
+  }
+
+  .ac-time {
+    display: flex;
+  }
+
+  .ac-sec {
+    height: 1.25em;
+    overflow: hidden;
+  }
+
+  .ac-sec > span {
+    display: block;
+    transform: translateY(-2.5em);
+  }
+
+  .ac-jonas {
+    position: absolute;
+    left: 3cqw;
+    bottom: -1cqw;
+    width: 35cqw;
+    height: auto;
+    filter: drop-shadow(0 1cqw 2cqw #0a2a5566);
+  }
+
+  .ac-nod {
+    transform-origin: 30px 42px;
+  }
+
+  .ac-chat {
+    position: absolute;
+    left: 5cqw;
+    top: 6.4cqw;
+    padding: 1.7cqw 2.6cqw;
+    border-radius: 2.4cqw;
+    background: #fff;
+    font-size: 3cqw;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    box-shadow: 0 1.4cqw 3cqw -0.8cqw #0a2a55b3;
+  }
+
+  .ac-chat i {
+    position: absolute;
+    left: 14cqw;
+    bottom: -1.1cqw;
+    width: 2.4cqw;
+    height: 2.4cqw;
+    background: #fff;
+    transform: rotate(45deg);
+    border-radius: 0.3cqw;
+  }
+
+  /* Paused on the first frame until covers.ts plays them; without a mouse, motion or scripts the picture is finished. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .ac-cursor {
+      animation: ac-arrive 0.45s 0.15s cubic-bezier(0.2, 0.8, 0.3, 1) both paused;
+    }
+
+    .ac-move {
+      animation: ac-carry 0.8s 0.7s cubic-bezier(0.5, 0, 0.2, 1) both paused;
+    }
+
+    .ac-move .ac-card {
+      animation: ac-lift 1.1s 0.55s ease-in-out both paused;
+    }
+
+    .ac-move .ac-card i {
+      animation: ac-untick 0.25s 1.65s ease-out both paused;
+    }
+
+    .ac-move .ac-card path {
+      animation: ac-draw 0.25s 1.72s ease-out both paused;
+    }
+
+    .ac-up {
+      animation: ac-closeup 0.4s 1s cubic-bezier(0.3, 0, 0.1, 1) both paused;
+    }
+
+    .ac-add {
+      animation: ac-show 0.3s 1.45s ease-out both paused;
+    }
+
+    .ac-sec > span {
+      animation: ac-tick 1.8s steps(2, jump-end) both paused;
+    }
+
+    .ac-stop i {
+      animation: ac-stop 1.85s linear both paused;
+    }
+
+    .ac-chat {
+      animation: ac-pop 0.45s 2.05s cubic-bezier(0.2, 0.9, 0.25, 1.15) both paused;
+      transform-origin: 12cqw 110%;
+    }
+
+    .ac-nod {
+      animation: ac-nod 0.7s 2s ease-in-out both paused;
+    }
+
+    .ac-brow {
+      animation: ac-brow 0.6s 2s ease-out both paused;
+    }
+  }
+
+  @keyframes ac-arrive {
+    from {
+      transform: translate(12cqw, 16cqw);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ac-carry {
+    from {
+      transform: translate(-28cqw, -12.4cqw);
+    }
+  }
+
+  @keyframes ac-lift {
+    25%,
+    75% {
+      transform: rotate(-3deg) scale(1.04);
+      box-shadow: 0 2.4cqw 4cqw -0.8cqw #0d356680;
+    }
+  }
+
+  @keyframes ac-untick {
+    from {
+      background: #fff;
+      box-shadow: inset 0 0 0 0.3cqw #a9b2c0;
+    }
+  }
+
+  @keyframes ac-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes ac-closeup {
+    from {
+      transform: translateY(12.4cqw);
+    }
+  }
+
+  @keyframes ac-show {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ac-tick {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-2.5em);
+    }
+  }
+
+  @keyframes ac-stop {
+    0%,
+    96% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ac-pop {
+    from {
+      transform: scale(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ac-nod {
+    30% {
+      transform: rotate(-3deg);
+    }
+    65% {
+      transform: rotate(1.5deg);
+    }
+  }
+
+  @keyframes ac-brow {
+    35% {
+      transform: translateY(-1.6px);
+    }
+  }
+</style>

@@ -10,32 +10,93 @@ test.describe('home sections', () => {
   });
 
   test('header anchors land on their sections', async ({ page }) => {
-    for (const id of ['projects', 'experience', 'skills']) {
+    for (const id of ['portfolio', 'experience', 'skills']) {
       const href = await page.locator('.site-nav a').filter({ hasText: new RegExp(id, 'i') }).getAttribute('href');
       expect(href).toBe(`/#${id}`);
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
   });
 
-  test('leads with Apunterra and Lessonberg as case studies', async ({ page }) => {
-    const headings = page.locator('#projects h3');
-    await expect(headings.nth(0)).toHaveText('Apunterra');
-    await expect(headings.nth(1)).toHaveText('Lessonberg');
+  test('calls the projects Portfolio, in the header too', async ({ page }) => {
+    await expect(page.locator('#portfolio > h2')).toHaveText('Portfolio');
+    await expect(page.locator('.site-nav a').first()).toHaveText('Portfolio');
+    await expect(page.locator('#projects')).toHaveCount(0);
+  });
+
+  /** The projects Oleksandr worked on in a job, written out so that a wrong rule in the component shows. */
+  const isWork = (project: (typeof cv.projects)[number]) => ['twind', 'acteamo'].includes(project.id);
+
+  test('shows the projects as tiles, his own products first', async ({ page }) => {
+    await expect(page.locator('#portfolio h3')).toHaveText(['Apunterra', 'Lessonberg', 'Twind', 'Acteamo']);
     // The intro names the products itself, so it must change when a project is added or renamed.
-    for (const project of cv.projects) await expect(page.locator('#projects .section-intro')).toContainText(project.name);
+    for (const project of cv.projects) await expect(page.locator('#portfolio .section-intro')).toContainText(project.name);
     for (const project of cv.projects) {
-      const article = page.locator('#projects article').filter({ has: page.getByRole('heading', { name: project.name }) });
-      await expect(article.locator('dt')).toHaveText(['The product', 'What I built', 'Outcome']);
-      await expect(article).toContainText(project.product);
-      await expect(article).toContainText(project.built);
-      await expect(article).toContainText(project.outcome);
-      if (project.status) await expect(article).toContainText(project.status);
-      else await expect(article.locator('.case-status')).toHaveCount(0);
-      await expect(article.getByRole('link', { name: new URL(project.url).hostname })).toHaveAttribute(
-        'href',
-        project.url,
-      );
-      for (const tech of project.stack) await expect(article).toContainText(tech);
+      const tile = page.locator('#portfolio article').filter({ has: page.getByRole('heading', { name: project.name }) });
+      await expect(tile).toContainText(project.role);
+      await expect(tile).toContainText(project.product);
+      await expect(tile.getByRole('link', { name: new URL(project.url).hostname })).toHaveAttribute('href', project.url);
+      for (const tech of project.stack) await expect(tile).toContainText(tech);
+      if (isWork(project)) {
+        // Experience tells what he did at work, so the tile doesn't tell it again.
+        await expect(tile.locator('dt')).toHaveText(['The product']);
+        await expect(tile).not.toContainText(project.built);
+        await expect(tile.locator('.tile-status')).toHaveCount(0);
+      } else {
+        await expect(tile.locator('dt')).toHaveText(['The product', 'What I built']);
+        await expect(tile).toContainText(project.built);
+        await expect(tile).toContainText(project.status!);
+      }
+    }
+  });
+
+  test('sets the tiles in two columns, and in one on a phone', async ({ page }) => {
+    const lefts = () =>
+      page.locator('#portfolio article').evaluateAll((tiles) => new Set(tiles.map((t) => t.getBoundingClientRect().left)).size);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    expect(await lefts()).toBe(2);
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await lefts()).toBe(1);
+  });
+
+  test("links a tile's cover to its product, but not its text, and rings it when the link has focus", async ({ page }) => {
+    for (const project of cv.projects) {
+      const tile = page.locator('#portfolio article').filter({ has: page.getByRole('heading', { name: project.name }) });
+      const cover = tile.locator('.tile-cover');
+      await cover.scrollIntoViewIfNeeded();
+      const target = await cover.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('a')?.getAttribute('href');
+      });
+      expect(target, project.id).toBe(project.url);
+      const story = tile.locator('.tile-story');
+      await story.scrollIntoViewIfNeeded();
+      const overText = await story.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return { inStory: el.contains(hit), inLink: hit?.closest('a') !== null };
+      });
+      expect(overText, project.id).toEqual({ inStory: true, inLink: false });
+    }
+    const link = page.locator('#portfolio article a').first();
+    await link.focus();
+    const ring = await link.evaluate((a) => {
+      const { outlineStyle, outlineColor } = getComputedStyle(a, '::after');
+      return `${outlineStyle} ${outlineColor}`;
+    });
+    expect(ring).toBe('solid rgb(217, 180, 90)');
+  });
+
+  test("shows each role's first four bullets, and keeps the work projects' numbers on the page", async ({ page }) => {
+    const roles = page.locator('#experience .role');
+    for (const [i, role] of cv.experience.entries()) {
+      await expect(roles.nth(i).locator('.role-bullets li')).toHaveText(role.bullets.slice(0, 4));
+    }
+    // The tiles leave out a work project's outcome, so Experience has to carry its numbers.
+    const text = await page.locator('#experience').innerText();
+    for (const project of cv.projects.filter(isWork)) {
+      for (const number of project.outcome.match(/\d+(?:\.\d+)?/g)!) {
+        expect(text, `${project.id}: ${number}`).toMatch(new RegExp(`(?<![\\d.])${number.replace('.', '\\.')}(?![\\d]|\\.\\d)`));
+      }
     }
   });
 

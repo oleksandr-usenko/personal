@@ -26,7 +26,7 @@ describe('the CV PDF', () => {
     expect(Math.abs(height - 841.89)).toBeLessThanOrEqual(1);
   });
 
-  it('reads in order: name, summary, experience newest first, projects, skills, education, languages', () => {
+  it('reads in order: name, summary, experience newest first, portfolio, skills, education, languages', () => {
     // Each search starts after the previous match: the first skill group is also called "Languages".
     const order = [
       'Oleksandr Usenko',
@@ -35,6 +35,7 @@ describe('the CV PDF', () => {
       'Datacave',
       'Cleveroad',
       'Computools',
+      'Portfolio',
       'Apunterra',
       'Skills',
       'Education',

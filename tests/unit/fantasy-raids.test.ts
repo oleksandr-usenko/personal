@@ -19,7 +19,7 @@ function withFifthMilestone(allDone: boolean) {
 describe('raids', () => {
   it('reads raids off the milestones', () => {
     const list = raids(cv, fantasy);
-    expect(list.map((raid) => raid.name)).toEqual(['Apunterra', 'Lessonberg', 'Acteamo', 'Twind']);
+    expect(list.map((raid) => raid.name)).toEqual(['Apunterra', 'Lessonberg', 'Twind', 'Acteamo']);
 
     const [apunterra, ...others] = list;
     expect(apunterra).toMatchObject({ id: 'apunterra', down: 3, total: 4, cleared: false, status: '3/4 bosses' });
