@@ -85,7 +85,7 @@ Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift 
 3. Experience: the four roles, condensed. The numbers stay in the bullets.
 4. Skills, languages, education.
 5. Contact (§8).
-6. Footer: email, LinkedIn, GitHub, CV link, privacy note for the contact form; icon credits once fantasy mode ships.
+6. Footer: email, LinkedIn, GitHub, CV link, privacy note for the contact form; a link to the icon credits once fantasy mode ships.
 
 ## 6. CV page (`/cv`)
 
@@ -316,15 +316,16 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - `/fantasy/sent` and `/fantasy/error` have the tab bar, with its switch, and the footer, but neither the character header nor the panel, although §8 puts the form on every fantasy page: a page that reports a sent or failed message doesn't offer the form again, and the error page links back to it (§8).
 - The "Guild invite" form's field errors take the main site's error color, `#FFA39A`: 7.7:1 on the panel, 8.6:1 on the base (§7.1).
 - The "Guild invite" panel's scripts wait for the first paint, as the sheet's React does; until then a call to action is a plain link and the form a plain post (§10, ADR 3; ruled while building).
-- Back and Forward between the modes play the haze of the direction travelled when the browser reports where the visitor came from. The referrer is trusted only on a page's first reveal after a fresh navigation; otherwise nothing plays (§7.1).
-- The way back to formal blurs by 12 px with a touch of sepia, the glow's center sits a little above the middle of the screen, and the crossfade between tabs takes 150 ms (§7.1).
-- The haze plays only between `/` and a fantasy page: the character sheet's link to `/cv` plays nothing, and neither do the "Guild invite" result pages when a visitor reaches them from the form or goes back to the sheet (§7.1).
-- During the haze the switch takes its new colors in 250 ms, ahead of the page, so the press is answered at once (§7.1; ruled while building).
-- On the home page the CV link sits beside the switch at the top right. Below 600 px the two share the first line and the section links get a line of their own; a keyboard still reaches the section links first, as the wide layout reads (§5; ruled while building).
-- The switch's styles for the main site are in a stylesheet only the home page loads: in the shared one they made it a separate file to download, which cost the home page about 150 ms in the slow case of ADR 3 (§10; ruled while building).
-- The main site's footer links to the icon credits on the character sheet instead of repeating them, on the 404 and contact result pages too, where following the link plays no haze (§5, §7.5).
-- The character model's photo loads at once but at a low priority, after what the first paint needs, which keeps the page within its LCP budget (§7.5, §10, ADR 3; ruled while building).
-- Beside a contact form, the column with the email address is never narrower than the address, so on a tablet the form gives way and the address stays on one line (§5, §7.1; ruled while building).
+- Back and Forward between the modes play the haze of the direction travelled when the browser reports where the visitor came from. A browser that doesn't leaves only the referrer, which is trusted only on a page's first reveal after a fresh navigation, so Back and Forward play nothing there (§7.1).
+- The way back to formal blurs by 12 px with a touch of sepia, the gold glow on the way into fantasy is centered a little above the middle of the screen, and the crossfade between tabs takes 150 ms (§7.1).
+- The haze plays only between `/` and a fantasy page: the character sheet's link to `/cv` plays nothing (ruled while building), and neither do the "Guild invite" result pages when a visitor reaches them from the form or goes back to the sheet (§7.1).
+- During the haze the switch crossfades to its new colors in the browser's own 250 ms, ahead of the page, so the press is answered at once (§7.1; ruled while building).
+- On the home page the CV link sits beside the switch at the top right. Below 600 px the two share the first line and the section links get a line of their own under it. A keyboard still reaches the section links first, as on a wide screen, so below 600 px the focus order differs from the order on screen (§3; ruled while building).
+- The main site's styles for the switch are in a stylesheet of their own, which only the home page loads. Added to the stylesheet the main site's pages share, they made that one too large for Astro to write into the page, so it became one more file to download before the first paint: about 150 ms more on the home page in the slow case of ADR 3, which took it over the LCP budget (§10, ADR 3; ruled while building).
+- The main site's footer links to the icon credits on the character sheet instead of repeating them. From the home page that link is a change of mode and plays the haze; from the 404 and contact result pages, which carry it too, nothing plays (§5, §7.5).
+- The character model's photo loads at once, before the first paint, but at a low priority. Without that hint it took `/fantasy` over its LCP budget in the slow case of ADR 3 (about 1 655 ms); with it the page stays at about 1 430 ms. What the hint costs a visitor is not known yet: it is still to be measured on the deployed site (§7.5, §10, ADR 3; ruled while building).
+- The committed cutout is a truecolor PNG with alpha, at most 1 004 px tall and under 800 000 bytes, not a palette PNG, which looked grainy on skin; visitors only get the small WebPs made from it (§7.5; ruled while building).
+- Beside a contact form, the column with the email address is never narrower than the address, so on a tablet the form gives way and the address stays on one line (§7.1, §8; ruled while building).
 
 ## 15. Before the first public push
 
