@@ -48,6 +48,19 @@ const modeSwitch = (page: Page) => page.getByRole('navigation', { name: 'Site mo
 /** Waits until the page has been revealed: one that hasn't may start no transition when it is left. */
 const revealed = (page: Page) => expect(arrival(page)).toHaveAttribute('data-arrival', /./);
 
+/** Collects the errors nothing on the page handles, from now on. */
+function pageErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  return errors;
+}
+
+/** Waits until an unhandled rejection of this arrival would have been reported: a little after the page has loaded. */
+async function settled(page: Page): Promise<void> {
+  await page.waitForLoadState('load');
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)));
+}
+
 /** Opens the home page and presses the switch's "Fantasy". */
 async function switchToFantasy(page: Page): Promise<void> {
   await page.goto('/');
@@ -82,16 +95,16 @@ test.describe('arriving on a fantasy page', () => {
   });
 
   test('leaves no page error when it skips a transition', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    // The page being left skips first where it can. Kept from it, as in a browser that doesn't say where the visitor
+    // goes, the skip falls to the arriving page, which lives on to report the error.
+    await page.addInitScript(() => addEventListener('pageswap', (event) => event.stopImmediatePropagation()));
+    const errors = pageErrors(page);
     await page.goto('/fantasy/sent');
     await revealed(page);
     await page.getByRole('link', { name: 'Back to the character sheet', exact: true }).click();
     await expect(page).toHaveURL('/fantasy');
     await expect(arrival(page)).toHaveAttribute('data-arrival', 'none');
-    // An unhandled rejection is reported a little after the attribute is set.
-    await page.waitForLoadState('load');
-    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    await settled(page);
     expect(errors).toEqual([]);
   });
 
@@ -183,6 +196,19 @@ test.describe('switching modes', () => {
     await expect(arrival(page)).not.toHaveAttribute('data-arrival');
   });
 
+  // The CV page doesn't opt in and has no script to handle a transition the browser gives up on.
+  for (const [from, landmark] of [['/', 'banner'], ['/fantasy', 'contentinfo']] as const) {
+    test(`leaves no page error on the CV page, coming from ${from}`, async ({ page }) => {
+      const errors = pageErrors(page);
+      await page.goto(from);
+      await revealed(page);
+      await page.getByRole(landmark).getByRole('link', { name: 'CV', exact: true }).click();
+      await expect(page).toHaveURL('/cv');
+      await settled(page);
+      expect(errors).toEqual([]);
+    });
+  }
+
   test('switches at once under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await switchToFantasy(page);
@@ -210,6 +236,28 @@ test.describe('switching modes', () => {
       await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).click();
       await expect(page).toHaveURL('/');
     });
+
+    // Both pages opt in, so with no script to name or skip the transition the browser would play a fade of its own.
+    for (const [from, bar, link, to] of [
+      ['/', 'Site mode', 'Fantasy', '/fantasy'],
+      ['/fantasy', 'Character sheet', 'Raids', '/fantasy/raids'],
+    ] as const) {
+      test(`animates nothing without JavaScript, from ${from} to ${to}`, async ({ page }) => {
+        const played: string[] = [];
+        const devtools = await page.context().newCDPSession(page);
+        // Of the page's own animations: a hovered link's color change is a CSSTransition.
+        devtools.on('Animation.animationStarted', ({ animation }) => {
+          if (animation.type === 'CSSAnimation') played.push(animation.name);
+        });
+        await page.goto(from);
+        await devtools.send('Animation.enable');
+        await page.getByRole('navigation', { name: bar }).getByRole('link', { name: link, exact: true }).click();
+        await expect(page).toHaveURL(to);
+        await page.waitForLoadState('load');
+        await page.waitForTimeout(300);
+        expect(played).toEqual([]);
+      });
+    }
   });
 });
 

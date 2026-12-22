@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import type { Arrival } from '../../src/lib/mode-switch';
 
 // The golden haze (site spec §7.1): its values, and where a page opts in to it.
 const SRC = fileURLToPath(new URL('../../src', import.meta.url));
@@ -24,6 +25,13 @@ function blocks(prelude: string): string[] {
     });
 }
 
+/** Every arrival that plays something: the type check fails when `Arrival` and this list differ. */
+const ARRIVALS = Object.keys({
+  'into-fantasy': true,
+  'into-formal': true,
+  'fantasy-tab': true,
+} satisfies Record<Arrival, true>);
+
 const count = (text: string) => text.split('@view-transition').length - 1;
 
 describe('haze.css', () => {
@@ -40,8 +48,22 @@ describe('haze.css', () => {
     expect(css).toMatch(/\b550ms ease-in\b(?!-)/);
     expect(css).toMatch(/\b650ms ease-out 300ms\b/);
     expect(css).toMatch(/\b450ms\b/);
-    for (const color of ['#f6dc8e', '#b8954a', '#1b1e33']) expect(css).toContain(color);
+    expect(css).toMatch(/blur\(12px\) sepia\(0?\.4\)/);
+    // The glow, and the fade to the base at the screen's edges that keeps it from showing there as a gold rim.
+    expect(css).toContain(
+      '::view-transition { background: radial-gradient(circle at 50% 40%, #f6dc8e 0%, #b8954a 45%, #1b1e33 100%); ' +
+        'box-shadow: inset 0 0 4rem 2.5rem #1b1e33; }',
+    );
     expect(css).toContain('view-transition-name: mode-switch');
+  });
+
+  it('plays nothing on a transition the script has not named', () => {
+    // Without JavaScript, or when the script fails, both pages still opt in and the browser would play its own fade.
+    const untyped = /html:active-view-transition:not\(:active-view-transition-type\(([^)]*)\)\)::view-transition-(\w+)\(\*\)/g;
+    const rules = [...css.matchAll(untyped)];
+    expect(rules.map((rule) => rule[2])).toEqual(['group', 'old', 'new']);
+    for (const rule of rules) expect(rule[1]!.split(', ').sort()).toEqual([...ARRIVALS].sort());
+    expect(css).toMatch(/fantasy-tab\)\)::view-transition-new\(\*\) \{ animation: none; \}/);
   });
 
   it('keeps the opt-in in this one file', () => {

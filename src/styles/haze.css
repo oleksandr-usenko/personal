@@ -10,14 +10,22 @@
   }
 }
 
-/* Captured apart from the page, so it keeps its place while the page behind it changes. */
+/*
+ * Captured apart from the page, so it keeps its place while the page behind it changes. Between the modes it keeps the
+ * browser's own 250 ms crossfade on purpose, ahead of the page: the switch answers the press at once.
+ */
 .mode-switch {
   view-transition-name: mode-switch;
 }
 
-/* Into fantasy: the page dissolves into gold in front of a glow, and the sheet comes out of the same gold. */
+/*
+ * Into fantasy: the page dissolves into gold in front of a glow, and the sheet comes out of the same gold. A blurred
+ * page thins out toward the screen's edges, having nothing to sample past them, so the glow fades to the base there:
+ * left bright, it shows through as a gold rim while the page is still nearly sharp.
+ */
 html:active-view-transition-type(into-fantasy)::view-transition {
   background: radial-gradient(circle at 50% 40%, #f6dc8e 0%, #b8954a 45%, #1b1e33 100%);
+  box-shadow: inset 0 0 4rem 2.5rem #1b1e33;
 }
 
 html:active-view-transition-type(into-fantasy)::view-transition-old(root) {
@@ -70,4 +78,14 @@ html:active-view-transition-type(fantasy-tab)::view-transition-group(*),
 html:active-view-transition-type(fantasy-tab)::view-transition-old(*),
 html:active-view-transition-type(fantasy-tab)::view-transition-new(*) {
   animation-duration: 150ms;
+}
+
+/*
+ * Without JavaScript, or when the script fails, both pages still opt in and nothing names the transition: the page
+ * simply switches, instead of playing the browser's own fade. The list is every arrival the script can name.
+ */
+html:active-view-transition:not(:active-view-transition-type(into-fantasy, into-formal, fantasy-tab))::view-transition-group(*),
+html:active-view-transition:not(:active-view-transition-type(into-fantasy, into-formal, fantasy-tab))::view-transition-old(*),
+html:active-view-transition:not(:active-view-transition-type(into-fantasy, into-formal, fantasy-tab))::view-transition-new(*) {
+  animation: none;
 }

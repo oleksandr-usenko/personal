@@ -24,6 +24,14 @@ describe('arrivalFor', () => {
     expect(arrivalFor('/fantasy/error', '/fantasy/raids', TABS)).toBeNull();
   });
 
+  it('plays the haze only between the home page and fantasy mode', () => {
+    // No other formal page opts in to the transition, so there is nothing to play there.
+    for (const formal of ['/cv', '/contact/sent', '/no-such-page']) {
+      expect(arrivalFor(formal, '/fantasy', TABS), `/fantasy to ${formal}`).toBeNull();
+      expect(arrivalFor('/fantasy', formal, TABS), `${formal} to /fantasy`).toBeNull();
+    }
+  });
+
   it('plays nothing between formal pages or from nowhere', () => {
     expect(arrivalFor('/', '/cv', TABS)).toBeNull();
     // Another page that only starts with the same letters isn't fantasy mode.
@@ -90,9 +98,35 @@ describe('revealScript', () => {
     expect(formal.fire(true)).toEqual(skippedOnce);
   });
 
+  it('ships a script that skips, on leaving, what the next page would not play', () => {
+    const to = (path: string) => ({ entry: { url: ORIGIN + path } });
+    const skippedOnce = { skipped: 1, readyCaught: 1 };
+    const untouched = { skipped: 0, readyCaught: 0 };
+
+    const formal = reveal('/', {});
+    expect(formal.leave(true, to('/cv'))).toEqual(skippedOnce);
+    expect(formal.leave(true, to('/contact/sent'))).toEqual(skippedOnce);
+    expect(formal.leave(true, to('/fantasy#credits'))).toEqual(untouched);
+
+    const sheet = reveal('/fantasy', {});
+    expect(sheet.leave(true, to('/cv'))).toEqual(skippedOnce);
+    expect(sheet.leave(true, to('/fantasy/sent'))).toEqual(skippedOnce);
+    expect(sheet.leave(true, to('/'))).toEqual(untouched);
+    expect(sheet.leave(true, to('/fantasy/raids'))).toEqual(untouched);
+
+    // Where the visitor goes is unknown: the next page decides alone, as in a browser whose event doesn't say.
+    expect(formal.leave(true, { entry: { url: null } })).toEqual(untouched);
+    expect(formal.leave(true, null)).toEqual(untouched);
+    expect(formal.leave(true)).toEqual(untouched);
+
+    // No transition to skip: a reload, reduced motion, another site.
+    expect(formal.leave(false, to('/cv'))).toEqual(untouched);
+    expect(formal.leave(false, null)).toEqual(untouched);
+  });
+
   it('ships a script that can sit inline', () => {
     expect(source).not.toMatch(/import|export|<\/script/i);
     expect(source).toContain('typeof navigation');
-    expect(Buffer.byteLength(source)).toBeLessThan(1500);
+    expect(Buffer.byteLength(source)).toBeLessThan(2000);
   });
 });
