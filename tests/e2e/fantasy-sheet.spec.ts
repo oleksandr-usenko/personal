@@ -349,6 +349,39 @@ test.describe('the character model', () => {
     expect(alpha.lowerEdge).toBeLessThan(16);
   });
 
+  test('lights him from behind in one shape, on a tablet as on a desktop', async ({ page }) => {
+    await page.goto('/fantasy');
+    await page.addStyleTag({ content: '.character-model { visibility: hidden }' });
+
+    /** How wide the light is at its middle, 36% down the model's box: the pixels brighter than the unlit edge. */
+    const light = async (width: number) => {
+      await page.setViewportSize({ width, height: 800 });
+      const shot = (await page.locator('.sheet-model').screenshot()).toString('base64');
+      return page.evaluate(async (png) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = [image.width, image.height];
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const row = context.getImageData(0, Math.round(image.height * 0.36), image.width, 1).data;
+        const red = Array.from({ length: image.width }, (_, x) => row[x * 4]!);
+        // A few levels of slack: a browser may dither a gradient.
+        const lit = red.filter((level) => level > red[4]! + 2).length;
+        return { lit, shape: lit / image.height };
+      }, shot);
+    };
+
+    const desktop = await light(1280);
+    expect(desktop.lit).toBeGreaterThan(250);
+    for (const width of [600, 768, 899]) {
+      const tablet = await light(width);
+      expect(tablet.lit, `the light's width at ${width}px`).toBeLessThanOrEqual(192);
+      expect(tablet.shape, `the light's width to the box's height at ${width}px`).toBeCloseTo(desktop.shape, 1);
+    }
+  });
+
   for (const width of [320, 1280]) {
     test(`keeps the photo's place while it loads at ${width}px`, async ({ page }) => {
       let release = () => {};

@@ -711,17 +711,23 @@ a:hover {
 
 /*
  * The middle of the sheet, lit from behind: the character model on the doll, an emblem on the grid. The photo's lower
- * edge is faded out in the file, so he needs no ground, and his label stands on that fade.
+ * edge is faded out in the file, so he needs no ground, and his label stands on that fade. `--light` is how strong the
+ * light is, `--light-reach` how far it goes to each side of him.
  */
 .sheet-model {
   --light: 20%;
+  --light-reach: 50%;
 
   display: grid;
   place-items: end center;
   padding-top: 1rem;
   border-radius: 10px;
   background:
-    radial-gradient(closest-side at 50% 36%, color-mix(in srgb, var(--fz-gold) var(--light), transparent), transparent),
+    radial-gradient(
+      var(--light-reach) 36% at 50% 36%,
+      color-mix(in srgb, var(--fz-gold) var(--light), transparent),
+      transparent
+    ),
     linear-gradient(color-mix(in srgb, var(--fz-panel) 70%, var(--fz-base)), var(--fz-panel) 90%);
 }
 
@@ -898,6 +904,16 @@ a:hover {
 }
 
 /*
+ * On a tablet his box is as wide as the sheet, which would stretch the light flat. This reach gives it the shape it has
+ * from 900 px up.
+ */
+@media (min-width: 37.5rem) {
+  .item-sheet[data-layout='doll'] > .sheet-model {
+    --light-reach: 6rem;
+  }
+}
+
+/*
  * From 900 px up: the left column, the model and the right column side by side, and the weapons in a row of their own
  * under the model, as the mockups have them. A tooltip opens beside its slot, toward the middle, touching it so the
  * pointer can cross onto it: the upper slots' run down from their top, the lower slots' up from their bottom, the
@@ -932,6 +948,8 @@ a:hover {
   }
 
   .item-sheet[data-layout='doll'] > .sheet-model {
+    --light-reach: 50%;
+
     grid-area: model;
     margin-bottom: 0;
   }
