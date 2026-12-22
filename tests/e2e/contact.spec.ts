@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { expectEmailBesideForm, SWEEP } from '../helpers/direct-email';
 
 const SUCCESS = "Message sent. I'll reply within a day or two.";
 const GENERIC = "Something went wrong and your message wasn't sent. Please email me directly.";
@@ -50,6 +51,11 @@ test.describe('contact section', () => {
     await expect(section.getByText('Or email me directly:')).toBeVisible();
     await expect(section.locator('a[href="mailto:olexandr.usenko@gmail.com"]')).toBeVisible();
     await expect(section.getByText(PRIVACY)).toBeVisible();
+  });
+
+  test('keeps the email address on one line at every width', async ({ page }) => {
+    await page.goto('/');
+    await expectEmailBesideForm(page.locator('#contact'), SWEEP);
   });
 
   test('JS submit', async ({ page }) => {
