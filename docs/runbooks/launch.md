@@ -1,6 +1,6 @@
 # Launching oleksandr-usenko.com
 
-A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the contact form. Steps marked **(you)** are Oleksandr's own: accounts, payments, DNS. Steps marked **(Claude)** are repository work Claude does once Oleksandr says go. Nothing is pushed, merged or made public without that go-ahead.
+A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the contact form. §8 is the release of phase 2, the character sheet. Steps marked **(you)** are Oleksandr's own: accounts, payments, DNS. Steps marked **(Claude)** are repository work Claude does once Oleksandr says go. Nothing is pushed, merged or made public without that go-ahead.
 
 ## 1. Before the first push
 
@@ -57,7 +57,7 @@ The GitHub repository is already public, so the first push publishes everything 
 - [x] **(you)** Create the repository: `oleksandr-usenko/personal` exists, is public, and is `origin` in the local clone.
 - [x] **(you, optional)** Make it private until CI's first run is green, so a red first run stays out of view. Skipped.
 - [x] **(Claude)** Push `main` to it once you say so.
-- [x] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social image are current, and Lighthouse.
+- [x] Check that CI goes green in the Actions tab. It runs the type check, unit tests, build, end-to-end tests, build checks, the check that the committed PDF and social images are current, and Lighthouse.
 
 ## 4. Domain and Vercel (you)
 
@@ -113,7 +113,26 @@ The form sends through Lessonberg's Mailgun domain, `lessonberg.com`, for now (s
 - [x] `/cv` and `/contact/sent` load directly, without redirecting to an address that ends in a slash.
 - [x] In Vercel, Logs show no errors from the test messages (checked on 2026-12-18, after the first one). Each honeypot hit is logged on purpose and shows up among the project's errors as "the honeypot was filled".
 
-## 8. After launch
+## 8. Phase 2 release
+
+The character sheet, `/fantasy` and its tabs, and the Formal | Fantasy switch on the home page.
+
+Before the merge:
+
+- [ ] **(you)** Sign off the calls in site spec §14: read the ones made while planning and building phase 2, and overrule any you disagree with. Claude then changes the spec's lines that call them unchecked.
+- [ ] **(you)** On the preview, logged in to Vercel, open `/fantasy/error?reason=rate_limited` and `/contact/error?reason=invalid`, and look. The function renders both when they are asked for, so no automated check sees them as built. The first should look like the sheet and the second like the main site, each with its message, your email address and a link back to the form.
+  - Opening them sends nothing, but a form sent from a preview sends a real email, unless `CONTACT_DRY_RUN=true` is set for the **Preview** environment (§4).
+- [ ] **(you)** Open the fantasy pages on a phone: each tab, an item's tooltip, the Guild invite form, and the switch both ways. An iPhone if you can: nobody has tried the sheet on one, or in Safari.
+
+After the release:
+
+- [ ] **(you)** Send one real invite from the character sheet, then turn JavaScript off and send another. The first says "Invite sent." under the form, the second lands on `/fantasy/sent`. Both must arrive in your inbox with the line "Form: Fantasy sheet".
+- [ ] **(you)** Run PageSpeed Insights in mobile mode on `/fantasy`. Performance, Accessibility and Best Practices should each score 95 or more. SEO shows about 66, because the sheet is kept out of search on purpose; the only check it fails should be "Page is blocked from indexing".
+- [ ] **(you)** Paste `https://oleksandr-usenko.com/fantasy` into LinkedIn's Post Inspector. The preview shows the character sheet's image, not the home page's.
+- [ ] **(you)** In Vercel, Logs show no errors from these steps.
+- [ ] **(Claude)** Measure what the low-priority hint on the character's photo costs a visitor (ADR 3): on the live site, on a desktop screen, at 1.6 and at 10 Mbit/s, with the hint and without it. If the hint makes the photo appear more than 100 ms later at the median at either speed, it goes, and `/fantasy` gets under its LCP budget another way. Then write the figure into ADR 3.
+
+## 9. After launch
 
 - [ ] Put the link on LinkedIn, on your GitHub profile and in applications.
 - [ ] To change a fact later, edit `src/data/cv.ts`, run `pnpm build && pnpm assets`, and commit the PDF and the social image with the change. The tests fail if the social image is stale, and CI fails if either file no longer matches the site.
