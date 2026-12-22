@@ -5,6 +5,8 @@
  * It judges the fonts the text is drawn in, not whether every face loaded. Astro puts a fallback face beside each web
  * font (`src: local("Arial")`), which the browser tries whenever it lays the page out before the web font is ready.
  * Where there is no Arial, as on CI's runner, that face stays failed though the web font then draws all the text.
+ * Three things it can't see: a character that no installed font has either, which the web font draws as its own empty
+ * box; text inside an iframe; and the letter a `::first-letter` styles.
  */
 import type { CDPSession, Page } from '@playwright/test';
 
@@ -33,7 +35,10 @@ async function describeText(devtools: CDPSession, node: DomNode, parent: DomNode
   return `${parent.localName}::${node.pseudoType} ${content}`;
 }
 
-/** Every text on the page with a glyph from a font the page didn't load itself, and that font. */
+/**
+ * Every text on the page with a glyph from a font the page didn't load itself, and that font. The session stays open
+ * and ends with the page: detaching it would also drop the media the page emulates, print for the CV.
+ */
 async function drawnInOtherFonts(page: Page): Promise<string[]> {
   const devtools = await page.context().newCDPSession(page);
   await devtools.send('DOM.enable');
@@ -46,7 +51,6 @@ async function drawnInOtherFonts(page: Page): Promise<string[]> {
       found.push(`${await describeText(devtools, node, parent)}: ${glyphs} drawn in ${familyName}, not a font of the page`);
     }
   }
-  await devtools.detach();
   return found;
 }
 

@@ -51,6 +51,13 @@ test.describe('the render guard', () => {
     await openToRender(page, PAGE);
   });
 
+  test('leaves the page in the media it was opened in', async ({ page, request }) => {
+    await serve(page, request, { body: '<p>Frontend Tech Lead</p>' });
+    await page.emulateMedia({ media: 'print' });
+    await openToRender(page, PAGE);
+    expect(await page.evaluate(() => matchMedia('print').matches)).toBe(true);
+  });
+
   test('stops on a character the fonts lack, naming the font and the text', async ({ page, request }) => {
     await serve(page, request, { body: '<p>All drawn.</p><p>Developer <b>to → Lead</b></p>' });
     const opened = openToRender(page, PAGE);
