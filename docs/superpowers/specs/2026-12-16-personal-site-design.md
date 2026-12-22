@@ -281,7 +281,7 @@ Phase 1 go-live requires all of these:
 Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 
 - The "Guild invite" panel stays visible at the foot of every tab, and a call to action scrolls to it, picks the topic and briefly highlights it, rather than opening a panel hidden behind a button, so contact is never hidden (§7.1, §8).
-- The switch shows only on `/` and the fantasy pages, so every press of it plays the haze; `/cv`, the 404 page and the contact result pages don't carry it (§7.1).
+- The switch shows only on `/` and the fantasy pages, so every press of it plays the haze; `/cv`, the 404 page and the main site's contact result pages don't carry it (§7.1).
 - Flavor lines are gold, upright and in quotation marks, because the fonts have no italic face (§7.3).
 - The "interview transmog" label comes with the cutout; the silhouette has none (§7.5).
 - Each companion pet is shown in a portrait, the mascots in their own projects' art (§7.4).
@@ -303,6 +303,12 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - The pets' portraits are 128 px squares, served at 1x and 2x, each under 16 000 bytes with no metadata. Each sits on its slot, not in the tooltip, and Orpheus's cat icon sits in the same ring (§7.4).
 - The mode switch is one shared, unstyled component. Each theme styles it at the same position and size (the main site's half arrives with the switch on `/`), so it holds still through the haze; the current mode carries `aria-current="true"` (§7.1).
 - A legend under "Equipment" says that name color shows rarity, as the home page's skill legend does (§7.3).
+- The "Guild invite" form isn't a React island: the home form's script sends it, so that behavior and its tests exist once (§8).
+- A post whose address names a form that isn't on the list is treated as the main site's form, not refused, so a plain post lands on the main site's result pages (§8).
+- An email from the fantasy form carries one extra line, "Form: Fantasy sheet"; its subject reads like the home form's (§8).
+- A call to action shows only for the kinds of work the CV data's `openTo` lists, so one disappears when that list changes (§7.1).
+- `/fantasy/sent` and `/fantasy/error` have the tab bar, with its switch, and the footer, but neither the character header nor the panel, although §8 puts the form on every fantasy page: a page that reports a sent or failed message doesn't offer the form again, and the error page links back to it (§8).
+- The "Guild invite" form's field errors take the main site's error color, `#FFA39A`: 7.7:1 on the panel, 8.6:1 on the base (§7.1).
 
 ## 15. Before the first public push
 
