@@ -1611,7 +1611,8 @@ a:hover {
 /*
  * The Guild invite panel at the foot of every tab: the contact form in the sheet's look. The fields are
  * ContactFields.astro's, styled through the form: wells of the base color on the flat panel, framed in the frame's gold,
- * with errors in the error color, which keeps 4.5:1 on both. From 48 rem the direct email stands beside the form.
+ * with errors in the error color, which keeps 4.5:1 on both. From 48 rem the direct email stands beside the form,
+ * which gives way on a tablet: the address always keeps the width of its one line.
  */
 .guild-invite {
   margin-top: clamp(2.5rem, 6vw, 3.5rem);
@@ -1638,7 +1639,7 @@ a:hover {
 
 @media (min-width: 48rem) {
   .invite-layout {
-    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 40rem) minmax(max-content, 1fr);
   }
 }
 

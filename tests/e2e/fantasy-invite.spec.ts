@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
+import { expectEmailBesideForm, SWEEP } from '../helpers/direct-email';
 import { inviteReady } from '../helpers/invite';
 
 // The Guild invite panel (site spec §7.1, §8): the site's contact form in the sheet's look, at the foot of every tab,
@@ -78,6 +79,19 @@ test.describe('the Guild invite panel', () => {
     await expect(panel(page).getByText(PRIVACY)).toBeVisible();
     await expect(panel(page).getByText('Or email me directly:')).toBeVisible();
     await expect(panel(page).locator('a[href^="mailto:"]')).toBeVisible();
+  });
+
+  test('keeps the email address on one line at every width', async ({ page }) => {
+    await visit(page, '/fantasy');
+    await expectEmailBesideForm(panel(page), SWEEP);
+  });
+
+  // The narrowest width with two columns, where the form gives way the most.
+  test('keeps the email address on one line on every tab at 768px', async ({ page }) => {
+    for (const { path } of FANTASY_TABS) {
+      await visit(page, path);
+      await test.step(path, () => expectEmailBesideForm(panel(page), [768]));
+    }
   });
 
   test('picks the topic for the invitation', async ({ page }) => {
