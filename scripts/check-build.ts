@@ -8,14 +8,20 @@
  * - Fantasy noindex: every one of those pages carries a robots meta with `noindex`.
  * - No script files on the main site: `/` and `/cv` keep every script inline. A script file loads before the first
  *   paint, and pushes LCP over its budget whenever Lighthouse's estimate counts it (ADR 3).
+ * - Linked stylesheets: `/`, `/cv`, the 404 page, `/contact/sent` and each fantasy page link no more of them than their
+ *   limit, which is what they link today. Astro writes a stylesheet into the page only while it is under 4 096 bytes;
+ *   one that outgrows that becomes a file that loads before the first paint, and took `/` over its LCP budget in ADR
+ *   3's forced case while every other check here passed.
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
  * - View transition opt-in: of all the built pages, exactly the home page and those at or under `/fantasy` carry
  *   `@view-transition` in their styles, inline or in a stylesheet they link (site spec §7.1).
  * - No switch styles on the CV: `/cv`'s styles never mention `.mode-switch`.
  * - Reveal script: the scripts `/` and `/fantasy` ship for `pagereveal`, run as built (`reveal-harness.ts`), each play
- *   the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go by.
- * A page rendered on demand, such as `/fantasy/error`, isn't in the static build: the end-to-end tests cover it.
+ *   the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go by. A
+ *   visitor leaving for the CV gets no transition, so the CV page logs no error for one it can't handle.
+ * The pages rendered on demand, `/contact/error` and `/fantasy/error`, aren't in the static build, so nothing here sees
+ * them; the end-to-end tests do, but on the dev server, which bundles styles differently.
  * Exits 1, naming each failed check.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -24,7 +30,7 @@ import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
 import { stylesOf } from './page-styles';
-import { type Reveal, runReveal } from './reveal-harness';
+import { runReveal } from './reveal-harness';
 import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
 
 const JS_BUDGET_BYTES = 10_240;
@@ -32,6 +38,9 @@ const FANTASY_OWN_JS_GZIP_BYTES = 30_720;
 const FANTASY_TOTAL_JS_GZIP_BYTES = 102_400;
 const PAGES = ['/', '/cv'];
 const FANTASY_ROOT = '/fantasy';
+/** How many stylesheets a page may link: as many as it does today. */
+const STYLESHEET_LIMITS: Record<string, number> = { '/': 1, '/cv': 1, '/404': 0, '/contact/sent': 0 };
+const FANTASY_STYLESHEET_LIMIT = 1;
 
 const failures: string[] = [];
 
@@ -135,6 +144,16 @@ function checkCanonical(): void {
   }
 }
 
+function checkLinkedStylesheets(): void {
+  const fantasyLimits = fantasyPages().map((page) => [page, FANTASY_STYLESHEET_LIMIT] as const);
+  for (const [page, limit] of [...Object.entries(STYLESHEET_LIMITS), ...fantasyLimits]) {
+    const { hrefs } = stylesOf(readBuilt(page));
+    if (hrefs.length > limit) {
+      failures.push(`Stylesheets: ${page} links ${hrefs.length}, over its limit of ${limit}: ${hrefs.join(', ')}.`);
+    }
+  }
+}
+
 /** All the CSS a page gets: its inline styles, and each stylesheet it links. */
 function pageStyles(pagePath: string): string {
   const { inline, hrefs } = stylesOf(readBuilt(pagePath));
@@ -164,7 +183,7 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   const source = pageScripts(page).inline.find((body) => body.includes('pagereveal'));
   if (source === undefined) throw new Error(`${page} has no inline script for pagereveal`);
   const setup = { pathname: page, origin: SITE_URL, referrer: '' };
-  const expectReveal = (when: string, actual: Reveal, expected: Reveal) => {
+  const expectReveal = <T>(when: string, actual: T, expected: T) => {
     if (JSON.stringify(actual) === JSON.stringify(expected)) return;
     failures.push(`Reveal script: ${page}, ${when}: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}.`);
   };
@@ -177,6 +196,10 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   const guessing = runReveal(source, { ...setup, referrer: url, navigationType: 'navigate' });
   expectReveal(`from ${from} by the referrer`, guessing.fire(true), played);
   expectReveal('revealed again', guessing.fire(true), skipped);
+
+  const leaveFor = (path: string) => told.leave(true, { entry: { url: `${SITE_URL}${path}` } });
+  expectReveal('leaving for /cv', leaveFor('/cv'), { skipped: 1, readyCaught: 1 });
+  expectReveal(`leaving for ${from}`, leaveFor(from), { skipped: 0, readyCaught: 0 });
 }
 
 requireBuild();
@@ -185,6 +208,7 @@ for (const check of [
   checkNoScriptFiles,
   checkFantasyJsBudget,
   checkFantasyNoindex,
+  checkLinkedStylesheets,
   checkSitemap,
   checkCanonical,
   checkTransitionOptIn,
@@ -203,6 +227,7 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, sitemap, canonical URLs, ' +
-    'the view transition only on the home page and fantasy pages, no switch styles on the CV, the reveal script.',
+  'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
+    'sitemap, canonical URLs, the view transition only on the home page and fantasy pages, no switch styles on the CV, ' +
+    'the reveal script.',
 );
