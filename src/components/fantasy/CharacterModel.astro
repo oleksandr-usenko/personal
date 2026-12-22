@@ -13,8 +13,9 @@ import { cv } from '../../data/cv';
  * over its budget (ADR 3).
  */
 const sizes = '(min-width: 56.25rem) 17rem, min(10.43rem, 57vw - 2.75rem)';
-const small = await getImage({ src: photo, width: 272, widths: [168, 272, 336], sizes });
+const small = await getImage({ src: photo, width: 272, widths: [168, 272, 336, 504], sizes });
 // The file a double-density desktop gets, where he is largest: the default quality would smooth his skin there.
+// Phones up to triple density take the 504 instead.
 const large = await getImage({ src: photo, width: 544, quality: 90 });
 ---
 <figure class="character-model">

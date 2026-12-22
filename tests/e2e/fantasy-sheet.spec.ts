@@ -404,6 +404,21 @@ test.describe('the character model', () => {
     });
   });
 
+  test.describe('on a triple-density phone', () => {
+    test.use({ deviceScaleFactor: 3, viewport: { width: 430, height: 900 } });
+
+    test('is sharp without the desktop’s heavier file', async ({ page }) => {
+      await page.goto('/fantasy');
+      await expect.poll(() => loaded(photo(page))).toBe(true);
+      const { asked, given } = await photo(page).evaluate((img: HTMLImageElement) => ({
+        asked: Number(new URL(img.currentSrc).searchParams.get('w')),
+        given: img.getBoundingClientRect().width,
+      }));
+      expect(asked).toBeGreaterThanOrEqual(given * 3);
+      expect(asked).toBeLessThan(544);
+    });
+  });
+
   // Lighthouse can count every image that loads before the first paint toward the largest one (ADR 3). It leaves a
   // low-priority image out of half of that estimate, which keeps the page under its budget.
   test('asks for the photo eagerly and at a low priority', async ({ page }) => {
