@@ -349,7 +349,7 @@ test.describe('the character model', () => {
     expect(alpha.lowerEdge).toBeLessThan(16);
   });
 
-  test('lights him from behind in one shape, on a tablet as on a desktop', async ({ page }) => {
+  test('lights him from behind in one shape, from a large phone to a desktop', async ({ page }) => {
     await page.goto('/fantasy');
     await page.addStyleTag({ content: '.character-model { visibility: hidden }' });
 
@@ -375,10 +375,10 @@ test.describe('the character model', () => {
 
     const desktop = await light(1280);
     expect(desktop.lit).toBeGreaterThan(250);
-    for (const width of [600, 768, 899]) {
-      const tablet = await light(width);
-      expect(tablet.lit, `the light's width at ${width}px`).toBeLessThanOrEqual(192);
-      expect(tablet.shape, `the light's width to the box's height at ${width}px`).toBeCloseTo(desktop.shape, 1);
+    for (const width of [480, 540, 599, 600, 768, 899]) {
+      const narrower = await light(width);
+      expect.soft(narrower.lit, `the light's width at ${width}px`).toBeLessThanOrEqual(192);
+      expect.soft(narrower.shape, `the light's width to the box's height at ${width}px`).toBeCloseTo(desktop.shape, 1);
     }
   });
 

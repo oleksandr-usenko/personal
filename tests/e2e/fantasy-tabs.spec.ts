@@ -4,6 +4,7 @@ import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { inside, overlaps } from '../helpers/boxes';
+import { SWEEP } from '../helpers/direct-email';
 import { islandsReady } from '../helpers/islands';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { settled, walk } from '../helpers/tooltips';
@@ -107,6 +108,41 @@ for (const { label, path, island } of PAGES) {
   });
 }
 
+// A panel that ends short of the ones above and below it leaves a ragged edge, which reads as unfinished.
+for (const { label, path } of FANTASY_TABS) {
+  test(`fills every row of panels to both edges of the column on the ${label} tab`, async ({ page }) => {
+    await visit(page, path);
+    await page.evaluate(() => document.fonts.ready);
+    const problems: string[] = [];
+    for (const width of [...SWEEP, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      const short = await page.evaluate(() => {
+        const column = document.querySelector('#guild-invite')!.getBoundingClientRect();
+        // Panels that share any height stand in one row.
+        const rows: { names: string[]; left: number; right: number; bottom: number }[] = [];
+        const panels = [...document.querySelectorAll('main .panel')].map((el) => ({ el, box: el.getBoundingClientRect() }));
+        for (const { el, box } of panels.sort((a, b) => a.box.top - b.box.top)) {
+          const row = rows.at(-1);
+          const name = el.className;
+          if (row === undefined || box.top >= row.bottom) {
+            rows.push({ names: [name], left: box.left, right: box.right, bottom: box.bottom });
+          } else {
+            row.names.push(name);
+            row.left = Math.min(row.left, box.left);
+            row.right = Math.max(row.right, box.right);
+            row.bottom = Math.max(row.bottom, box.bottom);
+          }
+        }
+        return rows
+          .filter((row) => Math.abs(row.left - column.left) > 0.5 || Math.abs(row.right - column.right) > 0.5)
+          .map((row) => `${row.names.join(' + ')} ends ${Math.round(column.right - row.right)}px short`);
+      });
+      problems.push(...short.map((row) => `${width}px: ${row}`));
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
 test('shows each raid with its bosses', async ({ page }) => {
   await visit(page, '/fantasy/raids');
   const names = ['Apunterra', 'Lessonberg', 'Acteamo', 'Twind'];
@@ -160,6 +196,45 @@ test('shows each language with its standing and its level', async ({ page }) => 
   }
 });
 
+test('keeps the reputation bars short enough to read', async ({ page }) => {
+  await visit(page, '/fantasy/reputation');
+  const bars = page.locator('.reputation .bar');
+  await expect(bars).toHaveCount(cv.languages.length);
+  for (const width of [320, 767, 768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const longest = Math.max(...(await bars.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width))));
+    expect(longest, `at ${width}px`).toBeLessThanOrEqual(700);
+  }
+});
+
+test('fills one step of a reputation bar per rank, and nothing past the last', async ({ page }) => {
+  await visit(page, '/fantasy/reputation');
+  const bars = page.locator('.reputation .bar');
+  const ranks = cv.languages.map(({ level }) => fantasy.standings[level]!.rank);
+  // The bar's length decides where rounding falls, so several of them.
+  for (const width of [390, 700, 865, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [index, rank] of ranks.entries()) {
+      const shot = (await bars.nth(index).screenshot()).toString('base64');
+      /** The runs of gold along the bar's middle, between the marks. */
+      const steps = await page.evaluate(async (png) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = [image.width, image.height];
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        // Without the frame's two ends, which are gold too.
+        const row = context.getImageData(2, Math.floor(image.height / 2), image.width - 4, 1).data;
+        const gold = Array.from({ length: image.width - 4 }, (_, x) => row[x * 4]! > 100);
+        return gold.filter((lit, x) => lit && !gold[x - 1]).length;
+      }, shot);
+      expect.soft(steps, `${cv.languages[index]!.name} at ${width}px`).toBe(rank);
+    }
+  }
+});
+
 test('sums up the raids on the character tab', async ({ page }) => {
   await visit(page, '/fantasy');
   const panel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Raid progress', exact: true }) });
@@ -175,6 +250,19 @@ test('sums up the raids on the character tab', async ({ page }) => {
     const row = panel.getByRole('listitem').filter({ has: page.getByRole('link', { name, exact: true }) });
     await expect(row.getByRole('link')).toHaveAttribute('href', `/fantasy/raids#${name!.toLowerCase()}`);
     await expect(row).toContainText(status!);
+  }
+});
+
+test('spreads the raids over their panel beside the attributes', async ({ page }) => {
+  await visit(page, '/fantasy');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [700, 865, 1024, 1199]) {
+    await page.setViewportSize({ width, height: 800 });
+    const foot = await page.locator('.raid-progress').evaluate((panel) => {
+      const bottom = panel.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(panel).paddingBottom);
+      return bottom - [...panel.querySelectorAll('.bar')].at(-1)!.getBoundingClientRect().bottom;
+    });
+    expect(foot, `the empty height under the last raid at ${width}px`).toBeLessThanOrEqual(5);
   }
 });
 

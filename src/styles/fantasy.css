@@ -437,7 +437,7 @@ a:hover {
 
 /*
  * The side panels: the attributes, then the raid progress. Beside the equipment from 75 rem; narrower, they follow it,
- * side by side once both fit.
+ * side by side once both fit, and fill the row between them, so their edges meet those of the panels above and below.
  */
 .side-panels {
   display: grid;
@@ -446,7 +446,7 @@ a:hover {
 
 @media (min-width: 42rem) {
   .side-panels {
-    grid-template-columns: repeat(2, minmax(0, 24rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -454,11 +454,6 @@ a:hover {
   .side-panels {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.attributes,
-.raid-progress {
-  max-width: 24rem;
 }
 
 .stats {
@@ -492,11 +487,21 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Each raid's name, linking to it on the raids tab, its status, and its bar. */
+/*
+ * Each raid's name, linking to it on the raids tab, its status, and its bar. Beside the attributes, the taller panel,
+ * the raids spread over the panel's height, so it has no empty foot.
+ */
+.raid-progress {
+  display: flex;
+  flex-direction: column;
+}
+
 .raid-summary {
   display: grid;
+  flex: 1;
+  align-content: space-between;
   gap: 0.9rem;
-  margin: 0.35rem 0 0.15rem;
+  margin: 0 0 0.15rem;
   padding: 0;
   list-style: none;
 }
@@ -560,6 +565,11 @@ a:hover {
 
 .bar-ranks {
   height: 0.75rem;
+}
+
+/* The fill ends under its last rank's mark, not at the mark's edge, where rounding would leave a gold pixel past it. */
+.bar-ranks .bar-fill {
+  width: calc(var(--fill) * 100% - 1px);
 }
 
 .bar-ranks::after {
@@ -904,10 +914,10 @@ a:hover {
 }
 
 /*
- * On a tablet his box is as wide as the sheet, which would stretch the light flat. This reach gives it the shape it has
- * from 900 px up.
+ * On a large phone or a tablet his box is as wide as the sheet, which would stretch the light flat. This reach gives it
+ * the shape it has from 900 px up.
  */
-@media (min-width: 37.5rem) {
+@media (min-width: 30rem) {
   .item-sheet[data-layout='doll'] > .sheet-model {
     --light-reach: 6rem;
   }
@@ -1574,29 +1584,43 @@ a:hover {
   text-wrap: pretty;
 }
 
-/* The reputation: each language, its standing and real level, then a bar of ranks. */
-.reputation {
-  max-width: 44rem;
-}
-
+/*
+ * The reputation: each language, its standing and real level, then a bar of ranks. The panel fills the column, two
+ * languages to a row from 48 rem, so a bar never grows into a long line. A rule stands above every row but the first.
+ */
 .standings {
-  margin: 0;
+  display: grid;
+  gap: 0.85rem 3rem;
+  margin: 0.25rem 0;
   padding: 0;
   list-style: none;
 }
 
 .standing {
-  padding-block: 0.85rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--fz-muted) 18%, transparent);
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--fz-muted) 18%, transparent);
 }
 
 .standing:first-child {
-  padding-top: 0.25rem;
+  padding-top: 0;
+  border-top: 0;
 }
 
-.standing:last-child {
-  padding-bottom: 0.25rem;
-  border-bottom: 0;
+@media (min-width: 48rem) {
+  .standings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.25rem;
+    margin-block: 0.4rem 0.5rem;
+  }
+
+  .standing {
+    padding-top: 1.25rem;
+  }
+
+  .standing:nth-child(2) {
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 
 .standing-line {
