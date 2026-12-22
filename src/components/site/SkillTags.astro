@@ -2,29 +2,21 @@
 import type { Cv } from '../../data/schema';
 import { tierLabel } from '../../lib/format';
 
-/** Skill tags with a colored edge for depth of experience; the tier is also in the text (WCAG 1.4.1). */
+/** Skill tags, listed by depth of experience, with an edge color per tier; each names its tier to a screen reader. */
 interface Props {
   tags: Cv['skillTags'];
 }
 const { tags } = Astro.props;
 ---
-<div class="skills">
-  <ul class="skill-tags" data-testid="skill-tags" aria-label="Main skills">
-    {
-      tags.map((tag) => (
-        <li class={`tag tag-${tag.tier}`}>
-          {tag.name}<span class="visually-hidden">, {tierLabel(tag.tier)}</span>
-        </li>
-      ))
-    }
-  </ul>
-  <p class="skill-legend" data-testid="skill-legend">
-    Edge color shows depth of experience:{' '}
-    <span class="swatch swatch-core" aria-hidden="true"></span>core,{' '}
-    <span class="swatch swatch-strong" aria-hidden="true"></span>strong,{' '}
-    <span class="swatch swatch-working" aria-hidden="true"></span>working.
-  </p>
-</div>
+<ul class="skill-tags" data-testid="skill-tags" aria-label="Main skills">
+  {
+    tags.map((tag) => (
+      <li class={`tag tag-${tag.tier}`}>
+        {tag.name}<span class="visually-hidden">, {tierLabel(tag.tier)}</span>
+      </li>
+    ))
+  }
+</ul>
 
 <style>
   .skill-tags {
@@ -55,32 +47,5 @@ const { tags } = Astro.props;
 
   .tag-working {
     border-color: var(--tier-working);
-  }
-
-  .skill-legend {
-    margin-top: 0.85rem;
-    color: var(--color-muted);
-    font-size: 0.85rem;
-  }
-
-  .swatch {
-    display: inline-block;
-    width: 0.65rem;
-    height: 0.65rem;
-    margin: 0 0.3rem 0 0.15rem;
-    border-radius: 2px;
-    vertical-align: -0.05em;
-  }
-
-  .swatch-core {
-    background: var(--tier-core);
-  }
-
-  .swatch-strong {
-    background: var(--tier-strong);
-  }
-
-  .swatch-working {
-    background: var(--tier-working);
   }
 </style>

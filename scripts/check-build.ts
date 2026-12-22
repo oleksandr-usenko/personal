@@ -4,12 +4,16 @@
  *   scripts (not JSON-LD), script files, what an island hydrates with, and every file those import (`js-budget.ts`).
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
+ * - Career line: the home page's styles keep each `animation-timeline` as a declaration of its own. Vite's minifier folds
+ *   one into the `animation` shorthand, where browsers reject it, and the line in Experience no longer fills on scroll.
+ *   The end-to-end tests can't see that: the dev server doesn't minify.
  * Exits 1, naming each failed check.
  */
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { canonicalUrl } from '../src/lib/site';
 import { importsOf, scriptsOf } from './js-budget';
+import { stylesOf } from './page-styles';
 import { requireBuild, staticFileFor } from './static-files';
 
 const JS_BUDGET_BYTES = 10_240;
@@ -84,8 +88,17 @@ function checkCanonical(): void {
   }
 }
 
+function checkCareerLine(): void {
+  const { inline, hrefs } = stylesOf(readBuilt('/'));
+  const css = [...inline, ...hrefs.map((href) => readBuilt(resolveSpecifier(href, '/')))].join('\n').replace(/\s+/g, '');
+  for (const timeline of ['--roles', 'view()']) {
+    // After a brace or a semicolon it is a declaration; after a parenthesis it is only the `@supports` condition.
+    if (![';', '{'].some((before) => css.includes(`${before}animation-timeline:${timeline}`))) failures.push(`Career line: / lost \`animation-timeline: ${timeline}\`.`);
+  }
+}
+
 requireBuild();
-for (const check of [checkJsBudget, checkSitemap, checkCanonical]) {
+for (const check of [checkJsBudget, checkSitemap, checkCanonical, checkCareerLine]) {
   try {
     check();
   } catch (error) {
@@ -97,4 +110,4 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(failure);
   process.exit(1);
 }
-console.log('Build checks passed: JS budget, sitemap, canonical URLs.');
+console.log('Build checks passed: JS budget, sitemap, canonical URLs, career line.');

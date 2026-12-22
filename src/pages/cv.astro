@@ -17,7 +17,7 @@ const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
   theme="cv"
   path="/cv"
   title="Oleksandr Usenko, CV"
-  description="CV of Oleksandr Usenko, senior frontend engineer in Valencia: React, TypeScript and Vue. Experience, projects, skills and education on one page, with a PDF to download."
+  description="CV of Oleksandr Usenko, senior frontend engineer in Valencia: React, TypeScript and Vue. Experience, portfolio, skills and education on one page, with a PDF to download."
 >
   <div class="cv">
     <nav class="cv-bar" aria-label="CV">
@@ -95,8 +95,8 @@ const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
       </div>
     </section>
 
-    <section class="cv-section" id="cv-projects" aria-labelledby="cv-projects-title">
-      <h2 id="cv-projects-title">Projects</h2>
+    <section class="cv-section" id="cv-portfolio" aria-labelledby="cv-portfolio-title">
+      <h2 id="cv-portfolio-title">Portfolio</h2>
       <div class="cv-body">
         {
           cvProjects.map((project) => (

@@ -12,6 +12,7 @@ paths:
 - Unit tests (`tests/unit/`) run in Vitest through Astro's `getViteConfig`. They test modules directly, with fakes passed in (`fetchFn`, `now`, the handler's dependencies), and never reach Mailgun or the network. They pass without `.env`, as CI runs them.
 - End-to-end tests (`tests/e2e/`) run in Playwright, Chromium only, against the dev server `playwright.config.ts` starts on :4321, or on `E2E_PORT`, with `E2E_ENV` (a dry run and a high rate limit). It never reuses a server already on that port, which may run another checkout's code: a busy port fails the run. Stop your own dev server first, or set `E2E_PORT` to run beside another checkout's.
 - A test of how the page handles the endpoint's answers stubs `/api/contact` with `page.route`; a test of the whole flow posts through the dry run.
+- A test of motion reads the browser's own animations (`getAnimations()`: names, count, end time) and computed styles. It never compares pixels, and real time never decides it: `page.clock`, installed and paused, runs the hover's delay, and a cover's animations are stopped wherever they set off, so the test moves their time itself.
 - A phone check uses `PHONE_PATTERN` (`tests/helpers/phone.ts`), never a real number.
 - The specs for `/`, `/cv` and `/404` check their links to other sites with `expectExternalLinksOpenInNewTab` (`tests/helpers/external-links.ts`): a new tab, `rel="noopener noreferrer"` and the hidden note in the link's name.
 - Each page's spec runs axe with the tags wcag2a, wcag2aa and wcag21aa and expects no violations.

@@ -41,7 +41,7 @@ The site is itself a work sample. His CV claims Core Web Vitals work, bundle-siz
 | `/cv` | A one-page CV; its print version is the downloadable PDF | Swiss grid: white, big grotesk type, one red (§6) |
 | `/fantasy` (+ tab routes) | The character sheet | MMO character sheet, original art (§7) |
 
-Header on `/`: Projects, Experience, Skills, Contact, a **CV** link, and a **Formal | Fantasy** switch (phase 2 only, §11).
+Header on `/`: Portfolio, Experience, Skills, Contact, a **CV** link, and a **Formal | Fantasy** switch (phase 2 only, §11).
 
 The `/cv` link is what he puts on job applications and LinkedIn when he wants the most formal first impression.
 
@@ -62,9 +62,9 @@ One typed data source for CV facts, validated against a schema at build time (As
 - Identity: name, role line, location and timezone, availability ("Available now", open to full-time and B2B contracts), email, LinkedIn URL, GitHub URL. **No phone number in the data at all.**
 - Headline (confirmed by Oleksandr on 2026-12-16): "Senior frontend engineer. Ten years building B2B products, seven of them owning the frontend architecture, and I ship whole products on my own."
 - Experience: CTAIMA, Datacave AG (Acteamo), Cleveroad, Computools, with dates, stack and bullets exactly as in the CV (`Oleksandr_Usenko_Resume.pdf`, December 2026). The source PDF stays on Oleksandr's machine. Transcribe its content into the data **without the phone number**, and **never commit that PDF** to the repo. The only PDF in the repo or on the site is the one generated from `/cv`.
-- Projects: four case studies, each named after its product and linking to its site: Apunterra and Lessonberg, built alone, then Acteamo (at Datacave AG) and Twind (at CTAIMA), the products he worked on in his jobs. On Twind he built the Inspections and Incidents module alone and worked on many of its other modules as part of the team.
+- Projects: four, each named after its product and linking to its site: Apunterra and Lessonberg, built alone (his role on both: sole owner and developer), then Twind (at CTAIMA) and Acteamo (at Datacave AG), the products he worked on in his jobs. On Twind he built the Inspections and Incidents module alone and worked on many of its other modules as part of the team.
 - Skills with a depth tier (core, strong, working). This drives the colored edge on skill tags (§5).
-- Numbers, each inside the role bullet or case study it belongs to, never in a strip of their own (Oleksandr found a strip of metrics out of place, 2026-12-18): build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
+- Numbers, each inside the role bullet or project text it belongs to, never in a strip of their own (Oleksandr found a strip of metrics out of place, 2026-12-18): build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
 - Education (Master's in Applied Mathematics, 2015) and languages (English C1, Spanish B1, Ukrainian and Russian native).
 
 Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, "Equip" lines that reference facts, real-item details, icon reference and icon credit. If a referenced fact is removed, the build fails.
@@ -77,11 +77,11 @@ Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift 
 - Dark only.
 
 **Sections, in order**
-1. Hero: portrait in a gold ring, name, headline, availability line with a green dot, **Write to me** (scrolls to or opens contact) and **Download CV (PDF)**, then skill tags with depth-colored edges and a one-line legend ("Edge color shows depth of experience"). The legend is required because color must not be the only carrier of meaning (WCAG 1.4.1). Each tag also exposes its tier as text to assistive tech.
-2. Projects: short case studies, not a gallery. Each one: the product, what he built, stack, outcome, and a link to the product's site, which opens in a new tab like every link to another site. Only a side project carries a status line, saying where it stands. Apunterra and Lessonberg first: both are whole products shipped solo, which is the second half of the headline (confirmed: both repos contain only his commits).
+1. Hero: portrait in a gold ring that draws itself once on load, name, headline, availability line with a green dot, **Write to me** (scrolls to or opens contact) and **Download CV (PDF)**, then skill tags with depth-colored edges. There is no legend: Oleksandr had it removed on 2026-12-22, accepting that nothing visible then names a tag's tier (WCAG 1.4.1). The tags are listed by depth, core first, which only hints at it, and each exposes its tier as text to assistive tech.
+2. Portfolio (called Projects until 2026-12-22; the data still says projects): four big tiles without a box, two to a row and one on a phone (Oleksandr's choice, 2026-12-22; they were case studies in a list, which told his work at Datacave AG and CTAIMA a second time beside Experience). Each one: a large 16:10 cover, the name, his role, what the product is, the stack, and a link to the product's site, which opens in a new tab like every link to another site and which the cover opens too. Only a side project's tile says what he built and carries a status line, saying where it stands; what he did on Twind and Acteamo is in Experience. A cover is a small drawn scene of what the product does, with the product's own character where it has one: Slotly for Apunterra, Professor Whiskerstein for Lessonberg. Twind's and Acteamo's are original drawings with invented names: no logo, screenshot or client data of an employer. A scene is decoration, hidden from assistive tech. It waits on its first frame and plays when the mouse stays on the cover or the keyboard reaches the tile's link, never by itself and never on a touch (Oleksandr's choices, 2026-12-22: motion nobody asked for can annoy, and a scene that waited on its last frame jumped when it set off). Apunterra and Lessonberg first: both are whole products shipped solo, which is the second half of the headline (confirmed: both repos contain only his commits).
    - **Apunterra**: an online booking platform for beauty and wellness services, made of a React web portal, a React Native mobile app and a Go backend. Closed beta; the mobile app was submitted to App Store review on 2026-12-16.
-   - **Lessonberg**: a homework generator for language tutors, with AI-generated exercises and four interface languages. It's live and free to use, but hasn't been promoted. Present it on what was built, never on traction: no user counts and no "used by tutors" phrasing.
-3. Experience: the four roles, condensed. The numbers stay in the bullets.
+   - **Lessonberg**: a workspace for language tutors, built around its homework generator (AI-generated exercises with answer checking), with a lesson calendar and file storage since; four interface languages. The homework generator is still its main purpose and comes first. It's live and free to use, but hasn't been promoted. Present it on what was built, never on traction: no user counts and no "used by tutors" phrasing.
+3. Experience: the four roles, condensed to their first four bullets. The numbers stay in the bullets. A career line runs down the roles and fills as the reader scrolls.
 4. Skills, languages, education.
 5. Contact (§8).
 6. Footer: email, LinkedIn, GitHub, CV link, privacy note for the contact form; icon credits once fantasy mode ships.
@@ -91,6 +91,8 @@ Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift 
 **Screen look (chosen from mockups as direction A, "Swiss grid")**: white `#FFFFFF`, ink `#000000`, grey `#6B6B6B`, red `#E30613`; Hanken Grotesk; a strict grid with a huge name and a narrow facts column (availability, open to, based in, main stack).
 
 "One-page CV" means one **web** page. The printed PDF is **A4** (he's in the EU, targeting EU and international teams) and may run to **two pages**, like the current CV. It uses the same full bullets as the site; there is no shortened variant (call made during review, §14). The PDF test checks the paper size and that it is at most two pages.
+
+Its sections are Summary, Experience, Portfolio, Skills, Education and Languages. Portfolio is the home page's word, on the page and in the PDF (Oleksandr's choice, 2026-12-22).
 
 **Print and PDF**: the print stylesheet is a separate **single-column** layout in plain reading order, close to the current CV PDF. Applicant tracking systems extract text in order, and a printed multi-column grid would scramble it. The site's "Download CV (PDF)" serves this PDF, which has no phone number.
 
@@ -184,14 +186,15 @@ Record the choice as an ADR in the repo (`docs/adr/0001-astro-with-react-islands
 - **Domain**: **`oleksandr-usenko.com`**. It was available on 2026-12-16 and matches his LinkedIn handle. He buys it before launch, and phase 1 launches on it, so canonical URLs, Open Graph, the sitemap, JSON-LD and the PDF's links all use the final address from day one. During development the `*.vercel.app` preview address is fine.
 - **Performance budgets** (mobile, Lighthouse lab): Performance, Accessibility, Best Practices and SEO all ≥ 95 on `/`, `/cv` and `/fantasy`; LCP ≤ 1.5 s; CLS ≤ 0.05. `/` and `/cv` ship no framework JavaScript beyond the optional contact-form enhancement. On `/fantasy`, the island's own code stays at or under 30 KB gzipped, **excluding** the React runtime, and total JavaScript on the page stays at or under about 100 KB gzipped. React stays: fantasy mode is where React shows (call made during review, §14).
 - **Fonts**: self-hosted, subset, `font-display: swap`, the hero face preloaded.
-- **Images**: the portrait goes through Astro's image pipeline (AVIF or WebP, explicit sizes). The committed file is a square crop of his photo, at most 1024 px, with its file details stripped, its green background toned down to sit on the dark base.
+- **Images**: the portrait goes through Astro's image pipeline (AVIF or WebP, explicit sizes). The committed file is a square crop of his photo, at most 1024 px, with its file details stripped, its green background toned down to sit on the dark base. The covers' artwork (Slotly, the Professor) goes through the same pipeline and loads lazily; the committed files carry no file details.
+- **Motion**: animations run only under `prefers-reduced-motion: no-preference`; reduced motion also cuts the short transitions, a button's press and a cover's shadow, to nothing. A cover waits on its first frame, plays on hover or keyboard focus, never by itself, and runs back when the mouse or the keyboard leaves, so it never jumps. Where none can play (a phone or a tablet, reduced motion, no JavaScript) it is the finished picture. What starts by itself ends within 5 s and never loops (WCAG 2.2.2).
 - **SEO and sharing**: page titles and descriptions, Open Graph images (one for `/`, and one for `/fantasy` that shows the character sheet, since that's the page people share), Person structured data (JSON-LD), sitemap.
 - **Analytics**: cookieless only, so no consent banner is needed. Vercel Web Analytics is the default candidate if its Hobby tier covers it; the builder confirms that.
 - **Quality**: typecheck, unit tests for the data schema and the fantasy-to-fact mapping, end-to-end tests for the contact form and fantasy keyboard navigation, automated accessibility checks (axe), and a Lighthouse CI run with the budgets above.
 
 ## 11. Phases
 
-**Phase 1: ship fast (he's available now).** `/`, `/cv` plus the PDF, contact form, SEO and sharing, deployed. The Formal | Fantasy switch is hidden. Skill tags keep their depth-colored edges with the legend, which stands on its own without mentioning fantasy mode.
+**Phase 1: ship fast (he's available now).** `/`, `/cv` plus the PDF, contact form, SEO and sharing, deployed. The Formal | Fantasy switch is hidden. Skill tags keep their depth-colored edges, listed by depth.
 
 Phase 1 go-live requires all of these:
 - The domain is bought and connected.
