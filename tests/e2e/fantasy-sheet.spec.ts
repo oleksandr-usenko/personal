@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { RARITY_LABELS, type SlotId } from '../../src/data/fantasy-schema';
 import { overlaps } from '../helpers/boxes';
@@ -308,6 +309,89 @@ test.describe('the paper doll', () => {
       await tip.getByRole('button', { name: 'Close', exact: true }).tap();
       await expect(tooltip(page)).toHaveCount(0);
     });
+  });
+});
+
+test.describe('the character model', () => {
+  const photo = (page: Page) =>
+    page.locator('.sheet-model').getByRole('img', { name: `${cv.identity.name}, standing`, exact: true });
+  const loaded = (image: Locator) => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+
+  test('shows the character model with its transmog label', async ({ page }) => {
+    await page.goto('/fantasy');
+    await expect.poll(() => loaded(photo(page))).toBe(true);
+    await expect(page.locator('.sheet-model').getByText('Appearance: interview transmog', { exact: true })).toBeVisible();
+  });
+
+  test('stands him on the sheet without his background, his lower edge faded out', async ({ page }) => {
+    await page.goto('/fantasy');
+    await expect.poll(() => loaded(photo(page))).toBe(true);
+    const alpha = await photo(page).evaluate((img: HTMLImageElement) => {
+      const canvas = document.createElement('canvas');
+      const { naturalWidth: width, naturalHeight: height } = img;
+      Object.assign(canvas, { width, height });
+      const context = canvas.getContext('2d')!;
+      context.drawImage(img, 0, 0);
+      /** The strongest alpha, 0 to 255, in a rectangle of the picture. */
+      const strongest = (x: number, y: number, w: number, h: number) =>
+        Math.max(...context.getImageData(x, y, w, h).data.filter((_, index) => index % 4 === 3));
+      return {
+        topLeft: strongest(0, 0, 8, 8),
+        topRight: strongest(width - 8, 0, 8, 8),
+        lowerEdge: strongest(0, height - 1, width, 1),
+        middle: strongest(width / 2, height / 2, 1, 1),
+      };
+    });
+    expect(alpha.middle).toBe(255);
+    expect(alpha.topLeft).toBe(0);
+    expect(alpha.topRight).toBe(0);
+    // The last row is all but clear: a lossy picture may leave a trace there.
+    expect(alpha.lowerEdge).toBeLessThan(16);
+  });
+
+  for (const width of [320, 1280]) {
+    test(`keeps the photo's place while it loads at ${width}px`, async ({ page }) => {
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      await page.route(
+        (url) => url.href.includes('character.png'),
+        async (route) => {
+          await held;
+          await route.continue();
+        },
+      );
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/fantasy', { waitUntil: 'domcontentloaded' });
+      await page.evaluate(() => document.fonts.ready);
+      expect(await loaded(photo(page))).toBe(false);
+      const before = await page.locator('.item-sheet').boundingBox();
+      release();
+      await expect.poll(() => loaded(photo(page))).toBe(true);
+      expect(await page.locator('.item-sheet').boundingBox()).toEqual(before);
+    });
+  }
+
+  // `sizes` repeats widths from fantasy.css. An image picked from a srcset by width reports the width `sizes` gave it as
+  // its natural one, so the two drifting apart shows here.
+  test('asks for the width the page gives the photo', async ({ page }) => {
+    for (const width of [320, 600, 900, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/fantasy');
+      await expect.poll(() => loaded(photo(page))).toBe(true);
+      const { asked, given } = await photo(page).evaluate((img: HTMLImageElement) => ({
+        asked: img.naturalWidth,
+        given: img.getBoundingClientRect().width,
+      }));
+      expect(Math.abs(asked - given), `at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  // Lighthouse can count every image that loads before the first paint toward the largest one (ADR 3). It leaves a
+  // low-priority image out of half of that estimate, which keeps the page under its budget.
+  test('loads the photo at once, but after what the first paint needs', async ({ page }) => {
+    await page.goto('/fantasy');
+    await expect(photo(page)).toHaveAttribute('loading', 'eager');
+    await expect(photo(page)).toHaveAttribute('fetchpriority', 'low');
   });
 });
 

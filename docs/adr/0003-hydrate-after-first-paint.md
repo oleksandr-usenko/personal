@@ -1,6 +1,6 @@
 # 3. The sheet hydrates after its first paint
 
-Date: 2026-12-21. Status: accepted. Amends ADR 2, which hydrated the island with `client:idle`. Extended on 2026-12-22 to the Guild invite panel's scripts.
+Date: 2026-12-21. Status: accepted. Amends ADR 2, which hydrated the island with `client:idle`. Extended on 2026-12-22 to the Guild invite panel's scripts, and with the character model's photo, which does load before the first paint.
 
 ## Context
 
@@ -28,3 +28,5 @@ The traces showed two things.
 - The panel first shipped with its scripts loading at once, and sharing the contact form's script turned it into two files on `/` too. With the switch forced, five samples per page, `/fantasy` came to 1 504 to 1 508 ms and `/` to 1 502 to 1 506 ms, over the budget. With this change both `/fantasy` and `/` are back at about 1 355 ms, as before the panel. `/fantasy/mounts` stayed at 1 353 to 1 430 ms throughout. The loader that puts the scripts in the page adds 546 bytes of inline script to every tab.
 - In the build, the panel's scripts and the home page's are inline, so none of them is a request. A script that grows past Astro's inline limit, or a second script tag that imports the same module, turns them into files again: behind the gate on the fantasy pages, but before the first paint on `/`.
 - A linked stylesheet costs the same as a script file before the first paint. When the home page's Formal | Fantasy control was first styled in `site.css`, that file outgrew the 4 096 bytes Astro writes into a page and became a second linked stylesheet: with the switch forced, `/` came to 1 503 to 1 506 ms, over the budget, and `pnpm check:build` passed. That check now limits how many stylesheets a page may link.
+- The character model's photo is one more request before `/fantasy`'s first paint, and any image there costs at least one more round trip in the larger graph. With the switch forced and the browser's own priority, a stand-in file took the page to about 1 505 ms at 5 to 14 KB and 1 580 to 1 660 ms at 20 to 28 KB, and the photo itself, 25 KB on Lighthouse's phone, to about 1 655 ms. With `fetchpriority="low"` it comes to about 1 430 ms, the same from 14 to 45 KB, because Lighthouse leaves a low-priority image out of one of the two estimates it averages. So the margin is about 70 ms, as on `/fantasy/mounts`, and another image before the first paint may use it up.
+- The hint costs a visitor nothing measurable. On connections throttled to 1.6 and 10 Mbit/s the photo arrived within 10 ms of when it did without the hint, always just after the fonts. On a desktop screen the photo is the largest paint, 16 to 20 ms later than the name was at 10 Mbit/s and 80 ms at 1.6; on Lighthouse's phone it is still the name.

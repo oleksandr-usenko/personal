@@ -176,9 +176,9 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 
 - Launch: icons from **game-icons.net**, licensed CC BY 3.0. Download the SVGs into the repo (no hotlinking) and recolor them to fit. Attribution is per author: record author and source for each icon in the fantasy data, and render a credits list (footer or a credits page).
 - Later: replace the signature items (headset, keyboard, mouse, chair) and the character model with painted icons and art made with AI from photos of his real gear, in one consistent style. Tooltips can show a small photo of the real item.
-- The character model in the center is his portrait photo (the one in the hero ring), at the full length it was taken: standing, facing the camera, framed from the head to mid-thigh, cut out from its background and color-graded toward the sheet's palette. He wears a blazer while his gear says hoodie and sweatpants, so once the cutout is in, a label under the model reads "Appearance: interview transmog" (in MMOs, transmog changes how gear looks without changing the gear). The silhouette carries no label.
-- The builder makes the cutout on his machine from his copy of the original, never by uploading the photo to an online service. The photo is his to show altered, with no credit (Oleksandr confirmed on 2026-12-22), so the cutout is no longer held back; the silhouette stands in until it is made. Whether it comes out clean is the first thing phase 2 finds out: the background's near-white highlights and the grey blazer are hard to tell apart. If it doesn't, a stylized silhouette stands in, as this section always allowed.
-- The committed cutout gets the portrait's guard: no metadata and a size cap, checked by a test like `portrait.test.ts`. The 8 MB original never enters the repo; Oleksandr keeps his copy to hand for the cutout.
+- The character model in the center is his portrait photo (the one in the hero ring), at the full length it was taken: standing, facing the camera, framed from the head to mid-thigh, cut out from its background and color-graded toward the sheet's palette, with a faint gold rim from the light behind him and the lower edge faded out. He wears a blazer while his gear says hoodie and sweatpants, so a label under the model reads "Appearance: interview transmog" (in MMOs, transmog changes how gear looks without changing the gear).
+- The builder makes the cutout on his machine from his copy of the original, never by uploading the photo to an online service. The photo is his to show altered, with no credit (Oleksandr confirmed on 2026-12-22). The cutout came out clean the same day, so the stylized silhouette that stood in for it is gone. Only the background, the framing and the color change: his face and body are never retouched or reshaped, and nothing is added to them.
+- The committed cutout gets the portrait's guard: no metadata and a size cap, checked by a test like `portrait.test.ts`. It is a truecolor PNG with alpha, because a palette made his skin look grainy, at most 900 px tall and under 800 000 bytes; visitors only get the small WebPs the image pipeline makes from it. The 8 MB original never enters the repo; Oleksandr keeps his copy to hand in case the cutout is made again.
 
 ### 7.6 Phones, keyboard, assistive tech (required; WCAG is on his CV)
 
@@ -270,7 +270,7 @@ Phase 1 go-live requires all of these:
 - Item level is the start year of the role an item's first fact comes from, a work product counting as its employer's role; items without a dated fact show none (§7.3).
 - Fantasy mode's Attributes keep a few real numbers as stats. He approved it on 2026-12-19. Fantasy copy also restates numbers in Equip lines and achievements, so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
 - Every number in fantasy copy must appear in the `cv.ts` entry it cites, checked by a unit test (§7.3).
-- The character model is his photo, cut out locally from head to mid-thigh; a silhouette until the cutout is made, or if it isn't clean (§7.5).
+- The character model is his photo, cut out locally from head to mid-thigh (§7.5).
 - `/fantasy`, its tabs and its result pages are `noindex` and left out of the sitemap (§10).
 - The fantasy form's wording: in-character headings, plain labels and errors, **Send invite**, "Invite sent. I'll reply within a day or two.", and its own result pages (§8).
 - The golden haze plays only on a mode switch; fantasy tabs get at most a quick crossfade (§7.1).
@@ -283,7 +283,7 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - The "Guild invite" panel stays visible at the foot of every tab, and a call to action scrolls to it, picks the topic and briefly highlights it, rather than opening a panel hidden behind a button, so contact is never hidden (§7.1, §8).
 - The switch shows only on `/` and the fantasy pages, so every press of it plays the haze; `/cv`, the 404 page and the main site's contact result pages don't carry it (§7.1).
 - Flavor lines are gold, upright and in quotation marks, because the fonts have no italic face (§7.3).
-- The "interview transmog" label comes with the cutout; the silhouette has none (§7.5).
+- The "interview transmog" label stands under the cutout, never under a drawn stand-in (§7.5).
 - Each companion pet is shown in a portrait, the mascots in their own projects' art (§7.4).
 - Tooltips need JavaScript, so every item's facts are also in a closed "Every item, as a list" under the sheet: a visitor without JavaScript, or whose island fails to load, still reads them all (§7.6).
 - A tooltip is a disclosure: from 900 px wide a card placed by CSS next to its slot, over the sheet's middle, and below that a panel from the bottom of the screen (§13). Hover opens it only with a mouse on a screen at least 900 px wide; a click, a key or a tap pins it at any width, and it closes when focus leaves its item (§7.6).
