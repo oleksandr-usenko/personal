@@ -1,6 +1,8 @@
 ---
 import ContactFields from '../ContactFields.astro';
+import ContactScript from '../ContactScript.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
+import GuildInviteScript from './GuildInviteScript.astro';
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
 import { sentMessage } from '../../lib/contact/forms';
@@ -10,6 +12,9 @@ import { sentMessage } from '../../lib/contact/forms';
  * never hidden. Its heading and intro are in character; the fields, the privacy note and every error are the home
  * form's, in plain words. It names itself in the address it posts to, so a plain post lands on the fantasy result
  * pages. The home form's script sends it in place; the calls to action in the character header lead here.
+ *
+ * Its scripts wait in a template, where the browser neither fetches nor runs them, until the first paint is on screen
+ * (ADR 3). Until then the calls are plain links and the form a plain post, as without JavaScript.
  */
 const [emailUser, emailDomain] = cv.identity.email.split('@');
 const { title, intro } = fantasy.invite;
@@ -43,7 +48,21 @@ const { title, intro } = fantasy.invite;
   </div>
 </section>
 
+<template id="guild-invite-scripts">
+  <ContactScript />
+  <GuildInviteScript />
+</template>
+
 <script>
-  import '../../scripts/contact-form';
-  import '../../scripts/guild-invite';
+  import { afterFirstPaint } from '../../lib/fantasy/after-paint';
+
+  afterFirstPaint(window, () => {
+    const held = document.querySelector<HTMLTemplateElement>('#guild-invite-scripts');
+    for (const script of held?.content.querySelectorAll('script') ?? []) {
+      // A copy runs once it is in the page. Not async, so they run in the template's order.
+      const copy = document.importNode(script, true);
+      copy.async = false;
+      document.body.append(copy);
+    }
+  });
 </script>

@@ -1,6 +1,6 @@
 # 3. The sheet hydrates after its first paint
 
-Date: 2026-12-21. Status: accepted. Amends ADR 2, which hydrated the island with `client:idle`.
+Date: 2026-12-21. Status: accepted. Amends ADR 2, which hydrated the island with `client:idle`. Extended on 2026-12-22 to the Guild invite panel's scripts.
 
 ## Context
 
@@ -16,6 +16,8 @@ The traces showed two things.
 - The island hydrates with `client:afterpaint`, a client directive the site registers in its Astro config (`src/lib/fantasy/after-paint.ts`). It waits for the first contentful paint to be reported, which happens once that frame is on screen, then for the next idle moment, as `client:idle` does.
 - A browser that reports no paint entries gets `client:idle`'s behavior. A tab that never paints, such as one opened in the background, hydrates after 3 s anyway.
 - Nothing that the first paint doesn't need loads before it: a later island takes the same directive.
+- The Guild invite panel's scripts (the contact form's and its own) follow the same rule. They wait in an inert `<template>`, which the browser neither fetches from nor runs, until a small inline loader puts them in the page through the same gate, `afterFirstPaint`. Until then the calls to action are plain links and the form a plain post, as without JavaScript.
+- The contact form's script has one script tag, in a component both forms render (`ContactScript.astro`). Astro inlines a small script only while nothing else in the bundle imports it.
 
 ## Consequences
 
@@ -23,3 +25,5 @@ The traces showed two things.
 - The switch itself remains, in Chrome and Lighthouse, and still takes `/` and `/cv` to about 1 360 ms when it flips. A change that loads more before the first paint can bring the random failure back, so a passing `pnpm lhci` run proves little on its own: the reports' LCP minus FCP shows whether a sample took the larger graph.
 - The first paint comes no sooner, and the slots start working a little later, once the page is on screen. Until then they do nothing, and the list below the sheet has every fact, as before.
 - The directive is 514 bytes of inline script (349 gzipped) on the two pages with the island, within their budget. The formal pages don't change.
+- The panel first shipped with its scripts loading at once, and sharing the contact form's script turned it into two files on `/` too. With the switch forced, five samples per page, `/fantasy` came to 1 504 to 1 508 ms and `/` to 1 502 to 1 506 ms, over the budget. With this change `/fantasy` is back at 1 353 to 1 355 ms and `/` at 1 352 to 1 354 ms, as before the panel. `/fantasy/mounts` stayed at 1 353 to 1 430 ms throughout.
+- In the build, the panel's scripts and the home page's are inline, so none of them is a request. A script that grows past Astro's inline limit, or a second script tag that imports the same module, turns them into files again: behind the gate on the fantasy pages, but before the first paint on `/`.

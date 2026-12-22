@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fantasy } from '../../src/data/fantasy';
 import { RARITY_LABELS, type SlotId } from '../../src/data/fantasy-schema';
 import { overlaps } from '../helpers/boxes';
+import { inviteReady } from '../helpers/invite';
 import { islandsReady } from '../helpers/islands';
 import { settled, walk } from '../helpers/tooltips';
 
@@ -354,23 +355,28 @@ test.describe('the island’s loading', () => {
   // the first frame back while the main thread idles, as a cold browser's shader compiles do.
   const HOLD_MS = 1500;
 
+  /** Opens `path` with its first paint held back. */
+  async function openHeld(page: Page, path: string): Promise<void> {
+    await page.route('**/__hold-first-paint.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, HOLD_MS));
+      await route.fulfill({ contentType: 'text/javascript', body: '' });
+    });
+    await page.route(
+      (url) => url.pathname === path,
+      async (route) => {
+        const response = await route.fetch();
+        const html = await response.text();
+        expect(html).toContain('<head>');
+        const held = html.replace('<head>', '<head><script async blocking="render" src="/__hold-first-paint.js"></script>');
+        await route.fulfill({ status: response.status(), contentType: 'text/html', body: held });
+      },
+    );
+    await page.goto(path);
+  }
+
   for (const path of ['/fantasy', '/fantasy/mounts']) {
     test(`waits for a late first contentful paint before loading the island on ${path}`, async ({ page }) => {
-      await page.route('**/__hold-first-paint.js', async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, HOLD_MS));
-        await route.fulfill({ contentType: 'text/javascript', body: '' });
-      });
-      await page.route(
-        (url) => url.pathname === path,
-        async (route) => {
-          const response = await route.fetch();
-          const html = await response.text();
-          expect(html).toContain('<head>');
-          const held = html.replace('<head>', '<head><script async blocking="render" src="/__hold-first-paint.js"></script>');
-          await route.fulfill({ status: response.status(), contentType: 'text/html', body: held });
-        },
-      );
-      await page.goto(path);
+      await openHeld(page, path);
       await islandsReady(page);
       const timing = await page.evaluate(() => {
         const island = document.querySelector('astro-island');
@@ -391,6 +397,30 @@ test.describe('the island’s loading', () => {
       for (const script of timing.scripts) {
         expect(script).not.toBeNull();
         expect(script!).toBeGreaterThanOrEqual(timing.paint!);
+      }
+    });
+  }
+
+  // The Guild invite panel's scripts wait for the same paint, on a tab with the island and on one without.
+  for (const path of ['/fantasy', '/fantasy/raids']) {
+    test(`waits for a late first contentful paint before loading the panel's scripts on ${path}`, async ({ page }) => {
+      await openHeld(page, path);
+      await inviteReady(page);
+      const timing = await page.evaluate(() => ({
+        paint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
+        scripts: performance
+          .getEntriesByType('resource')
+          .map(({ name, startTime }) => ({ path: new URL(name).pathname, startTime }))
+          .filter((entry) => /\/scripts\/(contact-form|guild-invite)\.ts$/.test(entry.path)),
+      }));
+      expect(timing.paint).not.toBeNull();
+      expect(timing.paint!, 'the first paint was held back').toBeGreaterThanOrEqual(HOLD_MS);
+      expect(timing.scripts.map((script) => script.path).sort()).toEqual([
+        '/src/scripts/contact-form.ts',
+        '/src/scripts/guild-invite.ts',
+      ]);
+      for (const script of timing.scripts) {
+        expect(script.startTime, script.path).toBeGreaterThanOrEqual(timing.paint!);
       }
     });
   }

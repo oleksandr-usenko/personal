@@ -1,0 +1,8 @@
+---
+// The contact form's script, for every page with the form. It lives here, not in each form's own component, because
+// Astro inlines a small script only while a single script tag imports it: with two, the bundler splits it into files
+// that load before the first paint and count toward LCP (ADR 3).
+---
+<script>
+  import '../scripts/contact-form';
+</script>

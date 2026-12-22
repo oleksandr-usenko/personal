@@ -6,7 +6,7 @@ paths:
   - "astro.config.ts"
   - ".env.example"
   - "src/components/site/ContactSection.astro"
-  - "src/components/ContactFields.astro"
+  - "src/components/{ContactFields,ContactScript}.astro"
   - "src/components/fantasy/GuildInvite.astro"
   - "src/scripts/contact-form.ts"
   - "src/pages/contact/**"

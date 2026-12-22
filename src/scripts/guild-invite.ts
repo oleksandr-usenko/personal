@@ -1,7 +1,8 @@
 /**
  * The character header's calls to action (site spec §7.1, §8). Each is a plain link to the Guild invite panel, so it
  * works without this script. With it, a call also checks its topic in the form, moves focus to the name field and
- * replays the panel's arrival highlight, which fantasy.css plays only when motion is welcome.
+ * replays the panel's arrival highlight, which fantasy.css plays only when motion is welcome. It runs after the form's
+ * own script, so `data-enhanced` on the panel says both have taken over.
  */
 
 export function enhanceInviteCalls(panel: HTMLElement, calls: Iterable<HTMLAnchorElement>): void {
@@ -29,6 +30,7 @@ export function enhanceInviteCalls(panel: HTMLElement, calls: Iterable<HTMLAncho
       setTimeout(() => form.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true }));
     });
   }
+  panel.dataset.enhanced = '';
 }
 
 const panel = document.querySelector<HTMLElement>('#guild-invite');

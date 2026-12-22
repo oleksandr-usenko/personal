@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
+import { inviteReady } from '../helpers/invite';
 
 // The Guild invite panel (site spec §7.1, §8): the site's contact form in the sheet's look, at the foot of every tab,
 // reached from the character header's calls to action. Its labels, privacy note and errors are the home form's, word
@@ -22,6 +23,12 @@ const call = (page: Page, name: string) => page.locator('.character-header').get
 async function visit(page: Page, path: string): Promise<void> {
   const response = await page.goto(path);
   expect(response?.status(), path).toBe(200);
+}
+
+/** Opens a tab and waits for the panel's scripts, which load after the first paint. */
+async function visitEnhanced(page: Page, path: string): Promise<void> {
+  await visit(page, path);
+  await inviteReady(page);
 }
 
 async function fillValid(page: Page) {
@@ -74,7 +81,7 @@ test.describe('the Guild invite panel', () => {
   });
 
   test('picks the topic for the invitation', async ({ page }) => {
-    await visit(page, '/fantasy');
+    await visitEnhanced(page, '/fantasy');
     const form = inviteForm(page);
     const name = form.getByLabel('Name', { exact: true });
 
@@ -93,7 +100,7 @@ test.describe('the Guild invite panel', () => {
   });
 
   test('highlights the panel on arrival', async ({ page }) => {
-    await visit(page, '/fantasy');
+    await visitEnhanced(page, '/fantasy');
     await expect(panel(page)).not.toHaveAttribute('data-arrived');
     await call(page, 'Invite to group').click();
     await expect(panel(page)).toHaveAttribute('data-arrived', '');
@@ -106,7 +113,7 @@ test.describe('the Guild invite panel', () => {
 
     // Nothing moves under reduced motion; the call still picks the topic.
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await visit(page, '/fantasy');
+    await visitEnhanced(page, '/fantasy');
     await call(page, 'Invite to group').click();
     await expect(panel(page)).toHaveAttribute('data-arrived', '');
     await expect(inviteForm(page).getByLabel('B2B contract')).toBeChecked();
@@ -114,7 +121,7 @@ test.describe('the Guild invite panel', () => {
   });
 
   test('sends in place', async ({ page }) => {
-    await visit(page, '/fantasy');
+    await visitEnhanced(page, '/fantasy');
     const path = new URL(page.url()).pathname;
     await fillValid(page);
     const request = page.waitForRequest(
@@ -136,7 +143,7 @@ test.describe('the Guild invite panel', () => {
         body: JSON.stringify({ ok: false, error: 'invalid', fields: { email: EMAIL_ERROR } }),
       }),
     );
-    await visit(page, '/fantasy');
+    await visitEnhanced(page, '/fantasy');
     await fillValid(page);
     await inviteForm(page).getByRole('button', { name: 'Send invite' }).click();
 
@@ -149,7 +156,7 @@ test.describe('the Guild invite panel', () => {
 
   test('shows the generic error with the email when the function crashes', async ({ page }) => {
     await page.route(API, (route) => route.fulfill({ status: 500, contentType: 'text/html', body: '<html>boom</html>' }));
-    await visit(page, '/fantasy');
+    await visitEnhanced(page, '/fantasy');
     await fillValid(page);
     await inviteForm(page).getByRole('button', { name: 'Send invite' }).click();
 
@@ -166,7 +173,7 @@ test.describe('the Guild invite panel', () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
-    await visit(page, '/fantasy');
+    await visitEnhanced(page, '/fantasy');
     await fillValid(page);
 
     await inviteForm(page).getByRole('button', { name: 'Send invite' }).dblclick();

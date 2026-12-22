@@ -1,5 +1,6 @@
 ---
 import ContactFields from '../ContactFields.astro';
+import ContactScript from '../ContactScript.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { cv } from '../../data/cv';
 import { sentMessage } from '../../lib/contact/forms';
@@ -35,9 +36,7 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
   </div>
 </section>
 
-<script>
-  import '../../scripts/contact-form';
-</script>
+<ContactScript />
 
 <style>
   .contact-layout {
