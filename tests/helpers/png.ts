@@ -1,4 +1,4 @@
-import { crc32, inflateSync } from 'node:zlib';
+import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 /** One chunk of a PNG: its type, its data, and the byte after its CRC. */
 export type PngChunk = { type: string; data: Buffer; end: number };
@@ -40,9 +40,14 @@ export function pngHeader(png: Buffer): { width: number; height: number; colorTy
 export function pngPixels(png: Buffer): Buffer {
   const { width, height, colorType } = pngHeader(png);
   if (colorType !== 6) throw new Error(`color type ${colorType}, not truecolor with alpha`);
-  const data = pngChunks(png).filter((chunk) => chunk.type === 'IDAT');
-  const rows = inflateSync(Buffer.concat(data.map((chunk) => chunk.data)));
+  const chunks = pngChunks(png);
+  const [bitDepth, interlace] = [chunks[0]!.data.readUInt8(8), chunks[0]!.data.readUInt8(12)];
+  if (bitDepth !== 8) throw new Error(`bit depth ${bitDepth}, not 8`);
+  if (interlace !== 0) throw new Error('interlaced');
+  const rows = inflateSync(Buffer.concat(chunks.filter((chunk) => chunk.type === 'IDAT').map((chunk) => chunk.data)));
   const stride = width * 4;
+  const expected = (stride + 1) * height;
+  if (rows.length !== expected) throw new Error(`${rows.length} bytes of image data, not ${expected}`);
   const pixels = Buffer.alloc(stride * height);
   for (let y = 0; y < height; y++) {
     const filter = rows[y * (stride + 1)]!;
@@ -87,6 +92,25 @@ export function pngWith(types: string[]): Buffer {
     pngChunk('IHDR', header),
     ...types.map((type) => pngChunk(type, 'Author\0someone')),
     pngChunk('IDAT', Buffer.alloc(2)),
+    pngChunk('IEND', ''),
+  ]);
+}
+
+/**
+ * A truecolor PNG with alpha, one row high, of these pixels, four bytes each: a fixture. `header` makes its IHDR say
+ * something else, which the image data doesn't follow.
+ */
+export function pngRow(pixels: number[], header: { width?: number; bitDepth?: number; interlace?: number } = {}): Buffer {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(header.width ?? pixels.length / 4, 0);
+  ihdr.writeUInt32BE(1, 4);
+  ihdr.writeUInt8(header.bitDepth ?? 8, 8);
+  ihdr.writeUInt8(6, 9);
+  ihdr.writeUInt8(header.interlace ?? 0, 12);
+  return Buffer.concat([
+    PNG_SIGNATURE,
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', deflateSync(Buffer.from([0, ...pixels]))),
     pngChunk('IEND', ''),
   ]);
 }

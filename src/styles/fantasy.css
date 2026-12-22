@@ -733,14 +733,18 @@ a:hover {
 }
 
 /*
- * Below 900 px he is at most 308 px tall. The ratio is the file's own: the copies made from it are rounded to whole
- * pixels, each a little off. `CharacterModel.astro` repeats the widths in `sizes`.
+ * Below 900 px he is as tall as the drawn figure he replaced, so every slot kept its place: 105% of the width he stands
+ * in, at most 308 px (19.25rem). The widths are those heights times the file's ratio, 56.9% and 10.43rem. The ratio is
+ * fixed here because the copies made from the file are rounded to whole pixels, each a little off it.
+ * `CharacterModel.astro` repeats the widths in `sizes`.
  */
 .model-photo {
+  --ratio: 544 / 1004;
+
   display: block;
-  width: min(56.93%, 10.4375rem);
+  width: min(105% * var(--ratio), 19.25rem * var(--ratio));
   height: auto;
-  aspect-ratio: 488 / 900;
+  aspect-ratio: var(--ratio);
 }
 
 .model-label {

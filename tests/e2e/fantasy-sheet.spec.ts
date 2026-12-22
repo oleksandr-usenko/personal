@@ -386,9 +386,27 @@ test.describe('the character model', () => {
     }
   });
 
+  test.describe('on a double-density desktop', () => {
+    test.use({ deviceScaleFactor: 2, viewport: { width: 1280, height: 800 } });
+
+    test('has two pixels of the photo for each one the page shows, at a quality that keeps his skin', async ({ page }) => {
+      await page.goto('/fantasy');
+      await expect.poll(() => loaded(photo(page))).toBe(true);
+      const { pixels, given, quality } = await photo(page).evaluate(async (img: HTMLImageElement) => ({
+        // The file's own width: the image element reports it divided by the density `sizes` gave.
+        pixels: (await createImageBitmap(await (await fetch(img.currentSrc)).blob())).width,
+        given: img.getBoundingClientRect().width,
+        // The dev server's address for a picture carries its settings.
+        quality: Number(new URL(img.currentSrc).searchParams.get('q')),
+      }));
+      expect(quality).toBe(90);
+      expect(pixels).toBeGreaterThanOrEqual(given * 2);
+    });
+  });
+
   // Lighthouse can count every image that loads before the first paint toward the largest one (ADR 3). It leaves a
   // low-priority image out of half of that estimate, which keeps the page under its budget.
-  test('loads the photo at once, but after what the first paint needs', async ({ page }) => {
+  test('asks for the photo eagerly and at a low priority', async ({ page }) => {
     await page.goto('/fantasy');
     await expect(photo(page)).toHaveAttribute('loading', 'eager');
     await expect(photo(page)).toHaveAttribute('fetchpriority', 'low');

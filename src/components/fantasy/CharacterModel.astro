@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import photo from '../../assets/fantasy/character.png';
 import { cv } from '../../data/cv';
 
@@ -8,20 +8,27 @@ import { cv } from '../../data/cv';
  * light (site spec §7.5). The label explains the blazer, which his gear doesn't list. Its size and light are in
  * `fantasy.css`, and `sizes` repeats the widths there.
  *
- * It loads eagerly but at a low priority: the name and the calls to action above it come first, so it never competes
- * with the stylesheet and the fonts, and the page keeps its LCP budget (ADR 3).
+ * It loads eagerly but at a low priority, for Lighthouse's sake: when Lighthouse takes its larger estimate, an image
+ * that loads before the first paint counts toward the LCP, and at the browser's own priority this one took the page
+ * over its budget (ADR 3).
  */
+const sizes = '(min-width: 56.25rem) 17rem, min(10.43rem, 57vw - 2.75rem)';
+const small = await getImage({ src: photo, width: 272, widths: [168, 272, 336], sizes });
+// The file a double-density desktop gets, where he is largest: the default quality would smooth his skin there.
+const large = await getImage({ src: photo, width: 544, quality: 90 });
 ---
 <figure class="character-model">
-  <Image
+  <img
     class="model-photo"
-    src={photo}
+    src={small.src}
+    srcset={`${small.srcSet.attribute}, ${large.src} 544w`}
+    sizes={sizes}
     alt={`${cv.identity.name}, standing`}
-    widths={[168, 272, 336, 488]}
-    sizes="(min-width: 56.25rem) 17rem, min(10.4375rem, 57vw - 2.75rem)"
-    width={272}
+    width={small.attributes.width}
+    height={small.attributes.height}
     loading="eager"
     fetchpriority="low"
+    decoding="async"
   />
   <figcaption class="model-label">Appearance: interview transmog</figcaption>
 </figure>
