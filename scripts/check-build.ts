@@ -6,6 +6,8 @@
  *   but the framework runtime, which is what its islands' renderer loads) is at most 30 720 bytes gzipped, and all of
  *   it at most 102 400.
  * - Fantasy noindex: every one of those pages carries a robots meta with `noindex`.
+ * - No fantasy in the main site's scripts: no script file `/` or `/cv` loads mentions fantasy mode, in its path or its
+ *   content. The HTML and inline scripts are left out: the end-to-end tests check the HTML.
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
  * Exits 1, naming each failed check.
@@ -13,7 +15,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { canonicalUrl } from '../src/lib/site';
-import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
+import { fantasyFiles, gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
 import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
 
 const JS_BUDGET_BYTES = 10_240;
@@ -50,6 +52,15 @@ function checkJsBudget(): void {
     const bytes = [...inline, ...files.values()].reduce((sum, code) => sum + Buffer.byteLength(code), 0);
     console.log(`JS budget: ${page} loads ${bytes} bytes of JavaScript (limit ${JS_BUDGET_BYTES}).`);
     if (bytes > JS_BUDGET_BYTES) failures.push(`JS budget: ${page} loads ${bytes} bytes, over ${JS_BUDGET_BYTES}.`);
+  }
+}
+
+/** The main site's scripts carry nothing of fantasy mode, a chunk they share with its pages included. */
+function checkNoFantasyScripts(): void {
+  for (const page of PAGES) {
+    for (const file of fantasyFiles(pageScripts(page).files)) {
+      failures.push(`Fantasy in scripts: ${page} loads ${file}, which mentions fantasy mode.`);
+    }
   }
 }
 
@@ -114,7 +125,14 @@ function checkCanonical(): void {
 }
 
 requireBuild();
-for (const check of [checkJsBudget, checkFantasyJsBudget, checkFantasyNoindex, checkSitemap, checkCanonical]) {
+for (const check of [
+  checkJsBudget,
+  checkNoFantasyScripts,
+  checkFantasyJsBudget,
+  checkFantasyNoindex,
+  checkSitemap,
+  checkCanonical,
+]) {
   try {
     check();
   } catch (error) {
@@ -126,4 +144,4 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(failure);
   process.exit(1);
 }
-console.log('Build checks passed: JS budgets, noindex on fantasy pages, sitemap, canonical URLs.');
+console.log("Build checks passed: JS budgets, no fantasy in the main site's scripts, noindex on fantasy pages, sitemap, canonical URLs.");

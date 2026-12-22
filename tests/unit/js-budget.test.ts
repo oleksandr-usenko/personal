@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gzipBytes, importsOf, reachable, scriptsOf } from '../../scripts/js-budget';
+import { fantasyFiles, gzipBytes, importsOf, reachable, scriptsOf } from '../../scripts/js-budget';
 
 describe('importsOf', () => {
   it('finds static imports and re-exports as Vite writes them', () => {
@@ -73,5 +73,23 @@ describe('gzipBytes', () => {
     expect(gzipBytes(['a'.repeat(10_000)])).toBeLessThan(100);
     expect(gzipBytes(['a'.repeat(10_000), 'a'.repeat(10_000)])).toBe(2 * gzipBytes(['a'.repeat(10_000)]));
     expect(gzipBytes([])).toBe(0);
+  });
+});
+
+describe('fantasyFiles', () => {
+  it('names a script file whose content mentions fantasy mode, in any case', () => {
+    const files = new Map([
+      ['/_astro/contact-form.js', 'const forms={Fantasy:"/x"};'],
+      ['/_astro/email-link.js', 'link()'],
+    ]);
+    expect(fantasyFiles(files)).toEqual(['/_astro/contact-form.js']);
+  });
+
+  it('names a script file whose path alone mentions it', () => {
+    expect(fantasyFiles(new Map([['/_astro/fantasy-tabs.js', 'tabs()']]))).toEqual(['/_astro/fantasy-tabs.js']);
+  });
+
+  it('names nothing in a clean set', () => {
+    expect(fantasyFiles(new Map([['/_astro/contact-form.js', 'send()']]))).toEqual([]);
   });
 });

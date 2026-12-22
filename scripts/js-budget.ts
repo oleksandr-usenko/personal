@@ -69,6 +69,11 @@ export function reachable(entries: string[], read: (path: string) => string): Ma
   return files;
 }
 
+/** The script files (URL path to source) that mention fantasy mode, in their path or their content. */
+export function fantasyFiles(files: Map<string, string>): string[] {
+  return [...files].filter(([path, source]) => /fantasy/i.test(path) || /fantasy/i.test(source)).map(([path]) => path);
+}
+
 /** The sum of each source's gzipped size, in bytes: each file goes over the wire compressed on its own. */
 export function gzipBytes(sources: Iterable<string>): number {
   let bytes = 0;
