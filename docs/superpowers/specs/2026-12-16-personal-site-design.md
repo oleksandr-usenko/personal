@@ -315,6 +315,16 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - A call to action shows only for the kinds of work the CV data's `openTo` lists, so one disappears when that list changes (§7.1).
 - `/fantasy/sent` and `/fantasy/error` have the tab bar, with its switch, and the footer, but neither the character header nor the panel, although §8 puts the form on every fantasy page: a page that reports a sent or failed message doesn't offer the form again, and the error page links back to it (§8).
 - The "Guild invite" form's field errors take the main site's error color, `#FFA39A`: 7.7:1 on the panel, 8.6:1 on the base (§7.1).
+- The "Guild invite" panel's scripts wait for the first paint, as the sheet's React does; until then a call to action is a plain link and the form a plain post (§10, ADR 3; ruled while building).
+- Back and Forward between the modes play the haze of the direction travelled when the browser reports where the visitor came from. The referrer is trusted only on a page's first reveal after a fresh navigation; otherwise nothing plays (§7.1).
+- The way back to formal blurs by 12 px with a touch of sepia, the glow's center sits a little above the middle of the screen, and the crossfade between tabs takes 150 ms (§7.1).
+- The haze plays only between `/` and a fantasy page: the character sheet's link to `/cv` plays nothing, and neither do the "Guild invite" result pages when a visitor reaches them from the form or goes back to the sheet (§7.1).
+- During the haze the switch takes its new colors in 250 ms, ahead of the page, so the press is answered at once (§7.1; ruled while building).
+- On the home page the CV link sits beside the switch at the top right. Below 600 px the two share the first line and the section links get a line of their own; a keyboard still reaches the section links first, as the wide layout reads (§5; ruled while building).
+- The switch's styles for the main site are in a stylesheet only the home page loads: in the shared one they made it a separate file to download, which cost the home page about 150 ms in the slow case of ADR 3 (§10; ruled while building).
+- The main site's footer links to the icon credits on the character sheet instead of repeating them, on the 404 and contact result pages too, where following the link plays no haze (§5, §7.5).
+- The character model's photo loads at once but at a low priority, after what the first paint needs, which keeps the page within its LCP budget (§7.5, §10, ADR 3; ruled while building).
+- Beside a contact form, the column with the email address is never narrower than the address, so on a tablet the form gives way and the address stays on one line (§5, §7.1; ruled while building).
 
 ## 15. Before the first public push
 
