@@ -15,6 +15,7 @@
     "assets": "tsx scripts/render-assets.ts",
     "check:assets": "tsx scripts/check-assets-current.ts",
     "check:build": "tsx scripts/check-build.ts",
+    "lcp:forced": "tsx scripts/forced-lcp.ts",
     "lhci": "lhci autorun && lhci autorun --config=lighthouserc.fantasy.json"
   },
   "dependencies": {
