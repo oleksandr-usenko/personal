@@ -6,16 +6,24 @@
  *   but the framework runtime, which is what its islands' renderer loads) is at most 30 720 bytes gzipped, and all of
  *   it at most 102 400.
  * - Fantasy noindex: every one of those pages carries a robots meta with `noindex`.
- * - No fantasy in the main site's scripts: no script file `/` or `/cv` loads mentions fantasy mode, in its path or its
- *   content. The HTML and inline scripts are left out: the end-to-end tests check the HTML.
+ * - No script files on the main site: `/` and `/cv` keep every script inline. A script file loads before the first
+ *   paint, and pushes LCP over its budget whenever Lighthouse's estimate counts it (ADR 3).
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
+ * - View transition opt-in: of all the built pages, exactly those at or under `/fantasy` carry `@view-transition` in
+ *   their styles, inline or in a stylesheet they link (site spec §7.1).
+ * - No switch styles on the CV: `/cv`'s styles never mention `.mode-switch`.
+ * - Reveal script: the script `/fantasy` ships for `pagereveal`, run as built (`reveal-harness.ts`), plays the haze for
+ *   a visitor from `/`, and nothing for a page revealed again with only its referrer to go by.
+ * A page rendered on demand, such as `/fantasy/error`, isn't in the static build: the end-to-end tests cover it.
  * Exits 1, naming each failed check.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, sep } from 'node:path';
-import { canonicalUrl } from '../src/lib/site';
-import { fantasyFiles, gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
+import { readdirSync, readFileSync } from 'node:fs';
+import { sep } from 'node:path';
+import { canonicalUrl, SITE_URL } from '../src/lib/site';
+import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
+import { stylesOf } from './page-styles';
+import { type Reveal, runReveal } from './reveal-harness';
 import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
 
 const JS_BUDGET_BYTES = 10_240;
@@ -55,24 +63,26 @@ function checkJsBudget(): void {
   }
 }
 
-/** The main site's scripts carry nothing of fantasy mode, a chunk they share with its pages included. */
-function checkNoFantasyScripts(): void {
+/** The main site's scripts are all inline: a file would load before the first paint and could count toward LCP. */
+function checkNoScriptFiles(): void {
   for (const page of PAGES) {
-    for (const file of fantasyFiles(pageScripts(page).files)) {
-      failures.push(`Fantasy in scripts: ${page} loads ${file}, which mentions fantasy mode.`);
-    }
+    const files = [...pageScripts(page).files.keys()];
+    if (files.length > 0) failures.push(`Script files: ${page} loads ${files.join(', ')}, expected only inline scripts.`);
   }
 }
 
-/** Every built page at `/fantasy` or under it, found by walking the build's `fantasy` folder for HTML files. */
-function fantasyPages(): string[] {
-  const folder = join(STATIC_DIR, 'fantasy');
-  if (!existsSync(folder)) throw new Error(`${FANTASY_ROOT} is not in the build`);
-  const pages = readdirSync(folder, { recursive: true, encoding: 'utf8' })
-    .map((file) => file.split(sep).join('/'))
+/** Every page in the build, by its address, found by walking the static folder for HTML files. */
+function builtPages(): string[] {
+  return readdirSync(STATIC_DIR, { recursive: true, encoding: 'utf8' })
+    .map((file) => `/${file.split(sep).join('/')}`)
     .filter((file) => file.endsWith('.html'))
-    .map((file) => `${FANTASY_ROOT}/${file}`.replace(/\/index\.html$/, '').replace(/\.html$/, ''))
+    .map((file) => file.replace(/\/index\.html$/, '').replace(/\.html$/, '') || '/')
     .sort();
+}
+
+/** Every built page at `/fantasy` or under it. */
+function fantasyPages(): string[] {
+  const pages = builtPages().filter((page) => page === FANTASY_ROOT || page.startsWith(`${FANTASY_ROOT}/`));
   if (!pages.includes(FANTASY_ROOT)) throw new Error(`${FANTASY_ROOT} is not in the build`);
   return pages;
 }
@@ -124,14 +134,56 @@ function checkCanonical(): void {
   }
 }
 
+/** All the CSS a page gets: its inline styles, and each stylesheet it links. */
+function pageStyles(pagePath: string): string {
+  const { inline, hrefs } = stylesOf(readBuilt(pagePath));
+  return [...inline, ...hrefs.map(readBuilt)].join('\n');
+}
+
+function checkTransitionOptIn(): void {
+  const allowed = fantasyPages();
+  for (const page of builtPages()) {
+    const optsIn = pageStyles(page).includes('@view-transition');
+    if (optsIn && !allowed.includes(page)) failures.push(`View transition: ${page} opts in, and it may not.`);
+    if (!optsIn && allowed.includes(page)) failures.push(`View transition: ${page} doesn't opt in, and it should.`);
+  }
+}
+
+function checkNoSwitchOnCv(): void {
+  if (pageStyles('/cv').includes('.mode-switch')) failures.push("Switch styles: /cv's styles mention .mode-switch.");
+}
+
+/** The copy of the reveal script a visitor gets: bundling must not have left it calling something it doesn't ship. */
+function checkRevealScript(): void {
+  const page = FANTASY_ROOT;
+  const source = pageScripts(page).inline.find((body) => body.includes('pagereveal'));
+  if (source === undefined) throw new Error(`${page} has no inline script for pagereveal`);
+  const setup = { pathname: page, origin: SITE_URL, referrer: '' };
+  const expectReveal = (when: string, actual: Reveal, expected: Reveal) => {
+    if (JSON.stringify(actual) === JSON.stringify(expected)) return;
+    failures.push(`Reveal script: ${page}, ${when}: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}.`);
+  };
+  const played = { types: ['into-fantasy'], skipped: 0, readyCaught: 0, arrival: 'into-fantasy' };
+  const skipped = { types: [], skipped: 1, readyCaught: 1, arrival: 'none' };
+
+  const told = runReveal(source, { ...setup, navigation: { activation: { from: { url: `${SITE_URL}/` } } } });
+  expectReveal('from / by the Navigation API', told.fire(true), played);
+  const guessing = runReveal(source, { ...setup, referrer: `${SITE_URL}/`, navigationType: 'navigate' });
+  expectReveal('from / by the referrer', guessing.fire(true), played);
+  expectReveal('revealed again', guessing.fire(true), skipped);
+}
+
 requireBuild();
 for (const check of [
   checkJsBudget,
-  checkNoFantasyScripts,
+  checkNoScriptFiles,
   checkFantasyJsBudget,
   checkFantasyNoindex,
   checkSitemap,
   checkCanonical,
+  checkTransitionOptIn,
+  checkNoSwitchOnCv,
+  checkRevealScript,
 ]) {
   try {
     check();
@@ -144,4 +196,7 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(failure);
   process.exit(1);
 }
-console.log("Build checks passed: JS budgets, no fantasy in the main site's scripts, noindex on fantasy pages, sitemap, canonical URLs.");
+console.log(
+  'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, sitemap, canonical URLs, ' +
+    'the view transition only on fantasy pages, no switch styles on the CV, the reveal script.',
+);

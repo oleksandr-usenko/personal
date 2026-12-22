@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ModeReveal from '../components/ModeReveal.astro';
 import ModeSwitch from '../components/ModeSwitch.astro';
 import CharacterHeader from '../components/fantasy/CharacterHeader.astro';
 import FantasyFooter from '../components/fantasy/FantasyFooter.astro';
@@ -9,6 +10,7 @@ import { fantasy } from '../data/fantasy';
 import type { IconRef } from '../data/fantasy-icons';
 import { FANTASY_TABS, type TabId } from '../lib/fantasy/tabs';
 import '../styles/fantasy.css';
+import '../styles/haze.css';
 
 /**
  * Every fantasy page renders through this layout (site spec §7): the sheet's own styles, never the main site's, out of
@@ -28,6 +30,7 @@ const { title, description, path, tab, icons = [] } = Astro.props;
 const sprite = [...new Set([...icons, fantasy.header.buff.icon])];
 ---
 <BaseLayout theme="fantasy" noindex ogImage="/og/fantasy.png" title={title} description={description} path={path}>
+  <ModeReveal slot="head" />
   <header class="fantasy-bar" slot="header">
     <nav class="fantasy-tabs" aria-label="Character sheet">
       <ul>

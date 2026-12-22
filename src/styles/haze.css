@@ -1,0 +1,73 @@
+/*
+ * The golden haze between the site's two modes (site spec §7.1), as a view transition across two documents. Only a page
+ * that offers the switch imports this file: importing it is what opts the page in, so the opt-in never sits in a
+ * stylesheet another page shares. The arriving page names what plays, or skips it (mode-switch.ts). The colors are the
+ * spec's own, not a theme's tokens: both themes play this.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Captured apart from the page, so it keeps its place while the page behind it changes. */
+.mode-switch {
+  view-transition-name: mode-switch;
+}
+
+/* Into fantasy: the page dissolves into gold in front of a glow, and the sheet comes out of the same gold. */
+html:active-view-transition-type(into-fantasy)::view-transition {
+  background: radial-gradient(circle at 50% 40%, #f6dc8e 0%, #b8954a 45%, #1b1e33 100%);
+}
+
+html:active-view-transition-type(into-fantasy)::view-transition-old(root) {
+  animation: haze-out 550ms ease-in both;
+}
+
+html:active-view-transition-type(into-fantasy)::view-transition-new(root) {
+  animation: haze-in 650ms ease-out 300ms both;
+}
+
+@keyframes haze-out {
+  to {
+    opacity: 0;
+    filter: blur(22px) sepia(0.9) saturate(1.8) brightness(1.9);
+  }
+}
+
+@keyframes haze-in {
+  from {
+    opacity: 0;
+    filter: blur(22px) sepia(0.9) saturate(1.8) brightness(1.9);
+  }
+}
+
+/* Back to formal: a short blur with a hint of gold. */
+html:active-view-transition-type(into-formal)::view-transition-old(root) {
+  animation: haze-leave 450ms both;
+}
+
+html:active-view-transition-type(into-formal)::view-transition-new(root) {
+  animation: haze-return 450ms both;
+}
+
+@keyframes haze-leave {
+  to {
+    opacity: 0;
+    filter: blur(12px) sepia(0.4);
+  }
+}
+
+@keyframes haze-return {
+  from {
+    opacity: 0;
+    filter: blur(12px) sepia(0.4);
+  }
+}
+
+/* Between two fantasy tabs: the browser's own crossfade, quicker. */
+html:active-view-transition-type(fantasy-tab)::view-transition-group(*),
+html:active-view-transition-type(fantasy-tab)::view-transition-old(*),
+html:active-view-transition-type(fantasy-tab)::view-transition-new(*) {
+  animation-duration: 150ms;
+}

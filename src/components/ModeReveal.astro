@@ -1,0 +1,8 @@
+---
+import { FANTASY_TABS } from '../lib/fantasy/tabs';
+import { revealScript } from '../lib/mode-switch';
+
+// Decides how the page arrives (site spec §7.1), for a page that opts in to the haze. It belongs in the head, inline: a
+// bundled module runs too late for `pagereveal`, the only moment the transition can be labeled or skipped.
+---
+<script is:inline set:html={revealScript(FANTASY_TABS.map((tab) => tab.path))} />
