@@ -330,6 +330,7 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - The committed cutout is a truecolor PNG with alpha, at most 1 004 px tall and under 800 000 bytes, not a palette PNG, which looked grainy on skin; visitors only get the small WebPs made from it (§7.5; ruled while building).
 - Beside a contact form, the column with the email address is never narrower than the address, so on a tablet the form gives way and the address stays on one line (§7.1, §8; ruled while building).
 - The golden haze's styles reach the home page in the stylesheet it links, and a fantasy page in its HTML. In the home page's HTML too, beside the portfolio's covers, they took that document 88 bytes past what Lighthouse's model delivers in a first response: one more round trip in the slow case of ADR 3 (§7.1, §10, ADR 3; ruled while building).
+- The display font is a copy in the repository, without the glyph names and the numeric features nothing on the site uses (fractions, tabular and lining figures), so that the home page stays inside its LCP budget when Lighthouse takes its larger graph. Nothing looks different (§5, §10, ADR 3; ruled while building).
 
 ## 15. Before the first public push
 
