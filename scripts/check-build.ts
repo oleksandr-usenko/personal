@@ -167,7 +167,7 @@ function checkLinkedStylesheets(): void {
   }
 }
 
-/** Astro writes a small stylesheet into the page that imports it by itself, and `/`'s HTML has no room for one. */
+/** Astro writes a small stylesheet that pages share into the HTML of each: `/`'s stays small, to fit a first response. */
 function checkHomeStyles(): void {
   const inline = stylesOf(readBuilt('/')).inline.join('\n');
   for (const [file, text] of Object.entries(LINKED_ON_HOME)) {
