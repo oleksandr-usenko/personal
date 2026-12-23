@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { colorMixesOf, stylesOf } from '../../scripts/page-styles';
 import type { Arrival } from '../../src/lib/mode-switch';
 
 // The golden haze (site spec §7.1): its values, and where a page opts in to it.
@@ -84,5 +85,31 @@ describe('haze.css', () => {
       .filter((file) => file !== HAZE);
     expect(others.length).toBeGreaterThan(0);
     expect(others.filter((file) => readFileSync(file, 'utf8').includes('@view-transition'))).toEqual([]);
+  });
+});
+
+describe('the warm-up on the home page', () => {
+  it("keeps the warm-up's names and colors its own", () => {
+    const file = join(SRC, 'components', 'HazeWarmUp.astro');
+    const source = readFileSync(file, 'utf8');
+    const styles = stylesOf(source).inline.join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+
+    // A name the site already styles changes how the sample is drawn, and the sheet's names are the sheet's.
+    const classes = [
+      ...[...source.matchAll(/\bclass="([^"]*)"/g)].flatMap((match) => match[1]!.split(/\s+/)),
+      ...[...styles.matchAll(/\.([a-z][\w-]*)/gi)].map((match) => match[1]!),
+    ];
+    expect(classes.length).toBeGreaterThan(0);
+    expect(classes.filter((name) => !name.startsWith('hw-'))).toEqual([]);
+    const others = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+      .filter((name) => /\.(css|astro|tsx?)$/.test(name))
+      .map((name) => join(SRC, name))
+      .filter((path) => path !== file);
+    expect(others.filter((path) => readFileSync(path, 'utf8').includes('hw-'))).toEqual([]);
+
+    // The build works out a mix of plain colors in advance, and the browser draws the result with another program.
+    const mixes = colorMixesOf(styles);
+    expect(mixes.length).toBeGreaterThan(0);
+    expect(mixes.filter((mix) => !mix.includes('var('))).toEqual([]);
   });
 });

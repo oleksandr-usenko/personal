@@ -1,5 +1,5 @@
 /**
- * Reading a built page's styles, for `check-build.ts`: the bodies of its `<style>` elements, and the addresses of the
+ * Reading a page's styles, for `check-build.ts`: the bodies of its `<style>` elements, and the addresses of the
  * stylesheets it links.
  */
 export function stylesOf(html: string): { inline: string[]; hrefs: string[] } {
@@ -10,4 +10,12 @@ export function stylesOf(html: string): { inline: string[]; hrefs: string[] } {
     return href ? [href] : [];
   });
   return { inline, hrefs };
+}
+
+/**
+ * Every `color-mix()` in the styles, whole, with the variables or functions inside it. Comments don't count, and a mix
+ * inside another isn't followed.
+ */
+export function colorMixesOf(css: string): string[] {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '').match(/color-mix\((?:[^()]|\([^()]*\))*\)/g) ?? [];
 }

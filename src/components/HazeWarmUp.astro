@@ -1,0 +1,155 @@
+---
+/**
+ * Gets a new browser ready for the golden haze (site spec §7.1). The first time the character sheet is drawn, the
+ * graphics card's programs for it have to be compiled, which takes about 0.4 s and would hold the haze up for as long.
+ * When the pointer or the keyboard reaches a link to fantasy mode, this draws a small sample of what the sheet and the
+ * haze are drawn with, for three frames and too faint to see, so most of that is done before the click. Until then the
+ * sample waits in a template, where the browser neither draws nor reads it.
+ *
+ * Only the kinds of drawing matter, not the colors: a gradient in a color mix, along a line and in a circle, behind round
+ * corners and without; shadows inside and outside a frame, and one with nothing else; and the haze's own filter, whose
+ * steps are in haze.css, over two layers. When the sheet gets a new kind, this needs it too: `pnpm haze:first-play` tells.
+ * The mixes take their colors from variables, because the build works out a mix of plain colors in advance, and the
+ * browser then draws an ordinary color with another program. A name the site already styles would change what is drawn, so
+ * every class starts with `hw-`, and nothing else does.
+ */
+---
+<template id="haze-warm-up">
+  <div class="hw-sample" aria-hidden="true">
+    <div class="hw-hazed">
+      <div>
+        <i class="hw-slot"></i><i class="hw-model"></i><i class="hw-bar"></i><i class="hw-panel"></i><i class="hw-glow"></i><i class="hw-halo"></i>
+      </div>
+      <div></div>
+    </div>
+  </div>
+</template>
+
+<script>
+  const sample = document.querySelector<HTMLTemplateElement>('#haze-warm-up')?.content.firstElementChild;
+  let done = false;
+  const warmUp = () => {
+    if (done || !sample || !('onpagereveal' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    done = true;
+    document.body.append(sample);
+    let frames = 3;
+    const next = () => {
+      if (frames-- > 0) requestAnimationFrame(next);
+      else sample.remove();
+    };
+    next();
+  };
+  for (const link of document.querySelectorAll('a[href^="/fantasy"]')) {
+    link.addEventListener('pointerenter', warmUp);
+    link.addEventListener('focus', warmUp);
+  }
+</script>
+
+{/* Global, since the names are its own: a scope would put an attribute on every element, in HTML that has to stay small. */}
+<style is:global>
+  .hw-sample {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9;
+    width: 360px;
+    height: 200px;
+    opacity: 0.004;
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  /* Two layers inside, so the filter works on a picture of them, as it does on a page. */
+  .hw-hazed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100%;
+    filter: var(--haze-steps);
+    will-change: filter;
+  }
+
+  .hw-hazed > div {
+    will-change: transform;
+  }
+
+  .hw-hazed > :last-child {
+    background: var(--color-gold-hover);
+  }
+
+  .hw-hazed i {
+    position: absolute;
+  }
+
+  .hw-slot {
+    inset: 9px auto auto 9px;
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--color-gold);
+    border-radius: 8px;
+    background: radial-gradient(
+      circle at 35% 25%,
+      color-mix(in srgb, var(--color-gold) 30%, var(--color-base)),
+      var(--color-base) 80%
+    );
+    box-shadow:
+      inset 0 0 14px color-mix(in srgb, var(--color-gold) 22%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-base) 80%, transparent),
+      0 0 13px color-mix(in srgb, var(--color-gold) 35%, transparent);
+  }
+
+  .hw-model {
+    inset: 9px auto auto 70px;
+    width: 90px;
+    height: 150px;
+    border-radius: 10px;
+    background:
+      radial-gradient(50% 36% at 50% 36%, color-mix(in srgb, var(--color-gold) 20%, transparent), transparent),
+      linear-gradient(color-mix(in srgb, var(--color-gold) 70%, var(--color-base)), var(--color-base) 90%);
+  }
+
+  .hw-bar {
+    inset: 9px auto auto 170px;
+    width: 90px;
+    height: 40px;
+    border-radius: 9px;
+    background: linear-gradient(
+      135deg,
+      var(--color-gold-hover),
+      color-mix(in srgb, var(--color-gold) 60%, var(--color-base))
+    );
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--color-base) 80%, transparent);
+  }
+
+  .hw-panel {
+    inset: 60px auto auto 170px;
+    width: 90px;
+    height: 90px;
+    border: 1px solid var(--color-gold);
+    border-radius: 10px;
+    background: var(--color-base);
+    box-shadow:
+      inset 0 0 0 3px var(--color-base),
+      inset 0 0 0 4px color-mix(in srgb, var(--color-gold) 30%, transparent),
+      0 20px 40px color-mix(in srgb, var(--color-base) 55%, transparent);
+  }
+
+  .hw-glow {
+    inset: 70px auto auto 9px;
+    width: 50px;
+    height: 90px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-gold) 60%, transparent),
+      transparent
+    );
+  }
+
+  .hw-halo {
+    inset: 60px auto auto 285px;
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    box-shadow: 0 0 13px color-mix(in srgb, var(--color-gold) 35%, transparent);
+  }
+</style>

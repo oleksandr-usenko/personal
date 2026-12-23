@@ -410,6 +410,95 @@ test.describe('switching modes', () => {
   });
 });
 
+// Before the first switch, a new browser gets to compile what the sheet and the haze are drawn with: a sample of it is
+// on the page for three frames once the pointer or the keyboard reaches a link to fantasy mode.
+test.describe('the warm-up on the home page', () => {
+  /** Anything of the sample in the document: waiting in its template, it isn't there. */
+  const sample = (page: Page) => page.locator('[class*="hw-"]');
+  const whole = (page: Page) => page.locator('body > .hw-sample');
+  const fantasy = (page: Page) => modeSwitch(page).getByRole('link', { name: 'Fantasy', exact: true });
+  const credits = (page: Page) => page.getByRole('contentinfo').getByRole('link', { name: 'Icon credits', exact: true });
+
+  /** Opens the home page with its frames stopped, so that the sample stays until the test lets them pass. */
+  async function openStopped(page: Page): Promise<void> {
+    await page.clock.install({ time: 0 });
+    await page.goto('/');
+    await page.clock.pauseAt(60_000);
+  }
+  /** Lets one frame pass: the page's clock draws one every 16 ms. */
+  const frame = (page: Page) => page.clock.runFor(16);
+
+  test('draws nothing until a link to fantasy mode is reached, then one sample for three frames', async ({ page }) => {
+    await openStopped(page);
+    await page.waitForLoadState('networkidle');
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.getByRole('banner').getByRole('link', { name: 'CV', exact: true }).hover();
+    await expect(sample(page)).toHaveCount(0);
+
+    await fantasy(page).hover();
+    await expect(whole(page)).toHaveCount(1);
+    await expect(whole(page)).toHaveAttribute('aria-hidden', 'true');
+    const look = await whole(page).evaluate((el) => {
+      const { position, width, height, opacity, pointerEvents } = getComputedStyle(el);
+      return { position, width, height, opacity, pointerEvents, moving: el.getAnimations({ subtree: true }).length };
+    });
+    expect(look).toEqual({
+      ...{ position: 'fixed', width: '360px', height: '200px' },
+      ...{ opacity: '0.004', pointerEvents: 'none', moving: 0 },
+    });
+    await frame(page);
+    await frame(page);
+    await expect(whole(page)).toHaveCount(1);
+    await frame(page);
+    await expect(sample(page)).toHaveCount(0);
+    expect(requests).toEqual([]);
+
+    // Never a second one on this page view.
+    await credits(page).focus();
+    await fantasy(page).hover();
+    await expect(sample(page)).toHaveCount(0);
+  });
+
+  for (const [how, reach] of [
+    [
+      'the keyboard on the switch',
+      async (page: Page) => {
+        await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).focus();
+        await expect(sample(page)).toHaveCount(0);
+        await page.keyboard.press('Tab');
+        await expect(fantasy(page)).toBeFocused();
+      },
+    ],
+    ['the pointer on "Icon credits"', (page: Page) => credits(page).hover()],
+  ] as const) {
+    test(`draws the same sample for ${how}`, async ({ page }) => {
+      await openStopped(page);
+      await reach(page);
+      await expect(whole(page)).toHaveCount(1);
+      for (let n = 0; n < 3; n++) await frame(page);
+      await expect(sample(page)).toHaveCount(0);
+    });
+  }
+
+  // Nothing plays there, so there is nothing to get ready for.
+  for (const [where, prepare] of [
+    ['under reduced motion', (page: Page) => page.emulateMedia({ reducedMotion: 'reduce' })],
+    [
+      'in a browser without view transitions between pages',
+      (page: Page) => page.addInitScript(() => delete (window as { onpagereveal?: unknown }).onpagereveal),
+    ],
+  ] as const) {
+    test(`draws nothing ${where}`, async ({ page }) => {
+      await prepare(page);
+      await openStopped(page);
+      await fantasy(page).hover();
+      await credits(page).focus();
+      await expect(sample(page)).toHaveCount(0);
+    });
+  }
+});
+
 test('opts in on the home page and fantasy pages only', async ({ page }) => {
   const pages: [path: string, optsIn: boolean][] = [
     ['/', true],

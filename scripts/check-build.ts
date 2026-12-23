@@ -29,6 +29,9 @@
  *   visitor leaving for the CV gets no transition, so the CV page logs no error for one it can't handle.
  *   `/fantasy`'s copy holds the haze on a first arrival and lets go once the sheet has painted; `/`'s never holds, and
  *   ships none of the code for it (no `PerformanceObserver`).
+ * - Warm-up: in the home page's styles, the haze's sample (`HazeWarmUp.astro`, the `hw-` rules) holds as many
+ *   `color-mix()` as its source, each with a variable in it. Vite's minifier works out a mix of plain colors in advance,
+ *   and the browser then draws an ordinary color with another program than the sheet needs.
  * - Career line: the home page's styles keep each `animation-timeline` as a declaration of its own. Vite's minifier folds
  *   one into the `animation` shorthand, where browsers reject it, and the line in Experience no longer fills on scroll.
  *   The end-to-end tests can't see that: the dev server doesn't minify.
@@ -42,7 +45,7 @@ import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { DOCUMENT_LIMIT_BYTES, documentBytes, FONT_LIMIT_BYTES, fontPreloadsOf } from './first-paint';
 import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
-import { stylesOf } from './page-styles';
+import { colorMixesOf, stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
 import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
 
@@ -56,6 +59,9 @@ const STYLESHEET_LIMITS: Record<string, number> = { '/': 1, '/cv': 1, '/404': 0,
 const FANTASY_STYLESHEET_LIMIT = 1;
 /** What `/`'s linked stylesheet carries and its HTML may not, each by a text only that file has. */
 const LINKED_ON_HOME = { 'haze.css': '@view-transition', 'site.css': '--color-base:' };
+
+/** The haze's sample on the home page, whose styles the build must leave as they are. */
+const WARM_UP = new URL('../src/components/HazeWarmUp.astro', import.meta.url);
 
 const failures: string[] = [];
 
@@ -224,7 +230,7 @@ function checkRevealScript(): void {
 }
 
 function checkRevealOn(page: string, from: string, arrival: Arrival): void {
-  const source = pageScripts(page).inline.find((body) => body.includes('pagereveal'));
+  const source = pageScripts(page).inline.find((body) => body.includes("addEventListener('pagereveal'"));
   if (source === undefined) throw new Error(`${page} has no inline script for pagereveal`);
   const setup = { pathname: page, origin: SITE_URL, referrer: '' };
   const expectReveal = <T>(when: string, actual: T, expected: T) => {
@@ -253,6 +259,14 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   expectReveal(`leaving for ${from}`, leaveFor(from), { skipped: 0, readyCaught: 0 });
 }
 
+function checkWarmUp(): void {
+  const written = colorMixesOf(stylesOf(readFileSync(WARM_UP, 'utf8')).inline.join('\n')).length;
+  if (written === 0) throw new Error('the warm-up mixes no color');
+  const rules = [...pageStyles('/').matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((rule) => rule[1]!.includes('.hw-'));
+  const kept = rules.flatMap((rule) => colorMixesOf(rule[2]!)).filter((mix) => mix.includes('var(')).length;
+  if (kept !== written) failures.push(`Warm-up: /'s styles keep ${kept} of the sample's ${written} color mixes with a variable.`);
+}
+
 function checkCareerLine(): void {
   const css = pageStyles('/').replace(/\s+/g, '');
   for (const timeline of ['--roles', 'view()']) {
@@ -276,6 +290,7 @@ for (const check of [
   checkTransitionOptIn,
   checkNoSwitchOnCv,
   checkRevealScript,
+  checkWarmUp,
   checkCareerLine,
 ]) {
   try {
@@ -293,5 +308,5 @@ console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
     "the home page's styles out of its HTML, its first response, its fonts, sitemap, canonical URLs, the view " +
     'transition only on the home page and fantasy pages, no switch styles on the CV, the reveal script and its hold, ' +
-    'the career line.',
+    "the haze's warm-up, the career line.",
 );

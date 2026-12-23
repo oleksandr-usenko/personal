@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HazeWarmUp from '../components/HazeWarmUp.astro';
 import ModeReveal from '../components/ModeReveal.astro';
 import Hero from '../components/site/Hero.astro';
 import PortfolioSection from '../components/site/PortfolioSection.astro';
@@ -25,4 +26,5 @@ import '../styles/home.css';
   <ExperienceSection />
   <SkillsSection />
   <ContactSection />
+  <HazeWarmUp slot="footer" />
 </BaseLayout>
