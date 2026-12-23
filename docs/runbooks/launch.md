@@ -128,7 +128,7 @@ Before the merge:
 
 The merge:
 
-- [ ] **(Claude)** On your go-ahead, merge `phase-2` into `main`. Vercel deploys `main` to production. Check that GitHub's run and the deployment are both green.
+- [x] **(Claude)** On your go-ahead, merge `phase-2` into `main`. Vercel deploys `main` to production. Check that GitHub's run and the deployment are both green. Released on 2026-12-23.
 
 After the release:
 
@@ -136,7 +136,7 @@ After the release:
 - [ ] **(you)** Run PageSpeed Insights in mobile mode on `/fantasy`. Performance, Accessibility and Best Practices should each score 95 or more. SEO shows about 66, because the sheet is kept out of search on purpose; the only check it fails should be "Page is blocked from indexing".
 - [ ] **(you)** Paste `https://oleksandr-usenko.com/fantasy` into LinkedIn's Post Inspector. The preview shows the character sheet's image, not the home page's.
 - [ ] **(you)** In Vercel, Logs show no errors from these steps.
-- [ ] **(Claude)** Measure what the low-priority hint on the character's photo costs a visitor (ADR 3): on the live site, on a desktop screen, at 1.6 and at 10 Mbit/s, with the hint and without it. If the hint makes the photo appear more than 100 ms later at the median at either speed, it goes, and `/fantasy` gets under its LCP budget another way. Then write the figure into ADR 3.
+- [x] **(Claude)** Measure what the low-priority hint on the character's photo costs a visitor (ADR 3): on the live site, on a desktop screen, at 1.6 and at 10 Mbit/s, with the hint and without it. If the hint makes the photo appear more than 100 ms later at the median at either speed, it goes, and `/fantasy` gets under its LCP budget another way. Then write the figure into ADR 3. Measured on 2026-12-23: at most 14 ms later at the median, so it stays. The lines ran at about 1.1 and 1.5 Mbit/s, not 1.6 and 10; ADR 3 says why 10 would not change the answer.
 
 ## 9. After launch
 
