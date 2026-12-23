@@ -270,7 +270,7 @@ Phase 1 go-live requires all of these:
 - Equip, stat, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
 - Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
 
-## 14. Calls made during review (Claude's; the phase 2 design calls approved by Oleksandr on 2026-12-19, the planning calls at the end not yet)
+## 14. Calls made during review (Claude's; the phase 2 design calls approved by Oleksandr on 2026-12-19, the planning and building calls at the end accepted with his go-ahead for the release on 2026-12-23)
 
 - The mockups are direction, not pixel specs. No separate design phase; Oleksandr reviews the built pages.
 - The PDF is A4, at most two pages, with the same bullets as the site.
@@ -288,7 +288,7 @@ Phase 1 go-live requires all of these:
 - A work product's item level is its employer's role start year (§7.3).
 - The design docs (`docs/superpowers/`, `docs/design/`, `docs/adr/`) go into the public repo. His CV highlights spec-driven development, and a public spec is evidence of it. This was Claude's call, and Oleksandr kept it before the first push (launch runbook §1).
 
-Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
+Calls made while planning and building phase 2 (from 2026-12-19), accepted by Oleksandr with his go-ahead for the release on 2026-12-23:
 
 - The "Guild invite" panel stays visible at the foot of every tab, and a call to action scrolls to it, picks the topic and briefly highlights it, rather than opening a panel hidden behind a button, so contact is never hidden (§7.1, §8).
 - The switch shows only on `/` and the fantasy pages, so every press of it plays the haze; `/cv`, the 404 page and the main site's contact result pages don't carry it (§7.1).
