@@ -12,6 +12,10 @@
  *   limit, which is what they link today. Astro writes a stylesheet into the page only while it is under 4 096 bytes;
  *   one that outgrows that becomes a file that loads before the first paint, and took `/` over its LCP budget in ADR
  *   3's forced case while every other check here passed.
+ * - Home styles: `/`'s HTML holds no `@view-transition` (the golden haze's styles). They reach it in the stylesheet it
+ *   links: written into the HTML, they cost one more round trip before the first paint (ADR 3).
+ * - First response: `/`'s HTML, compressed as LHCI's server sends it (`first-paint.ts`), is at most 14 200 bytes, so with
+ *   its headers it fits what Lighthouse's model delivers in a first response. One byte past that is 150 ms (ADR 3).
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
  * - View transition opt-in: of all the built pages, exactly the home page and those at or under `/fantasy` carry
@@ -31,6 +35,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { sep } from 'node:path';
 import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
+import { DOCUMENT_LIMIT_BYTES, documentBytes } from './first-paint';
 import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
 import { stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
@@ -44,6 +49,8 @@ const FANTASY_ROOT = '/fantasy';
 /** How many stylesheets a page may link: as many as it does today. */
 const STYLESHEET_LIMITS: Record<string, number> = { '/': 1, '/cv': 1, '/404': 0, '/contact/sent': 0 };
 const FANTASY_STYLESHEET_LIMIT = 1;
+/** What `/`'s linked stylesheet carries and its HTML may not, each by a text only that file has. */
+const LINKED_ON_HOME = { 'haze.css': '@view-transition' };
 
 const failures: string[] = [];
 
@@ -157,6 +164,24 @@ function checkLinkedStylesheets(): void {
   }
 }
 
+/** Astro writes a small stylesheet into the page that imports it by itself, and `/`'s HTML has no room for one. */
+function checkHomeStyles(): void {
+  const inline = stylesOf(readBuilt('/')).inline.join('\n');
+  for (const [file, text] of Object.entries(LINKED_ON_HOME)) {
+    if (inline.includes(text)) {
+      failures.push(`Home styles: /'s HTML carries \`${text}\`, so ${file} is written into the page, not linked.`);
+    }
+  }
+}
+
+function checkFirstResponse(): void {
+  const bytes = documentBytes(readBuilt('/'));
+  console.log(`First response: / is ${bytes} bytes of compressed HTML (limit ${DOCUMENT_LIMIT_BYTES}).`);
+  if (bytes > DOCUMENT_LIMIT_BYTES) {
+    failures.push(`First response: / is ${bytes} bytes of compressed HTML, over ${DOCUMENT_LIMIT_BYTES}.`);
+  }
+}
+
 /** All the CSS a page gets: its inline styles, and each stylesheet it links. */
 function pageStyles(pagePath: string): string {
   const { inline, hrefs } = stylesOf(readBuilt(pagePath));
@@ -220,6 +245,8 @@ for (const check of [
   checkFantasyJsBudget,
   checkFantasyNoindex,
   checkLinkedStylesheets,
+  checkHomeStyles,
+  checkFirstResponse,
   checkSitemap,
   checkCanonical,
   checkTransitionOptIn,
@@ -240,6 +267,6 @@ if (failures.length > 0) {
 }
 console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
-    'sitemap, canonical URLs, the view transition only on the home page and fantasy pages, no switch styles on the CV, ' +
-    'the reveal script, the career line.',
+    "the home page's styles out of its HTML, its first response, sitemap, canonical URLs, the view transition only on " +
+    'the home page and fantasy pages, no switch styles on the CV, the reveal script, the career line.',
 );
