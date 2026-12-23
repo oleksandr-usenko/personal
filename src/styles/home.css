@@ -1,0 +1,11 @@
+/*
+ * The home page's own stylesheet, which only index.astro imports. Everything in it reaches the page in the one
+ * stylesheet the page links. site.css comes through here because other pages share it: imported by index.astro itself, a
+ * shared file under 4 096 bytes is written into the HTML, as it is on the 404 page and the contact result pages, and the
+ * home page's HTML has to fit what Lighthouse's model delivers in a first response. One byte past that is one more round
+ * trip before the first paint (ADR 3); `pnpm check:build` checks both.
+ *
+ * The switch's rules come first, and win over site.css by the weight of their selectors.
+ */
+@import './site-switch.css';
+@import './site.css';

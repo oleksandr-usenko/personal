@@ -1,14 +1,14 @@
 @import './haze.css';
 
 /*
- * The Formal | Fantasy switch on the home page, and the header around it. Only index.astro imports this file. These rules
- * stay out of site.css, which every page of the main site shares: they would take it past the 4 096 bytes up to which
- * Astro writes a stylesheet into the page, and as one more file to load before the first paint it takes the home page's
- * LCP over the budget whenever Lighthouse counts it (ADR 3).
+ * The Formal | Fantasy switch on the home page, and the header around it. Only the home page gets this file, through
+ * home.css. These rules stay out of site.css, which the 404 page and the contact result pages get too, without a switch:
+ * they would take it past the 4 096 bytes up to which Astro writes a stylesheet into the page, and make it one more file
+ * for those pages to load before their first paint (ADR 3).
  *
  * The haze comes in here, not in index.astro, so that it reaches the home page in the one stylesheet the page links.
- * Imported by the page itself, it would be written into the HTML, as it is on the fantasy pages, and take the document
- * past what Lighthouse's model delivers in a first response: one more round trip before the first paint (ADR 3).
+ * Imported by the page itself, it would be written into the HTML, as it is on the fantasy pages, and home.css says why
+ * nothing should be; `pnpm check:build` fails then.
  */
 
 /*
@@ -76,7 +76,7 @@
 /*
  * The header's row takes the switch's line, and the CV link its height, so the two sit side by side at the right as one
  * group; the sections' links still start where the page's content does. Each selector outweighs the site.css rule it
- * changes, since the two files can reach the page in either order.
+ * changes, since home.css brings that file in after this one.
  */
 .site-header.has-switch {
   /* The switch's offset from the right edge (1 rem), its width (about 10.5 rem) and 1 rem of air. */

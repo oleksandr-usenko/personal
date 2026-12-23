@@ -12,8 +12,9 @@
  *   limit, which is what they link today. Astro writes a stylesheet into the page only while it is under 4 096 bytes;
  *   one that outgrows that becomes a file that loads before the first paint, and took `/` over its LCP budget in ADR
  *   3's forced case while every other check here passed.
- * - Home styles: `/`'s HTML holds no `@view-transition` (the golden haze's styles). They reach it in the stylesheet it
- *   links: written into the HTML, they cost one more round trip before the first paint (ADR 3).
+ * - Home styles: `/`'s HTML holds neither the golden haze's styles (`@view-transition`) nor `site.css` (`--color-base:`).
+ *   They reach it in the stylesheet it links, `home.css`: the HTML has to fit a first response (the next check), and
+ *   Astro would write either file into it if the page imported that file by itself.
  * - First response: `/`'s HTML, compressed as LHCI's server sends it (`first-paint.ts`), is at most 14 200 bytes, so with
  *   its headers it fits what Lighthouse's model delivers in a first response. One byte past that is 150 ms (ADR 3).
  * - Fonts: no font `/` preloads is over 21 595 bytes. The display font arrives last of what the first paint waits for, and
@@ -52,7 +53,7 @@ const FANTASY_ROOT = '/fantasy';
 const STYLESHEET_LIMITS: Record<string, number> = { '/': 1, '/cv': 1, '/404': 0, '/contact/sent': 0 };
 const FANTASY_STYLESHEET_LIMIT = 1;
 /** What `/`'s linked stylesheet carries and its HTML may not, each by a text only that file has. */
-const LINKED_ON_HOME = { 'haze.css': '@view-transition' };
+const LINKED_ON_HOME = { 'haze.css': '@view-transition', 'site.css': '--color-base:' };
 
 const failures: string[] = [];
 
