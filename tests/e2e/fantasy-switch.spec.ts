@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { type CDPSession, expect, type Page, test } from '@playwright/test';
 import { overlaps } from '../helpers/boxes';
 
 // How `/` and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
@@ -59,6 +59,25 @@ function pageErrors(page: Page): string[] {
 async function settled(page: Page): Promise<void> {
   await page.waitForLoadState('load');
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)));
+}
+
+/**
+ * Has DevTools tell when the page at `path`, the next one the visitor goes to, has painted for the first time: without
+ * JavaScript the page can't be asked. A transition that plays has started its animations by then.
+ */
+async function paintsAt(devtools: CDPSession, path: string): Promise<{ painted: Promise<void> }> {
+  const { promise: painted, resolve } = Promise.withResolvers<void>();
+  let arrived: string | undefined;
+  devtools.on('Page.frameNavigated', ({ frame }) => {
+    if (frame.parentId === undefined && new URL(frame.url).pathname === path) arrived = frame.loaderId;
+  });
+  // The page already open has its own first paint, which DevTools may report again: the loader tells the two apart.
+  devtools.on('Page.lifecycleEvent', ({ name, loaderId }) => {
+    if (name === 'firstContentfulPaint' && loaderId === arrived) resolve();
+  });
+  await devtools.send('Page.enable');
+  await devtools.send('Page.setLifecycleEventsEnabled', { enabled: true });
+  return { painted };
 }
 
 /** Opens the home page and presses the switch's "Fantasy". */
@@ -239,6 +258,7 @@ test.describe('switching modes', () => {
 
     // The home page's own animations, in CSS alone: the portrait's ring and the career line. DevTools reports the ones
     // already on a page as soon as it is asked to listen, however long after the load, and the career line's never end.
+    // A new one that starts by itself joins the list.
     const OWN_ANIMATIONS = ['portrait-ring', 'roles-grow', 'roles-reach'];
 
     // Both pages opt in, so with no script to name or skip the transition the browser would play a fade of its own.
@@ -255,11 +275,16 @@ test.describe('switching modes', () => {
         });
         await page.goto(from);
         await devtools.send('Animation.enable');
+        const { painted } = await paintsAt(devtools, to);
         await page.getByRole('navigation', { name: bar }).getByRole('link', { name: link, exact: true }).click();
-        await expect(page).toHaveURL(to);
-        await page.waitForLoadState('load');
-        await page.waitForTimeout(300);
-        expect(played).toEqual([]);
+        await painted;
+        // DevTools answers in order: once it has answered this, every animation started before it has been reported.
+        await devtools.send('Page.getFrameTree');
+        expect(
+          played,
+          "nothing plays without a script to name the transition; if this is a new animation of the home page's own, " +
+            'add it to OWN_ANIMATIONS',
+        ).toEqual([]);
       });
     }
   });

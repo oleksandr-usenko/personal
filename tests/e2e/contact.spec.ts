@@ -90,16 +90,20 @@ test.describe('contact section', () => {
 
   test('double click sends one request', async ({ page }) => {
     let requests = 0;
+    // The answer waits until the test has looked at the button, however long that takes.
+    const looked = Promise.withResolvers<void>();
     await page.route('/api/contact', async (route) => {
       requests += 1;
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await looked.promise;
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await page.goto('/');
     await fillValid(page);
 
     await contactForm(page).getByRole('button', { name: 'Send message' }).dblclick();
-    await expect(contactForm(page).getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    // Soft, so that a button left enabled still gets its answer and the count below is checked too.
+    await expect.soft(contactForm(page).getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    looked.resolve();
 
     await expect(page.getByText(SUCCESS)).toBeVisible();
     expect(requests).toBe(1);

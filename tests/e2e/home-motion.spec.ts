@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { twoFrames } from '../helpers/frames';
 
 type Started = { name: string; on: string; pseudo: string | null; iterations: number; endTime: number };
 
@@ -146,7 +147,7 @@ test.describe('the career line in Experience', () => {
         },
         [part, at],
       );
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await twoFrames(page);
       return lineAt(page);
     };
     const gold = 'rgb(217, 180, 90)';

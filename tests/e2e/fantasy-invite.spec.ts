@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { expectEmailBesideForm, SWEEP } from '../helpers/direct-email';
+import { twoFrames } from '../helpers/frames';
 import { inviteReady } from '../helpers/invite';
 
 // The Guild invite panel (site spec §7.1, §8): the site's contact form in the sheet's look, at the foot of every tab,
@@ -38,11 +39,6 @@ async function fillValid(page: Page) {
   await form.getByLabel('Email', { exact: true }).fill('ada@example.test');
   await form.getByLabel('B2B contract').check();
   await form.getByLabel('Message', { exact: true }).fill('We are recruiting a senior frontend engineer.');
-}
-
-/** Two frames, so whatever the link's own jump does to focus has happened. */
-async function afterTwoFrames(page: Page) {
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 async function expectNoAxeViolations(page: Page, where: string) {
@@ -102,14 +98,14 @@ test.describe('the Guild invite panel', () => {
     await call(page, 'Invite to group').click();
     await expect(form.getByLabel('B2B contract')).toBeChecked();
     await expect(name).toBeFocused();
-    // Focus stays once the jump is over: typing goes into the field.
-    await afterTwoFrames(page);
+    // Focus stays once the link's own jump is over: typing goes into the field.
+    await twoFrames(page);
     await page.keyboard.type('Ada');
     await expect(name).toHaveValue('Ada');
 
     await call(page, 'Invite to guild').click();
     await expect(form.getByLabel('Full-time role')).toBeChecked();
-    await afterTwoFrames(page);
+    await twoFrames(page);
     await expect(name).toBeFocused();
   });
 
@@ -182,16 +178,20 @@ test.describe('the Guild invite panel', () => {
 
   test('double click sends one invite', async ({ page }) => {
     let requests = 0;
+    // The answer waits until the test has looked at the button, however long that takes.
+    const looked = Promise.withResolvers<void>();
     await page.route(API, async (route) => {
       requests += 1;
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await looked.promise;
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await visitEnhanced(page, '/fantasy');
     await fillValid(page);
 
     await inviteForm(page).getByRole('button', { name: 'Send invite' }).dblclick();
-    await expect(inviteForm(page).getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    // Soft, so that a button left enabled still gets its answer and the count below is checked too.
+    await expect.soft(inviteForm(page).getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    looked.resolve();
 
     await expect(panel(page).getByText(SENT)).toBeVisible();
     expect(requests).toBe(1);

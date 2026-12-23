@@ -4,6 +4,7 @@ import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { RARITY_LABELS, type SlotId } from '../../src/data/fantasy-schema';
 import { overlaps } from '../helpers/boxes';
+import { twoFrames } from '../helpers/frames';
 import { inviteReady } from '../helpers/invite';
 import { islandsReady } from '../helpers/islands';
 import { settled, walk } from '../helpers/tooltips';
@@ -262,7 +263,7 @@ test.describe('the paper doll', () => {
     await page.setViewportSize({ width: 800, height: 800 });
     const button = slotButton(page, 'head');
     await button.hover();
-    await page.waitForTimeout(300);
+    await twoFrames(page);
     await expect(tooltip(page)).toHaveCount(0);
 
     await button.click();
