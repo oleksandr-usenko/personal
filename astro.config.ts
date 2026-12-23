@@ -48,9 +48,10 @@ export default defineConfig({
   fonts: [
     // A trimmed copy of Fontsource's latin file, 19 552 bytes for 23 396, so that `/` stays inside its LCP budget when
     // Lighthouse takes its larger graph (ADR 3; `pnpm check:build` keeps the size). The characters, shapes and spacing
-    // are the same. It lacks the glyph names and five features nothing on the site turns on: fractions, numerators,
+    // are the same. It lacks the glyph names and five features nothing set in this font turns on: fractions, numerators,
     // denominators, tabular and lining figures. A style that needs one needs the file made again with it, from the woff2
-    // fontProviders.fontsource() downloads (latin, 600), with fontTools and brotli:
+    // fontProviders.fontsource() downloads (latin, 600), with fonttools 4.65.0 and brotli 1.2.1. That woff2's SHA-256 is
+    // ae062b6d5ae308e7edf61b28b07b9984bbb6e961b1f34d9b2c2f4389c33f21ea.
     //   pyftsubset SOURCE --unicodes='*' --layout-features='kern,mark,mkmk,liga,calt,ccmp,locl' --no-glyph-names \
     //     --notdef-outline --name-IDs='*' --flavor=woff2 --output-file=cormorant-garamond-latin-600.woff2
     {

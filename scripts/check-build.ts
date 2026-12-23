@@ -14,7 +14,8 @@
  *   3's forced case while every other check here passed.
  * - Home styles: `/`'s HTML holds neither the golden haze's styles (`@view-transition`) nor `site.css` (`--color-base:`).
  *   They reach it in the stylesheet it links, `home.css`: the HTML has to fit a first response (the next check), and
- *   Astro would write either file into it if the page imported that file by itself.
+ *   Astro would write either file into it if the page imported that file by itself. The linked stylesheet holds both of
+ *   those texts: were one renamed, looking for it in the HTML would pass for nothing.
  * - First response: `/`'s HTML, compressed as LHCI's server sends it (`first-paint.ts`), is at most 14 200 bytes, so with
  *   its headers it fits what Lighthouse's model delivers in a first response. One byte past that is 150 ms (ADR 3).
  * - Fonts: no font `/` preloads is over 21 595 bytes. The display font arrives last of what the first paint waits for, and
@@ -177,10 +178,13 @@ function checkLinkedStylesheets(): void {
 
 /** Astro writes a small stylesheet that pages share into the HTML of each: `/`'s stays small, to fit a first response. */
 function checkHomeStyles(): void {
-  const inline = stylesOf(readBuilt('/')).inline.join('\n');
+  const { inline, hrefs } = stylesOf(readBuilt('/'));
+  const linked = hrefs.map(readBuilt).join('\n');
   for (const [file, text] of Object.entries(LINKED_ON_HOME)) {
-    if (inline.includes(text)) {
+    if (inline.join('\n').includes(text)) {
       failures.push(`Home styles: /'s HTML carries \`${text}\`, so ${file} is written into the page, not linked.`);
+    } else if (!linked.includes(text)) {
+      failures.push(`Home styles: /'s linked stylesheet has no \`${text}\`, the text this check knows ${file} by.`);
     }
   }
 }

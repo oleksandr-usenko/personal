@@ -29,7 +29,9 @@ describe('the display font', () => {
     expect(statSync(inRepo(FONT)).size).toBeLessThanOrEqual(FONT_LIMIT_BYTES);
   });
 
-  it('comes with its license', () => {
-    expect(readFileSync(inRepo('src/assets/fonts/OFL.txt'), 'utf8')).toContain('SIL OPEN FONT LICENSE Version 1.1');
+  it('comes with its license and its copyright notice', () => {
+    const license = readFileSync(inRepo('src/assets/fonts/OFL.txt'), 'utf8');
+    expect(license).toContain('Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)');
+    expect(license).toContain('SIL OPEN FONT LICENSE Version 1.1');
   });
 });

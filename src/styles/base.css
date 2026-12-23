@@ -1,6 +1,6 @@
 /*
  * What every page shares, whatever its theme: the layout imports this file, and each page imports its theme's
- * stylesheet (site.css or cv.css), which sets the colors and fonts.
+ * stylesheet (site.css, the home page's home.css, or cv.css), which sets the colors and fonts.
  */
 
 *,
