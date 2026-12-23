@@ -308,6 +308,19 @@ test('spreads the raids over their panel beside the attributes', async ({ page }
   }
 });
 
+test("starts the two side panels' first rows at the same height", async ({ page }) => {
+  await visit(page, '/fantasy');
+  await page.evaluate(() => document.fonts.ready);
+  // They stand side by side from 672 to 1199 px.
+  for (const width of [700, 865, 1024, 1199]) {
+    await page.setViewportSize({ width, height: 800 });
+    const attribute = (await page.locator('.attributes dt').first().boundingBox())!;
+    const raid = (await page.locator('.raid-progress').getByRole('link').first().boundingBox())!;
+    expect(raid.x, `the panels side by side at ${width}px`).toBeGreaterThan(attribute.x + attribute.width);
+    expect(Math.abs(raid.y - attribute.y), `the two rows apart at ${width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
 test.describe('the mounts and pets', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 

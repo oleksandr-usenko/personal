@@ -331,6 +331,10 @@ Calls made while planning phase 2 (2026-12-19), not yet checked by Oleksandr:
 - Beside a contact form, the column with the email address is never narrower than the address, so on a tablet the form gives way and the address stays on one line (§7.1, §8; ruled while building).
 - The golden haze's styles reach the home page in the stylesheet it links, and a fantasy page in its HTML. In the home page's HTML too, beside the portfolio's covers, they took that document 88 bytes past what Lighthouse's model delivers in a first response: one more round trip in the slow case of ADR 3 (§7.1, §10, ADR 3; ruled while building).
 - The display font is a copy in the repository, without the glyph names and the numeric features nothing on the site uses (fractions, tabular and lining figures), so that the home page stays inside its LCP budget when Lighthouse takes its larger graph. Nothing looks different (§5, §10, ADR 3; ruled while building).
+- On the Reputation tab the panel fills the column, and the languages stand two to a row from 48 rem, so no bar grows into a long line (§7.4; ruled while building).
+- Beside the taller Attributes panel, Raid progress spreads its raids over the panel's height instead of leaving an empty foot, and the two panels' first rows start at the same height (§7.1; ruled while building).
+- A bar of ranks ends its fill 1 px short, at its last rank mark, so no sliver of gold shows past it (§7.4; ruled while building).
+- A raid's link to its product's site shows the site's hostname (§7.4; ruled while building).
 
 ## 15. Before the first public push
 

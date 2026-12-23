@@ -119,10 +119,16 @@ The character sheet, `/fantasy` and its tabs, and the Formal | Fantasy switch on
 
 Before the merge:
 
+- [ ] **(you)** In Vercel, check that the **Preview** environment has the variables of §4, `CONTACT_DRY_RUN=true` among them. Without that one, a form sent from the preview sends a real email.
+- [ ] **(you)** On the preview, logged in to Vercel, switch to fantasy for the first time, on a phone and on your computer, before the steps below open the sheet there. On the computer, use a browser profile that has never opened it: a new profile, not a private window of one that has. The page should dissolve into gold and the sheet come out of it, with no long pause.
 - [ ] **(you)** Sign off the calls in site spec §14: read the ones made while planning and building phase 2, and overrule any you disagree with. Claude then changes the spec's lines that call them unchecked.
 - [ ] **(you)** On the preview, logged in to Vercel, open `/fantasy/error?reason=rate_limited` and `/contact/error?reason=invalid`, and look. The function renders both when they are asked for, so no automated check sees them as built. The first should look like the sheet and the second like the main site, each with its message, your email address and a link back to the form.
-  - Opening them sends nothing, but a form sent from a preview sends a real email, unless `CONTACT_DRY_RUN=true` is set for the **Preview** environment (§4).
-- [ ] **(you)** Open the fantasy pages on a phone: each tab, an item's tooltip, the Guild invite form, and the switch both ways. An iPhone if you can: nobody has tried the sheet on one, or in Safari.
+  - Opening them sends nothing.
+- [ ] **(you)** Open the fantasy pages on a phone: each tab, an item's tooltip, the Guild invite form, and the switch both ways. An iPhone if you can: nobody has tried the sheet on one, or in Safari. With the dry run set, the Guild invite answers and sends nothing.
+
+The merge:
+
+- [ ] **(Claude)** On your go-ahead, merge `phase-2` into `main`. Vercel deploys `main` to production. Check that GitHub's run and the deployment are both green.
 
 After the release:
 
@@ -135,4 +141,4 @@ After the release:
 ## 9. After launch
 
 - [ ] Put the link on LinkedIn, on your GitHub profile and in applications.
-- [ ] To change a fact later, edit `src/data/cv.ts`, run `pnpm build && pnpm assets`, and commit the PDF and the social image with the change. The tests fail if the social image is stale, and CI fails if either file no longer matches the site.
+- [ ] To change a fact later, edit `src/data/cv.ts`, run `pnpm build && pnpm assets`, and commit the PDF and the social images whose content changed along with it. The tests fail if a social image is stale, and CI fails if any of the three files no longer matches the site.
