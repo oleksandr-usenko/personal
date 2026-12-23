@@ -57,6 +57,17 @@ describe('haze.css', () => {
     expect(css).toContain('view-transition-name: mode-switch');
   });
 
+  it('holds the haze at its start, with the arriving page drawn too faint to see', () => {
+    const held = (page: 'old' | 'new') =>
+      blocks(`html[data-hold]:active-view-transition-type(into-fantasy)::view-transition-${page}(root)`);
+    expect(held('old')).toEqual([' animation-play-state: paused; ']);
+    expect(held('new')).toEqual([' animation: none; opacity: 0.004; filter: var(--haze-steps); ']);
+    // Every size of blur the haze passes through that needs a program of its own, then the haze's whole filter.
+    const [, haze] = /filter: ([^;]+);/.exec(blocks('@keyframes haze-out')[0]!)!;
+    const smaller = [0.1, 0.2, 0.3, 0.6, 1, 1.3, 2, 3, 4].map((px) => `blur(${px}px)`);
+    expect(css).toContain(`:root { --haze-steps: ${smaller.join(' ')} ${haze}; }`);
+  });
+
   it('plays nothing on a transition the script has not named', () => {
     // Without JavaScript, or when the script fails, both pages still opt in and the browser would play its own fade.
     const untyped = /html:active-view-transition:not\(:active-view-transition-type\(([^)]*)\)\)::view-transition-(\w+)\(\*\)/g;

@@ -70,11 +70,18 @@ describe('cameFrom', () => {
   });
 });
 
-describe('revealScript', () => {
-  const source = revealScript(TABS);
-  const from = (path: string): Partial<RevealSetup> => ({ navigation: { activation: { from: { url: ORIGIN + path } } } });
-  const reveal = (pathname: string, setup: Partial<RevealSetup>) =>
-    runReveal(source, { pathname, origin: ORIGIN, referrer: '', ...setup });
+/** The home page's copy of the script, and a fantasy page's, which holds the haze on a first arrival. */
+const HOME = revealScript(TABS);
+const FANTASY = revealScript(TABS, { hold: true });
+const from = (path: string): Partial<RevealSetup> => ({ navigation: { activation: { from: { url: ORIGIN + path } } } });
+const revealOf = (source: string) => (pathname: string, setup: Partial<RevealSetup>) =>
+  runReveal(source, { pathname, origin: ORIGIN, referrer: '', ...setup });
+
+describe.each([
+  { copy: "the home page's copy", source: HOME },
+  { copy: "a fantasy page's copy", source: FANTASY },
+])('revealScript, $copy', ({ source }) => {
+  const reveal = revealOf(source);
 
   it('ships a script that labels, skips and marks', () => {
     // A skipped transition rejects `ready`, so every firing that skips handles that too: readyCaught equals skipped.
@@ -123,10 +130,74 @@ describe('revealScript', () => {
     expect(formal.leave(false, to('/cv'))).toEqual(untouched);
     expect(formal.leave(false, null)).toEqual(untouched);
   });
+});
+
+describe('revealScript', () => {
+  const reveal = revealOf(FANTASY);
+  const fresh = { navigationType: 'navigate' };
+
+  it('holds the haze on a first arrival into fantasy, until the sheet has painted', () => {
+    for (const told of [from('/'), { referrer: `${ORIGIN}/` }]) {
+      const sheet = reveal('/fantasy', { ...fresh, ...told });
+      expect(sheet.held()).toBe(false);
+      expect(sheet.fire(true).arrival).toBe('into-fantasy');
+      expect(sheet.held()).toBe(true);
+      // A background alone isn't the sheet.
+      sheet.paint('first-paint');
+      expect(sheet.held()).toBe(true);
+      sheet.paint('first-contentful-paint');
+      expect(sheet.held()).toBe(false);
+    }
+  });
+
+  it('lets go of the hold after 600 ms', () => {
+    const sheet = reveal('/fantasy/raids', { ...fresh, ...from('/') });
+    sheet.fire(true);
+    sheet.pass(599);
+    expect(sheet.held()).toBe(true);
+    sheet.pass(1);
+    expect(sheet.held()).toBe(false);
+  });
+
+  it('holds nothing else', () => {
+    const holds = (pathname: string, setup: Partial<RevealSetup>, withTransition = true) => {
+      const page = reveal(pathname, setup);
+      page.fire(withTransition);
+      return page.held();
+    };
+    expect(holds('/fantasy', { ...fresh, ...from('/') }), 'the arrival that is held').toBe(true);
+
+    expect(holds('/fantasy', { navigationType: 'back_forward', ...from('/') }), 'Back or Forward').toBe(false);
+    expect(holds('/fantasy', { navigationType: 'reload', ...from('/') }), 'a reload').toBe(false);
+    expect(holds('/fantasy/raids', { ...fresh, ...from('/fantasy') }), 'tab to tab').toBe(false);
+    expect(holds('/fantasy', { ...fresh }), 'a direct visit').toBe(false);
+    expect(holds('/fantasy', { ...fresh, ...from('/') }, false), 'no view transition').toBe(false);
+    expect(holds('/fantasy', { ...fresh, ...from('/'), reportsPaints: false }), 'no paint entries').toBe(false);
+    expect(holds('/', { ...fresh, ...from('/fantasy') }), 'into formal').toBe(false);
+
+    // Restored from the back-forward cache, the document is revealed again, and its navigation is still the first one.
+    const sheet = reveal('/fantasy', { ...fresh, ...from('/') });
+    sheet.fire(true);
+    sheet.paint();
+    expect(sheet.fire(true).arrival).toBe('into-fantasy');
+    expect(sheet.held(), 'the same document revealed again').toBe(false);
+
+    // The home page's own copy, on the arrival it plays.
+    const formal = revealOf(HOME)('/', { ...fresh, ...from('/fantasy') });
+    expect(formal.fire(true).arrival).toBe('into-formal');
+    expect(formal.held(), "into formal, by the home page's copy").toBe(false);
+  });
 
   it('ships a script that can sit inline', () => {
-    expect(source).not.toMatch(/import|export|<\/script/i);
-    expect(source).toContain('typeof navigation');
-    expect(Buffer.byteLength(source)).toBeLessThan(2000);
+    for (const source of [HOME, FANTASY]) {
+      expect(source).not.toMatch(/import|export|<\/script/i);
+      expect(source).toContain('typeof navigation');
+    }
+    // Caps of this project's own, not the spec's budgets (§10), so that neither copy grows unnoticed. They differ because
+    // only a fantasy page holds the haze. The home page never does, and its HTML has to fit a first response (ADR 3), so
+    // its copy ships without that code.
+    expect(Buffer.byteLength(HOME)).toBeLessThan(2000);
+    expect(HOME).not.toContain('PerformanceObserver');
+    expect(Buffer.byteLength(FANTASY)).toBeLessThan(2500);
   });
 });

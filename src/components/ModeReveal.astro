@@ -2,7 +2,15 @@
 import { FANTASY_TABS } from '../lib/fantasy/tabs';
 import { revealScript } from '../lib/mode-switch';
 
-// Decides how the page arrives (site spec §7.1), for a page that opts in to the haze. It belongs in the head, inline: a
-// bundled module runs too late for `pagereveal`, the only moment the transition can be labeled or skipped.
+/**
+ * Decides how the page arrives (site spec §7.1), for a page that opts in to the haze. It belongs in the head, inline: a
+ * bundled module runs too late for `pagereveal`, the only moment the transition can be labeled or skipped. A fantasy page
+ * passes `hold`: its copy also holds the haze on a first arrival, until the sheet has been drawn.
+ */
+interface Props {
+  hold?: boolean;
+}
+
+const { hold } = Astro.props;
 ---
-<script is:inline set:html={revealScript(FANTASY_TABS.map((tab) => tab.path))} />
+<script is:inline set:html={revealScript(FANTASY_TABS.map((tab) => tab.path), { hold })} />

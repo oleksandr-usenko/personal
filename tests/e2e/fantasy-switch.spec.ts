@@ -5,17 +5,24 @@ import { overlaps } from '../helpers/boxes';
 // two tabs, nothing otherwise. The arriving page decides, and marks what it decided on <html> as `data-arrival`.
 // `pagereveal` fires after the page's script has run and sometimes after `load`, so every check of it waits.
 
-// Records each view-transition animation's pseudo-element and timing once the transition is ready.
+// Records each view-transition animation's pseudo-element and timing once the transition is ready and the haze, when it
+// is held at its start, has been let go: until then the arriving page has no animation.
 const recordTransitions = (page: Page) =>
   page.addInitScript(() => {
     addEventListener('pagereveal', (event) => {
       (event as Event & { viewTransition?: ViewTransition | null }).viewTransition?.ready.then(
         () => {
-          (window as unknown as { __vt: unknown }).__vt = document.getAnimations().map((animation) => {
-            const effect = animation.effect as KeyframeEffect;
-            const { duration, delay } = effect.getComputedTiming();
-            return { pseudo: effect.pseudoElement, duration, delay };
-          });
+          const root = document.documentElement;
+          const record = () => {
+            if ('hold' in root.dataset) return;
+            (window as unknown as { __vt: unknown }).__vt = document.getAnimations().map((animation) => {
+              const effect = animation.effect as KeyframeEffect;
+              const { duration, delay } = effect.getComputedTiming();
+              return { pseudo: effect.pseudoElement, duration, delay };
+            });
+          };
+          record();
+          new MutationObserver(record).observe(root, { attributeFilter: ['data-hold'] });
         },
         () => {}, // a skipped transition rejects ready: not an error here
       );
@@ -28,6 +35,42 @@ const timingOf = (page: Page, pseudo: string) =>
     const found = (recorded ?? []).find((a) => a.pseudo === p);
     return found ? { duration: found.duration, delay: found.delay } : null;
   }, pseudo);
+
+type Hold = {
+  /** Every time `data-hold` was set or taken off, and whether the page had reported its first paint by then. */
+  changes: { held: boolean; painted: boolean }[];
+  /** The leaving page's animation, and how many the arriving page has, once the transition was ready. */
+  ready?: { held: boolean; leaving?: { playState: string; currentTime: number }; arriving: number };
+};
+
+/** Records how the arriving page holds the haze at its start. */
+const recordHold = (page: Page) =>
+  page.addInitScript(() => {
+    const hold: Hold = ((window as unknown as { __hold: Hold }).__hold = { changes: [] });
+    const held = () => 'hold' in document.documentElement.dataset;
+    // From the document: `<html>` isn't there yet.
+    new MutationObserver((changes) => {
+      const painted = performance.getEntriesByName('first-contentful-paint').length > 0;
+      for (const _ of changes) hold.changes.push({ held: held(), painted });
+    }).observe(document, { subtree: true, attributeFilter: ['data-hold'] });
+    addEventListener('pagereveal', (event) => {
+      (event as Event & { viewTransition?: ViewTransition | null }).viewTransition?.ready.then(
+        () => {
+          const of = (pseudo: string) =>
+            document.getAnimations().filter((a) => (a.effect as KeyframeEffect).pseudoElement === pseudo);
+          const [leaving] = of('::view-transition-old(root)');
+          hold.ready = {
+            held: held(),
+            leaving: leaving && { playState: leaving.playState, currentTime: Number(leaving.currentTime) },
+            arriving: of('::view-transition-new(root)').length,
+          };
+        },
+        () => {}, // skipped
+      );
+    });
+  });
+
+const holdOf = (page: Page) => page.evaluate(() => (window as unknown as { __hold: Hold }).__hold);
 
 // Whether any stylesheet holds a @view-transition rule, at the top level or inside a grouping rule.
 const optsIn = (page: Page) =>
@@ -143,6 +186,83 @@ test.describe('switching modes', () => {
     await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-fantasy');
     await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 550, delay: 0 });
     await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 650, delay: 300 });
+  });
+
+  test('holds the haze until the sheet has painted', async ({ page }) => {
+    // Without its 600 ms limit, only the paint can end the hold.
+    await page.addInitScript(() => {
+      const { setTimeout } = window;
+      window.setTimeout = ((run: TimerHandler, ms?: number, ...rest: unknown[]) =>
+        ms === 600 ? 0 : setTimeout(run, ms, ...rest)) as typeof window.setTimeout;
+    });
+    await recordHold(page);
+    await switchToFantasy(page);
+    await expect.poll(async () => (await holdOf(page)).changes).toEqual([
+      { held: true, painted: false },
+      { held: false, painted: true },
+    ]);
+    expect((await holdOf(page)).ready).toEqual({
+      held: true,
+      leaving: { playState: 'paused', currentTime: 0 },
+      arriving: 0,
+    });
+  });
+
+  test('lets go at 600 ms when no paint is reported', async ({ page }) => {
+    await page.addInitScript(() => {
+      const { observe } = PerformanceObserver.prototype;
+      PerformanceObserver.prototype.observe = function (options) {
+        if (options?.type !== 'paint') observe.call(this, options);
+      };
+      // Timers run in the order they are due, so on a busy machine too the page's own comes between these two.
+      const looks: Record<number, boolean> = ((window as unknown as { __looks: object }).__looks = {});
+      addEventListener('pagereveal', () => {
+        for (const ms of [590, 800]) setTimeout(() => (looks[ms] = 'hold' in document.documentElement.dataset), ms);
+      });
+    });
+    await recordTransitions(page);
+    await switchToFantasy(page);
+    const looks = () => page.evaluate(() => (window as unknown as { __looks: object }).__looks);
+    await expect.poll(looks).toEqual({ 590: true, 800: false });
+    // Then the haze plays, as ever.
+    expect(await timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 550, delay: 0 });
+    expect(await timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 650, delay: 300 });
+  });
+
+  test('holds nothing on Back, on a reload, between tabs, into formal or under reduced motion', async ({ page }) => {
+    await recordHold(page);
+    /** The page at `path` arrived as `arrived`, and `data-hold` was never set on it. */
+    const neverHeld = async (how: string, path: string, arrived: string) => {
+      await expect(page, how).toHaveURL(path);
+      await expect(arrival(page), how).toHaveAttribute('data-arrival', arrived);
+      expect((await holdOf(page)).changes, how).toEqual([]);
+    };
+    const press = (name: 'Formal' | 'Fantasy') => modeSwitch(page).getByRole('link', { name, exact: true }).click();
+
+    await page.goto('/fantasy');
+    await neverHeld('a direct visit', '/fantasy', 'none');
+    await press('Formal');
+    await neverHeld('into formal', '/', 'into-formal');
+    await page.goBack();
+    await neverHeld('Back into fantasy', '/fantasy', 'into-fantasy');
+    await page.goForward();
+    await neverHeld('Forward into formal', '/', 'into-formal');
+
+    await press('Fantasy');
+    await expect.poll(async () => (await holdOf(page)).changes.length, 'the switch itself').toBeGreaterThan(0);
+    await page.reload();
+    await neverHeld('a reload', '/fantasy', 'none');
+    await page.goBack();
+    await neverHeld('Back into formal', '/', 'into-formal');
+    await page.goForward();
+    await neverHeld('Forward into fantasy', '/fantasy', 'into-fantasy');
+
+    await openRaids(page);
+    await neverHeld('between tabs', '/fantasy/raids', 'fantasy-tab');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await switchToFantasy(page);
+    await neverHeld('under reduced motion', '/fantasy', 'none');
   });
 
   test('fades back to formal', async ({ page }) => {

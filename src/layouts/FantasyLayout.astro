@@ -30,7 +30,7 @@ const { title, description, path, tab, icons = [] } = Astro.props;
 const sprite = [...new Set([...icons, fantasy.header.buff.icon])];
 ---
 <BaseLayout theme="fantasy" noindex ogImage="/og/fantasy.png" title={title} description={description} path={path}>
-  <ModeReveal slot="head" />
+  <ModeReveal slot="head" hold />
   <header class="fantasy-bar" slot="header">
     <nav class="fantasy-tabs" aria-label="Character sheet">
       <ul>

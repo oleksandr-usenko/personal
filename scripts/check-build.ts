@@ -27,6 +27,8 @@
  * - Reveal script: the scripts `/` and `/fantasy` ship for `pagereveal`, run as built (`reveal-harness.ts`), each play
  *   the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go by. A
  *   visitor leaving for the CV gets no transition, so the CV page logs no error for one it can't handle.
+ *   `/fantasy`'s copy holds the haze on a first arrival and lets go once the sheet has painted; `/`'s never holds, and
+ *   ships none of the code for it (no `PerformanceObserver`).
  * - Career line: the home page's styles keep each `animation-timeline` as a declaration of its own. Vite's minifier folds
  *   one into the `animation` shorthand, where browsers reject it, and the line in Experience no longer fills on scroll.
  *   The end-to-end tests can't see that: the dev server doesn't minify.
@@ -237,6 +239,13 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   expectReveal(`from ${from} by the Navigation API`, told.fire(true), played);
   const guessing = runReveal(source, { ...setup, referrer: url, navigationType: 'navigate' });
   expectReveal(`from ${from} by the referrer`, guessing.fire(true), played);
+  const holds = page === FANTASY_ROOT;
+  expectReveal(`the haze held on a first arrival from ${from}`, guessing.held(), holds);
+  guessing.paint();
+  expectReveal('the haze held once the page has painted', guessing.held(), false);
+  if (!holds && source.includes('PerformanceObserver')) {
+    failures.push(`Reveal script: ${page} ships the code that holds the haze, and it never holds.`);
+  }
   expectReveal('revealed again', guessing.fire(true), skipped);
 
   const leaveFor = (path: string) => told.leave(true, { entry: { url: `${SITE_URL}${path}` } });
@@ -283,5 +292,6 @@ if (failures.length > 0) {
 console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
     "the home page's styles out of its HTML, its first response, its fonts, sitemap, canonical URLs, the view " +
-    'transition only on the home page and fantasy pages, no switch styles on the CV, the reveal script, the career line.',
+    'transition only on the home page and fantasy pages, no switch styles on the CV, the reveal script and its hold, ' +
+    'the career line.',
 );

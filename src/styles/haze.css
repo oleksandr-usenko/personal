@@ -12,6 +12,16 @@
 }
 
 /*
+ * Every size of blur the haze passes through that the graphics card needs a program of its own for, on screens of one to
+ * three pixels per point, and then the haze's whole filter. Drawing something with it once, too faint to see, gets them
+ * compiled before the haze moves: compiled on the way, each one stops it.
+ */
+:root {
+  --haze-steps: blur(0.1px) blur(0.2px) blur(0.3px) blur(0.6px) blur(1px) blur(1.3px) blur(2px) blur(3px) blur(4px)
+    blur(22px) sepia(0.9) saturate(1.8) brightness(1.9);
+}
+
+/*
  * Captured apart from the page, so it keeps its place while the page behind it changes. Between the modes it keeps the
  * browser's own 250 ms crossfade on purpose, ahead of the page: the switch answers the press at once.
  */
@@ -35,6 +45,20 @@ html:active-view-transition-type(into-fantasy)::view-transition-old(root) {
 
 html:active-view-transition-type(into-fantasy)::view-transition-new(root) {
   animation: haze-in 650ms ease-out 300ms both;
+}
+
+/*
+ * Held at its start while a new browser draws the sheet for the first time (mode-switch.ts). The arriving page is drawn
+ * meanwhile, too faint to see, through every size of blur: waiting alone would only move the stall into the haze.
+ */
+html[data-hold]:active-view-transition-type(into-fantasy)::view-transition-old(root) {
+  animation-play-state: paused;
+}
+
+html[data-hold]:active-view-transition-type(into-fantasy)::view-transition-new(root) {
+  animation: none;
+  opacity: 0.004;
+  filter: var(--haze-steps);
 }
 
 @keyframes haze-out {
