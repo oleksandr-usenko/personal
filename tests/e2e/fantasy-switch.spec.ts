@@ -411,7 +411,7 @@ test.describe('switching modes', () => {
 });
 
 // Before the first switch, a new browser gets to compile what the sheet and the haze are drawn with: a sample of it is
-// on the page for three frames once the pointer or the keyboard reaches a link to fantasy mode.
+// drawn for two frames once the pointer or the keyboard reaches a link to fantasy mode.
 test.describe('the warm-up on the home page', () => {
   /** Anything of the sample in the document: waiting in its template, it isn't there. */
   const sample = (page: Page) => page.locator('[class*="hw-"]');
@@ -428,7 +428,7 @@ test.describe('the warm-up on the home page', () => {
   /** Lets one frame pass: the page's clock draws one every 16 ms. */
   const frame = (page: Page) => page.clock.runFor(16);
 
-  test('draws nothing until a link to fantasy mode is reached, then one sample for three frames', async ({ page }) => {
+  test('draws nothing until a link to fantasy mode is reached, then one sample for two frames', async ({ page }) => {
     await openStopped(page);
     await page.waitForLoadState('networkidle');
     const requests: string[] = [];
@@ -450,6 +450,7 @@ test.describe('the warm-up on the home page', () => {
     await frame(page);
     await frame(page);
     await expect(whole(page)).toHaveCount(1);
+    // The third frame's callback takes it away, before that frame is drawn.
     await frame(page);
     await expect(sample(page)).toHaveCount(0);
     expect(requests).toEqual([]);

@@ -16,8 +16,9 @@
  *   They reach it in the stylesheet it links, `home.css`: the HTML has to fit a first response (the next check), and
  *   Astro would write either file into it if the page imported that file by itself. The linked stylesheet holds both of
  *   those texts: were one renamed, looking for it in the HTML would pass for nothing.
- * - First response: `/`'s HTML, compressed as LHCI's server sends it (`first-paint.ts`), is at most 14 200 bytes, so with
- *   its headers it fits what Lighthouse's model delivers in a first response. One byte past that is 150 ms (ADR 3).
+ * - First response: the HTML of `/` and of `/fantasy/mounts`, each compressed as LHCI's server sends it
+ *   (`first-paint.ts`), is at most 14 200 bytes, so with its headers it fits what Lighthouse's model delivers in a first
+ *   response. One byte past that is 150 ms (ADR 3). `/fantasy` is far past it already, and within its budget.
  * - Fonts: no font `/` preloads is over 21 595 bytes. The display font arrives last of what the first paint waits for, and
  *   a larger one takes the page over its LCP budget in ADR 3's forced case.
  * - Sitemap: it lists exactly the home page and the CV.
@@ -58,6 +59,8 @@ const FANTASY_ROOT = '/fantasy';
 /** How many stylesheets a page may link: as many as it does today. */
 const STYLESHEET_LIMITS: Record<string, number> = { '/': 1, '/cv': 1, '/404': 0, '/contact/sent': 0 };
 const FANTASY_STYLESHEET_LIMIT = 1;
+/** The pages whose HTML has to fit a first response: near the line, with no room in ADR 3's forced case for a round trip. */
+const FIRST_RESPONSE_PAGES = ['/', '/fantasy/mounts'];
 /** What `/`'s linked stylesheet carries and its HTML may not, each by a text only that file has. */
 const LINKED_ON_HOME = { 'haze.css': '@view-transition', 'site.css': '--color-base:' };
 
@@ -190,10 +193,12 @@ function checkHomeStyles(): void {
 }
 
 function checkFirstResponse(): void {
-  const bytes = documentBytes(readBuilt('/'));
-  console.log(`First response: / is ${bytes} bytes of compressed HTML (limit ${DOCUMENT_LIMIT_BYTES}).`);
-  if (bytes > DOCUMENT_LIMIT_BYTES) {
-    failures.push(`First response: / is ${bytes} bytes of compressed HTML, over ${DOCUMENT_LIMIT_BYTES}.`);
+  for (const page of FIRST_RESPONSE_PAGES) {
+    const bytes = documentBytes(readBuilt(page));
+    console.log(`First response: ${page} is ${bytes} bytes of compressed HTML (limit ${DOCUMENT_LIMIT_BYTES}).`);
+    if (bytes > DOCUMENT_LIMIT_BYTES) {
+      failures.push(`First response: ${page} is ${bytes} bytes of compressed HTML, over ${DOCUMENT_LIMIT_BYTES}.`);
+    }
   }
 }
 
@@ -310,7 +315,7 @@ if (failures.length > 0) {
 }
 console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
-    "the home page's styles out of its HTML, its first response, its fonts, sitemap, canonical URLs, the view " +
-    'transition only on the home page and fantasy pages, no switch styles on the CV, the reveal script and its hold, ' +
-    "the haze's warm-up, the career line.",
+    "the home page's styles out of its HTML, its fonts, the first response of the home page and the mounts tab, " +
+    'sitemap, canonical URLs, the view transition only on the home page and fantasy pages, no switch styles on the CV, ' +
+    "the reveal script and its hold, the haze's warm-up, the career line.",
 );

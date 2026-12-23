@@ -3,8 +3,9 @@
  * Gets a new browser ready for the golden haze (site spec §7.1). The first time the character sheet is drawn, the
  * graphics card's programs for it have to be compiled, which takes about 0.4 s and would hold the haze up for as long.
  * When the pointer or the keyboard reaches a link to fantasy mode, this draws a small sample of what the sheet and the
- * haze are drawn with, for three frames and too faint to see, so most of that is done before the click. Until then the
- * sample waits in a template, where the browser neither draws nor reads it.
+ * haze are drawn with, for two frames and too faint to see, so most of that is done before the click: the third frame's
+ * callback takes the sample away before that frame is drawn. Until the link is reached it waits in a template, where the
+ * browser neither draws nor reads it.
  *
  * Only the kinds of drawing matter, not the colors: a gradient in a color mix, along a line and in a circle, behind round
  * corners and without; shadows inside and outside a frame, and one with nothing else; and the haze's own filter, whose

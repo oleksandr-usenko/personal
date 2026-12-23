@@ -119,8 +119,8 @@ The character sheet, `/fantasy` and its tabs, and the Formal | Fantasy switch on
 
 Before the merge:
 
-- [ ] **(you)** In Vercel, check that the **Preview** environment has the variables of §4, `CONTACT_DRY_RUN=true` among them. Without that one, a form sent from the preview sends a real email.
-- [ ] **(you)** On the preview, logged in to Vercel, switch to fantasy for the first time, on a phone and on your computer, before the steps below open the sheet there. On the computer, use a browser profile that has never opened it: a new profile, not a private window of one that has. The page should dissolve into gold and the sheet come out of it, with no long pause.
+- [ ] **(you)** In Vercel, check that the **Preview** environment has the variables of §4, `CONTACT_DRY_RUN=true` among them. Without that one, a form sent from the preview sends a real email. If you add or change a variable, redeploy the preview before the steps below: a changed variable reaches only a new deployment.
+- [ ] **(you)** On the preview, logged in to Vercel, switch to fantasy for the first time, on a phone and on your computer, before the steps below open the sheet there. A browser that has already opened the sheet shows no first play. So use a phone that never has, and on the computer a new browser profile, not a private window of one that has; the new profile has to log in to Vercel first. The page should dissolve into gold and the sheet come out of it, with no long pause.
 - [ ] **(you)** Sign off the calls in site spec §14: read the ones made while planning and building phase 2, and overrule any you disagree with. Claude then changes the spec's lines that call them unchecked.
 - [ ] **(you)** On the preview, logged in to Vercel, open `/fantasy/error?reason=rate_limited` and `/contact/error?reason=invalid`, and look. The function renders both when they are asked for, so no automated check sees them as built. The first should look like the sheet and the second like the main site, each with its message, your email address and a link back to the form.
   - Opening them sends nothing.

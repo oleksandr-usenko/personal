@@ -52,8 +52,9 @@ export function arrivalFor(here: string, from: string | null, tabPaths: readonly
  * `<html>` (haze.css), until the sheet's first frame is on screen: a new browser needs about 0.4 s to compile what the
  * sheet and the haze are drawn with, and the haze would lose its first half to that. The browser reports the frame as
  * the first contentful paint; after 600 ms the haze plays without it. Back, Forward, a reload and a page restored from
- * the back-forward cache aren't held, nor is a browser that reports no paints. Its listener comes after the one that
- * decides the arrival, and reads it off `<html>`.
+ * the back-forward cache aren't held, nor is a browser that reports no paints. One corner is accepted: Back pressed
+ * during the hold and then Forward, both within 600 ms of arriving, bring the page back still held, until that first
+ * arrival's timer fires. The hold's listener comes after the one that decides the arrival, and reads it off `<html>`.
  */
 const HOLD = `addEventListener('pagereveal', () => {
   const { dataset } = document.documentElement;

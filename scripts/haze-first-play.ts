@@ -7,7 +7,8 @@
  * `pnpm haze:first-play [--samples <n>]`, by default five samples of a click after a 300 ms hover and five of a tap.
  * Each sample is a new browser with an empty profile. It opens `/`, switches to fantasy, and does both once more: that
  * second play is the control. The figures come from Chromium's trace. A tool for people, not a check: it fails only
- * when it can't measure, as when nothing was compiled at all (no graphics card, as in CI).
+ * when it can't measure, as when the trace shows no program being compiled at all. It counts the ones Dawn compiles, so
+ * that means no graphics card, as in CI, or a Chromium that draws without Dawn on this computer.
  */
 import { createRequire } from 'node:module';
 import { chromium, type CDPSession, type Page } from '@playwright/test';
@@ -38,7 +39,7 @@ const HOVER_MS = 300;
 const PRESS_MS = 70;
 /** How long `/` is left alone before a play: its own animation takes 1.5 s. */
 const SETTLE_MS = 2_500;
-/** What the trace holds: the page's marks, each frame that was shown, and each program as it is compiled. */
+/** What the trace holds: the page's marks, each frame that was shown, and each program as Dawn compiles it. */
 const CATEGORIES = 'blink.user_timing,disabled-by-default-display.framedisplayed,gpu.dawn';
 const FRAME = 'Display::FrameDisplayed';
 const PROGRAM = 'CreatePipelineAsyncEvent::InitializeImpl';
@@ -49,7 +50,12 @@ const FallbackServer: new (dir: string, isSinglePageApplication: boolean) => Ser
 );
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+/** The middle value, or the mean of the two in the middle. */
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const half = sorted.length / 2;
+  return (sorted[Math.ceil(half) - 1]! + sorted[Math.floor(half)]!) / 2;
+};
 
 /**
  * Runs in every page ahead of its own scripts, and only watches: it marks in the trace what happened when. No function
@@ -202,7 +208,10 @@ async function run(): Promise<void> {
       }
       const all = [...plays.first, ...plays.second];
       if (all.every(({ compiled }) => compiled === 0)) {
-        throw new Error('no program was compiled: the browser drew without a graphics card');
+        throw new Error(
+          `the trace has no "${PROGRAM}" (gpu.dawn), so no program was seen being compiled. Likely reasons: the browser ` +
+            "drew without a graphics card, or this computer's Chromium doesn't draw through Dawn",
+        );
       }
       for (const [which, list] of Object.entries(plays)) {
         const medians = told((name) => median(list.map((one) => one[name])));

@@ -1,12 +1,13 @@
 /**
- * What the home page's first paint waits for, for `check-build.ts`: `/`'s document and the fonts it preloads, by size.
- * ADR 3 has the measurements both limits come from.
+ * What a first paint waits for, for `check-build.ts`: the documents of `/` and `/fantasy/mounts`, and the fonts `/`
+ * preloads, by size. ADR 3 has the measurements both limits come from.
  */
 import { brotliCompressSync, constants } from 'node:zlib';
 
 /**
- * The most `/`'s compressed HTML may weigh. Lighthouse's model delivers 14 600 bytes in a first response, headers
- * included, and charges one more round trip, 150 ms, for anything past that; LHCI's server adds about 400 of headers.
+ * The most the compressed HTML of either page may weigh. Lighthouse's model delivers 14 600 bytes in a first response,
+ * headers included, and charges one more round trip, 150 ms, for anything past that; LHCI's server adds about 400 of
+ * headers.
  */
 export const DOCUMENT_LIMIT_BYTES = 14_200;
 
