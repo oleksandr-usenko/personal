@@ -46,13 +46,31 @@ export default defineConfig({
     },
   },
   fonts: [
+    // A trimmed copy of Fontsource's latin file, 19 552 bytes for 23 396, so that `/` stays inside its LCP budget when
+    // Lighthouse takes its larger graph (ADR 3; `pnpm check:build` keeps the size). The characters, shapes and spacing
+    // are the same. It lacks the glyph names and five features nothing on the site turns on: fractions, numerators,
+    // denominators, tabular and lining figures. A style that needs one needs the file made again with it, from the woff2
+    // fontProviders.fontsource() downloads (latin, 600), with fontTools and brotli:
+    //   pyftsubset SOURCE --unicodes='*' --layout-features='kern,mark,mkmk,liga,calt,ccmp,locl' --no-glyph-names \
+    //     --notdef-outline --name-IDs='*' --flavor=woff2 --output-file=cormorant-garamond-latin-600.woff2
     {
       name: 'Cormorant Garamond',
       cssVariable: '--font-display',
-      provider: fontProviders.fontsource(),
-      weights: [600],
-      styles: ['normal'],
-      subsets: ['latin'],
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          {
+            src: ['./src/assets/fonts/cormorant-garamond-latin-600.woff2'],
+            weight: 600,
+            style: 'normal',
+            // The latin range, as the Fonts API writes it for the other families (`display-font.test.ts`).
+            unicodeRange: [
+              'U+0000-00FF', 'U+0131', 'U+0152-0153', 'U+02BB-02BC', 'U+02C6', 'U+02DA', 'U+02DC', 'U+0304', 'U+0308',
+              'U+0329', 'U+2000-206F', 'U+20AC', 'U+2122', 'U+2191', 'U+2193', 'U+2212', 'U+2215', 'U+FEFF', 'U+FFFD',
+            ],
+          },
+        ],
+      },
       fallbacks: ['serif'],
     },
     {

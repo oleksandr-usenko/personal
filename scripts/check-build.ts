@@ -16,6 +16,8 @@
  *   links: written into the HTML, they cost one more round trip before the first paint (ADR 3).
  * - First response: `/`'s HTML, compressed as LHCI's server sends it (`first-paint.ts`), is at most 14 200 bytes, so with
  *   its headers it fits what Lighthouse's model delivers in a first response. One byte past that is 150 ms (ADR 3).
+ * - Fonts: no font `/` preloads is over 21 595 bytes. The display font arrives last of what the first paint waits for, and
+ *   a larger one takes the page over its LCP budget in ADR 3's forced case.
  * - Sitemap: it lists exactly the home page and the CV.
  * - Canonical: each of those pages names its own canonical URL.
  * - View transition opt-in: of all the built pages, exactly the home page and those at or under `/fantasy` carry
@@ -31,11 +33,11 @@
  * them; the end-to-end tests do, but on the dev server, which bundles styles differently.
  * Exits 1, naming each failed check.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { sep } from 'node:path';
 import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
-import { DOCUMENT_LIMIT_BYTES, documentBytes } from './first-paint';
+import { DOCUMENT_LIMIT_BYTES, documentBytes, FONT_LIMIT_BYTES, fontPreloadsOf } from './first-paint';
 import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
 import { stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
@@ -182,6 +184,17 @@ function checkFirstResponse(): void {
   }
 }
 
+function checkFonts(): void {
+  const fonts = fontPreloadsOf(readBuilt('/'));
+  if (fonts.length === 0) throw new Error('/ preloads no font');
+  for (const font of fonts) {
+    const file = staticFileFor(font);
+    if (!file) throw new Error(`${font} is not in the build`);
+    const { size } = statSync(file);
+    if (size > FONT_LIMIT_BYTES) failures.push(`Fonts: / preloads ${font}, ${size} bytes, over ${FONT_LIMIT_BYTES}.`);
+  }
+}
+
 /** All the CSS a page gets: its inline styles, and each stylesheet it links. */
 function pageStyles(pagePath: string): string {
   const { inline, hrefs } = stylesOf(readBuilt(pagePath));
@@ -247,6 +260,7 @@ for (const check of [
   checkLinkedStylesheets,
   checkHomeStyles,
   checkFirstResponse,
+  checkFonts,
   checkSitemap,
   checkCanonical,
   checkTransitionOptIn,
@@ -267,6 +281,6 @@ if (failures.length > 0) {
 }
 console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
-    "the home page's styles out of its HTML, its first response, sitemap, canonical URLs, the view transition only on " +
-    'the home page and fantasy pages, no switch styles on the CV, the reveal script, the career line.',
+    "the home page's styles out of its HTML, its first response, its fonts, sitemap, canonical URLs, the view " +
+    'transition only on the home page and fantasy pages, no switch styles on the CV, the reveal script, the career line.',
 );
