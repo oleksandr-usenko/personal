@@ -83,11 +83,23 @@ describe('the gear', () => {
       feet: ['+12 Engineering', '+10 Multitasking'],
       'ring-1': ['+77 to all attributes', 'Passive: permanent positive morale'],
       'ring-2': ['+26 Architecture', '+20 Performance'],
-      'trinket-1': ['+20 AI Workflow', '+15 Quality'],
-      'trinket-2': ['+28 Engineering', '+20 Performance'],
+      'trinket-1': [
+        '+20 AI Workflow',
+        '+15 Quality',
+        'Use: turns your question into its own answer. (1 min cooldown)',
+      ],
+      'trinket-2': [
+        '+28 Engineering',
+        '+20 Performance',
+        'Use: reveals hidden whitespace for 15 sec. (2 min cooldown)',
+      ],
       'main-hand': ['+42 Engineering', '+24 Performance'],
       'off-hand': ['+42 AI Workflow', '+24 Quality'],
     });
+  });
+
+  it('gives only the trinkets an effect on use', () => {
+    expect(fantasy.gear.filter((item) => item.use !== undefined).map((item) => item.slot)).toEqual(['trinket-1', 'trinket-2']);
   });
 
   it('gives only the wedding ring a bonus to every stat', () => {

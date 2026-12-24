@@ -20,7 +20,7 @@ export interface SheetItem {
   slot: string;
   type?: string;
   itemLevel?: number;
-  /** What a gear item adds, a line each, as shown: "+42 Engineering". */
+  /** What a gear item adds, a line each, as shown: "+42 Engineering". A trinket's effect on use comes last. */
   stats: string[];
   flavor?: string;
   /** A real object's make and model, a machine's specs, or what a pet is. Shown as it is, without a label. */
@@ -43,12 +43,19 @@ function pictureOf(item: string, icon: IconId, icons: IconPictures): Picture {
   return picture;
 }
 
-type Stats = Fantasy['gear'][number]['stats'];
+type GearItem = Fantasy['gear'][number];
+type Stats = GearItem['stats'];
 
-/** What an item adds, a line each: its main and its secondary stat, or the wedding ring's bonus and its passive. */
-function statLines(stats: Stats): string[] {
-  if ('all' in stats) return [`+${stats.all} to all attributes`, `Passive: ${stats.passive}`];
-  return [stats.main, stats.secondary].map(({ name, value }) => `+${value} ${name}`);
+/**
+ * What an item adds, a line each: its main and its secondary stat, or the wedding ring's bonus and its passive; then
+ * what it does on use, if anything.
+ */
+function statLines({ stats, use }: GearItem): string[] {
+  const adds =
+    'all' in stats
+      ? [`+${stats.all} to all attributes`, `Passive: ${stats.passive}`]
+      : [stats.main, stats.secondary].map(({ name, value }) => `+${value} ${name}`);
+  return use === undefined ? adds : [...adds, `Use: ${use}`];
 }
 
 /** A stat and what all the gear adds to it. */
@@ -89,7 +96,7 @@ export function gearItems(cv: Cv, fantasy: Fantasy, icons: IconPictures): SheetI
           slot: slot.label,
           type: item.type,
           ...(itemLevel === undefined ? {} : { itemLevel }),
-          stats: statLines(item.stats),
+          stats: statLines(item),
           flavor: item.flavor,
           ...(item.real === undefined ? {} : { real: item.real }),
           icon: pictureOf(item.name, item.icon, icons),

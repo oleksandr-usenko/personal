@@ -156,12 +156,13 @@ Each item's tooltip, top to bottom:
   - The rarer the item, the better he knows what it adds to (his rule): the legendary keyboard and tome carry Engineering and AI Workflow, and Multitasking is on uncommon items only. The page doesn't explain this.
   - The number is the game's, higher on a rarer item, and claims nothing. The totals in the Attributes panel are derived from the gear.
   - The wedding ring adds 77 to every stat instead, and has a passive effect, "permanent positive morale". Neither cites anything.
+- On the two trinkets, a third green line, what the trinket does on use: "Use: turns your question into its own answer. (1 min cooldown)" on the duck, "Use: reveals hidden whitespace for 15 sec. (2 min cooldown)" on the glasses. A joke, like the flavor: its numbers are the game's, and it cites nothing. It is text only; nothing on the page can be used.
 - A gold flavor line in quotation marks, set upright: the site's fonts have no italic face, and adding one would change `/`'s font files. A joke, never a fact.
 - The make and model of the real object, on a line of its own without a label, only for one he named that has them: the headset, the chair, the mouse and the keyboard. For the rest the type says enough ("Wedding ring", "Belt"). Later, an optional small photo.
 
 Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). Items and achievements name no person ("takes part in the PagerDuty on-call rotation", "Built Apunterra and Lessonberg alone"), and the Guild invite speaks as "me".
 
-**Facts stay in `cv.ts`.** Each stat but Focus, each of the panel's real numbers and each achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, or the summary). Its wording is its own, in character, but a unit test checks that every number in it, a stat's aside, appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, makes and models carry no CV facts.
+**Facts stay in `cv.ts`.** Each stat but Focus, each of the panel's real numbers and each achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, or the summary). Its wording is its own, in character, but a unit test checks that every number in it, a stat's aside, appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, effects on use, makes and models carry no CV facts.
 
 ### 7.4 Other tabs
 

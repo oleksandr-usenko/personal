@@ -97,6 +97,8 @@ export const fantasySchema = z.strictObject({
         }),
         z.strictObject({ all: pointsSchema, passive: text }),
       ]),
+      // What a trinket does when it is used, with its cooldown: a joke, as the flavor is, so it cites nothing.
+      use: text.optional(),
       // One joke, never a fact, without the quotation marks the page adds.
       flavor: text,
       // The real object's make and model, only for one Oleksandr named: no label, no "his", nothing the type says.

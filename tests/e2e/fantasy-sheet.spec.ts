@@ -187,6 +187,17 @@ test.describe('the paper doll', () => {
     await expect(tip).not.toContainText('Item level');
   });
 
+  test('shows what a trinket does on use, in green after its stats', async ({ page }) => {
+    const tip = await open(page, 'trinket-1');
+    await expect(tip.locator('.item-stat')).toHaveText([
+      '+20 AI Workflow',
+      '+15 Quality',
+      'Use: turns your question into its own answer. (1 min cooldown)',
+    ]);
+    const colors = await tip.locator('.item-stat').evaluateAll((all) => all.map((el) => getComputedStyle(el).color));
+    expect(new Set(colors)).toEqual(new Set(['rgb(63, 208, 107)']));
+  });
+
   test('sets the flavor upright in gold, in quotation marks', async ({ page }) => {
     const tip = await open(page, 'ring-1');
     const flavor = tip.locator('.flavor');
@@ -728,6 +739,10 @@ test.describe('the paper doll without its island', () => {
     for (const [name, stats] of [
       ['Keyboard of Two Migrations', ['+42 Engineering', '+24 Performance']],
       ['Soulbound Band', ['+77 to all attributes', 'Passive: permanent positive morale']],
+      [
+        'Spectacles of the Long Session',
+        ['+28 Engineering', '+20 Performance', 'Use: reveals hidden whitespace for 15 sec. (2 min cooldown)'],
+      ],
     ] as const) {
       const entry = list.locator('li').filter({ has: page.getByText(name, { exact: true }) });
       await expect(entry.locator('.gear-list-stat')).toHaveText([...stats]);
