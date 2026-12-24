@@ -149,7 +149,7 @@ Coffee is a buff, not gear (his original idea put it in Hands; we moved it becau
 
 Each item's tooltip, top to bottom:
 - Its name in its rarity color, with the rarity in words too (color never carries meaning alone, WCAG 1.4.1).
-- "Item level": a year, the start year of the role behind the item's first cited fact (a game number, not a dated claim; bought gear has no year of its own). A work product's facts belong to its employer's role: Acteamo to Datacave AG (2018), Twind to CTAIMA (2025). Side projects have no start year in `cv.ts`, so an item whose first fact is a side project's, the summary's, the headline's or the identity's shows no item level.
+- "Item level": a year, the start year of the role behind the first fact its main stat cites (a game number, not a dated claim; bought gear has no year of its own). A work product's facts belong to its employer's role: Acteamo to Datacave AG (2018), Twind to CTAIMA (2025). Side projects have no start year in `cv.ts`, so an item whose first fact is a side project's shows no item level, and neither does the wedding ring, which cites nothing.
 - Slot and type.
 - Two green **stats**, "+42 Engineering" and the like, a main one and then a secondary one. Until 2026-12-24 an item had "Equip" lines that stated a CV fact in a sentence; Oleksandr found that they read badly on an item and asked for a short list of stats with points allocated to them.
   - The main stats are what he does: Engineering, AI Workflow, Architecture and Leadership. The secondary ones are how: Quality, Performance, Focus and Multitasking. Each cites the CV entry behind it, except Focus, the joke. Engineering isn't called Frontend, since he expects to work full stack; Multitasking is one person building web, mobile and backend, and cites Apunterra.
@@ -161,7 +161,7 @@ Each item's tooltip, top to bottom:
 
 Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). Items and achievements name no person ("takes part in the PagerDuty on-call rotation", "Built Apunterra and Lessonberg alone"), and the Guild invite speaks as "me".
 
-**Facts stay in `cv.ts`.** Each stat but Focus, each of the panel's real numbers and each achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it, a stat's aside, appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, makes and models carry no CV facts.
+**Facts stay in `cv.ts`.** Each stat but Focus, each of the panel's real numbers and each achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, or the summary). Its wording is its own, in character, but a unit test checks that every number in it, a stat's aside, appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, makes and models carry no CV facts.
 
 ### 7.4 Other tabs
 
@@ -367,7 +367,7 @@ Calls made with the painted icons (2026-12-24):
 Calls made with the stats (2026-12-24):
 
 - Oleksandr's own: stats with points instead of sentences, a few main and secondary ones that the items share, the rarer the item the better he knows what it adds to, the names Engineering and Multitasking, and the wedding ring's bonus and passive. He saw the points of every other item before they were built (§7.2, §7.3).
-- Claude's: the totals in the Attributes panel, the ring's bonus counted in each, and the heading "From the CV" over the real numbers (§7.1); which entry each stat cites (§7.2).
+- Claude's: the totals in the Attributes panel, the ring's bonus counted in each, and the heading "From the CV" over the real numbers (§7.1); which entry each stat cites (§7.2), and so the item levels, which moved on five items: Head and Hands to 2018, Back to 2018 and Wrist to 2025 from none, and Legs to none.
 - The header's class line keeps "Frontend Engineer", which is his headline today (§7.1).
 
 ## 15. Before the first public push

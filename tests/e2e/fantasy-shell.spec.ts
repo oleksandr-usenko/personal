@@ -136,6 +136,30 @@ test.describe('the character sheet shell', () => {
     }
   });
 
+  test("stands the gear's main totals beside the secondary ones", async ({ page }) => {
+    await page.evaluate(() => document.fonts.ready);
+    // Beside the equipment the panel is at its narrowest; at 865 px it shares its row with the raids.
+    for (const width of [865, 1200, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [main, secondary] = await page
+        .locator('.stat-totals dl')
+        .evaluateAll((lists) => lists.map((list) => list.getBoundingClientRect().toJSON() as DOMRect));
+      expect(secondary!.top, `the two lists' tops at ${width}px`).toBe(main!.top);
+      expect(secondary!.left, `the two lists side by side at ${width}px`).toBeGreaterThan(main!.right);
+      // Each name keeps off its number, which stays in its own list.
+      const tight = await page.locator('.stat-totals .stat').evaluateAll((rows) =>
+        rows.flatMap((row) => {
+          const name = document.createRange();
+          name.selectNodeContents(row.querySelector('dt')!);
+          const value = row.querySelector('dd')!.getBoundingClientRect();
+          const fits = value.left - name.getBoundingClientRect().right >= 4;
+          return fits && value.right <= row.getBoundingClientRect().right + 0.5 ? [] : [row.textContent];
+        }),
+      );
+      expect(tight, `rows without room at ${width}px`).toEqual([]);
+    }
+  });
+
   test('gives a way to write', async ({ page }) => {
     const footer = page.getByRole('contentinfo');
     await expect(footer.locator(`a[href="mailto:${cv.identity.email}"]`)).toBeVisible();

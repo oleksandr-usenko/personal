@@ -3,7 +3,6 @@ import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import type { FactRef } from '../../src/data/fantasy-schema';
 import { citationProblems, factText, factYear, numbersIn, uncitedNumbers } from '../../src/lib/fantasy/facts';
-import { availabilityLine } from '../../src/lib/format';
 
 // Fantasy copy restates CV facts in character, so each line cites the entry its fact comes from, and every number in it
 // must be a number of that entry (site spec §4, §7.3). This is the check that keeps the two from drifting apart.
@@ -37,8 +36,6 @@ describe('factText', () => {
     expect(project).toContain('Build moved from Webpack to Vite');
     expect(factText(cv, { in: 'skills', label: 'Testing' })).toContain('Vitest');
     expect(factText(cv, { in: 'summary' })).toBe(cv.identity.summary);
-    expect(factText(cv, { in: 'headline' })).toBe(cv.identity.headline);
-    expect(factText(cv, { in: 'availability' })).toBe(availabilityLine(cv));
   });
 
   it('refuses a citation that picks no bullet, or more than one', () => {
@@ -60,8 +57,6 @@ describe('factYear', () => {
     expect(year({ in: 'project', id: 'twind' })).toBe(2025);
     expect(year({ in: 'project', id: 'apunterra' })).toBeUndefined();
     expect(year({ in: 'summary' })).toBeUndefined();
-    expect(year({ in: 'headline' })).toBeUndefined();
-    expect(year({ in: 'availability' })).toBeUndefined();
     expect(year({ in: 'skills', label: 'Testing' })).toBeUndefined();
   });
 });

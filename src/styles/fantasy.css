@@ -487,7 +487,7 @@ a:hover {
 }
 
 .stat-totals .stat {
-  gap: 0.5rem;
+  column-gap: 0.25rem;
 }
 
 .stat-totals .stat dd {

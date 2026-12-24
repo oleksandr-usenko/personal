@@ -1,6 +1,5 @@
 import type { FactRef, Fantasy } from '../../data/fantasy-schema';
 import type { Cv } from '../../data/schema';
-import { availabilityLine } from '../format';
 
 // Fantasy copy restates CV facts in character, and each line cites the entry its fact comes from (site spec §4, §7.3).
 // These resolve a citation to the entry's text and check that every number a line states is one of that entry's.
@@ -53,10 +52,6 @@ export function factText(cv: Cv, ref: FactRef): string {
     }
     case 'summary':
       return cv.identity.summary;
-    case 'headline':
-      return cv.identity.headline;
-    case 'availability':
-      return availabilityLine(cv);
   }
 }
 
@@ -64,8 +59,8 @@ const startYear = (role: Cv['experience'][number]) => Number(role.start.slice(0,
 
 /**
  * An item's level (site spec §7.3): the start year of the role behind a fact. A work product's facts belong to its
- * employer's role, named at the end of the project's `role`; a side project, the summary, the headline, the
- * availability and the skills have no start year.
+ * employer's role, named at the end of the project's `role`; a side project, the summary and the skills have no start
+ * year.
  */
 export function factYear(cv: Cv, ref: FactRef): number | undefined {
   if (ref.in === 'role') return startYear(findRole(cv, ref));

@@ -47,8 +47,6 @@ const factRefSchema = z.discriminatedUnion('in', [
   z.strictObject({ in: z.literal('project'), id: text }),
   z.strictObject({ in: z.literal('skills'), label: text }),
   z.strictObject({ in: z.literal('summary') }),
-  z.strictObject({ in: z.literal('headline') }),
-  z.strictObject({ in: z.literal('availability') }),
 ]);
 export type FactRef = z.infer<typeof factRefSchema>;
 
