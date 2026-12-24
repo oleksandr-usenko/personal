@@ -45,7 +45,7 @@ The GitHub repository is already public, so the first push publishes everything 
   - the case studies' problem, what you built and the outcome. Drafted by Claude; accepted as written on 2026-12-16.
 - [x] The headline in `src/data/cv.ts` (`identity.headline`): confirmed on 2026-12-16, with the Acteamo project's role and the rewrites proof corrected to match the CV.
 - [x] The skill tiers (core, strong, working) and the tags on the home page.
-- [x] Apunterra's status line, which says it is in App Store review.
+- [x] Apunterra's status line, which says where the app stands.
 - [x] The projects intro ("The first two are whole products I built alone. The other two are work from my jobs."). Drafted by Claude; accepted as written on 2026-12-16.
 - [x] The reply promise, "I'll reply within a day or two", in the contact section's intro and in the message a sender sees (site spec §8): kept as written on 2026-12-16.
 - [x] The GitHub link in the footer, which your CV doesn't have: kept on 2026-12-16.

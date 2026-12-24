@@ -77,10 +77,14 @@ describe('cv data', () => {
     const undone = cv.projects.flatMap((p) => p.milestones.filter((m) => !m.done).map((m) => `${p.id}/${m.id}`));
     expect(undone).toEqual([]);
   });
-  it('calls a side project live once its milestones are done', () => {
-    for (const project of cv.projects.filter((p) => p.status !== undefined)) {
-      const done = project.milestones.every((milestone) => milestone.done);
-      expect(/^Live\b/.test(project.status!), `${project.id}: ${project.status}`).toBe(done);
+  it('calls a side project live once its launch is done', () => {
+    // The launch alone, not every milestone: a live product may get new ones that are still to do (site spec §7.4).
+    const launches = { apunterra: 'public-launch', lessonberg: 'live' };
+    expect(cv.projects.filter((p) => p.status !== undefined).map((p) => p.id)).toEqual(Object.keys(launches));
+    for (const [id, milestone] of Object.entries(launches)) {
+      const project = cv.projects.find((p) => p.id === id)!;
+      const launch = project.milestones.find((m) => m.id === milestone)!;
+      expect(/^Live\b/.test(project.status!), `${id}: ${project.status}`).toBe(launch.done);
     }
   });
   it('keeps milestone ids unique within a project', () => {
