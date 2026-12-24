@@ -975,8 +975,8 @@ a:hover {
 /*
  * From 900 px up: the left column, the model and the right column side by side, and the weapons in a row of their own
  * under the model, as the mockups have them. A tooltip opens beside its slot, toward the middle, touching it so the
- * pointer can cross onto it: the upper slots' run down from their top, the lower slots' up from their bottom, the
- * weapons' upward. The side columns end above the weapons' row, so no side slot's tooltip reaches the weapons; the
+ * pointer can cross onto it: the upper four of a column's eight run down from their slot's top, the lower four up from
+ * its bottom, the weapons' upward. The side columns end above the weapons' row, so no side slot's tooltip reaches the weapons; the
  * middle column is a little wider than a tooltip, so none reaches the opposite column. Where the window would cut a
  * card, the island slides it along its slot by --slide, or opens a weapon's downward (`tip-place.ts`).
  */
@@ -1094,8 +1094,7 @@ a:hover {
     left: 100%;
   }
 
-  .item-sheet[data-layout='doll'] [data-area='left'] .slot:nth-child(n + 4) .tooltip,
-  .item-sheet[data-layout='doll'] [data-area='right'] .slot:nth-child(n + 5) .tooltip {
+  .item-sheet[data-layout='doll'] :is([data-area='left'], [data-area='right']) .slot:nth-child(n + 5) .tooltip {
     top: auto;
     bottom: 0;
   }

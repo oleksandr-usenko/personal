@@ -53,6 +53,17 @@ test.describe('the character sheet shell', () => {
     await expect(pictures).toHaveCount(fantasy.gear.length);
     await expect.poll(() => loadedCount(pictures)).toBe(fantasy.gear.length);
 
+    // Grouped as on the sheet: a column down each side, and the weapons at the foot.
+    const frames = await page.locator('.og-card .og-frame').evaluateAll((all) =>
+      all.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return { x, y, width, height };
+      }),
+    );
+    const across = frames.map((box) => box.x + box.width / 2);
+    expect(across.filter((x) => x < 200)).toHaveLength(8);
+    expect(across.filter((x) => x > 1000)).toHaveLength(8);
+
     // The card hides its overflow, so the size above can't see clipped text: each line's text, measured by a range over
     // it rather than its block, stays inside the card's inner outline and clear of every other line.
     await page.evaluate(() => document.fonts.ready);
@@ -76,6 +87,12 @@ test.describe('the character sheet shell', () => {
       for (const other of lines.slice(index + 1)) {
         expect(overlaps(box, other.box), `"${text}" clear of "${other.text}"`).toBe(false);
       }
+    }
+    for (const [index, box] of frames.entries()) {
+      const name = fantasy.gear[index]!.name;
+      expect(inside(box, frame), `${name} inside the outline`).toBe(true);
+      for (const other of frames.slice(index + 1)) expect(overlaps(box, other), `${name} clear of the others`).toBe(false);
+      for (const line of lines) expect(overlaps(box, line.box), `${name} clear of "${line.text}"`).toBe(false);
     }
     // The card's text is the page's innerText, which keeps visually hidden words: every word on it must be one you see.
     await expect(page.locator('.visually-hidden')).toHaveCount(0);

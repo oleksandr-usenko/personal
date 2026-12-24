@@ -121,6 +121,43 @@ export const fantasy: Fantasy = fantasySchema.parse({
       icon: 'hoodie',
     },
     {
+      slot: 'shirt',
+      name: 'Checkered Shirt of Design Patterns',
+      rarity: 'rare',
+      type: 'Shirt',
+      stats: {
+        main: {
+          name: 'Engineering',
+          value: 19,
+          cites: [{ in: 'role', id: 'datacave', has: 'Built most of the frontend from scratch' }],
+        },
+        secondary: {
+          name: 'Quality',
+          value: 13,
+          cites: [{ in: 'role', id: 'datacave', has: 'Mentored a junior developer' }],
+        },
+      },
+      flavor: 'A pattern for every problem, and not a problem for every pattern.',
+      icon: 'shirt',
+    },
+    {
+      // Its name and flavor hold for every availability status, so a change of status leaves them alone.
+      slot: 'tabard',
+      name: 'Tabard of the Unclaimed Guild',
+      rarity: 'uncommon',
+      type: 'Tabard',
+      stats: {
+        main: {
+          name: 'Leadership',
+          value: 11,
+          cites: [{ in: 'role', id: 'computools', has: 'Led a team of 5 frontend engineers' }],
+        },
+        secondary: { name: 'Multitasking', value: 10, cites: [{ in: 'project', id: 'apunterra' }] },
+      },
+      flavor: 'The front is blank, right where a logo would fit.',
+      icon: 'tabard',
+    },
+    {
       slot: 'wrist',
       name: 'Wrist Rest of Endurance',
       rarity: 'uncommon',

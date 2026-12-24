@@ -8,14 +8,15 @@ import { SITE_URL } from '../../lib/site';
 import '../../styles/fantasy.css';
 
 // Not a page for people: `pnpm assets` screenshots it at 1200×630 into public/og/fantasy.png, the image link previews
-// of the character sheet show (site spec §10). The gear stands in two columns of eight around the name, as on a paper
-// doll. Its text is the page's innerText, so every word on it is one you can see: nothing visually hidden.
+// of the character sheet show (site spec §10). The gear stands around the name as on the sheet: a column down each side,
+// and the weapons at the foot, on either side of the site's host. Its text is the page's innerText, so every word on it
+// is one you can see: nothing visually hidden.
 const icons = await iconPictures(
   fantasy.gear.map((item) => item.icon),
   54,
 );
 const gear = gearItems(cv, fantasy, icons);
-const columns = [gear.slice(0, 8), gear.slice(8)];
+const AREAS = ['left', 'right', 'weapons'] as const;
 ---
 <BaseLayout
   theme="fantasy"
@@ -27,15 +28,17 @@ const columns = [gear.slice(0, 8), gear.slice(8)];
 >
   <div class="og-card">
     {
-      columns.map((items, index) => (
-        <div class:list={['og-gear', index === 0 ? 'og-gear-left' : 'og-gear-right']} aria-hidden="true">
-          {items.map((item) => (
-            <span class="og-frame" data-tone={item.tone}>
-              {item.icon && (
-                <img src={item.icon.src} srcset={item.icon.srcset} sizes="54px" width="54" height="54" alt="" decoding="sync" />
-              )}
-            </span>
-          ))}
+      AREAS.map((area) => (
+        <div class={`og-gear og-gear-${area}`} aria-hidden="true">
+          {gear
+            .filter((item) => item.area === area)
+            .map((item) => (
+              <span class="og-frame" data-tone={item.tone}>
+                {item.icon && (
+                  <img src={item.icon.src} srcset={item.icon.srcset} sizes="54px" width="54" height="54" alt="" decoding="sync" />
+                )}
+              </span>
+            ))}
         </div>
       ))
     }
@@ -53,6 +56,8 @@ const columns = [gear.slice(0, 8), gear.slice(8)];
 <style>
   .og-card {
     --frame: 60px;
+    /* Where the side columns end: half of what eight frames and their gaps leave of the card's height. */
+    --foot: calc((630px - 8 * var(--frame) - 7 * 9px) / 2);
 
     position: relative;
     display: grid;
@@ -89,6 +94,16 @@ const columns = [gear.slice(0, 8), gear.slice(8)];
   .og-gear-right {
     grid-column: 3;
     grid-row: 1;
+  }
+
+  /* On the line the side columns end on, with the site's host between them. */
+  .og-gear-weapons {
+    position: absolute;
+    bottom: var(--foot);
+    left: 50%;
+    grid-auto-flow: column;
+    gap: 324px;
+    transform: translateX(-50%);
   }
 
   /* As a slot on the sheet: a frame in the item's rarity color around its icon. */
@@ -177,13 +192,15 @@ const columns = [gear.slice(0, 8), gear.slice(8)];
     text-wrap: balance;
   }
 
-  /* The site's host, at the card's foot. */
+  /* The site's host, at the card's foot, level with the weapons. */
   .og-foot {
     position: absolute;
-    bottom: 36px;
+    bottom: var(--foot);
     left: 0;
     right: 0;
-    text-align: center;
+    display: grid;
+    place-items: center;
+    height: var(--frame);
   }
 
   .og-site {

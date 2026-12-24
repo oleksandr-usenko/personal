@@ -19,9 +19,16 @@ const TRACTION = /\busers?\b|used by|tutors use|customers?/i;
 const pictures = Object.fromEntries(ICONS.map((id) => [id, { src: `/${id}.webp`, srcset: `/${id}.webp 44w` }]));
 
 describe('the gear', () => {
-  it('fills the sixteen slots, each once, in order', () => {
+  it('fills the eighteen slots, each once, in order', () => {
     expect(fantasy.gear.map((item) => item.slot)).toEqual(SLOTS.map((slot) => slot.id));
-    expect(SLOTS).toHaveLength(16);
+    expect(SLOTS).toHaveLength(18);
+  });
+
+  it('hangs as many items on the left as on the right', () => {
+    const inArea = (area: string) => SLOTS.filter((slot) => slot.area === area).map((slot) => slot.id);
+    expect(inArea('left')).toEqual(['head', 'neck', 'shoulders', 'back', 'chest', 'shirt', 'tabard', 'wrist']);
+    expect(inArea('right')).toEqual(['hands', 'waist', 'legs', 'feet', 'ring-1', 'ring-2', 'trinket-1', 'trinket-2']);
+    expect(inArea('weapons')).toEqual(['main-hand', 'off-hand']);
   });
 
   it('names and ranks the gear as the spec does', () => {
@@ -31,6 +38,8 @@ describe('the gear', () => {
       shoulders: ['Burden of the On-Call Pager', 'rare'],
       back: ['Throne of Lumbar Support', 'rare'],
       chest: ['Hoodie of Remote Work', 'uncommon'],
+      shirt: ['Checkered Shirt of Design Patterns', 'rare'],
+      tabard: ['Tabard of the Unclaimed Guild', 'uncommon'],
       wrist: ['Wrist Rest of Endurance', 'uncommon'],
       hands: ['Grip of the Upright Mouse', 'epic'],
       waist: ['Belt of Business Casual', 'uncommon'],
@@ -76,6 +85,8 @@ describe('the gear', () => {
       shoulders: ['+18 Engineering', '+14 Quality'],
       back: ['+20 Leadership', '+14 Focus'],
       chest: ['+12 AI Workflow', '+10 Multitasking'],
+      shirt: ['+19 Engineering', '+13 Quality'],
+      tabard: ['+11 Leadership', '+10 Multitasking'],
       wrist: ['+11 Engineering', '+9 Quality'],
       hands: ['+29 Architecture', '+18 Focus'],
       waist: ['+10 Leadership', '+8 Focus'],
@@ -99,7 +110,8 @@ describe('the gear', () => {
   });
 
   it('gives only the trinkets an effect on use', () => {
-    expect(fantasy.gear.filter((item) => item.use !== undefined).map((item) => item.slot)).toEqual(['trinket-1', 'trinket-2']);
+    const usable = fantasy.gear.filter((item) => item.use !== undefined).map((item) => item.slot);
+    expect(usable).toEqual(['trinket-1', 'trinket-2']);
   });
 
   it('gives only the wedding ring a bonus to every stat', () => {
@@ -109,16 +121,16 @@ describe('the gear', () => {
   it("adds the gear up to each stat's total, the ring's bonus to every one", () => {
     expect(statTotals(fantasy)).toEqual({
       main: [
-        { name: 'Engineering', value: 188 },
+        { name: 'Engineering', value: 207 },
         { name: 'AI Workflow', value: 162 },
         { name: 'Architecture', value: 155 },
-        { name: 'Leadership', value: 134 },
+        { name: 'Leadership', value: 145 },
       ],
       secondary: [
-        { name: 'Quality', value: 152 },
+        { name: 'Quality', value: 165 },
         { name: 'Performance', value: 141 },
         { name: 'Focus', value: 135 },
-        { name: 'Multitasking', value: 106 },
+        { name: 'Multitasking', value: 116 },
       ],
     });
   });
@@ -135,7 +147,7 @@ describe('the gear', () => {
     const legendary = statted.filter((item) => item.rarity === 'legendary').map((item) => item.main.name);
     expect(legendary.sort()).toEqual(['AI Workflow', 'Engineering']);
     const multitasking = statted.filter((item) => item.secondary.name === 'Multitasking').map((item) => item.rarity);
-    expect(multitasking).toEqual(['uncommon', 'uncommon', 'uncommon']);
+    expect(multitasking).toEqual(['uncommon', 'uncommon', 'uncommon', 'uncommon']);
   });
 
   it('gives a rarer item the higher stats', () => {
@@ -172,6 +184,8 @@ describe('the gear', () => {
       shoulders: 2025,
       back: 2018,
       chest: undefined,
+      shirt: 2018,
+      tabard: 2015,
       wrist: 2025,
       hands: 2018,
       waist: 2018,
@@ -194,6 +208,8 @@ describe('the gear', () => {
       pager: 'rare',
       chair: 'rare',
       hoodie: 'uncommon',
+      shirt: 'rare',
+      tabard: 'uncommon',
       'wrist-rest': 'uncommon',
       mouse: 'epic',
       belt: 'uncommon',
@@ -206,6 +222,12 @@ describe('the gear', () => {
       keyboard: 'legendary',
       tome: 'legendary',
     });
+  });
+
+  it('words the tabard for every availability status', () => {
+    // The guild tag follows the status, one field of the CV data: a tabard that said he is looking would have to follow it.
+    const tabard = fantasy.gear.find((item) => item.slot === 'tabard')!;
+    expect(`${tabard.name} ${tabard.flavor}`).not.toMatch(/\byour?\b|looking|recruit|hire|available/i);
   });
 
   it('refuses an item whose icon has no picture', () => {

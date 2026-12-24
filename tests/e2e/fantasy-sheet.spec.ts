@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
-import { RARITY_LABELS, type SlotId } from '../../src/data/fantasy-schema';
+import { RARITY_LABELS, SLOTS, type SlotId } from '../../src/data/fantasy-schema';
 import { inside, overlaps } from '../helpers/boxes';
 import { twoFrames } from '../helpers/frames';
 import { inviteReady } from '../helpers/invite';
@@ -10,7 +10,7 @@ import { islandsReady } from '../helpers/islands';
 import { isIcon, loadedCount, pictureFacts } from '../helpers/pictures';
 import { settled, walk } from '../helpers/tooltips';
 
-// The paper doll (site spec §7.3, §7.6): sixteen slots, each a real button whose tooltip opens on hover where there is
+// The paper doll (site spec §7.3, §7.6): eighteen slots, each a real button whose tooltip opens on hover where there is
 // a mouse and room, and from a click, a key or a tap everywhere; Escape, a press outside, focus leaving and Close shut
 // it. Every item's facts are also in a closed list that works without the island.
 
@@ -45,9 +45,9 @@ test.describe('the paper doll', () => {
     await islandsReady(page);
   });
 
-  test('shows sixteen slots as buttons, named with rarity and slot', async ({ page }) => {
+  test('shows eighteen slots as buttons, named with rarity and slot', async ({ page }) => {
     const sheet = page.locator('.item-sheet');
-    await expect(sheet.getByRole('button')).toHaveCount(16);
+    await expect(sheet.getByRole('button')).toHaveCount(18);
     await expect(sheet.getByRole('button', { name: KEYBOARD, exact: true })).toHaveCount(1);
   });
 
@@ -322,9 +322,47 @@ test.describe('the paper doll', () => {
           if (columnEnd >= box.height + 16) expect(box.y, `${name}: its head`).toBeGreaterThanOrEqual(0);
         }
       }
-      expect(seen.size).toBe(16);
+      expect(seen.size).toBe(fantasy.gear.length);
     });
   }
+
+  test('hangs the upper four cards of each side from their slot’s top and stands the lower four on its foot', async ({
+    page,
+  }) => {
+    for (const area of ['left', 'right']) {
+      const slots = SLOTS.filter((slot) => slot.area === area);
+      expect(slots).toHaveLength(8);
+      for (const [index, { id }] of slots.entries()) {
+        // The style, not the box: near the window's edge a card slides along its slot.
+        const at = await (await open(page, id)).evaluate((el) => {
+          const { top, bottom } = getComputedStyle(el);
+          return { top, bottom };
+        });
+        expect(index < 4 ? at.top : at.bottom, `${id}, ${index + 1} on the ${area}`).toBe('0px');
+        await page.keyboard.press('Escape');
+      }
+    }
+  });
+
+  test('stands the slots two to a row on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const tops = await page
+      .locator('.item-sheet .slot')
+      .evaluateAll((all) => all.map((el) => [el.getAttribute('data-slot'), Math.round(el.getBoundingClientRect().top)] as const));
+    const rows = new Map<number, (string | null)[]>();
+    for (const [id, top] of tops) rows.set(top, [...(rows.get(top) ?? []), id]);
+    expect([...rows.values()]).toEqual([
+      ['head', 'neck'],
+      ['shoulders', 'back'],
+      ['chest', 'shirt'],
+      ['tabard', 'wrist'],
+      ['hands', 'waist'],
+      ['legs', 'feet'],
+      ['ring-1', 'ring-2'],
+      ['trinket-1', 'trinket-2'],
+      ['main-hand', 'off-hand'],
+    ]);
+  });
 
   test('opens a weapon’s card downward where the window has no room above it', async ({ page }) => {
     const slot = page.locator('.item-sheet .slot[data-slot="main-hand"]');
@@ -662,9 +700,9 @@ test.describe('the painted icons', () => {
   test('frames a picture in every slot, as decoration', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/fantasy');
-    await expect(pictures(page)).toHaveCount(16);
+    await expect(pictures(page)).toHaveCount(fantasy.gear.length);
     await expect(page.locator('.item-sheet svg')).toHaveCount(0);
-    await expect.poll(() => loadedCount(pictures(page))).toBe(16);
+    await expect.poll(() => loadedCount(pictures(page))).toBe(fantasy.gear.length);
     const asDecoration = { alt: '', hidden: true, loading: null, priority: 'low', decoding: 'async', clipped: true };
     for (const { box, inside: frame, ...facts } of await pictureFacts(pictures(page))) {
       expect(facts).toEqual({ ...asDecoration, widths: [44, 88, 132] });
@@ -698,7 +736,7 @@ test.describe('the painted icons', () => {
       expect(await loadedCount(pictures(page))).toBe(0);
       const before = await boxes();
       release();
-      await expect.poll(() => loadedCount(pictures(page))).toBe(16);
+      await expect.poll(() => loadedCount(pictures(page))).toBe(fantasy.gear.length);
       expect(await boxes()).toEqual(before);
     });
   }
@@ -711,19 +749,19 @@ test.describe('the painted icons', () => {
     });
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/fantasy');
-    // The sixteen and the buff's.
-    await expect.poll(() => failed).toBeGreaterThanOrEqual(17);
+    // The gear's and the buff's.
+    await expect.poll(() => failed).toBeGreaterThanOrEqual(fantasy.gear.length + 1);
     const frames = await page.locator('.item-sheet .slot-icon').evaluateAll((all) =>
       all.map((el) => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]),
     );
-    expect(frames).toEqual(Array.from({ length: 16 }, () => [48, 48]));
+    expect(frames).toEqual(fantasy.gear.map(() => [48, 48]));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
   test('keeps the pictures in forced colors', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto('/fantasy');
-    await expect.poll(() => loadedCount(pictures(page))).toBe(16);
+    await expect.poll(() => loadedCount(pictures(page))).toBe(fantasy.gear.length);
     for (const picture of await pictures(page).all()) await expect(picture).toBeVisible();
   });
 });
@@ -735,7 +773,7 @@ test.describe('the paper doll without its island', () => {
     await expect(list).not.toHaveAttribute('open');
     await expect(list.locator(':scope > ul')).toBeHidden();
     await list.getByText('Every item, as a list', { exact: true }).click();
-    await expect(list.locator(':scope > ul > li')).toHaveCount(16);
+    await expect(list.locator(':scope > ul > li')).toHaveCount(fantasy.gear.length);
     for (const [name, stats] of [
       ['Keyboard of Two Migrations', ['+42 Engineering', '+24 Performance']],
       ['Soulbound Band', ['+77 to all attributes', 'Passive: permanent positive morale']],
@@ -753,6 +791,8 @@ test.describe('the paper doll without its island', () => {
       'Soulbound Band, Legendary, Ring, Wedding ring',
       'Throne of Lumbar Support, Rare, Back, Chair',
       'Band of Vite, Epic, Ring',
+      'Checkered Shirt of Design Patterns, Rare, Shirt',
+      'Tabard of the Unclaimed Guild, Uncommon, Tabard',
     ]) {
       await expect(list.getByText(line, { exact: true })).toBeVisible();
     }
@@ -795,7 +835,7 @@ test.describe('the paper doll without its island', () => {
 
     test('shows the slots’ pictures without JavaScript', async ({ page }) => {
       await page.goto('/fantasy');
-      await expect.poll(() => loadedCount(page.locator('.item-sheet .slot-icon img'))).toBe(16);
+      await expect.poll(() => loadedCount(page.locator('.item-sheet .slot-icon img'))).toBe(fantasy.gear.length);
     });
   });
 });

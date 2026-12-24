@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { fantasy } from '../../src/data/fantasy';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { overlaps } from '../helpers/boxes';
 import { twoFrames } from '../helpers/frames';
@@ -116,11 +117,11 @@ test('asks for a picture as wide as its frame at twice the text size', async ({ 
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/fantasy');
   const pictures = page.locator('.item-sheet .slot-icon img');
-  await expect.poll(() => loadedCount(pictures)).toBe(16);
+  await expect.poll(() => loadedCount(pictures)).toBe(fantasy.gear.length);
   const widths = await pictures.evaluateAll((all) =>
     all.map((img) => [Math.round((img as HTMLImageElement).naturalWidth), img.parentElement!.clientWidth]),
   );
-  expect(widths).toEqual(Array.from({ length: 16 }, () => [92, 92]));
+  expect(widths).toEqual(fantasy.gear.map(() => [92, 92]));
 
   // Chromium cuts the fraction off a natural width, so these may be a pixel short.
   const expectFramed = async (picture: Locator, inside: number) => {

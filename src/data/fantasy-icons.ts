@@ -8,6 +8,8 @@ export const ICONS = [
   'pager',
   'chair',
   'hoodie',
+  'shirt',
+  'tabard',
   'wrist-rest',
   'mouse',
   'belt',

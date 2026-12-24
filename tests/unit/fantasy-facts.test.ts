@@ -79,6 +79,9 @@ describe('citationProblems', () => {
     if ('main' in stats) stats.main.value = 9001;
     expect(copy).not.toEqual(fantasy);
     expect(citationProblems(cv, copy)).toEqual([]);
+    // A trinket's effect on use is a joke with a cooldown, so its numbers are the game's too.
+    copy.gear.find((item) => item.slot === 'trinket-1')!.use = 'finds 9001 bugs. (3 min cooldown)';
+    expect(citationProblems(cv, copy)).toEqual([]);
   });
 
   it('reports a citation that no longer resolves', () => {

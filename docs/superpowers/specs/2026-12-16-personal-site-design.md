@@ -114,7 +114,7 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
   - The switch keeps its place through it (its own `view-transition-name`).
   - Under reduced motion there is no effect: the page simply switches, as every transition on the site turns off then. Browsers without cross-document view transitions, or without JavaScript, switch pages the same way.
   - Only a switch between modes plays it; every other navigation skips the transition (`/` to `/cv` or to `/contact/sent`, a 404), except that moving between fantasy tabs may get a quick crossfade. The arriving page decides, so `/` and every fantasy page carry a few lines of inline script in the `pagereveal` event that check where the visitor came from (`navigation.activation`, or `document.referrer` in browsers that lack it, skipping the transition when unsure, since the referrer is stale after Back) and skip or label the transition, within their JavaScript budgets. The page being left runs the same script and skips first when nothing will play, so a page that doesn't opt in, such as `/cv`, logs no error for a transition it can't handle.
-- Character tab: a "paper doll" of 16 slots (down both sides of the character model, main hand and off hand underneath; two rings and two trinkets, as players expect) plus a side column with Attributes and Raid progress.
+- Character tab: a "paper doll" of 18 slots (eight down each side of the character model, main hand and off hand underneath; a shirt, a tabard, two rings and two trinkets, as players expect) plus a side column with Attributes and Raid progress.
 - Attributes: what the gear adds up to, each stat of §7.3 with its total, the four main ones beside the four secondary ones. Under them, below a heading of their own, "From the CV", a few real numbers from §4 written as character stats (for example "Build time −94%", "Largest party led: 8"), each citing its CV fact as a stat does. That is a strip of numbers, which §4 rules out on `/` and `/cv`; on a character sheet stats are the genre, so fantasy mode is the exception (Oleksandr approved it on 2026-12-19, §14). The heading keeps the real numbers apart from the game's.
 - Visual tokens: base `#1B1E33` with a radial glow, panels `#23263F`, gold frame `#B8954A`/`#D9B45A`, parchment text `#E9E2CF`. Rarity: legendary `#FF8A3D`, epic `#A970FF`, rare `#4C9BFF`, uncommon `#3FD06B`. Type: Cinzel for names and headings, Karla for body.
 
@@ -129,6 +129,8 @@ The paper-doll arrangement is a convention shared across RPGs and is fine to use
 | Shoulders | Burden of the On-Call Pager | Rare | none: abstract | +18 Engineering, +14 Quality: the PagerDuty on-call rotation (CTAIMA) |
 | Back | Throne of Lumbar Support | Rare | Hator Arc | +20 Leadership, +14 Focus: leading a team of 8 (Cleveroad) |
 | Chest | Hoodie of Remote Work | Uncommon | none named | +12 AI Workflow, +10 Multitasking: Claude Code working from written specs, on web, mobile and backend at once (Apunterra) |
+| Shirt | Checkered Shirt of Design Patterns | Rare | the shirt in his photo | +19 Engineering, +13 Quality: most of the frontend built from scratch, and code reviews for a junior developer (Datacave) |
+| Tabard | Tabard of the Unclaimed Guild | Uncommon | none: abstract | +11 Leadership, +10 Multitasking: leading a team of 5 frontend engineers (Computools), and as the hoodie (Apunterra) |
 | Wrist | Wrist Rest of Endurance | Uncommon | none, abstract (he doesn't use one) | +11 Engineering, +9 Quality: building to WCAG accessibility standards (CTAIMA) |
 | Hands | Grip of the Upright Mouse | Epic | Logitech MX Vertical | +29 Architecture, +18 Focus: owning the frontend architecture (Datacave) |
 | Waist | Belt of Business Casual | Uncommon | the belt in his photo | +10 Leadership, +8 Focus: mentoring a junior developer (Datacave) |
@@ -141,7 +143,7 @@ The paper-doll arrangement is a convention shared across RPGs and is fine to use
 | Main hand | Keyboard of Two Migrations | Legendary | SteelSeries Apex Pro | +42 Engineering, +24 Performance: the two migrations and the faster build (Acteamo) |
 | Off hand | Tome of Written Specs | Legendary | none: abstract | +42 AI Workflow, +24 Quality: spec-driven development with Claude Code (CTAIMA) |
 
-**What's his and what's Claude's.** Oleksandr gave: the headset (its mic is built in, so there is no separate mic item), the Apex Pro, two mice (a Razer DeathAdder V3 Pro and the MX Vertical), the Hator Arc, the three machines (§7.4), the wedding ring ("may be used too"), the tome as an off hand rather than a trinket, a rubber duck ("for instance") and his screen glasses. He left Hands and Waist open. Claude's fills, which he approved on 2026-12-19 (§14): the mouse in Hands and the belt in Waist, the MX Vertical as the work mouse (the DeathAdder V3 Pro appears in its flavor line, as the raid-night swap), the wrist rest, the Neck item, the name "Soulbound Band", the glasses as a trinket, and every rarity. The stats came on 2026-12-24 (§7.3). Names the first draft had and he didn't change stay.
+**What's his and what's Claude's.** Oleksandr gave: the headset (its mic is built in, so there is no separate mic item), the Apex Pro, two mice (a Razer DeathAdder V3 Pro and the MX Vertical), the Hator Arc, the three machines (§7.4), the wedding ring ("may be used too"), the tome as an off hand rather than a trinket, a rubber duck ("for instance") and his screen glasses. He left Hands and Waist open. Claude's fills, which he approved on 2026-12-19 (§14): the mouse in Hands and the belt in Waist, the MX Vertical as the work mouse (the DeathAdder V3 Pro appears in its flavor line, as the raid-night swap), the wrist rest, the Neck item, the name "Soulbound Band", the glasses as a trinket, and every rarity. The stats came on 2026-12-24 (§7.3), and so did the shirt and the tabard, Claude's fills after he asked for as many items on the left as on the right (§14). Names the first draft had and he didn't change stay.
 
 Coffee is a buff, not gear (his original idea put it in Hands; we moved it because players expect drinks as consumables). The hoodie moved from Shoulders to Chest for the same reason. The mouse left the off hand for Hands, where the hand rests on it, which frees the off hand for the tome.
 
@@ -370,6 +372,13 @@ Calls made with the stats (2026-12-24):
 - Oleksandr's own: stats with points instead of sentences, a few main and secondary ones that the items share, the rarer the item the better he knows what it adds to, the names Engineering and Multitasking, and the wedding ring's bonus and passive. He saw the points of every other item before they were built (§7.2, §7.3).
 - Claude's: the totals in the Attributes panel, the ring's bonus counted in each, and the heading "From the CV" over the real numbers (§7.1); which entry each stat cites (§7.2), and so the item levels, which moved on five items: Head and Hands to 2018, Back to 2018 and Wrist to 2025 from none, and Legs to none.
 - The header's class line keeps "Frontend Engineer", which is his headline today (§7.1).
+
+Calls made with the full paper doll (2026-12-24):
+
+- Oleksandr's own: a solid background behind the character, more items so that both sides have as many, and an effect on use for the duck and maybe the other trinket.
+- Claude's: which slots, the Shirt and the Tabard, as the genre has them on that side; their names, pictures, rarities, points and facts (§7.2); both trinkets' effects, which are text only (§7.3); and the soft light that stays behind the character (§7.5).
+- The tabard's name and flavor say nothing about whether he is looking for work, so they hold for every availability status while the guild tag follows it (a unit test).
+- The character sheet's social image shows the gear as the sheet does: eight items down each side, and the weapons at the foot, on either side of the site's host (§10).
 
 ## 15. Before the first public push
 

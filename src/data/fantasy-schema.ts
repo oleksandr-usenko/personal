@@ -4,13 +4,15 @@ import { cvSchema, openToSchema } from './schema';
 
 const text = z.string().min(1);
 
-/** The paper doll's sixteen slots, in the sheet's order: down the left, down the right, then the weapons. */
+/** The paper doll's eighteen slots, in the sheet's order: eight down the left, eight down the right, then the weapons. */
 export const SLOTS = [
   { id: 'head', label: 'Head', area: 'left' },
   { id: 'neck', label: 'Neck', area: 'left' },
   { id: 'shoulders', label: 'Shoulders', area: 'left' },
   { id: 'back', label: 'Back', area: 'left' },
   { id: 'chest', label: 'Chest', area: 'left' },
+  { id: 'shirt', label: 'Shirt', area: 'left' },
+  { id: 'tabard', label: 'Tabard', area: 'left' },
   { id: 'wrist', label: 'Wrist', area: 'left' },
   { id: 'hands', label: 'Hands', area: 'right' },
   { id: 'waist', label: 'Waist', area: 'right' },
