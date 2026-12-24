@@ -552,10 +552,13 @@ test.describe('the character model', () => {
       await page.addStyleTag({ content: '.sheet-model > * { visibility: hidden }' });
       await middle.scrollIntoViewIfNeeded();
       const box = (await middle.boundingBox())!;
-      // Two pixels more on each side: a frame of the panel around the box, then the box's own outermost pixel.
+      // Two pixels more on each side, then two of the box's own: where it starts between two pixels, the browser may
+      // leave the first one unpainted.
       const [x, y] = [Math.floor(box.x) - 2, Math.floor(box.y) - 2];
       const clip = { x, y, width: Math.ceil(box.x + box.width) + 2 - x, height: Math.ceil(box.y + box.height) + 2 - y };
       const shot = (await page.screenshot({ clip })).toString('base64');
+      const panel = await page.locator('.panel').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+      const [red, green, blue] = panel.match(/\d+/g)!.map(Number);
       const colors = await page.evaluate(async (png) => {
         const image = new Image();
         image.src = `data:image/png;base64,${png}`;
@@ -565,18 +568,21 @@ test.describe('the character model', () => {
         const context = canvas.getContext('2d')!;
         context.drawImage(image, 0, 0);
         const { data } = context.getImageData(0, 0, image.width, image.height);
-        const found = new Set<string>();
+        const found = new Map<string, number[]>();
         for (let row = 0; row < image.height; row++) {
           for (let column = 0; column < image.width; column++) {
             const depth = Math.min(row, column, image.height - 1 - row, image.width - 1 - column);
             const at = (row * image.width + column) * 4;
-            if (depth < 3) found.add(`rgb(${data[at]}, ${data[at + 1]}, ${data[at + 2]})`);
+            const color = [data[at]!, data[at + 1]!, data[at + 2]!];
+            if (depth < 4) found.set(color.join(), color);
           }
         }
-        return [...found];
+        return [...found.values()];
       }, shot);
-      // One color, with no slack: the shade this test was written against was two levels off the panel's.
-      expect(colors).toEqual([await page.locator('.panel').first().evaluate((el) => getComputedStyle(el).backgroundColor)]);
+      // One level of slack, for the light's faint edge and for a browser that dithers it: the shade this test was written
+      // against was up to four levels off the panel's.
+      const off = colors.map(([r, g, b]) => Math.max(Math.abs(r! - red!), Math.abs(g! - green!), Math.abs(b! - blue!)));
+      expect(Math.max(...off)).toBeLessThanOrEqual(1);
     });
   }
 

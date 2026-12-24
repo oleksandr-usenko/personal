@@ -768,7 +768,7 @@ a:hover {
 
 /*
  * The middle of the sheet, lit from behind: the character model on the doll, an emblem on the grid. It stands on the
- * panel itself: the light is gone before the box's edges, so no box shows (fantasy-sheet.spec.ts). The photo's lower
+ * panel itself: the light has faded out by the box's edges, so no box shows (fantasy-sheet.spec.ts). The photo's lower
  * edge is faded out in the file, so he needs no ground, and his label stands on that fade. `--light` is how strong the
  * light is, `--light-reach` how far it goes to each side of him, at most 50%.
  */
