@@ -108,6 +108,21 @@ test("keeps an item's slot and type whole in its panel at twice the text size", 
   }
 });
 
+for (const path of ['/', '/fantasy']) {
+  test(`keeps the form's radio buttons on ${path} round at twice the text size`, async ({ page }) => {
+    await setTextSize(page, 32);
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await resize(page, 320);
+    const radios = await page.locator('.topic input').all();
+    expect(radios.length).toBeGreaterThan(1);
+    for (const radio of radios) {
+      const { width, height } = (await radio.boundingBox())!;
+      expect(width).toBeCloseTo(height, 1);
+    }
+  });
+}
+
 // The home page's links ran under the switch before they took lines of their own. The sheet's never have: it is a guard.
 for (const path of ['/', '/fantasy']) {
   test(`keeps the switch on ${path} clear of the links around it at twice the text size`, async ({ page }) => {
