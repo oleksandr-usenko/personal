@@ -206,10 +206,8 @@ test('shows each raid with its bosses', async ({ page }) => {
 
   const raid = (name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) });
   await expect(raid('Apunterra')).toHaveAttribute('id', 'apunterra');
-  await expect(raid('Apunterra')).toContainText('3/4 bosses');
-  await expect(raid('Apunterra').getByText('Still up', { exact: true })).toHaveCount(1);
-  await expect(raid('Apunterra').getByText('Down', { exact: true })).toHaveCount(3);
-  for (const name of names.slice(1)) {
+  await expect(raid('Apunterra').getByText('Down', { exact: true })).toHaveCount(4);
+  for (const name of names) {
     await expect(raid(name).getByText('Cleared', { exact: true }), name).toHaveCount(1);
     await expect(raid(name).getByText('Still up', { exact: true }), name).toHaveCount(0);
   }
@@ -301,7 +299,7 @@ test('sums up the raids on the character tab', async ({ page }) => {
   await visit(page, '/fantasy');
   const panel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Raid progress', exact: true }) });
   const statuses = [
-    ['Apunterra', '3/4 bosses'],
+    ['Apunterra', 'Cleared'],
     ['Lessonberg', 'Cleared'],
     ['Twind', 'Cleared'],
     ['Acteamo', 'Cleared'],

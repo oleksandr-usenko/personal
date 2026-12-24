@@ -103,7 +103,7 @@ export const cv: Cv = cvSchema.parse({
       name: 'Apunterra',
       url: 'https://apunterra.com',
       role: 'Sole owner and developer, side project',
-      status: 'Closed beta. The mobile app went to App Store review on 16 December 2026.',
+      status: 'Live. The mobile app is on the App Store outside the EU, with the EU to follow.',
       stack: ['React', 'React Native', 'Go'],
       product:
         'An online booking platform for beauty and wellness professionals: their clients book appointments on the web or in the app, without back-and-forth messages.',
@@ -122,7 +122,7 @@ export const cv: Cv = cvSchema.parse({
         { id: 'web-portal', label: 'React web portal', done: true },
         { id: 'go-backend', label: 'Go backend', done: true },
         { id: 'mobile-app', label: 'React Native mobile app', done: true },
-        { id: 'public-launch', label: 'Public launch', done: false },
+        { id: 'public-launch', label: 'Public launch', done: true },
       ],
     },
     {

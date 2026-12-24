@@ -314,7 +314,6 @@ export const fantasy: Fantasy = fantasySchema.parse({
       cites: [{ in: 'role', id: 'ctaima', has: 'Cut the initial JS chunk' }],
     },
     {
-      // Built, not shipped or launched: Apunterra's last boss is still up.
       title: 'Lone Shipwright',
       text: 'Built Apunterra and Lessonberg alone, each a whole product, from design to operations.',
       cites: [

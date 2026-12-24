@@ -73,9 +73,15 @@ describe('cv data', () => {
       twind: ['module-adr', 'module', 'bundle-and-lcp'],
     });
   });
-  it("leaves only Apunterra's public launch undone", () => {
+  it("has every milestone done, Apunterra's public launch included", () => {
     const undone = cv.projects.flatMap((p) => p.milestones.filter((m) => !m.done).map((m) => `${p.id}/${m.id}`));
-    expect(undone).toEqual(['apunterra/public-launch']);
+    expect(undone).toEqual([]);
+  });
+  it('calls a side project live once its milestones are done', () => {
+    for (const project of cv.projects.filter((p) => p.status !== undefined)) {
+      const done = project.milestones.every((milestone) => milestone.done);
+      expect(/^Live\b/.test(project.status!), `${project.id}: ${project.status}`).toBe(done);
+    }
   });
   it('keeps milestone ids unique within a project', () => {
     for (const project of cv.projects) {

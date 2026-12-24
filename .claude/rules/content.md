@@ -12,7 +12,7 @@ paths:
 - Lessonberg is presented on what was built, never on traction: no user counts, no "used by tutors", nothing that implies an audience it doesn't have. It is live and free to use (site spec §5).
 - Where the site words a fact itself (the headline, the home page's description, a project's text and role), it claims no more than the CV: its titles, its numbers and its verbs ("led", "made the architectural decisions"). A work project's role is the title held at that company (`cv-data.test.ts`).
 - Every character is one the fonts can draw, inside their latin subset (`cv-data.test.ts`). One outside it is drawn in a fallback font, Arial on Windows and whatever CI's Linux runner has: that is why the Computools title says "then" where the CV has an arrow.
-- Apunterra and Lessonberg come first among the projects: both are whole products built alone, the second half of the headline. The work projects follow, newest first. Apunterra's `status` says where it stands (closed beta, App Store review); change it when that changes.
+- Apunterra and Lessonberg come first among the projects: both are whole products built alone, the second half of the headline. The work projects follow, newest first. Apunterra's `status` says where it stands (live, and where its app can be had); change it when that changes, first of all when the app reaches the EU's App Store.
 - On both, his role is "Sole owner and developer": "engineer" or "developer" alone reads as a hire at someone else's company (`cv-data.test.ts`).
 - `skillTags` stay in order of tier: core, strong, working (`cv-data.test.ts`).
 - A project with `showOnCv: false` shows on the home page only; its `cvBullets` stay empty.
