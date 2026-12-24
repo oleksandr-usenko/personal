@@ -127,7 +127,7 @@ The paper-doll arrangement is a convention shared across RPGs and is fine to use
 | Head | Headset of Endless Standups | Epic | SteelSeries Arctis Nova Pro, mic built in | working closely with design, product and backend (CTAIMA) |
 | Neck | Locket of Recorded Decisions | Rare | none: abstract, like the pager | the Architecture Decision Record he authored, and a second he contributed to (CTAIMA) |
 | Shoulders | Burden of the On-Call Pager | Rare | none: abstract | the PagerDuty on-call rotation (CTAIMA) |
-| Back | Throne of Lumbar Support | Rare | Hator Arc chair | 10+ years of B2B SaaS (summary) |
+| Back | Throne of Lumbar Support | Rare | Hator Arc | 10+ years of B2B SaaS (summary) |
 | Chest | Hoodie of Remote Work | Uncommon | none named | available from Valencia (CET), full-time or B2B |
 | Wrist | Wrist Rest of Endurance | Uncommon | none, abstract (he doesn't use one) | seven years owning the frontend architecture (headline) |
 | Hands | Grip of the Upright Mouse | Epic | Logitech MX Vertical | building to WCAG accessibility standards (CTAIMA) |
@@ -153,9 +153,11 @@ Each item's tooltip, top to bottom:
 - Slot and type.
 - Green **Equip** lines that state real CV facts (for example "Equip: reduces build time by 94% (43 s to 2.6 s)"). An item may have none, like the wedding ring, which carries only its flavor.
 - A gold flavor line in quotation marks, set upright: the site's fonts have no italic face, and adding one would change `/`'s font files. A joke, never a fact.
-- "The real thing": the object and its model, only for items that are a real object he named. Abstract items (the pager, the locket, the band, the tome) have none; their Equip lines carry the point. Later, an optional small photo.
+- The make and model of the real object, on a line of its own without a label, only for one he named that has them: the headset, the chair, the mouse and the keyboard. For the rest the type says enough ("Wedding ring", "Belt"). Later, an optional small photo.
 
-**Facts stay in `cv.ts`.** Each item, attribute and achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor and "the real thing" lines carry no CV facts.
+Nothing on the sheet speaks of him in the third person, and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). Items and achievements name no person ("joins the PagerDuty on-call rotation", "Built Apunterra and Lessonberg alone"), and the Guild invite speaks as "me".
+
+**Facts stay in `cv.ts`.** Each item, attribute and achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, makes and models carry no CV facts.
 
 ### 7.4 Other tabs
 
@@ -252,7 +254,7 @@ Phase 1 go-live requires all of these:
 ## 12. Content Oleksandr still provides
 
 - A portrait photo. (Done on 2026-12-19, in the hero's ring.)
-- Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. He doesn't use the keyboard's wrist rest, so the Wrist item stays abstract, with no "The real thing" line (2026-12-19).
+- Real gear: given on 2026-12-19 (§7.2, §7.4), the DeathAdder's model (V3 Pro) included. Claude's fills in §7.2, the mount names in §7.4 and fantasy mode's Attributes with numbers (§7.1) were approved the same day. He doesn't use the keyboard's wrist rest, so the Wrist item stays abstract and names no model (2026-12-19).
 - The portrait's rights: settled on 2026-12-22. Oleksandr confirmed the photo is his to show altered (the hero's crop and toning, the fantasy cutout), and the site credits no photographer.
 - A photo of Orpheus, optional: until he sends one, his entry uses a cat icon (§7.4).
 - Keep the original portrait file to hand for the cutout. It never goes in the repo.
@@ -299,7 +301,7 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 - A tooltip is a disclosure: from 900 px wide a card placed by CSS next to its slot, over the sheet's middle, and below that a panel from the bottom of the screen (§13). Hover opens it only with a mouse on a screen at least 900 px wide; a click, a key or a tap pins it at any width, and it closes when focus leaves its item (§7.6). Since 2026-12-24 a card the window would cut moves: a side slot's slides up or down beside its slot, a weapon's opens downward, and a pinned one still cut scrolls into view. Hovering one of the lowest side slots near the window's top can still cut the card's head, since sliding it further down would cover the weapons.
 - From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, a horse-head emblem between them, and tooltips that open into the middle and stay inside the sheet, unless the window would cut them there (§7.4; ruled while building).
 - A role's bullet is cited by a phrase only it contains, and a project by its id, since bullets have no IDs of their own (§4).
-- The numbers check reads digits, and number words from "two" up ("one" is ordinary prose); each must appear in the cited CV entry written the same way ("eight" is not "8"). Flavor lines, "The real thing" lines, mount specs and the buff are exempt (§7.3).
+- The numbers check reads digits, and number words from "two" up ("one" is ordinary prose); each must appear in the cited CV entry written the same way ("eight" is not "8"). Flavor lines, makes and models, mount specs and the buff are exempt (§7.3).
 - Each availability status has its own guild tag, so a change of status stays one field in the CV data (§7.1).
 - In the JavaScript budget, "the React runtime" is every file the island's renderer loads. The rest of the page's JavaScript, inline scripts included, counts toward the 30 KB (30 720 bytes), and "about 100 KB" is 102 400 bytes for all of it (§10).
 - The sheet's React loads after the page's first paint, then at an idle moment, so its scripts don't compete with that paint. It waits at most 3 s, and not at all in a browser that reports no paints (§10, ADR 3; ruled while building).

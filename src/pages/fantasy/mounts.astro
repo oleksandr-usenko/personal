@@ -30,13 +30,13 @@ const icons = [...fantasy.mounts.flatMap((entry) => (entry.icon === undefined ? 
   tab="mounts"
   path="/fantasy/mounts"
   title="Mounts and pets, Oleksandr Usenko's character sheet"
-  description="Oleksandr Usenko's machines as mounts, with their real specs, and his companion pets."
+  description="Oleksandr Usenko's machines as mounts, with their real specs, and companion pets."
   icons={icons}
 >
   <div class="tab-page container">
     <div class="tab-head">
       <h2 class="tab-title">Mounts and pets</h2>
-      <p class="tab-intro">His machines as mounts, with the real specs in each tooltip, and his companion pets.</p>
+      <p class="tab-intro">Machines as mounts, with the real specs in each tooltip, and companion pets.</p>
     </div>
     <div class="panel">
       <ItemSheet client:afterpaint layout="grid" items={items}>

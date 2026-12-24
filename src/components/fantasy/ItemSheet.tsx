@@ -175,7 +175,7 @@ export default function ItemSheet({ items, layout, children }: Props) {
               <p key={index} className="equip">{`Equip: ${line}`}</p>
             ))}
             {item.flavor && <p className="flavor">{`“${item.flavor}”`}</p>}
-            {item.real && <p className="real">{`The real thing: ${item.real}`}</p>}
+            {item.real && <p className="real">{item.real}</p>}
             {pinned && (
               <button type="button" className="tooltip-close" onClick={() => closeAndRefocus(item.id, dispatch)}>
                 Close

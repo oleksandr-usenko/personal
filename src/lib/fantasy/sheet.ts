@@ -22,6 +22,7 @@ export interface SheetItem {
   itemLevel?: number;
   equip: string[];
   flavor?: string;
+  /** A real object's make and model, a machine's specs, or what a pet is. Shown as it is, without a label. */
   real?: string;
   /** The icon's symbol id in the page's sprite. An item has an icon or a portrait; gear and mounts always an icon. */
   icon?: string;

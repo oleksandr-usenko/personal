@@ -78,7 +78,7 @@ export const fantasySchema = z.strictObject({
       equip: z.array(z.strictObject({ text, cites: z.array(factRefSchema).min(1) })),
       // One joke, never a fact, without the quotation marks the page adds.
       flavor: text,
-      // The real object, only for one Oleksandr named, in the third person.
+      // The real object's make and model, only for one Oleksandr named: no label, no "his", nothing the type says.
       real: text.optional(),
       icon: iconSchema,
     }),
@@ -91,9 +91,9 @@ export const fantasySchema = z.strictObject({
   achievements: z.array(z.strictObject({ title: text, text, cites: z.array(factRefSchema).min(1) })),
   // A standing for each language level of the CV data, keyed by the level as the CV writes it.
   standings: z.record(text, z.strictObject({ name: text, rank: z.number().int().min(1).max(STANDING_RANKS) })),
-  // His machines as mounts and his companion pets (site spec §7.4): his things, not CV facts, so they cite nothing. The
-  // real thing is in the third person. A mount is drawn with an icon; a pet with a portrait, a file in
-  // src/assets/fantasy/pets/, or with an icon until there is one, never both.
+  // His machines as mounts and his companion pets (site spec §7.4): his things, not CV facts, so they cite nothing.
+  // `real` is a machine's specs, a mascot's product or what the pet is, and never says "his". A mount is drawn with an
+  // icon; a pet with a portrait, a file in src/assets/fantasy/pets/, or with an icon until there is one, never both.
   mounts: z.array(
     z
       .strictObject({

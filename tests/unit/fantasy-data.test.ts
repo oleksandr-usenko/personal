@@ -6,8 +6,8 @@ import { classLine, gearItems, guildTag, mountItems } from '../../src/lib/fantas
 import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 
-// The character sheet's own layer over the CV data (site spec §7.2, §7.3): names, rarities and the real things are the
-// spec's, approved by Oleksandr; the wording is checked here for what it may and may not claim.
+// The character sheet's own layer over the CV data (site spec §7.2, §7.3): names, rarities and the real things' makes
+// and models are the spec's, approved by Oleksandr; the wording is checked here for what it may and may not claim.
 
 const MINUS = '\u2212'; // U+2212, the minus sign
 
@@ -41,29 +41,15 @@ describe('the gear', () => {
     });
   });
 
-  it('names the real thing only for real objects', () => {
+  it('names the make and model of the gear that has one, and nothing the type already says', () => {
     const real = fantasy.gear.flatMap((item) => (item.real === undefined ? [] : [[item.slot, item.real]]));
     expect(Object.fromEntries(real)).toEqual({
       head: 'SteelSeries Arctis Nova Pro, mic built in',
-      back: 'Hator Arc chair',
+      back: 'Hator Arc',
       hands: 'Logitech MX Vertical',
-      waist: 'The belt he wore for his portrait photo',
-      'ring-1': 'His wedding ring',
-      'trinket-1': 'A rubber duck',
-      'trinket-2': 'His screen glasses',
       'main-hand': 'SteelSeries Apex Pro',
     });
-    expect(fantasy.gear.filter((item) => item.real === undefined).map((item) => item.slot)).toEqual([
-      'neck',
-      'shoulders',
-      'chest',
-      'wrist',
-      'legs',
-      'feet',
-      'ring-2',
-      'off-hand',
-    ]);
-    for (const item of fantasy.gear) expect(item.real ?? '', item.slot).not.toMatch(/\bmy\b/i);
+    expect(fantasy.gear.find((item) => item.slot === 'ring-1')?.type).toBe('Wedding ring');
   });
 
   it('gives every item but the wedding ring an Equip line', () => {
@@ -198,28 +184,22 @@ describe('the mounts and pets', () => {
   const without = (object: object, key: string) => Object.fromEntries(Object.entries(object).filter(([k]) => k !== key));
 
   it('has the three mounts and the three pets', () => {
-    // His things, not CV facts: the spec's names, and the real things in his words (site spec §7.4).
+    // Things, not CV facts: the spec's names, each with its specs, its product or what it is (site spec §7.4).
     expect(fantasy.mounts.map((mount) => [mount.id, [mount.kind, mount.name, mount.real]])).toEqual([
       [
         'tower',
         [
           'mount',
           'Armored Tower of 128 Gigabytes',
-          'His desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+          'Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
         ],
       ],
-      ['notebook', ['mount', 'Silver Notebook of the Road', 'A MacBook Pro M6 with 32 GB']],
-      ['strider', ['mount', 'Couch Strider of Leisure', 'A PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun']],
+      ['notebook', ['mount', 'Silver Notebook of the Road', 'MacBook Pro M6 with 32 GB']],
+      ['strider', ['mount', 'Couch Strider of Leisure', 'PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun']],
       ['whiskerstein', ['pet', 'Professor Whiskerstein', "Lessonberg's mascot"]],
       ['slotly', ['pet', 'Slotly the Sloth', "Apunterra's mascot"]],
-      ['orpheus', ['pet', 'Orpheus', 'His cat']],
+      ['orpheus', ['pet', 'Orpheus', 'A real cat']],
     ]);
-    for (const mount of fantasy.mounts) expect(mount.real, mount.id).not.toMatch(/\bmy\b/i);
-  });
-
-  it('leaves the colon to "The real thing: "', () => {
-    // The page puts those words before each, and a second colon reads as a slip.
-    for (const { name, real } of [...fantasy.gear, ...fantasy.mounts]) expect(real ?? '', name).not.toContain(':');
   });
 
   it('draws the mounts with icons and the pets with a portrait or an icon', () => {

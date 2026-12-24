@@ -3,11 +3,11 @@ import { cv } from './cv';
 import { fantasySchema, type Fantasy } from './fantasy-schema';
 
 /**
- * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, the real things, icons,
+ * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, makes and models, icons,
  * and Equip lines, attributes, boss names and achievements that restate CV facts in character. The facts stay in
  * `cv.ts`: every Equip line, attribute and achievement cites the entry it states, a boss names its milestone, and every
- * number in them must be a number of that entry, written the same way. Flavor, the real things, the buff, the Guild
- * invite's wording and the mounts and pets carry no CV fact and cite nothing. Item levels, raids and their progress are
+ * number in them must be a number of that entry, written the same way. Flavor, makes and models, the buff, the Guild
+ * invite's wording and the mounts and pets carry no CV fact and cite nothing. No line speaks of Oleksandr as "he". Item levels, raids and their progress are
  * derived, never written here.
  */
 export const fantasy: Fantasy = fantasySchema.parse({
@@ -50,7 +50,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       type: 'Locket',
       equip: [
         {
-          text: "holds the Architecture Decision Record he authored, defining a module's architecture, and a second he contributed to",
+          text: "authors the Architecture Decision Record that defines a module's architecture, and contributes to a second",
           cites: [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }],
         },
       ],
@@ -64,7 +64,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       type: 'Pager',
       equip: [
         {
-          text: 'puts him on the PagerDuty on-call rotation for production incidents',
+          text: 'joins the PagerDuty on-call rotation for production incidents',
           cites: [{ in: 'role', id: 'ctaima', has: 'PagerDuty on-call rotation' }],
         },
       ],
@@ -83,7 +83,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'Deadlines come and go. The posture holds.',
-      real: 'Hator Arc chair',
+      real: 'Hator Arc',
       icon: 'delapouite/office-chair',
     },
     {
@@ -122,7 +122,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       type: 'Mouse',
       equip: [
         {
-          text: "builds to WCAG accessibility standards, as he did for Twind's Inspections and Incidents module",
+          text: "builds to WCAG accessibility standards, as in Twind's Inspections and Incidents module",
           cites: [{ in: 'role', id: 'ctaima', has: 'WCAG accessibility standards' }],
         },
       ],
@@ -142,7 +142,6 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'Business above the desk, casual below it.',
-      real: 'The belt he wore for his portrait photo',
       icon: 'lucasms/belt',
     },
     {
@@ -180,10 +179,9 @@ export const fantasy: Fantasy = fantasySchema.parse({
       slot: 'ring-1',
       name: 'Soulbound Band',
       rarity: 'legendary',
-      type: 'Ring',
+      type: 'Wedding ring',
       equip: [],
       flavor: 'Soulbound. Unique-Equipped.',
-      real: 'His wedding ring',
       icon: 'delapouite/ring',
     },
     {
@@ -208,7 +206,6 @@ export const fantasy: Fantasy = fantasySchema.parse({
         { text: 'tests with Vitest and React Testing Library', cites: [{ in: 'skills', label: 'Testing' }] },
       ],
       flavor: 'It has heard every bug explained out loud, and never once interrupted.',
-      real: 'A rubber duck',
       icon: 'delapouite/plastic-duck',
     },
     {
@@ -223,7 +220,6 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'For staring at a diff until it confesses.',
-      real: 'His screen glasses',
       icon: 'lorc/spectacles',
     },
     {
@@ -309,7 +305,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
     },
     {
       title: 'Solo Clear',
-      text: "Built Twind's Inspections and Incidents module on his own, in React and TypeScript, to WCAG accessibility standards.",
+      text: "Built Twind's Inspections and Incidents module alone, in React and TypeScript, to WCAG accessibility standards.",
       cites: [{ in: 'role', id: 'ctaima', has: 'Built the Inspections and Incidents module on my own' }],
     },
     {
@@ -320,7 +316,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
     {
       // Built, not shipped or launched: Apunterra's last boss is still up.
       title: 'Lone Shipwright',
-      text: 'Built Apunterra and Lessonberg on his own, each a whole product, from design to operations.',
+      text: 'Built Apunterra and Lessonberg alone, each a whole product, from design to operations.',
       cites: [
         { in: 'project', id: 'apunterra' },
         { in: 'project', id: 'lessonberg' },
@@ -352,7 +348,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'tower',
       kind: 'mount',
       name: 'Armored Tower of 128 Gigabytes',
-      real: 'His desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+      real: 'Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
       flavor: 'Roars like a dragon whenever a build starts.',
       icon: 'skoll/pc',
     },
@@ -360,7 +356,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'notebook',
       kind: 'mount',
       name: 'Silver Notebook of the Road',
-      real: 'A MacBook Pro M6 with 32 GB',
+      real: 'MacBook Pro M6 with 32 GB',
       flavor: 'The only mount that fits in a backpack.',
       icon: 'delapouite/laptop',
     },
@@ -368,7 +364,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'strider',
       kind: 'mount',
       name: 'Couch Strider of Leisure',
-      real: 'A PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun',
+      real: 'PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun',
       flavor: 'Never leaves the couch, and still crosses whole worlds.',
       icon: 'delapouite/game-console',
     },
@@ -392,7 +388,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'orpheus',
       kind: 'pet',
       name: 'Orpheus',
-      real: 'His cat',
+      real: 'A real cat',
       flavor: 'Reviews the code by walking across the keyboard.',
       // His real cat, drawn with an icon until he sends a photo.
       icon: 'lorc/cat',

@@ -69,7 +69,7 @@ test.describe('the paper doll', () => {
     const tip = page.getByRole('group', { name: keyboard.name, exact: true });
     await expect(tip).toHaveAttribute('id', 'tip-main-hand');
     await expect(button).toHaveAttribute('aria-controls', 'tip-main-hand');
-    for (const text of ['Legendary', 'Item level 2018', 'Main hand', 'Keyboard', 'The real thing: SteelSeries Apex Pro']) {
+    for (const text of ['Legendary', 'Item level 2018', 'Main hand', 'Keyboard', 'SteelSeries Apex Pro']) {
       await expect(tip).toContainText(text);
     }
     await expect(tip.getByText(/^Equip: /)).toHaveCount(keyboard.equip.length);
@@ -177,7 +177,7 @@ test.describe('the paper doll', () => {
   test('gives the wedding ring no Equip line and no item level', async ({ page }) => {
     const tip = await open(page, 'ring-1');
     await expect(tip).toContainText('Soulbound. Unique-Equipped.');
-    await expect(tip).toContainText('The real thing: His wedding ring');
+    await expect(tip).toContainText('Wedding ring');
     await expect(tip).not.toContainText('Equip:');
     await expect(tip).not.toContainText('Item level');
   });
