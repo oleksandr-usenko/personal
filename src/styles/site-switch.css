@@ -109,3 +109,14 @@
     flex-basis: 100%;
   }
 }
+
+/* On enlarged text (base.css) the switch is as wide as a phone: narrower links, as in fantasy.css, on a line of its own. */
+@media (max-width: 18rem) {
+  .mode-switch a {
+    padding-inline: 0.4rem;
+  }
+
+  .site-header.has-switch {
+    padding-top: 4rem;
+  }
+}

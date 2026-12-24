@@ -41,7 +41,8 @@ const { identity } = cv;
   }
 
   h1 {
-    font-size: clamp(2.6rem, 7vw, 4.25rem);
+    /* The 17vw keeps a long name on enlarged text whole; at the usual size it is never the smaller. */
+    font-size: clamp(min(2.6rem, 17vw), 7vw, 4.25rem);
     letter-spacing: 0.005em;
     color: var(--color-heading);
   }

@@ -17,6 +17,18 @@ main:focus {
   outline: none;
 }
 
+/*
+ * Narrower than 18 rem is a phone or a small window whose visitor has enlarged the browser's text: at the usual 16 px no
+ * phone is under 20 rem. There a word too long for its line breaks, rather than pushing the page wider than the window.
+ * The other styles' 18 rem queries are for the same visitor, and so is a heading's `min(…, vw)` size: it shrinks to keep
+ * its longest word whole, and never does at the usual text size.
+ */
+@media (max-width: 18rem) {
+  body {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* A component's own display rule must never show what the hidden attribute hides. */
 [hidden] {
   display: none !important;

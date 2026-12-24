@@ -115,7 +115,8 @@ a:hover {
 }
 
 .cv-name {
-  font-size: clamp(3rem, 10.5vw, 7.25rem);
+  /* The 17vw keeps the first name whole on enlarged text; at the usual size it is never the smaller. */
+  font-size: clamp(min(3rem, 17vw), 10.5vw, 7.25rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.045em;

@@ -14,6 +14,7 @@ paths:
   - "tests/e2e/fantasy-switch.spec.ts"
   - "src/pages/404.astro"
   - "tests/e2e/not-found.spec.ts"
+  - "tests/e2e/enlarged-text.spec.ts"
   - "tests/unit/contrast.test.ts"
   - "public/favicon.svg"
   - "src/assets/covers/**"
@@ -43,6 +44,6 @@ paths:
 - `site-switch.css`, which only the home page gets, carries the golden haze's styles, which opt the page in to the view transition. It gives `.mode-switch` the position and size fantasy mode's stylesheet gives it, so it holds still between the modes, and gives the header room for it. Its selectors outweigh the `site.css` rules they change, since `site.css` comes after it. In forced colors, where the browser drops the fill, the current mode takes the system's `Highlight` pair instead of a token.
 - `site.css` stays under 4 096 bytes in the build, which `pnpm check:build` enforces through its limits on linked stylesheets: Astro writes a stylesheet into the page only up to there. Past it, it becomes a file that the 404 page and the contact result pages load before their first paint (ADR 3). Styles that only one page needs go into that page's own file.
 - The footer links to the icon credits on the character sheet.
-- Every page works at 320 px wide without horizontal scrolling, has one `h1` and headings that never skip a level, keeps a visible focus outline (the gold one in `site.css`), and turns transitions off under `prefers-reduced-motion`.
+- Every page works at 320 px wide without horizontal scrolling, also with the browser's text at twice its size: `(max-width: 18rem)` styles that case alone, and a heading's `min(…, vw)` size keeps its longest word whole (`enlarged-text.spec.ts`). Every page has one `h1` and headings that never skip a level, keeps a visible focus outline (the gold one in `site.css`), and turns transitions off under `prefers-reduced-motion`.
 - Copy is plain and in sentence case, in the words a recruiter uses. The strings the spec fixes ("Write to me", "Download CV (PDF)", "Send message", the contact form's messages) are quoted from it, never reworded.
 - As in JSX, a line break between two inline elements renders no space (Astro's `compressHTML` default): write `{' '}` where a space must stay.

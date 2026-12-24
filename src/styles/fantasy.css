@@ -228,6 +228,13 @@ a:hover {
   color: var(--fz-base);
 }
 
+/* On enlarged text (base.css) the switch would be wider than a phone. site-switch.css has the same rule. */
+@media (max-width: 18rem) {
+  .mode-switch a {
+    padding-inline: 0.4rem;
+  }
+}
+
 /*
  * The bar: the tabs, with room kept for the switch at every width. Below 900 px the tabs sit under the switch and wrap,
  * each a framed chip; from 900 px up they share its line, end before it, and become folder tabs on the bar's edge.
@@ -350,7 +357,8 @@ a:hover {
 }
 
 .character-name {
-  font-size: clamp(2.125rem, 1.25rem + 3.6vw, 3.5rem);
+  /* The 12.5vw keeps the first name whole on enlarged text; at the usual size it is never the smaller. */
+  font-size: min(12.5vw, clamp(2.125rem, 1.25rem + 3.6vw, 3.5rem));
   line-height: 1.05;
   color: var(--fz-text);
   text-shadow: 0 0 2.5rem color-mix(in srgb, var(--fz-gold) 35%, transparent);
@@ -449,7 +457,7 @@ a:hover {
 .panel-title {
   margin-bottom: 0.5rem;
   color: var(--fz-gold);
-  font-size: 1.125rem;
+  font-size: min(1.125rem, 9.5vw);
   letter-spacing: 0.06em;
 }
 
@@ -1162,7 +1170,7 @@ a:hover {
 
 /* Long names break into even lines, and a tooltip's last line never holds one short word ("GB"). */
 .item-sheet[data-layout='grid'] .slot-name {
-  font-size: 0.95rem;
+  font-size: min(0.95rem, 7vw);
   text-wrap: balance;
 }
 
@@ -1407,7 +1415,7 @@ a:hover {
 
 .tab-title {
   color: var(--fz-gold);
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  font-size: min(9.5vw, clamp(1.375rem, 1.1rem + 1vw, 1.75rem));
   letter-spacing: 0.06em;
 }
 
@@ -1445,7 +1453,7 @@ a:hover {
 
 .raid-name {
   color: var(--fz-text);
-  font-size: 1.375rem;
+  font-size: min(1.375rem, 9.5vw);
 }
 
 .raid-site {
@@ -1614,7 +1622,7 @@ a:hover {
 
 .achievement-title {
   color: var(--fz-gold);
-  font-size: 1.05rem;
+  font-size: min(1.05rem, 9.5vw);
   line-height: 1.25;
 }
 
@@ -1915,6 +1923,41 @@ a:hover {
 .credits a:hover {
   color: var(--fz-text);
   text-decoration-color: var(--fz-gold);
+}
+
+/*
+ * On enlarged text (base.css) a panel's inside is as narrow as 170 px. The slots take one column, a tile's words go under
+ * its picture, a value goes under its label, and a tab's label may take two lines.
+ */
+@media (max-width: 18rem) {
+  .fantasy-tabs a {
+    padding: 0.4rem 0.6rem;
+    line-height: 1.3;
+  }
+
+  .panel {
+    padding-inline: 0.75rem;
+  }
+
+  .item-sheet[data-layout='doll'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item-sheet[data-layout='grid'] .slot-button {
+    flex-direction: column;
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
+
+  .achievement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat,
+  .raid-line {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
 }
 
 /* No motion at all under reduced motion: no script here waits for a transition or an animation to end. */
