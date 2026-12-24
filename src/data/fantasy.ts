@@ -390,8 +390,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Orpheus',
       real: 'A real cat',
       flavor: 'Reviews the code by walking across the keyboard.',
-      // His real cat, drawn with an icon until he sends a photo.
-      icon: 'cat',
+      portrait: 'orpheus.webp',
     },
   ],
 });

@@ -9,8 +9,8 @@ import { opensBelow, scrollToShow, slide, type Span } from './tip-place';
  * a click, Enter, Space or a tap pins it. Escape, a press outside the sheet, Close, or focus leaving the item close
  * it. The state is `sheetReducer`'s; this file only wires events to it. Each item stands in its area's column: in `doll`
  * down both sides of the children (the character model), the weapons under it; in `grid` down both sides of the
- * children (a centrepiece) from 900 px, and in one list, wrapping in rows, below. An item in a ring (a companion pet)
- * shows its portrait there, or its icon until it has one.
+ * children (a centrepiece) from 900 px, and in one list, wrapping in rows, below. A companion pet shows its
+ * portrait in a ring, any other item its icon.
  */
 interface Props {
   items: SheetItem[];
@@ -147,23 +147,19 @@ export default function ItemSheet({ items, layout, children }: Props) {
           aria-controls={tipId(item.id)}
           onClick={() => dispatch({ type: 'toggle', id: item.id })}
         >
-          {item.ring ? (
+          {item.portrait ? (
             // A pet's portrait ring. Its picture says nothing the button's name doesn't, so it has no text of its own.
             <span className="portrait-ring" aria-hidden="true">
-              {item.portrait ? (
-                <img
-                  src={item.portrait.src}
-                  srcSet={item.portrait.srcset}
-                  sizes="4rem"
-                  width={64}
-                  height={64}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                item.icon && <Icon icon={item.icon} layout={layout} />
-              )}
+              <img
+                src={item.portrait.src}
+                srcSet={item.portrait.srcset}
+                sizes="4rem"
+                width={64}
+                height={64}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
             </span>
           ) : (
             <span className="slot-icon" aria-hidden="true">

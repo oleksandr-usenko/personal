@@ -499,11 +499,11 @@ test.describe('the mounts and pets', () => {
     await expect(emblem).toBeHidden();
   });
 
-  test("frames the mounts' and Orpheus's pictures, loaded once they are near", async ({ page }) => {
-    const pictures = sheet(page).locator('.slot-icon img, .slot[data-slot="orpheus"] .portrait-ring img');
-    await expect(pictures).toHaveCount(4);
+  test("frames the mounts' pictures, loaded once they are near", async ({ page }) => {
+    const pictures = sheet(page).locator('.slot-icon img');
+    await expect(pictures).toHaveCount(3);
     for (const picture of await pictures.all()) await picture.scrollIntoViewIfNeeded();
-    await expect.poll(() => loadedCount(pictures)).toBe(4);
+    await expect.poll(() => loadedCount(pictures)).toBe(3);
     for (const { box, inside: frame, ...facts } of await pictureFacts(pictures)) {
       expect(facts).toEqual({
         ...{ alt: '', hidden: true, loading: 'lazy', priority: null, decoding: 'async', clipped: true },
@@ -524,7 +524,7 @@ test.describe('the mounts and pets', () => {
       expect([Math.round(box!.width), Math.round(box!.height)]).toEqual([64, 64]);
     }
 
-    for (const pet of ['whiskerstein', 'slotly']) {
+    for (const pet of ['whiskerstein', 'slotly', 'orpheus']) {
       const img = sheet(page).locator(`.slot[data-slot="${pet}"] .portrait-ring img`);
       await expect(img, pet).toHaveCount(1);
       // Lazy: it loads once it is near the viewport.

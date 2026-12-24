@@ -1279,8 +1279,8 @@ a:hover {
 }
 
 /*
- * A companion pet's portrait ring (site spec §7.4): a circle framed in gold on the panel, filled by its portrait, or by
- * its icon until it has one. It lights like a slot's frame.
+ * A companion pet's portrait ring (site spec §7.4): a circle framed in gold on the panel, filled by its portrait. It
+ * lights like a slot's frame.
  */
 .portrait-ring {
   --frame-glow: 0 0 0 transparent;

@@ -4,8 +4,9 @@ import { fantasy } from '../../src/data/fantasy';
 import { pngChunks, pngHeader, pngWith } from '../helpers/png';
 import { riffChunk, webpChunks, webpFile, webpSize } from '../helpers/webp';
 
-// The pets' portraits get the portrait's guard (site spec §7.4): small squares of the projects' own art, never the
-// full-size sources, with no chunk that can carry file details. Like portrait.test.ts, it reads the files itself.
+// The pets' portraits get the portrait's guard (site spec §7.4): small squares of the projects' own art and of
+// Orpheus's photo, never the full-size sources, with no chunk that can carry file details. Like portrait.test.ts, it
+// reads the files itself.
 const FOLDER = new URL('../../src/assets/fantasy/pets/', import.meta.url);
 const SIZE = 128;
 const MAX_BYTES = 16_000;

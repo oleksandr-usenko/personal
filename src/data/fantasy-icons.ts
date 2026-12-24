@@ -23,8 +23,6 @@ export const ICONS = [
   'tower',
   'notebook',
   'console',
-  // Orpheus, a figurine until there is a photo of the real cat.
-  'cat',
   // The mounts tab's centrepiece, between the mounts and the pets: decoration only.
   'horseshoe',
 ] as const;

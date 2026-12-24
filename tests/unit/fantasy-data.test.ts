@@ -232,14 +232,14 @@ describe('the mounts and pets', () => {
     ]);
   });
 
-  it('draws the mounts with icons and the pets with a portrait or an icon', () => {
+  it('draws the mounts with icons and the pets with portraits', () => {
     expect(Object.fromEntries(fantasy.mounts.map((mount) => [mount.id, mount.icon ?? mount.portrait]))).toEqual({
       tower: 'tower',
       notebook: 'notebook',
       strider: 'console',
       whiskerstein: 'whiskerstein.webp',
       slotly: 'slotly.png',
-      orpheus: 'cat',
+      orpheus: 'orpheus.webp',
     });
   });
 
@@ -249,20 +249,23 @@ describe('the mounts and pets', () => {
       expect(fantasySchema.safeParse({ ...fantasy, mounts: [mount] }).success, mount.id).toBe(true);
     }
     const wrong = {
-      'a mount with a portrait': { ...entry('tower'), portrait: 'whiskerstein.webp' },
+      'a mount with a portrait instead': { ...without(entry('tower'), 'icon'), portrait: 'slotly.png' },
       'a mount without an icon': without(entry('tower'), 'icon'),
-      'a pet with an icon and a portrait': { ...entry('whiskerstein'), icon: 'cat' },
-      'a pet with neither': without(entry('whiskerstein'), 'portrait'),
+      'a mount with an icon and a portrait': { ...entry('tower'), portrait: 'slotly.png' },
+      'a pet with an icon and a portrait': { ...entry('whiskerstein'), icon: 'tower' },
+      'a pet with an icon instead': { ...without(entry('orpheus'), 'portrait'), icon: 'tower' },
+      'a pet without a portrait': without(entry('whiskerstein'), 'portrait'),
     };
     for (const [what, mount] of Object.entries(wrong)) {
       expect(fantasySchema.safeParse({ ...fantasy, mounts: [mount] }).success, what).toBe(false);
     }
   });
 
-  it('shows each pet in a ring, with its portrait where there is one', () => {
+  it('gives each pet its portrait and each mount its icon', () => {
     const portraits = {
       'whiskerstein.webp': { src: '/w.webp', srcset: '/w.webp 64w' },
       'slotly.png': { src: '/s.webp', srcset: '/s.webp 64w' },
+      'orpheus.webp': { src: '/o.webp', srcset: '/o.webp 64w' },
     };
     const items = mountItems(fantasy, portraits, pictures);
     expect(items).toHaveLength(6);
@@ -275,20 +278,16 @@ describe('the mounts and pets', () => {
     }
     const byId = Object.fromEntries(items.map((item) => [item.id, item]));
 
-    for (const id of ['whiskerstein', 'slotly', 'orpheus']) {
-      expect(byId[id], id).toMatchObject({ ring: true, slot: 'Companion pet' });
+    const files = { whiskerstein: 'whiskerstein.webp', slotly: 'slotly.png', orpheus: 'orpheus.webp' } as const;
+    for (const [id, file] of Object.entries(files)) {
+      expect(byId[id]?.slot, id).toBe('Companion pet');
+      expect(byId[id]?.portrait, id).toEqual(portraits[file]);
+      expect(byId[id], id).not.toHaveProperty('icon');
     }
-    expect(byId.whiskerstein?.portrait).toEqual(portraits['whiskerstein.webp']);
-    expect(byId.slotly?.portrait).toEqual(portraits['slotly.png']);
-    expect(byId.whiskerstein).not.toHaveProperty('icon');
-    expect(byId.slotly).not.toHaveProperty('icon');
-    expect(byId.orpheus?.icon).toEqual(pictures.cat);
-    expect(byId.orpheus).not.toHaveProperty('portrait');
 
     for (const [id, icon] of [['tower', 'tower'], ['notebook', 'notebook'], ['strider', 'console']] as const) {
       expect(byId[id]?.slot, id).toBe('Mount');
       expect(byId[id]?.icon, id).toEqual(pictures[icon]);
-      expect(byId[id], id).not.toHaveProperty('ring');
       expect(byId[id], id).not.toHaveProperty('portrait');
     }
 

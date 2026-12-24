@@ -14,11 +14,11 @@ const EMBLEM = 'horseshoe';
 const FRAMED = ICONS.filter((id) => id !== EMBLEM);
 
 describe('the painted icons', () => {
-  it('names the 22 icons', () => {
+  it('names the 21 icons', () => {
     expect(ICONS).toEqual([
       ...['headset', 'locket', 'pager', 'chair', 'hoodie', 'wrist-rest', 'mouse', 'belt', 'sweatpants', 'slippers'],
       ...['wedding-ring', 'vite-band', 'duck', 'glasses', 'keyboard', 'tome'],
-      ...['espresso', 'tower', 'notebook', 'console', 'cat', 'horseshoe'],
+      ...['espresso', 'tower', 'notebook', 'console', 'horseshoe'],
     ]);
   });
 

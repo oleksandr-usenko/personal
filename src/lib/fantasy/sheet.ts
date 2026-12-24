@@ -24,11 +24,10 @@ export interface SheetItem {
   flavor?: string;
   /** A real object's make and model, a machine's specs, or what a pet is. Shown as it is, without a label. */
   real?: string;
-  /** The painted icon (site spec §7.5). An item has an icon or a portrait; gear and mounts always an icon. */
+  /** The painted icon of a gear item or a mount (site spec §7.5). */
   icon?: Picture;
+  /** A companion pet's portrait, shown in a ring instead of an icon (site spec §7.4). */
   portrait?: Picture;
-  /** Shown in a portrait ring, as a companion pet is (site spec §7.4). */
-  ring?: true;
   /** Where it stands from 900 px: the left or the right column beside the sheet's middle, or the doll's weapons' row. */
   area: 'left' | 'right' | 'weapons';
 }
@@ -74,9 +73,9 @@ export function gearItems(cv: Cv, fantasy: Fantasy, icons: IconPictures): SheetI
 
 /**
  * His mounts and pets, in the data's order, as items of a sheet: plain, with no rarity, item level or Equip line, since
- * they are his things and state no CV fact. The mounts stand in the left column, the pets in the right. Every pet sits
- * in a portrait ring, with its portrait from `portraits` (keyed by file name) when it names one, and any other entry has
- * its icon's picture from `icons`; one naming a picture that isn't there throws, naming the entry.
+ * they are his things and state no CV fact. The mounts stand in the left column, the pets in the right. A pet has
+ * its portrait from `portraits` (keyed by file name), a mount its icon's picture from `icons`; one naming a picture that
+ * isn't there throws, naming the entry.
  */
 export function mountItems(fantasy: Fantasy, portraits: Record<string, Picture>, icons: IconPictures): SheetItem[] {
   return fantasy.mounts.map((entry) => {
@@ -94,7 +93,6 @@ export function mountItems(fantasy: Fantasy, portraits: Record<string, Picture>,
       real: entry.real,
       ...(entry.icon === undefined ? {} : { icon: pictureOf(entry.id, entry.icon, icons) }),
       ...(portrait === undefined ? {} : { portrait }),
-      ...(entry.kind === 'pet' ? { ring: true as const } : {}),
       area: entry.kind === 'pet' ? 'right' : 'left',
     };
   });

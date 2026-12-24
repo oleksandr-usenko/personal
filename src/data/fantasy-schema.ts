@@ -93,7 +93,7 @@ export const fantasySchema = z.strictObject({
   standings: z.record(text, z.strictObject({ name: text, rank: z.number().int().min(1).max(STANDING_RANKS) })),
   // His machines as mounts and his companion pets (site spec §7.4): his things, not CV facts, so they cite nothing.
   // `real` is a machine's specs, a mascot's product or what the pet is, and never says "his". A mount is drawn with an
-  // icon; a pet with a portrait, a file in src/assets/fantasy/pets/, or with an icon until there is one, never both.
+  // icon, a pet with a portrait, a file in src/assets/fantasy/pets/, never both.
   mounts: z.array(
     z
       .strictObject({
@@ -110,10 +110,9 @@ export const fantasySchema = z.strictObject({
       })
       .refine(
         (entry) =>
-          entry.kind === 'mount'
-            ? entry.icon !== undefined && entry.portrait === undefined
-            : (entry.icon === undefined) !== (entry.portrait === undefined),
-        { message: 'A mount has an icon and no portrait; a pet has an icon or a portrait, not both' },
+          (entry.icon !== undefined) === (entry.kind === 'mount') &&
+          (entry.portrait !== undefined) === (entry.kind === 'pet'),
+        { message: 'A mount has an icon and no portrait, a pet a portrait and no icon' },
       ),
   ),
 });
