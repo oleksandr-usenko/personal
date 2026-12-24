@@ -361,7 +361,8 @@ test.describe('the paper doll', () => {
 
   test('never scrolls the page for a panel at the foot of a narrow window', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 600 });
-    const button = slotButton(page, 'back');
+    // A weapon, whose card never slides: placed like a card beside its slot, its panel would scroll the page.
+    const button = slotButton(page, 'main-hand');
     await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const before = await page.evaluate(() => scrollY);
     await button.click();
