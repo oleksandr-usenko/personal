@@ -192,4 +192,15 @@ const HOME_BULLETS = 4;
       padding-left: 2.25rem;
     }
   }
+
+  /* On enlarged text (base.css) the indents would leave the bullets a column under 4 em wide. */
+  @media (max-width: 18rem) {
+    .role {
+      padding-left: 1.5rem;
+    }
+
+    .role-bullets {
+      padding-left: 0.9rem;
+    }
+  }
 </style>

@@ -1,13 +1,29 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { overlaps } from '../helpers/boxes';
 import { twoFrames } from '../helpers/frames';
+import { islandsReady } from '../helpers/islands';
 
 // A visitor whose browser is set to text twice the usual size, in a narrow window (WCAG 1.4.4, 1.4.10). Media queries in
 // rem move with that setting, so the page lays out as in a window half as wide, down to 160 px: nothing may reach past
 // either edge, where the right side takes a sideways scroll and the left can't be reached at all.
 
-const PAGES = ['/', '/cv', '/contact/sent', '/no-such-page', ...FANTASY_TABS.map(({ path }) => path), '/fantasy/sent'];
+const PAGES = [
+  '/',
+  '/cv',
+  '/contact/sent',
+  '/contact/error?reason=invalid',
+  '/no-such-page',
+  ...FANTASY_TABS.map(({ path }) => path),
+  '/fantasy/sent',
+  '/fantasy/error?reason=rate_limited',
+];
+
+/** What must keep its words whole: names, headings, labels and links, and the words drawn in a project's cover. */
+const NAMES = [
+  'h1, h2, h3, dt, header a, .topic, .role-meta, .tile-cover',
+  '.slot-name, .boss-name, .raid-link, .raid-site, .tooltip-kind',
+].join(', ');
 
 /** Sets the browser's own default text size, as its settings do: 16 px unless a visitor changes it. */
 async function setTextSize(page: Page, size: number): Promise<void> {
@@ -19,6 +35,26 @@ async function setTextSize(page: Page, size: number): Promise<void> {
 async function resize(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: 800 });
   await twoFrames(page);
+}
+
+/** The words in `names` that the page shows broken over two lines. */
+async function brokenWords(names: Locator): Promise<string[]> {
+  return names.evaluateAll((all) =>
+    all.flatMap((el) => {
+      const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const found: string[] = [];
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        if (!node.parentElement!.checkVisibility() || node.parentElement!.closest('.visually-hidden')) continue;
+        for (const { index, 0: word } of node.textContent!.matchAll(/[^\s-]+/g)) {
+          const range = document.createRange();
+          range.setStart(node, index);
+          range.setEnd(node, index + word.length);
+          if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) found.push(word);
+        }
+      }
+      return found;
+    }),
+  );
 }
 
 for (const path of PAGES) {
@@ -47,22 +83,7 @@ for (const path of PAGES) {
         };
       });
       // A long word in the text may break where it doesn't fit; a name or a heading shrinks instead.
-      const broken = await page.locator('h1, h2, h3, .slot-name, header a').evaluateAll((all) =>
-        all.flatMap((el) => {
-          const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-          const found: string[] = [];
-          for (let node = words.nextNode(); node; node = words.nextNode()) {
-            if (!node.parentElement!.checkVisibility() || node.parentElement!.closest('.visually-hidden')) continue;
-            for (const { index, 0: word } of node.textContent!.matchAll(/[^\s-]+/g)) {
-              const range = document.createRange();
-              range.setStart(node, index);
-              range.setEnd(node, index + word.length);
-              if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) found.push(word);
-            }
-          }
-          return found;
-        }),
-      );
+      const broken = await brokenWords(page.locator(NAMES));
       problems.push(...broken.map((word) => `${width}px: "${word}" broken in two`));
       if (wide > 0) problems.push(`${width}px: ${wide}px wider than the window`);
       problems.push(...out.map((part) => `${width}px: ${part}`));
@@ -71,10 +92,28 @@ for (const path of PAGES) {
   });
 }
 
+test("keeps the words whole in an item's panel at twice the text size", async ({ page }) => {
+  await setTextSize(page, 32);
+  await page.goto('/fantasy');
+  await islandsReady(page);
+  await page.evaluate(() => document.fonts.ready);
+  await resize(page, 320);
+  for (const slot of await page.locator('[data-slot]').all()) {
+    const id = (await slot.getAttribute('data-slot'))!;
+    await slot.getByRole('button').first().click();
+    const kind = slot.locator('.tooltip-kind');
+    await expect(kind).toBeVisible();
+    expect(await brokenWords(kind), id).toEqual([]);
+    await page.keyboard.press('Escape');
+  }
+});
+
+// The home page's links ran under the switch before they took lines of their own. The sheet's never have: it is a guard.
 for (const path of ['/', '/fantasy']) {
   test(`keeps the switch on ${path} clear of the links around it at twice the text size`, async ({ page }) => {
     await setTextSize(page, 32);
     await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 390, 480, 575, 577, 768, 1280]) {
       await resize(page, width);
       const box = (await page.getByRole('navigation', { name: 'Mode' }).boundingBox())!;

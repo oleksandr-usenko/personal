@@ -84,9 +84,10 @@ const tiles = cv.projects.map((project) => {
     flex-direction: column;
   }
 
-  /* The scenes are sized in cqw, a hundredth of the cover's width. */
+  /* The scenes are sized in cqw, a hundredth of the cover's width, so their words fit at any text size. */
   .tile-cover {
     position: relative;
+    overflow-wrap: normal;
     container-type: inline-size;
     aspect-ratio: 16 / 10;
     overflow: hidden;
