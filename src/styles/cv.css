@@ -193,7 +193,8 @@ a:hover {
 }
 
 .cv-entry h3 {
-  font-size: 1.4rem;
+  /* 13vw only where the visitor has enlarged the text: it keeps the longest name whole, with room for Linux's letters. */
+  font-size: min(1.4rem, 13vw);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
