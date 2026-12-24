@@ -1,6 +1,7 @@
-import { useEffect, useReducer, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
 import type { SheetItem } from '../../lib/fantasy/sheet';
 import { CLOSED, sheetReducer, type SheetAction } from './sheet-state';
+import { opensBelow, scrollToShow, slide, type Span } from './tip-place';
 
 /**
  * The paper doll, and the site's only island (site spec §7.3, §7.6, §9). Each item is a real button that opens its
@@ -17,8 +18,10 @@ interface Props {
   children?: ReactNode;
 }
 
-/** Where hover opens a tooltip: a mouse, and the width at which tooltips sit beside their slots (`fantasy.css`). */
-const HOVER_QUERY = '(hover: hover) and (min-width: 56.25rem)';
+/** The width at which a tooltip is a card beside its slot, not a bottom sheet (`fantasy.css`). */
+const CARD_QUERY = '(min-width: 56.25rem)';
+/** Where hover opens a tooltip: a mouse, and room for the card. */
+const HOVER_QUERY = `(hover: hover) and ${CARD_QUERY}`;
 const AREAS = ['left', 'right', 'weapons'] as const;
 
 const tipId = (id: string) => `tip-${id}`;
@@ -33,6 +36,35 @@ function closeAndRefocus(id: string, dispatch: Dispatch<SheetAction>): void {
     document.querySelector<HTMLButtonElement>(`button[aria-controls="${tipId(id)}"]`)?.focus({ preventScroll: true });
   }
   dispatch({ type: 'close' });
+}
+
+/** A card's top and bottom where the stylesheet puts it, without the slide or the entrance: both are in `translate`. */
+function placed(tip: HTMLElement): Span {
+  const { top, bottom } = tip.getBoundingClientRect();
+  const moved = Number.parseFloat(getComputedStyle(tip).translate.split(' ')[1] ?? '0');
+  return { top: top - moved, bottom: bottom - moved };
+}
+
+/**
+ * Keeps an open card in the window (`tip-place.ts`): a side slot's slides along it, a weapon's picks its side once, so
+ * a click on the slot doesn't move the card a hover opened to the other one. What the window still cuts, a pinned card
+ * scrolls into view; a hover never scrolls, which would take the slot from under the pointer.
+ */
+function keepInWindow(tip: HTMLElement, pinned: boolean): void {
+  const slot = tip.closest<HTMLElement>('.slot');
+  const column = tip.closest<HTMLElement>('[data-area]');
+  if (!slot || !column || !window.matchMedia(CARD_QUERY).matches) return;
+  const view = document.documentElement.clientHeight;
+  let by = 0;
+  if (column.dataset.area === 'weapons') {
+    tip.dataset.side ??= opensBelow(slot.getBoundingClientRect(), tip.offsetHeight, view) ? 'below' : 'above';
+  } else {
+    by = slide(placed(tip), column.getBoundingClientRect(), view);
+    tip.style.setProperty('--slide', `${by}px`);
+  }
+  if (!pinned) return;
+  const { top, bottom } = placed(tip);
+  window.scrollBy({ top: scrollToShow({ top: top + by, bottom: bottom + by }, view) });
 }
 
 /** An icon from the page's sprite. */
@@ -52,7 +84,7 @@ export default function ItemSheet({ items, layout, children }: Props) {
 
   // While a tooltip is open, Escape anywhere and a press outside the sheet close it. The press leaves focus alone: it
   // goes where the press lands, and sending it back to the item would scroll the page away from what was pressed.
-  const { open } = state;
+  const { open, pinned } = state;
   useEffect(() => {
     if (open === null) return;
     const onKey = (event: KeyboardEvent) => {
@@ -68,6 +100,12 @@ export default function ItemSheet({ items, layout, children }: Props) {
       document.removeEventListener('pointerdown', onPress);
     };
   }, [open]);
+
+  // Before the browser draws the card, and again when it is pinned, which adds its Close button.
+  useLayoutEffect(() => {
+    const tip = open === null ? null : document.getElementById(tipId(open));
+    if (tip) keepInWindow(tip, pinned);
+  }, [open, pinned]);
 
   const slot = (item: SheetItem) => {
     const expanded = open === item.id;
@@ -138,7 +176,7 @@ export default function ItemSheet({ items, layout, children }: Props) {
             ))}
             {item.flavor && <p className="flavor">{`“${item.flavor}”`}</p>}
             {item.real && <p className="real">{`The real thing: ${item.real}`}</p>}
-            {state.pinned && (
+            {pinned && (
               <button type="button" className="tooltip-close" onClick={() => closeAndRefocus(item.id, dispatch)}>
                 Close
               </button>

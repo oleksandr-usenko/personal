@@ -835,7 +835,7 @@ a:hover {
 @keyframes tooltip-in {
   from {
     opacity: 0;
-    translate: 0 0.35rem;
+    translate: 0 calc(var(--slide, 0px) + 0.35rem);
   }
 }
 
@@ -947,7 +947,8 @@ a:hover {
  * under the model, as the mockups have them. A tooltip opens beside its slot, toward the middle, touching it so the
  * pointer can cross onto it: the upper slots' run down from their top, the lower slots' up from their bottom, the
  * weapons' upward. The side columns end above the weapons' row, so no side slot's tooltip reaches the weapons; the
- * middle column is a little wider than a tooltip, so none reaches the opposite column.
+ * middle column is a little wider than a tooltip, so none reaches the opposite column. Where the window would cut a
+ * card, the island slides it along its slot by --slide, or opens a weapon's downward (`tip-place.ts`).
  */
 @media (min-width: 56.25rem) {
   .item-sheet[data-layout='doll'] {
@@ -1027,6 +1028,7 @@ a:hover {
       inset 0 1px 0 color-mix(in srgb, var(--tone) 50%, transparent),
       0 1.25rem 2.5rem color-mix(in srgb, var(--fz-tooltip) 75%, transparent);
     font-size: 0.9rem;
+    translate: 0 var(--slide, 0px);
     animation-name: tooltip-in;
     animation-duration: 0.14s;
   }
@@ -1075,6 +1077,16 @@ a:hover {
   .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip::before {
     top: 100%;
     bottom: calc(-1 * var(--tooltip-gap) - 1px);
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip[data-side='below'] {
+    top: calc(100% + var(--tooltip-gap));
+    bottom: auto;
+  }
+
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip[data-side='below']::before {
+    top: calc(-1 * var(--tooltip-gap) - 1px);
+    bottom: 100%;
   }
 
   .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:first-child .tooltip {
