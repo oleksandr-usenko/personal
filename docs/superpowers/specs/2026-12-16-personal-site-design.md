@@ -171,7 +171,7 @@ Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real 
 - **Reputation**: languages as reputation bars: Ukrainian and Russian Exalted, English Revered, Spanish Honored.
 - **Mounts and pets**: his machines as mounts, each tooltip with its real specs. The names are Claude's, approved by Oleksandr (§14):
   - Armored Tower of 128 Gigabytes: his desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide.
-  - Silver Notebook of the Road: a MacBook Pro M6 with 32 GB.
+  - Obsidian Notebook of the Road: a MacBook Pro M6 with 32 GB, in space black ("Silver" until 2026-12-24, when Oleksandr corrected its color; "Obsidian" is Claude's word).
   - Couch Strider of Leisure: a PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun.
   - Three companion pets, each shown in a portrait: Lessonberg's mascot, Professor Whiskerstein (a grey cat in a scholar's robe, from Lessonberg's own portrait art); Apunterra's mascot, Slotly the Sloth (from its logo art); and Orpheus, his real cat (a painted figurine of a gilded cat until he sends a photo). Oleksandr added Slotly and Orpheus on 2026-12-19. Their committed images get the portrait's guard: no metadata and a size cap.
 
@@ -179,7 +179,7 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 
 ### 7.5 Icons and art
 
-- The icons are painted. Each item, the buff, each mount and Orpheus has a picture of its own: a 3D model built for this site and rendered with a painted finish, on a dark backdrop that glows in the item's rarity color (the sheet's gold for a mount or a pet, green for the buff). Oleksandr picked the style from samples on 2026-12-24, "for now", so each icon is one file, `src/assets/fantasy/icons/<id>.webp`, and a new picture replaces it with no other change. The mounts tab's centrepiece is a horseshoe, a cut-out with no backdrop, faint enough to stay behind the tooltips that open over it.
+- The icons are painted. Each item, the buff, each mount and Orpheus has a picture of its own: a 3D model built for this site and rendered with a painted finish, on a dark backdrop that glows in the item's rarity color (the sheet's gold for a mount or a pet, green for the buff). Oleksandr picked the style from samples on 2026-12-24, "for now", so each icon is one file, `src/assets/fantasy/icons/<id>.webp`, and a new picture replaces it with no other change. The mounts tab's centrepiece is a horseshoe, a cut-out with no backdrop at about two thirds of its strength, so it sits behind the names beside it; the tooltips that open over it are opaque.
 - They are the site's own work, so nothing is credited. The models and the renderer stay out of the repo; the rendered files are committed with the portrait's guard: no metadata, 256 px square and under 24 000 bytes, the horseshoe 624 px and under 60 000. No picture shows a brand's logo, and nothing of Blizzard's.
 - The page frames a picture: a slot's border in its rarity color, its ring and its glow are CSS, and the picture fills the frame up to the border. The backdrop's color is in the file, so an item whose rarity changes needs a new picture.
 - Until 2026-12-24 the icons were game-icons.net's glyphs (CC BY 3.0), recolored at build and credited per author in the fantasy pages' footer and on the social image. All 22 were replaced, so the credits went with them.
@@ -354,10 +354,11 @@ Calls made with the painted icons (2026-12-24):
 
 - Oleksandr picked the painted style from samples, "for now". So an icon is one file that a new picture replaces, and the page only frames it (§7.5).
 - All 22 icons changed, not only the signature items §7.5 first named for later, so no credited work is left: the credits list in the fantasy footer, the credit line on the social image and the main site's footer link to them are gone (§5, §7.5). From the home page the switch is the only way into fantasy mode again.
+- Each mount's picture shows the machine itself: the tower, the MacBook in its space black, and the console with a controller in front of it, since a console alone is a plain slab at 60 px. The MacBook's mount was the Silver Notebook until Oleksandr corrected its color; it is the Obsidian Notebook now (§7.4).
 - Orpheus is a gilded cat figurine until a photo arrives, and the Mounts tab's emblem is a horseshoe (§7.4).
 - A slot's own gradient and inner shadow lie under the picture and show only until it has loaded; its border, ring and glow are unchanged (§7.1).
 - A gear icon's backdrop is painted in its rarity's color. A unit test pins each icon to its rarity; nothing checks the pixels (§7.5).
-- The icons are image files at one, two and three times their frame, no longer shapes in the page's HTML. The doll's and the buff's load at once at a low priority; the mounts tab's, the cat's and the emblem load lazily (§10, ADR 3). The character sheet's HTML halved, from 25 565 to 13 052 bytes compressed, and its largest paint came no later: about 1 430 ms in ADR 3's forced case. The golden haze still played whole on every first and second play (`pnpm haze:first-play`).
+- The icons are image files at one, two and three times their frame, no longer shapes in the page's HTML. The doll's and the buff's load at once at a low priority; the mounts tab's, the cat's and the emblem load lazily (§10, ADR 3). The character sheet's HTML halved, from 25 565 to about 13 100 bytes compressed, and its largest paint came no later: about 1 430 ms in ADR 3's forced case. The golden haze still played whole on every first and second play (`pnpm haze:first-play`).
 - The character sheet's HTML has to fit a first response now, as the home page's and the Mounts tab's do: padded past it, the page went to about 1 505 ms, over the budget. `pnpm check:build` holds it to the same 14 200 bytes (§10, ADR 3).
 
 ## 15. Before the first public push

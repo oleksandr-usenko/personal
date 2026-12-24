@@ -355,7 +355,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
     {
       id: 'notebook',
       kind: 'mount',
-      name: 'Silver Notebook of the Road',
+      name: 'Obsidian Notebook of the Road',
       real: 'MacBook Pro M6 with 32 GB',
       flavor: 'The only mount that fits in a backpack.',
       icon: 'notebook',

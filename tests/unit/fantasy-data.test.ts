@@ -224,7 +224,7 @@ describe('the mounts and pets', () => {
           'Desktop with a Core i9-12900K, an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, and a 34-inch Samsung ultrawide',
         ],
       ],
-      ['notebook', ['mount', 'Silver Notebook of the Road', 'MacBook Pro M6 with 32 GB']],
+      ['notebook', ['mount', 'Obsidian Notebook of the Road', 'MacBook Pro M6 with 32 GB']],
       ['strider', ['mount', 'Couch Strider of Leisure', 'PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun']],
       ['whiskerstein', ['pet', 'Professor Whiskerstein', "Lessonberg's mascot"]],
       ['slotly', ['pet', 'Slotly the Sloth', "Apunterra's mascot"]],
