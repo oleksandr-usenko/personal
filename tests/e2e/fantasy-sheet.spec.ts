@@ -611,7 +611,11 @@ test.describe('the paper doll without its island', () => {
       for (const line of item.equip) await expect(list.getByText(`Equip: ${line.text}`, { exact: true })).toBeVisible();
     }
     // The type too, unless it only repeats the slot: it is what says that the band is a wedding ring.
-    for (const line of ['Soulbound Band, Legendary, Ring, Wedding ring', 'Throne of Lumbar Support, Rare, Back, Chair', 'Band of Vite, Epic, Ring']) {
+    for (const line of [
+      'Soulbound Band, Legendary, Ring, Wedding ring',
+      'Throne of Lumbar Support, Rare, Back, Chair',
+      'Band of Vite, Epic, Ring',
+    ]) {
       await expect(list.getByText(line, { exact: true })).toBeVisible();
     }
   }

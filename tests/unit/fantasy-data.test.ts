@@ -297,8 +297,10 @@ describe('the wording', () => {
   });
 
   it('never speaks of Oleksandr as "he", even in a line no page shows today', () => {
-    const strings = (value: unknown): string[] =>
-      typeof value === 'string' ? [value] : value !== null && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+    const strings = (value: unknown): string[] => {
+      if (typeof value === 'string') return [value];
+      return value !== null && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+    };
     expect(strings(fantasy).length).toBeGreaterThan(200);
     expect(strings(fantasy).filter((text) => /\b(he|him|his|himself)\b|the real thing/i.test(text))).toEqual([]);
   });

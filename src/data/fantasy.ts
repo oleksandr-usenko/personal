@@ -3,12 +3,12 @@ import { cv } from './cv';
 import { fantasySchema, type Fantasy } from './fantasy-schema';
 
 /**
- * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, makes and models, icons,
- * and Equip lines, attributes, boss names and achievements that restate CV facts in character. The facts stay in
- * `cv.ts`: every Equip line, attribute and achievement cites the entry it states, a boss names its milestone, and every
- * number in them must be a number of that entry, written the same way. Flavor, makes and models, the buff, the Guild
- * invite's wording and the mounts and pets carry no CV fact and cite nothing. No line speaks of Oleksandr as "he". Item
- * levels, raids and their progress are derived, never written here.
+ * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, makes and models,
+ * icons, and Equip lines, attributes, boss names and achievements that restate CV facts in character. The facts stay
+ * in `cv.ts`: every Equip line, attribute and achievement cites the entry it states, a boss names its milestone, and
+ * every number in them must be a number of that entry, written the same way. Flavor, makes and models, the buff, the
+ * Guild invite's wording and the mounts and pets carry no CV fact and cite nothing. No line speaks of Oleksandr as
+ * "he". Item levels, raids and their progress are derived, never written here.
  */
 export const fantasy: Fantasy = fantasySchema.parse({
   header: {

@@ -111,7 +111,7 @@ for (const { label, path, island } of PAGES) {
 
 // The sheet is Oleksandr's own, so nothing on it says "he" or "his". The closed list holds every item's text.
 for (const path of [...FANTASY_TABS.map((tab) => tab.path), '/fantasy/sent', '/fantasy/error']) {
-  test(`never speaks of Oleksandr in the third person on ${path}`, async ({ page }) => {
+  test(`never says "he" or "his" about Oleksandr on ${path}`, async ({ page }) => {
     await visit(page, path);
     const texts = await page.evaluate(() => [
       document.title,
