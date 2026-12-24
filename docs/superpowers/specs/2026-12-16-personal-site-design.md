@@ -272,7 +272,7 @@ Phase 1 go-live requires all of these:
 - Equip, stat, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
 - Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
 
-## 14. Calls made during review (Claude's; the phase 2 design calls approved by Oleksandr on 2026-12-19, the planning and building calls at the end accepted with his go-ahead for the release on 2026-12-23)
+## 14. Calls made during review (Claude's; the phase 2 design calls approved by Oleksandr on 2026-12-19, the planning and building calls accepted with his go-ahead for the release on 2026-12-23, the last few made after it)
 
 - The mockups are direction, not pixel specs. No separate design phase; Oleksandr reviews the built pages.
 - The PDF is A4, at most two pages, with the same bullets as the site.
@@ -299,7 +299,7 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 - Each companion pet is shown in a portrait, the mascots in their own projects' art (§7.4).
 - Tooltips need JavaScript, so every item's facts are also in a closed "Every item, as a list" under the sheet: a visitor without JavaScript, or whose island fails to load, still reads them all (§7.6).
 - A tooltip is a disclosure: from 900 px wide a card placed by CSS next to its slot, over the sheet's middle, and below that a panel from the bottom of the screen (§13). Hover opens it only with a mouse on a screen at least 900 px wide; a click, a key or a tap pins it at any width, and it closes when focus leaves its item (§7.6). What it does in a short window is under the calls made after the release, below.
-- From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, a horse-head emblem between them, and tooltips that open into the middle and stay inside the sheet, unless the window would cut them there (§7.4; ruled while building).
+- From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, a horse-head emblem between them, and tooltips that open into the middle and stay inside the sheet (§7.4; ruled while building).
 - A role's bullet is cited by a phrase only it contains, and a project by its id, since bullets have no IDs of their own (§4).
 - The numbers check reads digits, and number words from "two" up ("one" is ordinary prose); each must appear in the cited CV entry written the same way ("eight" is not "8"). Flavor lines, makes and models, mount specs and the buff are exempt (§7.3).
 - Each availability status has its own guild tag, so a change of status stays one field in the CV data (§7.1).
@@ -344,8 +344,8 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 
 Calls made after the release, while building the two fixes Oleksandr asked for (2026-12-24):
 
-- A tooltip's card that the window would cut moves (§7.6): a side slot's slides up or down beside its slot, a weapon's opens downward when it is cut above and has more room below, and a pinned one still cut scrolls into view. Two hovered cards can still be cut, and a click then shows them whole: one of the lowest side slots' near the window's top, since sliding it further down would cover the weapons, and a weapon's in a window under about 750 px tall, where neither side has room for it (at 1366 by 600, by up to 73 px, at about one scroll position in three).
-- With the browser's text set to twice its size, every page still fits a window 320 px wide, without a sideways scroll. There the paper doll takes one column, a mount's words go under its picture, an achievement's medal sits above its title, the home page's CV link takes a line of its own, and headings and names shrink until their longest word fits; only a long word in running text may break. Nothing changes at the usual text size (§5, §6, §7.6).
+- A tooltip's card that the window would cut moves, on the Mounts tab too, where it may then leave the sheet (§7.4, §7.6): a side slot's slides up or down beside its slot, a weapon's opens downward when it is cut above and has more room below, and a pinned one still cut scrolls into view. Two hovered cards can still be cut, and a click then shows them whole: one of the lowest side slots' near the window's top, since sliding it further down would cover the weapons, and a weapon's in a window under about 750 px tall, where neither side has room for it (at 1366 by 600, by up to 73 px, at about one scroll position in three).
+- With the browser's text set to twice its size, every page still fits a window 320 px wide, without a sideways scroll. There the paper doll takes one column, a mount's words go under its picture, an achievement's medal sits above its title, the home page's CV link takes a line of its own, and headings and names shrink until their longest word fits; only a long word in running text, or the email address, may break. Nothing changes at the usual text size (§5, §6, §7.6).
 
 ## 15. Before the first public push
 

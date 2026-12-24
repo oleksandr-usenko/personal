@@ -22,7 +22,7 @@ const PAGES = [
 /** What must keep its words whole: names, headings, labels and links, and the words drawn in a project's cover. */
 const NAMES = [
   'h1, h2, h3, dt, header a, .topic, .role-meta, .tile-cover',
-  '.slot-name, .boss-name, .raid-link, .raid-site, .tooltip-kind',
+  '.slot-name, .boss-name, .raid-link, .raid-site',
 ].join(', ');
 
 /** Sets the browser's own default text size, as its settings do: 16 px unless a visitor changes it. */
@@ -92,7 +92,7 @@ for (const path of PAGES) {
   });
 }
 
-test("keeps the words whole in an item's panel at twice the text size", async ({ page }) => {
+test("keeps an item's slot and type whole in its panel at twice the text size", async ({ page }) => {
   await setTextSize(page, 32);
   await page.goto('/fantasy');
   await islandsReady(page);
