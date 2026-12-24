@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
-import { raids } from '../../src/lib/fantasy/raids';
-import { reputation } from '../../src/lib/fantasy/sheet';
+import { raids, strayBosses } from '../../src/lib/fantasy/raids';
 
 // The raids tab reads its raids off the CV data's projects and their milestones (site spec §7.4): a boss is a
 // milestone, down when the milestone is done, so the count follows the data. The fantasy data only names bosses.
@@ -67,13 +66,25 @@ describe('raids', () => {
   });
 });
 
-describe('reputation', () => {
-  it('ranks each language', () => {
-    expect(reputation(cv, fantasy)).toEqual([
-      { language: 'English', level: 'C1', standing: 'Revered', rank: 7 },
-      { language: 'Spanish', level: 'B1', standing: 'Honored', rank: 6 },
-      { language: 'Ukrainian', level: 'Native', standing: 'Exalted', rank: 8 },
-      { language: 'Russian', level: 'Native', standing: 'Exalted', rank: 8 },
+describe('strayBosses', () => {
+  it('finds a milestone for every named boss', () => {
+    expect(strayBosses(cv, fantasy)).toEqual([]);
+  });
+
+  it('reports a boss whose milestone is gone', () => {
+    const [first, ...rest] = fantasy.bosses;
+    const renamed = { ...fantasy, bosses: [{ ...first!, milestone: 'apunterra/no-such' }, ...rest] };
+    expect(strayBosses(cv, renamed)).toEqual([
+      'boss apunterra/no-such: no milestone "no-such" in project "apunterra"',
+    ]);
+  });
+
+  it('reports every boss of a project that is gone', () => {
+    const without = { ...cv, projects: cv.projects.filter((project) => project.id !== 'acteamo') };
+    expect(strayBosses(without, fantasy)).toEqual([
+      'boss acteamo/angularjs-to-vue-2: no project "acteamo"',
+      'boss acteamo/vue-2-to-vue-3: no project "acteamo"',
+      'boss acteamo/webpack-to-vite: no project "acteamo"',
     ]);
   });
 });

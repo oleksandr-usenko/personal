@@ -17,8 +17,8 @@ paths:
 - `skillTags` stay in order of tier: core, strong, working (`cv-data.test.ts`).
 - A project with `showOnCv: false` shows on the home page only; its `cvBullets` stay empty.
 - A project is named after its product and links to the product's site, work products too: Twind and Acteamo, not "the rewrites" or "the module" (`cv-data.test.ts`). Only a side project has a `status`, saying where it stands; a work product has none.
-- A work project's `built` and every project's `outcome` stay in the data, though the home page doesn't show them: the fantasy sheet (phase 2) cites them.
-- On `/` and `/cv`, numbers live in the bullet or project text they belong to: no strip of proof numbers. Fantasy mode restates some of them as character stats, each checked against the entry it cites (site spec §4, §7.3).
+- A work project's `built` and every project's `outcome` stay in the data, though no page shows them.
+- On `/` and `/cv`, numbers live in the bullet or project text they belong to: no strip of proof numbers. Fantasy mode restates none of them (site spec §4).
 - Each project has its `milestones`: ordered facts, each done or not, worded only from what the data already says, never a new claim, and never repeating Apunterra's `status`, which changes on its own (`cv-data.test.ts` checks their order and which are done). Lessonberg gets no traction milestone. Fantasy mode shows them as raid bosses (site spec §7.4).
 - Oleksandr's own CV, kept outside this repo, carries the same facts: when one changes here, say that his CV needs the same change.
 - A change to the data changes /cv and the social images, the home page's and the character sheet's (its name, guild tag and realm come from the data): run `pnpm build && pnpm assets` and commit the new PDF and images with it. `pnpm test` fails on a stale image, and CI's `pnpm check:assets` on any of them.

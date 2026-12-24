@@ -2,15 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { ICONS } from '../../src/data/fantasy-icons';
-import { fantasySchema, SLOTS, STATS } from '../../src/data/fantasy-schema';
-import { classLine, gearItems, guildTag, mountItems, statTotals } from '../../src/lib/fantasy/sheet';
+import { fantasySchema, SLOTS, STANDING_RANKS, STATS } from '../../src/data/fantasy-schema';
+import { gearItems, guildTag, mountItems, statTotals } from '../../src/lib/fantasy/sheet';
 import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 
-// The character sheet's own layer over the CV data (site spec §7.2, §7.3): names, rarities and the real things' makes
-// and models are the spec's, approved by Oleksandr; the wording is checked here for what it may and may not claim.
-
-const MINUS = '\u2212'; // U+2212, the minus sign
+// The character sheet's own data (site spec §7): a game character's gear, statistics, achievements and reputation, which
+// state nothing about Oleksandr. The copy is pinned here as the spec has it, and checked for what it may never say.
 
 /** Wording that would claim an audience: Lessonberg and Apunterra are presented on what was built (site spec \u00a75). */
 const TRACTION = /\busers?\b|used by|tutors use|customers?/i;
@@ -78,7 +76,7 @@ describe('the gear', () => {
       main: ['Engineering', 'AI Workflow', 'Architecture', 'Leadership'],
       secondary: ['Quality', 'Performance', 'Focus', 'Multitasking'],
     });
-    const lines = gearItems(cv, fantasy, pictures).map((item) => [item.id, item.stats]);
+    const lines = gearItems(fantasy, pictures).map((item) => [item.id, item.stats]);
     expect(Object.fromEntries(lines)).toEqual({
       head: ['+27 Leadership', '+18 Focus'],
       neck: ['+23 Architecture', '+13 Quality'],
@@ -135,13 +133,6 @@ describe('the gear', () => {
     });
   });
 
-  it('cites the CV data for every stat but the joke', () => {
-    // A main stat can't be without its cites: the schema refuses it.
-    for (const { slot, secondary } of statted) {
-      expect(secondary.cites === undefined, `${slot}: ${secondary.name}`).toBe(secondary.name === 'Focus');
-    }
-  });
-
   it('puts what he knows best on the legendary items', () => {
     // Oleksandr's rule (site spec §7.3): the rarer the item, the better he knows what it adds to.
     const legendary = statted.filter((item) => item.rarity === 'legendary').map((item) => item.main.name);
@@ -162,7 +153,7 @@ describe('the gear', () => {
     for (const { slot, main, secondary } of statted) expect(main.value, slot).toBeGreaterThan(secondary.value);
   });
 
-  it('refuses a stat outside its list, or a main one without its fact', () => {
+  it('refuses a stat outside its list, or one that cites the CV data', () => {
     const keyboard = statted.find((item) => item.slot === 'main-hand')!;
     const allowed = (stats: object) =>
       fantasySchema.safeParse({
@@ -173,31 +164,46 @@ describe('the gear', () => {
     expect(allowed({ main, secondary })).toBe(true);
     expect(allowed({ main: { ...main, name: 'Focus' }, secondary })).toBe(false);
     expect(allowed({ main, secondary: { ...secondary, name: 'Stamina' } })).toBe(false);
-    expect(allowed({ main: { name: main.name, value: main.value }, secondary })).toBe(false);
+    expect(allowed({ main: { ...main, cites: [{ in: 'summary' }] }, secondary })).toBe(false);
     expect(allowed({ main })).toBe(false);
   });
 
-  it('shows an item level only for a dated fact', () => {
-    expect(Object.fromEntries(gearItems(cv, fantasy, pictures).map((item) => [item.id, item.itemLevel]))).toEqual({
-      head: 2018,
-      neck: 2025,
-      shoulders: 2025,
-      back: 2018,
-      chest: undefined,
-      shirt: 2018,
-      tabard: 2015,
-      wrist: 2025,
-      hands: 2018,
-      waist: 2018,
-      legs: undefined,
-      feet: undefined,
-      'ring-1': undefined,
-      'ring-2': 2018,
-      'trinket-1': 2025,
-      'trinket-2': 2025,
-      'main-hand': 2018,
-      'off-hand': 2025,
+  it('gives every item a level, higher on a rarer one', () => {
+    const items = gearItems(fantasy, pictures);
+    expect(Object.fromEntries(items.map((item) => [item.id, item.itemLevel]))).toEqual({
+      head: 466,
+      neck: 450,
+      shoulders: 437,
+      back: 443,
+      chest: 416,
+      shirt: 440,
+      tabard: 413,
+      wrist: 413,
+      hands: 473,
+      waist: 410,
+      legs: 413,
+      feet: 416,
+      'ring-1': 777,
+      'ring-2': 463,
+      'trinket-1': 443,
+      'trinket-2': 470,
+      'main-hand': 496,
+      'off-hand': 496,
     });
+
+    const levels = (rarity: string) => items.filter((item) => item.tone === rarity).map((item) => item.itemLevel!);
+    const ranked = ['uncommon', 'rare', 'epic', 'legendary'].map(levels);
+    for (const [index, values] of ranked.slice(1).entries()) {
+      expect(Math.min(...values)).toBeGreaterThan(Math.max(...ranked[index]!));
+    }
+
+    // Within a rarity, more of the main stat never comes with a lower level.
+    const level = Object.fromEntries(items.map((item) => [item.id, item.itemLevel!]));
+    for (const item of statted) {
+      for (const other of statted.filter(({ rarity, main }) => rarity === item.rarity && main.value > item.main.value)) {
+        expect(level[other.slot], `${other.slot} beside ${item.slot}`).toBeGreaterThanOrEqual(level[item.slot]!);
+      }
+    }
   });
 
   it('pins each gear picture to the rarity its backdrop was painted for', () => {
@@ -231,11 +237,11 @@ describe('the gear', () => {
   });
 
   it('refuses an item whose icon has no picture', () => {
-    expect(() => gearItems(cv, fantasy, {})).toThrow(/Headset of Endless Standups.*headset/);
+    expect(() => gearItems(fantasy, {})).toThrow(/Headset of Endless Standups.*headset/);
   });
 
   it('turns each item into plain values for the island', () => {
-    const items = gearItems(cv, fantasy, pictures);
+    const items = gearItems(fantasy, pictures);
     expect(items.map((item) => item.id)).toEqual(SLOTS.map((slot) => slot.id));
     expect(JSON.parse(JSON.stringify(items))).toEqual(items);
     const keyboard = fantasy.gear.find((item) => item.slot === 'main-hand')!;
@@ -246,83 +252,94 @@ describe('the gear', () => {
       toneLabel: 'Legendary',
       slot: 'Main hand',
       type: 'Keyboard',
-      itemLevel: 2018,
+      itemLevel: 496,
       stats: ['+42 Engineering', '+24 Performance'],
       flavor: keyboard.flavor,
       real: 'SteelSeries Apex Pro',
       icon: pictures.keyboard,
       area: 'weapons',
     });
-    expect(items.find((item) => item.id === 'ring-1')).not.toHaveProperty('itemLevel');
     expect(items.find((item) => item.id === 'neck')).not.toHaveProperty('real');
   });
 });
 
-describe('the attributes', () => {
-  it('has the six attributes', () => {
-    expect(fantasy.attributes.map((attribute) => [attribute.label, attribute.value])).toEqual([
-      ['Experience', '10+ years'],
-      ['Build time', `${MINUS}94%`],
-      ['Initial JS chunk', `${MINUS}30%`],
-      ['Largest party led', '8'],
-      ['Screens built', 'about 50'],
-      ['Client companies using Acteamo', 'about 100'],
+describe('the statistics', () => {
+  it('counts what nobody should quote', () => {
+    expect(fantasy.statistics.map(({ label, value }) => [label, value])).toEqual([
+      ['Bugs slain', '9,001'],
+      ['Bugs summoned', '9,002'],
+      ['Friday deploys', 'Just the one'],
+      ['Meetings survived', '1,337'],
+      ['Browser tabs open', 'Yes'],
     ]);
   });
 });
 
 describe('the raids', () => {
   it('names every boss of this plan', () => {
-    // Written out, not read from the CV data: a milestone added later may come without a name.
-    expect(fantasy.bosses.map((boss) => boss.milestone)).toEqual([
-      'apunterra/web-portal',
-      'apunterra/go-backend',
-      'apunterra/mobile-app',
-      'apunterra/public-launch',
-      'lessonberg/app-and-api',
-      'lessonberg/four-languages',
-      'lessonberg/live',
-      'acteamo/angularjs-to-vue-2',
-      'acteamo/vue-2-to-vue-3',
-      'acteamo/webpack-to-vite',
-      'twind/module-adr',
-      'twind/module',
-      'twind/bundle-and-lcp',
+    // Written out, not read from the CV data: a milestone added later may come without a name. A name plays on its
+    // milestone's label, which stands beside it, so after a change of the label read the two together.
+    expect(fantasy.bosses.map((boss) => [boss.milestone, boss.name])).toEqual([
+      ['apunterra/web-portal', 'The Booking Portal Warden'],
+      ['apunterra/go-backend', 'The Gopher in the Deep'],
+      ['apunterra/mobile-app', 'The Pocket Wyrm'],
+      ['apunterra/public-launch', 'The Herald of Launch Day'],
+      ['lessonberg/app-and-api', 'The Elephant in the Vault'],
+      ['lessonberg/four-languages', 'The Four-Tongued Polyglot'],
+      ['lessonberg/live', 'The Keeper of the Open Gate'],
+      ['acteamo/angularjs-to-vue-2', 'The Revenant of AngularJS'],
+      ['acteamo/vue-2-to-vue-3', 'The Vue Shapeshifter'],
+      ['acteamo/webpack-to-vite', 'The Webpack Behemoth'],
+      ['twind/module-adr', 'The Archivist of Decisions'],
+      ['twind/module', 'The Inquisitor of Incidents'],
+      ['twind/bundle-and-lcp', 'The Bloated Chunk'],
     ]);
   });
 });
 
 describe('the achievements', () => {
-  it('has the eight achievements', () => {
-    expect(fantasy.achievements.map((achievement) => [achievement.title, achievement.cites])).toEqual([
-      [`Build Time ${MINUS}94%`, [{ in: 'role', id: 'datacave', has: 'Cut build time by 94%' }]],
-      ['Led a Party of 8', [{ in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' }]],
-      ['Two Migrations', [{ in: 'role', id: 'datacave', has: 'Led two frontend migrations' }]],
-      ['Solo Clear', [{ in: 'role', id: 'ctaima', has: 'Built the Inspections and Incidents module on my own' }]],
-      ['Lighter Pack', [{ in: 'role', id: 'ctaima', has: 'Cut the initial JS chunk' }]],
-      [
-        'Lone Shipwright',
-        [
-          { in: 'project', id: 'apunterra' },
-          { in: 'project', id: 'lessonberg' },
-        ],
-      ],
-      ['Keeper of Records', [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }]],
-      [
-        'From Recruit to Raid Leader',
-        [{ in: 'role', id: 'computools', has: 'Progressed from Frontend Developer to Tech Lead' }],
-      ],
+  it('has the ten achievements', () => {
+    expect(fantasy.achievements.map(({ title, text }) => [title, text])).toEqual([
+      ['It Works on My Machine', 'Ship the machine.'],
+      ['Purr Review', 'Get a commit approved by a cat.'],
+      ['Haste Capped', 'Finish a build before the coffee is poured.'],
+      ['Party of One', 'Hold a daily standup alone. Run over time.'],
+      ['Archaeologist', 'Blame a line of code. Find your own name.'],
+      ['Migratory Season', 'Migrate to the new version. Hear about the next one on the way back.'],
+      ['Friday Night Raid', 'Deploy on a Friday, and live to tell.'],
+      ['Dead Center', 'Center a div on the first try. Screenshot required.'],
+      ['Silent Reader', 'Read the documentation before asking. Tell no one.'],
+      ['Keeper of Tabs', 'Close the browser. Mourn 42 open tabs.'],
     ]);
   });
 });
 
 describe('the reputation', () => {
-  it('gives each level its standing', () => {
-    expect(fantasy.standings).toEqual({
-      Native: { name: 'Exalted', rank: 8 },
-      C1: { name: 'Revered', rank: 7 },
-      B1: { name: 'Honored', rank: 6 },
-    });
+  it('has a faction for every rank, from the highest down', () => {
+    expect(fantasy.reputation.map(({ faction, standing, rank, note }) => [faction, standing, rank, note])).toEqual([
+      ['Coffee', 'Exalted', 8, 'the feeling is mutual'],
+      ['The TypeScript Compiler', 'Revered', 7, 'annoyingly, it is usually right'],
+      ['Stack Overflow', 'Honored', 6, 'closed as a duplicate'],
+      ['Orpheus the Cat', 'Friendly', 5, 'while the bowl is full'],
+      ['The Sun of Valencia', 'Neutral', 4, 'seen through a window'],
+      ['Legacy Code', 'Unfriendly', 3, 'it was here first'],
+      ['Merge Conflicts', 'Hostile', 2, 'both sides were right'],
+      ['Internet Explorer', 'Hated', 1, 'at war since version 6'],
+    ]);
+    expect(fantasy.reputation).toHaveLength(STANDING_RANKS);
+  });
+});
+
+describe('the schema', () => {
+  it('refuses what once cited the CV data, and a gear item without a level', () => {
+    const accepts = (data: object) => fantasySchema.safeParse(data).success;
+    expect(accepts(fantasy)).toBe(true);
+    expect(accepts({ ...fantasy, attributes: [] })).toBe(false);
+    expect(accepts({ ...fantasy, standings: {} })).toBe(false);
+    const [first, ...rest] = fantasy.gear;
+    const { itemLevel, ...unlevelled } = first!;
+    expect(accepts({ ...fantasy, gear: [{ ...unlevelled, itemLevel }, ...rest] })).toBe(true);
+    expect(accepts({ ...fantasy, gear: [unlevelled, ...rest] })).toBe(false);
   });
 });
 
@@ -335,18 +352,18 @@ describe('the mounts and pets', () => {
   const without = (object: object, key: string) => Object.fromEntries(Object.entries(object).filter(([k]) => k !== key));
 
   it('has the three mounts and the three pets', () => {
-    // Things, not CV facts: the spec's names, each with its specs, its product or what it is (site spec §7.4).
+    // The spec's names, each with its specs in short, its product or what it is (site spec §7.4).
     expect(fantasy.mounts.map((mount) => [mount.id, [mount.kind, mount.name, mount.real]])).toEqual([
       [
         'tower',
         [
           'mount',
           'Armored Tower of 128 Gigabytes',
-          'Desktop with a Core i9-12900K, an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, and a 34-inch Samsung ultrawide',
+          'Core i9-12900K, RTX 3080, 128 GB of RAM',
         ],
       ],
-      ['notebook', ['mount', 'Obsidian Notebook of the Road', 'MacBook Pro M6 with 32 GB']],
-      ['strider', ['mount', 'Couch Strider of Leisure', 'PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun']],
+      ['notebook', ['mount', 'Obsidian Notebook of the Road', 'MacBook Pro M6, 32 GB']],
+      ['strider', ['mount', 'Couch Strider of Leisure', 'PS5 Pro on a 55-inch OLED']],
       ['whiskerstein', ['pet', 'Professor Whiskerstein', "Lessonberg's mascot"]],
       ['slotly', ['pet', 'Slotly the Sloth', "Apunterra's mascot"]],
       ['orpheus', ['pet', 'Orpheus', 'A real cat']],
@@ -429,17 +446,14 @@ describe('the mounts and pets', () => {
       orpheus: 'right',
     });
   });
-
-  it('makes no traction claims for the mascots', () => {
-    const pets = fantasy.mounts.filter((mount) => mount.kind === 'pet');
-    expect(pets).toHaveLength(3);
-    for (const pet of pets) {
-      for (const text of [pet.name, pet.real, pet.flavor]) expect(text, pet.id).not.toMatch(TRACTION);
-    }
-  });
 });
 
 describe('the wording', () => {
+  const strings = (value: unknown): string[] => {
+    if (typeof value === 'string') return [value];
+    return value !== null && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+  };
+
   it('speaks in character without new claims', () => {
     const all = JSON.stringify(fantasy);
     expect(all).not.toMatch(PHONE_PATTERN);
@@ -448,35 +462,21 @@ describe('the wording', () => {
   });
 
   it('never speaks of Oleksandr as "he", even in a line no page shows today', () => {
-    const strings = (value: unknown): string[] => {
-      if (typeof value === 'string') return [value];
-      return value !== null && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
-    };
     expect(strings(fantasy).length).toBeGreaterThan(200);
     expect(strings(fantasy).filter((text) => /\b(he|him|his|himself)\b|the real thing/i.test(text))).toEqual([]);
   });
 
-  it('makes no traction claims for Lessonberg', () => {
-    const citesLessonberg = (cites: { in: string; id?: string }[]) =>
-      cites.some((cite) => cite.in === 'project' && cite.id === 'lessonberg');
-    const entries = [
-      ...fantasy.gear.filter(
-        ({ stats }) => !('all' in stats) && citesLessonberg([...stats.main.cites, ...(stats.secondary.cites ?? [])]),
-      ),
-      ...fantasy.attributes.filter((attribute) => citesLessonberg([attribute.cite])),
-      ...fantasy.achievements.filter((achievement) => citesLessonberg(achievement.cites)),
-      ...fantasy.bosses.filter((boss) => boss.milestone.startsWith('lessonberg/')),
-      ...fantasy.mounts.filter((mount) => mount.kind === 'pet'),
-    ];
-    // The achievement for the products built alone, the three bosses, and the three pets, two of them the products'
-    // mascots.
-    expect(entries).toHaveLength(7);
-    for (const entry of entries) expect(JSON.stringify(entry)).not.toMatch(TRACTION);
+  it('makes no traction claims, for the products or for anything else', () => {
+    // The lines nearest to such a claim are among them: the two products' bosses, and the pets, two of them mascots.
+    const bosses = fantasy.bosses.filter(({ milestone }) => /^(apunterra|lessonberg)\//.test(milestone));
+    const pets = fantasy.mounts.filter((mount) => mount.kind === 'pet');
+    expect([bosses.length, pets.length]).toEqual([7, 3]);
+    expect(strings(fantasy).filter((text) => TRACTION.test(text))).toEqual([]);
   });
 
   it('puts the header in character', () => {
     expect(guildTag(cv, fantasy)).toBe('<Looking for Guild>');
-    expect(classLine(cv, fantasy)).toBe('Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)');
+    expect(fantasy.header.classLine).toBe('Level 99 Keyboard Warrior, Refactoring specialization. Realm: Localhost');
     const availability = { ...cv.identity.availability, status: 'open' as const };
     expect(guildTag({ ...cv, identity: { ...cv.identity, availability } }, fantasy)).toBe('<Open to Guild Invites>');
   });

@@ -18,7 +18,7 @@ test.describe('the character sheet shell', () => {
     await expect(page.locator('h1')).toHaveText('Oleksandr Usenko');
     await expect(page.getByText('<Looking for Guild>', { exact: true })).toBeVisible();
     await expect(
-      page.getByText('Max-level Frontend Engineer, Architect specialization. Realm: Valencia (CET)', { exact: true }),
+      page.getByText('Level 99 Keyboard Warrior, Refactoring specialization. Realm: Localhost', { exact: true }),
     ).toBeVisible();
     await expect(page.getByText('Flask of Espresso: focus +20% for 1 hour', { exact: true })).toBeVisible();
   });
@@ -137,16 +137,16 @@ test.describe('the character sheet shell', () => {
 
   test('shows the attributes', async ({ page }) => {
     const panel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Attributes', exact: true }) });
-    // What the gear adds up to, the main stats and then the secondary ones; under it, the CV's own numbers, under a
-    // heading that tells the two apart.
+    // What the gear adds up to, the main stats and then the secondary ones; under it, the character's statistics.
     const { main, secondary } = statTotals(fantasy);
     const totals = [...main, ...secondary].map(({ name, value }) => ({ label: name, value: String(value) }));
-    const rows = [...totals, ...fantasy.attributes];
+    const rows = [...totals, ...fantasy.statistics];
     await expect(panel.locator('dt')).toHaveText(rows.map((row) => row.label));
     await expect(panel.locator('dd')).toHaveText(rows.map((row) => row.value));
     await expect(panel.locator('.stat-totals').locator('dt')).toHaveText(totals.map((row) => row.label));
-    const real = page.getByRole('heading', { name: 'From the CV', level: 3 }).locator('xpath=following-sibling::dl');
-    await expect(real.locator('dt')).toHaveText(fantasy.attributes.map((attribute) => attribute.label));
+    await expect(panel.locator('h3')).toHaveText(['Statistics']);
+    const statistics = panel.locator('h3 + dl');
+    await expect(statistics.locator('dt')).toHaveText(fantasy.statistics.map((row) => row.label));
     // Each label and its value sit together, in their own row of the list.
     for (const { label, value } of rows) {
       await expect(panel.locator('dl > div').filter({ has: page.getByText(label, { exact: true }) })).toContainText(value);

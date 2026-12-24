@@ -5,7 +5,7 @@ import { pngText } from '../../scripts/png-text';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { availabilityLine } from '../../src/lib/format';
-import { classLine, guildTag } from '../../src/lib/fantasy/sheet';
+import { guildTag } from '../../src/lib/fantasy/sheet';
 import { SITE_URL } from '../../src/lib/site';
 
 // The committed social images, as link previews show them. `pnpm assets` writes each card's text into its PNG, so a
@@ -32,7 +32,7 @@ describe('the social image', () => {
   it("shows the character sheet's current name, tag and class", () => {
     const text = cardText('og/fantasy.png');
     expect(text, 'public/og/fantasy.png carries no text: run pnpm build && pnpm assets').toBeDefined();
-    const expected = [cv.identity.name, guildTag(cv, fantasy), classLine(cv, fantasy), host].join(' ');
+    const expected = [cv.identity.name, guildTag(cv, fantasy), fantasy.header.classLine, host].join(' ');
     expect(comparableText(text!)).toBe(comparableText(expected));
   });
 

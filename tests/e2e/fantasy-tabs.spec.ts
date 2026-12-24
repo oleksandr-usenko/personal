@@ -8,6 +8,7 @@ import { SWEEP } from '../helpers/direct-email';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { twoFrames } from '../helpers/frames';
 import { islandsReady } from '../helpers/islands';
+import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { isIcon, loadedCount, pictureFacts } from '../helpers/pictures';
 import { settled, walk } from '../helpers/tooltips';
@@ -111,9 +112,10 @@ for (const { label, path, island } of PAGES) {
   });
 }
 
-// The sheet is Oleksandr's own, so nothing on it says "he" or "his". The closed list holds every item's text.
+// The sheet is Oleksandr's own, so nothing on it says "he" or "his"; it borrows no name of the game's maker, and has only
+// the characters its fonts draw. The closed list holds every item's text.
 for (const path of [...FANTASY_TABS.map((tab) => tab.path), '/fantasy/sent', '/fantasy/error']) {
-  test(`never says "he" or "his" about Oleksandr on ${path}`, async ({ page }) => {
+  test(`keeps to the sheet's own words on ${path}`, async ({ page }) => {
     await visit(page, path);
     const texts = await page.evaluate(() => [
       document.title,
@@ -126,6 +128,21 @@ for (const path of [...FANTASY_TABS.map((tab) => tab.path), '/fantasy/sent', '/f
     ]);
     expect(texts.length).toBeGreaterThan(10);
     expect(texts.filter((text) => /\b(he|him|his|himself)\b|the real thing/i.test(text))).toEqual([]);
+    expect(texts.filter((text) => /armory|blizzard|warcraft/i.test(text))).toEqual([]);
+    expect(outsideLatin(texts.join(''))).toEqual([]);
+  });
+}
+
+// The sheet is a game character for fun, not a CV in costume (site spec §7), and what introduces each tab says so.
+for (const path of ['/fantasy', '/fantasy/achievements', '/fantasy/reputation', '/fantasy/mounts']) {
+  test(`introduces ${path} as a game, not as a CV`, async ({ page }) => {
+    await visit(page, path);
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    const intros = await page.locator('.tab-intro').allTextContents();
+    expect(intros).toHaveLength(path === '/fantasy' ? 0 : 1);
+    for (const text of [description!, ...intros]) {
+      expect(text).not.toMatch(/\bCV\b|\breal\b|accomplishment|language/i);
+    }
   });
 }
 
@@ -229,37 +246,54 @@ test("links each raid to its product's site", async ({ page }) => {
 test('shows the achievements', async ({ page }) => {
   await visit(page, '/fantasy/achievements');
   await expect(page.locator('main h3')).toHaveText([
-    'Build Time −94%',
-    'Led a Party of 8',
-    'Two Migrations',
-    'Solo Clear',
-    'Lighter Pack',
-    'Lone Shipwright',
-    'Keeper of Records',
-    'From Recruit to Raid Leader',
+    'It Works on My Machine',
+    'Purr Review',
+    'Haste Capped',
+    'Party of One',
+    'Archaeologist',
+    'Migratory Season',
+    'Friday Night Raid',
+    'Dead Center',
+    'Silent Reader',
+    'Keeper of Tabs',
   ]);
+  await expect(page.locator('main h3 + p')).toHaveText(fantasy.achievements.map(({ text }) => text));
 });
 
-test('shows each language with its standing and its level', async ({ page }) => {
+test('shows each faction with its standing and its note', async ({ page }) => {
   await visit(page, '/fantasy/reputation');
-  const rows = [
-    ['English', 'Revered', 'C1'],
-    ['Spanish', 'Honored', 'B1'],
-    ['Ukrainian', 'Exalted', 'Native'],
-    ['Russian', 'Exalted', 'Native'],
-  ];
-  for (const [language, standing, level] of rows) {
-    const row = page.getByRole('listitem').filter({ has: page.getByText(language!, { exact: true }) });
-    await expect(row, language).toHaveCount(1);
-    await expect(row, language).toContainText(standing!);
-    await expect(row, language).toContainText(`(${level})`);
+  const rows = page.locator('.reputation').getByRole('listitem');
+  await expect(rows).toHaveText(
+    fantasy.reputation.map(({ faction, standing, note }) => `${faction}: ${standing} (${note})`),
+  );
+  // The spoken languages are the CV's (`/`, `/cv`), and no joke here is about them.
+  const panel = (await page.locator('.reputation').textContent())!;
+  for (const { name, level } of cv.languages) {
+    expect(panel).not.toContain(name);
+    expect(panel).not.toContain(`(${level})`);
+  }
+});
+
+test('stands every standing on a line under its faction', async ({ page }) => {
+  await visit(page, '/fantasy/reputation');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 768, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const rows = await page.locator('.standing').evaluateAll((all) =>
+      all.map((row) => {
+        const box = (part: string) => row.querySelector(part)!.getBoundingClientRect();
+        const [faction, level, bar] = [box('.standing-faction'), box('.standing-level'), box('.bar')];
+        return level.top >= faction.bottom - 1 && level.left === faction.left && bar.top >= level.bottom;
+      }),
+    );
+    expect(rows, `at ${width}px`).toEqual(fantasy.reputation.map(() => true));
   }
 });
 
 test('keeps the reputation bars short enough to read', async ({ page }) => {
   await visit(page, '/fantasy/reputation');
   const bars = page.locator('.reputation .bar');
-  await expect(bars).toHaveCount(cv.languages.length);
+  await expect(bars).toHaveCount(fantasy.reputation.length);
   for (const width of [320, 767, 768, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     const longest = Math.max(...(await bars.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width))));
@@ -270,11 +304,10 @@ test('keeps the reputation bars short enough to read', async ({ page }) => {
 test('fills one step of a reputation bar per rank, and nothing past the last', async ({ page }) => {
   await visit(page, '/fantasy/reputation');
   const bars = page.locator('.reputation .bar');
-  const ranks = cv.languages.map(({ level }) => fantasy.standings[level]!.rank);
   // The bar's length decides where rounding falls, so several of them.
   for (const width of [390, 700, 865, 1024, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const [index, rank] of ranks.entries()) {
+    for (const [index, { faction, rank }] of fantasy.reputation.entries()) {
       const shot = (await bars.nth(index).screenshot()).toString('base64');
       /** The runs of gold along the bar's middle, between the marks. */
       const steps = await page.evaluate(async (png) => {
@@ -290,7 +323,7 @@ test('fills one step of a reputation bar per rank, and nothing past the last', a
         const gold = Array.from({ length: image.width - 4 }, (_, x) => row[x * 4]! > 100);
         return gold.filter((lit, x) => lit && !gold[x - 1]).length;
       }, shot);
-      expect.soft(steps, `${cv.languages[index]!.name} at ${width}px`).toBe(rank);
+      expect.soft(steps, `${faction} at ${width}px`).toBe(rank);
     }
   }
 });
@@ -358,10 +391,10 @@ test.describe('the mounts and pets', () => {
     return tooltip(page);
   }
 
-  test('shows each machine’s real specs in its tooltip', async ({ page }) => {
+  test('shows each machine’s specs in its tooltip', async ({ page }) => {
     await expect(sheet(page).getByRole('button')).toHaveCount(6);
     const tower = await openByName(page, 'Armored Tower of 128 Gigabytes, Mount');
-    await expect(tower.locator('.real')).toHaveText(/^Desktop with a Core i9-12900K, an RTX 3080, /);
+    await expect(tower.locator('.real')).toHaveText('Core i9-12900K, RTX 3080, 128 GB of RAM');
     // The ring is the slot's, never the tooltip's.
     await expect(tower.locator('img')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -557,7 +590,7 @@ test.describe('the mounts and pets without JavaScript', () => {
 
     const list = page.locator('details.gear-list');
     await list.getByText('Every item, as a list', { exact: true }).click();
-    for (const text of ['Desktop with a Core i9-12900K, an RTX 3080', "Lessonberg's mascot", "Apunterra's mascot"]) {
+    for (const text of fantasy.mounts.map((entry) => entry.real)) {
       await expect(list.getByText(text), text).toBeVisible();
     }
     await expect(list.getByText('Orpheus', { exact: true })).toBeVisible();

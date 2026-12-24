@@ -18,6 +18,17 @@ export interface Raid {
   status: string;
 }
 
+/** A line for each named boss whose project or milestone is no longer in the CV data. */
+export function strayBosses(cv: Cv, fantasy: Fantasy): string[] {
+  return fantasy.bosses.flatMap(({ milestone: key }) => {
+    const [projectId, milestoneId] = key.split('/');
+    const project = cv.projects.find(({ id }) => id === projectId);
+    if (project === undefined) return [`boss ${key}: no project "${projectId}"`];
+    if (project.milestones.some(({ id }) => id === milestoneId)) return [];
+    return [`boss ${key}: no milestone "${milestoneId}" in project "${projectId}"`];
+  });
+}
+
 /**
  * The raids, in the CV data's project order. Read off the milestones, so the boss count follows the data: a milestone
  * added later is one more boss, with its label alone until the fantasy data names it.

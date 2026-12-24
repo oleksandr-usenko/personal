@@ -2,9 +2,9 @@
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
 import { iconPictures } from '../../lib/fantasy/pictures';
-import { classLine, guildTag } from '../../lib/fantasy/sheet';
+import { guildTag } from '../../lib/fantasy/sheet';
 
-// The name, then his availability as a guild tag, his class and realm, and a buff (site spec §7.1). The layout renders
+// The name, then his availability as a guild tag, the class and realm, and a buff (site spec §7.1). The layout renders
 // it first in main, so the skip link lands on the name.
 // A call to action for each kind of work he is open to, in the CV data's order: a plain link to the Guild invite panel,
 // whose script also picks the call's topic (its value is the form's), focuses the name field and highlights the panel.
@@ -16,7 +16,7 @@ const { [buff.icon]: icon } = await iconPictures([buff.icon], 30);
   <div class="character-identity">
     <h1 class="character-name">{cv.identity.name}</h1>
     <p class="guild-tag">{guildTag(cv, fantasy)}</p>
-    <p class="class-line">{classLine(cv, fantasy)}</p>
+    <p class="class-line">{fantasy.header.classLine}</p>
     <p class="buff">
       <span class="buff-icon" aria-hidden="true">
         <img

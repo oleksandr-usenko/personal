@@ -2,8 +2,7 @@
 import { fantasy } from '../../data/fantasy';
 import { statTotals } from '../../lib/fantasy/sheet';
 
-// What the gear adds up to, the main stats beside the secondary ones, then a few of the CV's own numbers, each citing
-// its entry in the CV data (site spec §7.1). The second heading tells the game's numbers from the real ones.
+// What the gear adds up to, the main stats beside the secondary ones, then the character's statistics (site spec §7.1).
 const { main, secondary } = statTotals(fantasy);
 ---
 <section class="panel attributes" aria-labelledby="attributes-title">
@@ -22,13 +21,13 @@ const { main, secondary } = statTotals(fantasy);
       ))
     }
   </div>
-  <h3 class="stats-title">From the CV</h3>
+  <h3 class="stats-title">Statistics</h3>
   <dl class="stats">
     {
-      fantasy.attributes.map((attribute) => (
+      fantasy.statistics.map(({ label, value }) => (
         <div class="stat">
-          <dt>{attribute.label}</dt>
-          <dd>{attribute.value}</dd>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
         </div>
       ))
     }

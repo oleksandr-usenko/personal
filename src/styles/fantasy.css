@@ -1558,7 +1558,7 @@ a:hover {
   color: var(--fz-green);
 }
 
-/* The achievements, two to a row from 900 px: each an emblem, its title and the fact it states. */
+/* The achievements, two to a row from 900 px: each an emblem, its title and what it took. */
 .achievement-grid {
   display: grid;
   gap: 1.25rem 1.5rem;
@@ -1632,7 +1632,7 @@ a:hover {
 
 .achievement-title {
   color: var(--fz-gold);
-  font-size: min(1.05rem, 9.5vw);
+  font-size: min(1.05rem, 7vw);
   line-height: 1.25;
 }
 
@@ -1643,8 +1643,9 @@ a:hover {
 }
 
 /*
- * The reputation: each language, its standing and real level, then a bar of ranks. The panel fills the column, two
- * languages to a row from 48 rem, so a bar never grows into a long line. A rule stands above every row but the first.
+ * The reputation: each faction, its standing and note on the line under it, then a bar of ranks. The panel fills the
+ * column, two factions to a row from 48 rem, so a bar never grows into a long line. A rule stands above every row but
+ * the first.
  */
 .standings {
   display: grid;
@@ -1682,18 +1683,15 @@ a:hover {
 }
 
 .standing-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
+  display: grid;
+  gap: 0.1rem;
   margin-bottom: 0.5rem;
 }
 
-.standing-language {
+.standing-faction {
   color: var(--fz-text);
   font-family: var(--font-fantasy);
-  font-size: 1.05rem;
+  font-size: min(1.05rem, 9.5vw);
   font-weight: 600;
   letter-spacing: 0.03em;
 }

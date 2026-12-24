@@ -2,19 +2,18 @@
 import FantasyLayout from '../../layouts/FantasyLayout.astro';
 import { fantasy } from '../../data/fantasy';
 
-// Accomplishments from the CV data as achievements (site spec §7.4): an in-character title and one plain sentence of
-// the fact it cites. The emblem is decoration.
+// The character's achievements (site spec §7.4), jokes all of them: a title and what it took. The emblem is decoration.
 ---
 <FantasyLayout
   tab="achievements"
   path="/fantasy/achievements"
   title="Achievements, Oleksandr Usenko's character sheet"
-  description="Oleksandr Usenko's accomplishments as achievements, each restating a fact from the CV."
+  description="The achievements of Oleksandr Usenko's character: feats of the keyboard, none of them verified."
 >
   <div class="tab-page container">
     <div class="tab-head">
       <h2 class="tab-title">Achievements</h2>
-      <p class="tab-intro">Accomplishments from the CV, each earned in a real role or project.</p>
+      <p class="tab-intro">Feats of the keyboard. None of them has been verified.</p>
     </div>
     <ul class="achievement-grid">
       {

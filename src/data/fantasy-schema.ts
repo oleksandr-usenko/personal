@@ -40,21 +40,8 @@ export const RARITY_LABELS: Record<Rarity, string> = {
 };
 
 /**
- * The CV entry a line of fantasy copy states, so the check can find it (site spec §7.3). A role's bullet is cited by
- * a phrase only that bullet contains (`has`): bullets have no ids, and an index would silently point at another bullet
- * when one is inserted.
- */
-const factRefSchema = z.discriminatedUnion('in', [
-  z.strictObject({ in: z.literal('role'), id: text, has: text }),
-  z.strictObject({ in: z.literal('project'), id: text }),
-  z.strictObject({ in: z.literal('skills'), label: text }),
-  z.strictObject({ in: z.literal('summary') }),
-]);
-export type FactRef = z.infer<typeof factRefSchema>;
-
-/**
- * What the gear adds to (site spec §7.3), in the Attributes panel's order: what Oleksandr does, then how. Every item
- * but the wedding ring adds to one of each.
+ * What the gear adds to (site spec §7.3), in the Attributes panel's order: the main stats, then the secondary ones.
+ * Every item but the wedding ring adds to one of each.
  */
 export const STATS = {
   main: ['Engineering', 'AI Workflow', 'Architecture', 'Leadership'],
@@ -62,7 +49,6 @@ export const STATS = {
 } as const;
 
 const pointsSchema = z.number().int().positive();
-const citesSchema = z.array(factRefSchema).min(1);
 
 const iconSchema = z.enum(ICONS);
 
@@ -74,7 +60,6 @@ export const fantasySchema = z.strictObject({
     // One tag per availability status, so a change of status stays one field of the CV data.
     guildTags: z.record(cvSchema.shape.identity.shape.availability.shape.status, text),
     classLine: text,
-    // A buff carries no CV fact, so it cites nothing.
     buff: z.strictObject({ name: text, effect: text, icon: iconSchema }),
   }),
   // The Guild invite panel, the contact form in character (site spec §7.1, §8): its heading, one line under it, and a
@@ -86,39 +71,42 @@ export const fantasySchema = z.strictObject({
       name: text,
       rarity: raritySchema,
       type: text,
-      // "+42 Engineering", as on any game's gear: the number is the game's, never a claim. A stat cites the entries
-      // that show it; Focus, the joke, cites nothing. The wedding ring adds to every stat instead, and has a passive.
+      // A game's number, higher on a rarer item.
+      itemLevel: pointsSchema,
+      // "+42 Engineering", as on any game's gear. The wedding ring adds to every stat instead, and has a passive.
       stats: z.union([
         z.strictObject({
-          main: z.strictObject({ name: z.enum(STATS.main), value: pointsSchema, cites: citesSchema }),
-          secondary: z.strictObject({
-            name: z.enum(STATS.secondary),
-            value: pointsSchema,
-            cites: citesSchema.optional(),
-          }),
+          main: z.strictObject({ name: z.enum(STATS.main), value: pointsSchema }),
+          secondary: z.strictObject({ name: z.enum(STATS.secondary), value: pointsSchema }),
         }),
         z.strictObject({ all: pointsSchema, passive: text }),
       ]),
-      // What a trinket does when it is used, with its cooldown: a joke, as the flavor is, so it cites nothing.
+      // What a trinket does when it is used, with its cooldown.
       use: text.optional(),
-      // One joke, never a fact, without the quotation marks the page adds.
+      // One joke, without the quotation marks the page adds.
       flavor: text,
       // The real object's make and model, only for one Oleksandr named: no label, no "his", nothing the type says.
       real: text.optional(),
       icon: iconSchema,
     }),
   ),
-  // The CV's own numbers, under the stats' totals in the Attributes panel (site spec §7.1).
-  attributes: z.array(z.strictObject({ label: text, value: text, cite: factRefSchema })),
+  // The character's statistics, under the stats' totals in the Attributes panel (site spec §7.1).
+  statistics: z.array(z.strictObject({ label: text, value: text })),
   // A boss is a milestone of the CV data, keyed '<project id>/<milestone id>'. Its name is optional per milestone and
-  // never adds a claim: a number in it must be a number of its project.
+  // never adds a claim: the raids are the real projects.
   bosses: z.array(z.strictObject({ milestone: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/), name: text })),
-  // Each states the entries it cites, its title and text alike, and no more.
-  achievements: z.array(z.strictObject({ title: text, text, cites: citesSchema })),
-  // A standing for each language level of the CV data, keyed by the level as the CV writes it.
-  standings: z.record(text, z.strictObject({ name: text, rank: z.number().int().min(1).max(STANDING_RANKS) })),
-  // His machines as mounts and his companion pets (site spec §7.4): his things, not CV facts, so they cite nothing.
-  // `real` is a machine's specs, a mascot's product or what the pet is, and never says "his". A mount is drawn with an
+  achievements: z.array(z.strictObject({ title: text, text })),
+  // Where the character stands with each faction, and why: the note goes without the brackets the page adds.
+  reputation: z.array(
+    z.strictObject({
+      faction: text,
+      standing: text,
+      rank: z.number().int().min(1).max(STANDING_RANKS),
+      note: text,
+    }),
+  ),
+  // Machines as mounts, and the companion pets (site spec §7.4). `real` is a machine's specs in short, a mascot's
+  // product or what the pet is, and never says "his". A mount is drawn with an
   // icon, a pet with a portrait, a file in src/assets/fantasy/pets/, never both.
   mounts: z.array(
     z

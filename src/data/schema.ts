@@ -61,7 +61,7 @@ export const cvSchema = z.strictObject({
       // What the product is and who it serves.
       product: text,
       // The home page shows what was built on a side project only: Experience tells the work projects'. It shows no
-      // outcome. Both stay for the fantasy sheet (phase 2), whose lines cite them.
+      // outcome. Both stay in the data, as facts of the project.
       built: text,
       outcome: text,
       cvBullets: z.array(text),

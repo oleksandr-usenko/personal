@@ -1,7 +1,6 @@
 import type { IconId } from '../../data/fantasy-icons';
 import { RARITY_LABELS, SLOTS, STATS, type Fantasy, type Rarity } from '../../data/fantasy-schema';
 import type { Cv } from '../../data/schema';
-import { factYear } from './facts';
 
 /** An icon's or a portrait's image as the page's image pipeline made it: its 1x address and its `srcset`. */
 export interface Picture {
@@ -77,38 +76,30 @@ export function statTotals(fantasy: Fantasy): Record<keyof typeof STATS, StatTot
   return { main: STATS.main.map(total), secondary: STATS.secondary.map(total) };
 }
 
-/**
- * The gear, in `SLOTS` order, each with its icon's picture from `icons`. The item level is derived, never written: the
- * year of the first fact the main stat cites (site spec §7.3), so the wedding ring has none.
- */
-export function gearItems(cv: Cv, fantasy: Fantasy, icons: IconPictures): SheetItem[] {
+/** The gear, in `SLOTS` order, each with its icon's picture from `icons`. */
+export function gearItems(fantasy: Fantasy, icons: IconPictures): SheetItem[] {
   return SLOTS.flatMap((slot) =>
     fantasy.gear
       .filter((item) => item.slot === slot.id)
-      .map((item) => {
-        const firstFact = 'all' in item.stats ? undefined : item.stats.main.cites[0];
-        const itemLevel = firstFact === undefined ? undefined : factYear(cv, firstFact);
-        return {
-          id: item.slot,
-          name: item.name,
-          tone: item.rarity,
-          toneLabel: RARITY_LABELS[item.rarity],
-          slot: slot.label,
-          type: item.type,
-          ...(itemLevel === undefined ? {} : { itemLevel }),
-          stats: statLines(item),
-          flavor: item.flavor,
-          ...(item.real === undefined ? {} : { real: item.real }),
-          icon: pictureOf(item.name, item.icon, icons),
-          area: slot.area,
-        };
-      }),
+      .map((item) => ({
+        id: item.slot,
+        name: item.name,
+        tone: item.rarity,
+        toneLabel: RARITY_LABELS[item.rarity],
+        slot: slot.label,
+        type: item.type,
+        itemLevel: item.itemLevel,
+        stats: statLines(item),
+        flavor: item.flavor,
+        ...(item.real === undefined ? {} : { real: item.real }),
+        icon: pictureOf(item.name, item.icon, icons),
+        area: slot.area,
+      })),
   );
 }
 
 /**
- * His mounts and pets, in the data's order, as items of a sheet: plain, with no rarity, item level or stats, since
- * they are his things and state no CV fact. The mounts stand in the left column, the pets in the right. A pet has
+ * The mounts and pets, in the data's order, as items of a sheet: plain, with no rarity, item level or stats. The mounts stand in the left column, the pets in the right. A pet has
  * its portrait from `portraits` (keyed by file name), a mount its icon's picture from `icons`; one naming a picture that
  * isn't there throws, naming the entry.
  */
@@ -136,28 +127,4 @@ export function mountItems(fantasy: Fantasy, portraits: Record<string, Picture>,
 /** The guild tag for his availability status: `<Looking for Guild>` while he is available now. */
 export function guildTag(cv: Cv, fantasy: Fantasy): string {
   return fantasy.header.guildTags[cv.identity.availability.status];
-}
-
-/** The class line, then his realm: the city and timezone of the CV data. */
-export function classLine(cv: Cv, fantasy: Fantasy): string {
-  const { city, timezone } = cv.identity.location;
-  return `${fantasy.header.classLine} Realm: ${city} (${timezone})`;
-}
-
-/** A language as reputation: its standing, its rank out of `STANDING_RANKS`, and its real level. */
-export interface Reputation {
-  language: string;
-  level: string;
-  standing: string;
-  rank: number;
-}
-
-/** His languages as reputation (site spec §7.4), in the CV data's order. The page shows each level beside its standing. */
-export function reputation(cv: Cv, fantasy: Fantasy): Reputation[] {
-  return cv.languages.map(({ name, level }) => {
-    const standing = fantasy.standings[level];
-    // `fantasy.ts` refuses this on import; a copy of the data can still get here.
-    if (standing === undefined) throw new Error(`No standing for the level "${level}" of ${name}`);
-    return { language: name, level, standing: standing.name, rank: standing.rank };
-  });
 }

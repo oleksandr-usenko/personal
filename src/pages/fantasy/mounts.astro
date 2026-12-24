@@ -7,7 +7,7 @@ import type { IconId } from '../../data/fantasy-icons';
 import { iconPictures, petPortraits } from '../../lib/fantasy/pictures';
 import { mountItems } from '../../lib/fantasy/sheet';
 
-// His machines as mounts, each tooltip with its real specs, and his companion pets in portrait rings (site spec §7.4).
+// Machines as mounts, each tooltip with its specs, and the companion pets in portrait rings (site spec §7.4).
 // The island gets plain strings only, the addresses of its pictures among them. From 900 px the mounts stand to the left
 // of a stable's emblem and the pets to its right, and the tooltips open over it.
 const icons = await iconPictures(
@@ -22,12 +22,12 @@ const { [EMBLEM]: emblem } = await iconPictures([EMBLEM], 208);
   tab="mounts"
   path="/fantasy/mounts"
   title="Mounts and pets, Oleksandr Usenko's character sheet"
-  description="Oleksandr Usenko's machines as mounts, with their real specs, and companion pets."
+  description="The machines Oleksandr Usenko's character rides, and the companion pets."
 >
   <div class="tab-page container">
     <div class="tab-head">
       <h2 class="tab-title">Mounts and pets</h2>
-      <p class="tab-intro">Machines as mounts, each with its real specs in the tooltip, and the companion pets.</p>
+      <p class="tab-intro">Machines as mounts, and the pets that keep them company.</p>
     </div>
     <div class="panel">
       <ItemSheet client:afterpaint layout="grid" items={items}>

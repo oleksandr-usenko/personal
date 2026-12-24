@@ -1,15 +1,13 @@
-import { citationProblems } from '../lib/fantasy/facts';
+import { strayBosses } from '../lib/fantasy/raids';
 import { cv } from './cv';
 import { fantasySchema, type Fantasy } from './fantasy-schema';
 
 /**
- * The character sheet's own layer over the CV data (site spec §4, §7): names, rarities, flavor, makes and models,
- * icons, and stats, attributes, boss names and achievements that restate CV facts in character. The facts stay in
- * `cv.ts`: every stat but the joke, every attribute and every achievement cites the entry it states, and a boss names
- * its milestone. Every number in them must be a number of that entry, written the same way, except a stat's, which is
- * the game's. Flavor, makes and models, the buff, the wedding ring's bonus, the Guild invite's wording and the mounts
- * and pets carry no CV fact and cite nothing. No line speaks of Oleksandr as "he". Item levels, the stats' totals,
- * raids and their progress are derived, never written here.
+ * The character sheet's own data (site spec §7): a game character for fun, not a CV in costume. Its class, statistics,
+ * achievements, reputation, stats and item levels are invented and state nothing about Oleksandr, so nothing here has to
+ * match `cv.ts`. What the sheet still reads from there is the name, the availability, the contacts and the raids: the
+ * real projects, whose milestones the bosses name. No line speaks of Oleksandr in the third person. The stats' totals,
+ * the raids and their progress are derived, never written here.
  */
 export const fantasy: Fantasy = fantasySchema.parse({
   header: {
@@ -18,7 +16,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       open: '<Open to Guild Invites>',
       'not-looking': '<Not Recruiting>',
     },
-    classLine: 'Max-level Frontend Engineer, Architect specialization.',
+    classLine: 'Level 99 Keyboard Warrior, Refactoring specialization. Realm: Localhost',
     buff: { name: 'Flask of Espresso', effect: 'focus +20% for 1 hour', icon: 'espresso' },
   },
 
@@ -28,25 +26,16 @@ export const fantasy: Fantasy = fantasySchema.parse({
     calls: { 'full-time': 'Invite to guild', 'b2b-contract': 'Invite to group' },
   },
 
-  // One main and one secondary stat an item (`STATS`), as on any game's gear, with more points on a rarer item. The
-  // rarer the item, the better Oleksandr knows what it adds to: the legendary ones carry Engineering and AI Workflow,
-  // and Multitasking is on uncommon ones only.
+  // One main and one secondary stat an item (`STATS`), as on any game's gear, with more points and a higher level on a
+  // rarer item. The legendary ones carry Engineering and AI Workflow, and Multitasking is on uncommon ones only.
   gear: [
     {
       slot: 'head',
       name: 'Headset of Endless Standups',
       rarity: 'epic',
       type: 'Headset',
-      stats: {
-        main: {
-          name: 'Leadership',
-          value: 27,
-          cites: [
-            { in: 'role', id: 'cleveroad', has: 'Managed collaboration across frontend, backend and product teams' },
-          ],
-        },
-        secondary: { name: 'Focus', value: 18 },
-      },
+      itemLevel: 466,
+      stats: { main: { name: 'Leadership', value: 27 }, secondary: { name: 'Focus', value: 18 } },
       flavor: 'Fifteen minutes, they said.',
       real: 'SteelSeries Arctis Nova Pro, mic built in',
       icon: 'headset',
@@ -56,18 +45,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Locket of Recorded Decisions',
       rarity: 'rare',
       type: 'Locket',
-      stats: {
-        main: {
-          name: 'Architecture',
-          value: 23,
-          cites: [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }],
-        },
-        secondary: {
-          name: 'Quality',
-          value: 13,
-          cites: [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }],
-        },
-      },
+      itemLevel: 450,
+      stats: { main: { name: 'Architecture', value: 23 }, secondary: { name: 'Quality', value: 13 } },
       flavor: 'Opened whenever someone asks why it was built this way.',
       icon: 'locket',
     },
@@ -76,18 +55,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Burden of the On-Call Pager',
       rarity: 'rare',
       type: 'Pager',
-      stats: {
-        main: {
-          name: 'Engineering',
-          value: 18,
-          cites: [{ in: 'role', id: 'ctaima', has: 'PagerDuty on-call rotation' }],
-        },
-        secondary: {
-          name: 'Quality',
-          value: 14,
-          cites: [{ in: 'role', id: 'ctaima', has: 'PagerDuty on-call rotation' }],
-        },
-      },
+      itemLevel: 437,
+      stats: { main: { name: 'Engineering', value: 18 }, secondary: { name: 'Quality', value: 14 } },
       flavor: 'Silent all week, until Saturday night.',
       icon: 'pager',
     },
@@ -96,14 +65,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Throne of Lumbar Support',
       rarity: 'rare',
       type: 'Chair',
-      stats: {
-        main: {
-          name: 'Leadership',
-          value: 20,
-          cites: [{ in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' }],
-        },
-        secondary: { name: 'Focus', value: 14 },
-      },
+      itemLevel: 443,
+      stats: { main: { name: 'Leadership', value: 20 }, secondary: { name: 'Focus', value: 14 } },
       flavor: 'Deadlines come and go. The posture holds.',
       real: 'Hator Arc',
       icon: 'chair',
@@ -113,10 +76,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Hoodie of Remote Work',
       rarity: 'uncommon',
       type: 'Hoodie',
-      stats: {
-        main: { name: 'AI Workflow', value: 12, cites: [{ in: 'project', id: 'apunterra' }] },
-        secondary: { name: 'Multitasking', value: 10, cites: [{ in: 'project', id: 'apunterra' }] },
-      },
+      itemLevel: 416,
+      stats: { main: { name: 'AI Workflow', value: 12 }, secondary: { name: 'Multitasking', value: 10 } },
       flavor: 'The commute is a hallway, so the hood is purely ceremonial.',
       icon: 'hoodie',
     },
@@ -125,18 +86,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Checkered Shirt of Design Patterns',
       rarity: 'rare',
       type: 'Shirt',
-      stats: {
-        main: {
-          name: 'Engineering',
-          value: 19,
-          cites: [{ in: 'role', id: 'datacave', has: 'Built most of the frontend from scratch' }],
-        },
-        secondary: {
-          name: 'Quality',
-          value: 13,
-          cites: [{ in: 'role', id: 'datacave', has: 'Mentored a junior developer' }],
-        },
-      },
+      itemLevel: 440,
+      stats: { main: { name: 'Engineering', value: 19 }, secondary: { name: 'Quality', value: 13 } },
       flavor: 'A pattern for every problem, and not a problem for every pattern.',
       icon: 'shirt',
     },
@@ -146,14 +97,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Tabard of the Unclaimed Guild',
       rarity: 'uncommon',
       type: 'Tabard',
-      stats: {
-        main: {
-          name: 'Leadership',
-          value: 11,
-          cites: [{ in: 'role', id: 'computools', has: 'Led a team of 5 frontend engineers' }],
-        },
-        secondary: { name: 'Multitasking', value: 10, cites: [{ in: 'project', id: 'apunterra' }] },
-      },
+      itemLevel: 413,
+      stats: { main: { name: 'Leadership', value: 11 }, secondary: { name: 'Multitasking', value: 10 } },
       flavor: 'The front is blank, right where a logo would fit.',
       icon: 'tabard',
     },
@@ -162,18 +107,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Wrist Rest of Endurance',
       rarity: 'uncommon',
       type: 'Wrist rest',
-      stats: {
-        main: {
-          name: 'Engineering',
-          value: 11,
-          cites: [{ in: 'role', id: 'ctaima', has: 'WCAG accessibility standards' }],
-        },
-        secondary: {
-          name: 'Quality',
-          value: 9,
-          cites: [{ in: 'role', id: 'ctaima', has: 'WCAG accessibility standards' }],
-        },
-      },
+      itemLevel: 413,
+      stats: { main: { name: 'Engineering', value: 11 }, secondary: { name: 'Quality', value: 9 } },
       flavor: 'Rests nothing, endures everything.',
       icon: 'wrist-rest',
     },
@@ -182,14 +117,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Grip of the Upright Mouse',
       rarity: 'epic',
       type: 'Mouse',
-      stats: {
-        main: {
-          name: 'Architecture',
-          value: 29,
-          cites: [{ in: 'role', id: 'datacave', has: 'Owned frontend architecture' }],
-        },
-        secondary: { name: 'Focus', value: 18 },
-      },
+      itemLevel: 473,
+      stats: { main: { name: 'Architecture', value: 29 }, secondary: { name: 'Focus', value: 18 } },
       flavor: 'Ergonomic by day. On raid nights, a Razer DeathAdder V3 Pro takes its place.',
       real: 'Logitech MX Vertical',
       icon: 'mouse',
@@ -199,14 +128,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Belt of Business Casual',
       rarity: 'uncommon',
       type: 'Belt',
-      stats: {
-        main: {
-          name: 'Leadership',
-          value: 10,
-          cites: [{ in: 'role', id: 'datacave', has: 'Mentored a junior developer' }],
-        },
-        secondary: { name: 'Focus', value: 8 },
-      },
+      itemLevel: 410,
+      stats: { main: { name: 'Leadership', value: 10 }, secondary: { name: 'Focus', value: 8 } },
       flavor: 'Business above the desk, casual below it.',
       icon: 'belt',
     },
@@ -215,10 +138,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Sweatpants of the Daily Call',
       rarity: 'uncommon',
       type: 'Sweatpants',
-      stats: {
-        main: { name: 'AI Workflow', value: 11, cites: [{ in: 'project', id: 'apunterra' }] },
-        secondary: { name: 'Multitasking', value: 9, cites: [{ in: 'project', id: 'apunterra' }] },
-      },
+      itemLevel: 413,
+      stats: { main: { name: 'AI Workflow', value: 11 }, secondary: { name: 'Multitasking', value: 9 } },
       flavor: 'Never once seen on camera, which is the whole point.',
       icon: 'sweatpants',
     },
@@ -227,10 +148,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Slippers of the Home Office',
       rarity: 'uncommon',
       type: 'Slippers',
-      stats: {
-        main: { name: 'Engineering', value: 12, cites: [{ in: 'project', id: 'apunterra' }] },
-        secondary: { name: 'Multitasking', value: 10, cites: [{ in: 'project', id: 'apunterra' }] },
-      },
+      itemLevel: 416,
+      stats: { main: { name: 'Engineering', value: 12 }, secondary: { name: 'Multitasking', value: 10 } },
       flavor: 'The bunny ears are not up for code review.',
       icon: 'slippers',
     },
@@ -239,6 +158,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Soulbound Band',
       rarity: 'legendary',
       type: 'Wedding ring',
+      itemLevel: 777,
       stats: { all: 77, passive: 'permanent positive morale' },
       flavor: 'Soulbound. Unique-Equipped.',
       icon: 'wedding-ring',
@@ -248,10 +168,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Band of Vite',
       rarity: 'epic',
       type: 'Ring',
-      stats: {
-        main: { name: 'Architecture', value: 26, cites: [{ in: 'project', id: 'acteamo' }] },
-        secondary: { name: 'Performance', value: 20, cites: [{ in: 'project', id: 'acteamo' }] },
-      },
+      itemLevel: 463,
+      stats: { main: { name: 'Architecture', value: 26 }, secondary: { name: 'Performance', value: 20 } },
       flavor: 'Vite is French for quick. The ring took it personally.',
       icon: 'vite-band',
     },
@@ -260,18 +178,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Rubber Duck of Debugging',
       rarity: 'rare',
       type: 'Duck',
-      stats: {
-        main: {
-          name: 'AI Workflow',
-          value: 20,
-          cites: [{ in: 'role', id: 'ctaima', has: 'Applied spec-driven development' }],
-        },
-        secondary: {
-          name: 'Quality',
-          value: 15,
-          cites: [{ in: 'role', id: 'ctaima', has: 'Conducted code reviews' }, { in: 'skills', label: 'Testing' }],
-        },
-      },
+      itemLevel: 443,
+      stats: { main: { name: 'AI Workflow', value: 20 }, secondary: { name: 'Quality', value: 15 } },
       use: 'turns your question into its own answer. (1 min cooldown)',
       flavor: 'It has heard every bug explained out loud, and never once interrupted.',
       icon: 'duck',
@@ -281,10 +189,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Spectacles of the Long Session',
       rarity: 'epic',
       type: 'Glasses',
-      stats: {
-        main: { name: 'Engineering', value: 28, cites: [{ in: 'project', id: 'twind' }] },
-        secondary: { name: 'Performance', value: 20, cites: [{ in: 'project', id: 'twind' }] },
-      },
+      itemLevel: 470,
+      stats: { main: { name: 'Engineering', value: 28 }, secondary: { name: 'Performance', value: 20 } },
       use: 'reveals hidden whitespace for 15 sec. (2 min cooldown)',
       flavor: 'For staring at a diff until it confesses.',
       icon: 'glasses',
@@ -294,10 +200,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Keyboard of Two Migrations',
       rarity: 'legendary',
       type: 'Keyboard',
-      stats: {
-        main: { name: 'Engineering', value: 42, cites: [{ in: 'project', id: 'acteamo' }] },
-        secondary: { name: 'Performance', value: 24, cites: [{ in: 'project', id: 'acteamo' }] },
-      },
+      itemLevel: 496,
+      stats: { main: { name: 'Engineering', value: 42 }, secondary: { name: 'Performance', value: 24 } },
       flavor: 'The Escape key is the most worn, for legacy reasons.',
       real: 'SteelSeries Apex Pro',
       icon: 'keyboard',
@@ -307,38 +211,23 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Tome of Written Specs',
       rarity: 'legendary',
       type: 'Tome',
-      stats: {
-        main: {
-          name: 'AI Workflow',
-          value: 42,
-          cites: [{ in: 'role', id: 'ctaima', has: 'Applied spec-driven development' }],
-        },
-        secondary: {
-          name: 'Quality',
-          value: 24,
-          cites: [{ in: 'role', id: 'ctaima', has: 'Applied spec-driven development' }],
-        },
-      },
+      itemLevel: 496,
+      stats: { main: { name: 'AI Workflow', value: 42 }, secondary: { name: 'Quality', value: 24 } },
       flavor: 'The rare tome read before the battle, not after.',
       icon: 'tome',
     },
   ],
 
-  attributes: [
-    { label: 'Experience', value: '10+ years', cite: { in: 'summary' } },
-    { label: 'Build time', value: '−94%', cite: { in: 'project', id: 'acteamo' } },
-    { label: 'Initial JS chunk', value: '−30%', cite: { in: 'project', id: 'twind' } },
-    { label: 'Largest party led', value: '8', cite: { in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' } },
-    { label: 'Screens built', value: 'about 50', cite: { in: 'role', id: 'datacave', has: 'around 50 screens' } },
-    {
-      // The bullet says the product he built was used by them: never word it as his own clients.
-      label: 'Client companies using Acteamo',
-      value: 'about 100',
-      cite: { in: 'role', id: 'datacave', has: 'around 100 client companies' },
-    },
+  statistics: [
+    { label: 'Bugs slain', value: '9,001' },
+    { label: 'Bugs summoned', value: '9,002' },
+    { label: 'Friday deploys', value: 'Just the one' },
+    { label: 'Meetings survived', value: '1,337' },
+    { label: 'Browser tabs open', value: 'Yes' },
   ],
 
-  // In-character names for the projects' milestones, which the raids tab shows as bosses beside their labels.
+  // In-character names for the projects' milestones, which the raids tab shows as bosses beside their labels. A name
+  // plays on its label, so read the two together after a change of either.
   bosses: [
     { milestone: 'apunterra/web-portal', name: 'The Booking Portal Warden' },
     { milestone: 'apunterra/go-backend', name: 'The Gopher in the Deep' },
@@ -356,66 +245,38 @@ export const fantasy: Fantasy = fantasySchema.parse({
   ],
 
   achievements: [
-    {
-      title: 'Build Time −94%',
-      text: 'Cut build time by 94% (43s to 2.6s) by moving the build tooling from Webpack to Vite.',
-      cites: [{ in: 'role', id: 'datacave', has: 'Cut build time by 94%' }],
-    },
-    {
-      title: 'Led a Party of 8',
-      text: 'Led a team of 8 engineers through the full product cycle, from roadmap to delivery and maintenance.',
-      cites: [{ in: 'role', id: 'cleveroad', has: 'Led a team of 8 engineers' }],
-    },
-    {
-      title: 'Two Migrations',
-      text: 'Led two frontend migrations with a redesign, AngularJS to Vue 2 and then Vue 2 to Vue 3, and made the architectural decisions for each.',
-      cites: [{ in: 'role', id: 'datacave', has: 'Led two frontend migrations' }],
-    },
-    {
-      title: 'Solo Clear',
-      text: "Built Twind's Inspections and Incidents module alone, in React and TypeScript, to WCAG accessibility standards.",
-      cites: [{ in: 'role', id: 'ctaima', has: 'Built the Inspections and Incidents module on my own' }],
-    },
-    {
-      title: 'Lighter Pack',
-      text: 'Cut the initial JS chunk by 30% (1.3 MB to 0.9 MB) by lazy-loading a large third-party library, which also improved LCP from 1.7s to 1.1s.',
-      cites: [{ in: 'role', id: 'ctaima', has: 'Cut the initial JS chunk' }],
-    },
-    {
-      title: 'Lone Shipwright',
-      text: 'Built Apunterra and Lessonberg alone, each a whole product, from design to operations.',
-      cites: [
-        { in: 'project', id: 'apunterra' },
-        { in: 'project', id: 'lessonberg' },
-      ],
-    },
-    {
-      title: 'Keeper of Records',
-      text: "Authored the Architecture Decision Record defining a module's architecture, and contributed to a second.",
-      cites: [{ in: 'role', id: 'ctaima', has: 'Authored the Architecture Decision Record' }],
-    },
-    {
-      title: 'From Recruit to Raid Leader',
-      text: 'Progressed from Frontend Developer to Tech Lead at Computools, delivering 4 major projects along the way.',
-      cites: [{ in: 'role', id: 'computools', has: 'Progressed from Frontend Developer to Tech Lead' }],
-    },
+    { title: 'It Works on My Machine', text: 'Ship the machine.' },
+    { title: 'Purr Review', text: 'Get a commit approved by a cat.' },
+    { title: 'Haste Capped', text: 'Finish a build before the coffee is poured.' },
+    { title: 'Party of One', text: 'Hold a daily standup alone. Run over time.' },
+    { title: 'Archaeologist', text: 'Blame a line of code. Find your own name.' },
+    { title: 'Migratory Season', text: 'Migrate to the new version. Hear about the next one on the way back.' },
+    { title: 'Friday Night Raid', text: 'Deploy on a Friday, and live to tell.' },
+    { title: 'Dead Center', text: 'Center a div on the first try. Screenshot required.' },
+    { title: 'Silent Reader', text: 'Read the documentation before asking. Tell no one.' },
+    { title: 'Keeper of Tabs', text: 'Close the browser. Mourn 42 open tabs.' },
   ],
 
-  // Reputation, from the highest rank down: the page shows the real level beside each standing.
-  standings: {
-    Native: { name: 'Exalted', rank: 8 },
-    C1: { name: 'Revered', rank: 7 },
-    B1: { name: 'Honored', rank: 6 },
-  },
+  // A faction for every rank, from the highest down.
+  reputation: [
+    { faction: 'Coffee', standing: 'Exalted', rank: 8, note: 'the feeling is mutual' },
+    { faction: 'The TypeScript Compiler', standing: 'Revered', rank: 7, note: 'annoyingly, it is usually right' },
+    { faction: 'Stack Overflow', standing: 'Honored', rank: 6, note: 'closed as a duplicate' },
+    { faction: 'Orpheus the Cat', standing: 'Friendly', rank: 5, note: 'while the bowl is full' },
+    { faction: 'The Sun of Valencia', standing: 'Neutral', rank: 4, note: 'seen through a window' },
+    { faction: 'Legacy Code', standing: 'Unfriendly', rank: 3, note: 'it was here first' },
+    { faction: 'Merge Conflicts', standing: 'Hostile', rank: 2, note: 'both sides were right' },
+    { faction: 'Internet Explorer', standing: 'Hated', rank: 1, note: 'at war since version 6' },
+  ],
 
-  // His machines and his companion pets: his things, not CV facts, so they live here and cite nothing. A mascot's flavor
-  // jokes about the mascot, never about the product: no audience, no traction.
+  // Machines as mounts, their specs in short, and the companion pets. A mascot's flavor jokes about the mascot, never
+  // about the product: no audience, no traction.
   mounts: [
     {
       id: 'tower',
       kind: 'mount',
       name: 'Armored Tower of 128 Gigabytes',
-      real: 'Desktop with a Core i9-12900K, an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, and a 34-inch Samsung ultrawide',
+      real: 'Core i9-12900K, RTX 3080, 128 GB of RAM',
       flavor: 'Roars like a dragon whenever a build starts.',
       icon: 'tower',
     },
@@ -423,7 +284,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'notebook',
       kind: 'mount',
       name: 'Obsidian Notebook of the Road',
-      real: 'MacBook Pro M6 with 32 GB',
+      real: 'MacBook Pro M6, 32 GB',
       flavor: 'The only mount that fits in a backpack.',
       icon: 'notebook',
     },
@@ -431,7 +292,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'strider',
       kind: 'mount',
       name: 'Couch Strider of Leisure',
-      real: 'PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun',
+      real: 'PS5 Pro on a 55-inch OLED',
       flavor: 'Never leaves the couch, and still crosses whole worlds.',
       icon: 'console',
     },
@@ -462,8 +323,8 @@ export const fantasy: Fantasy = fantasySchema.parse({
   ],
 });
 
-// A removed or reworded fact fails the build here, naming the item that cited it, rather than ship a stale line.
-const problems = citationProblems(cv, fantasy);
-if (problems.length > 0) {
-  throw new Error(`The fantasy data states what the CV data no longer says:\n${problems.join('\n')}`);
+// The raids are real, so a boss whose milestone left the CV data fails the build here, by name.
+const strays = strayBosses(cv, fantasy);
+if (strays.length > 0) {
+  throw new Error(`The fantasy data names bosses the CV data no longer has:\n${strays.join('\n')}`);
 }

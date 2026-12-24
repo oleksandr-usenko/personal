@@ -5,7 +5,6 @@ import CharacterModel from '../../components/fantasy/CharacterModel.astro';
 import GearList from '../../components/fantasy/GearList.astro';
 import ItemSheet from '../../components/fantasy/ItemSheet.tsx';
 import RaidProgress from '../../components/fantasy/RaidProgress.astro';
-import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
 import { RARITY_LABELS } from '../../data/fantasy-schema';
 import { iconPictures } from '../../lib/fantasy/pictures';
@@ -17,14 +16,14 @@ const icons = await iconPictures(
   fantasy.gear.map((item) => item.icon),
   44,
 );
-const items = gearItems(cv, fantasy, icons);
+const items = gearItems(fantasy, icons);
 const rarities = Object.entries(RARITY_LABELS);
 ---
 <FantasyLayout
   tab="character"
   path="/fantasy"
   title="Oleksandr Usenko, character sheet"
-  description="Oleksandr Usenko's CV as an MMO character sheet: real gear, projects and numbers, in character."
+  description="Oleksandr Usenko as an MMO character: desk gear in the slots, projects as raids, and statistics nobody should quote."
 >
   <div class="character-sheet container">
     <section class="panel equipment" aria-labelledby="equipment-title">

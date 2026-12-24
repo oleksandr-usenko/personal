@@ -69,7 +69,7 @@ test.describe('the paper doll', () => {
     const tip = page.getByRole('group', { name: keyboard.name, exact: true });
     await expect(tip).toHaveAttribute('id', 'tip-main-hand');
     await expect(button).toHaveAttribute('aria-controls', 'tip-main-hand');
-    for (const text of ['Legendary', 'Item level 2018', 'Main hand', 'Keyboard']) {
+    for (const text of ['Legendary', 'Item level 496', 'Main hand', 'Keyboard']) {
       await expect(tip).toContainText(text);
     }
     // The make and model alone, without a label.
@@ -176,7 +176,7 @@ test.describe('the paper doll', () => {
     await expect(tooltip(page)).toHaveCount(0);
   });
 
-  test('gives the wedding ring its bonus and its passive, and no item level', async ({ page }) => {
+  test('gives the wedding ring its bonus, its passive and its level', async ({ page }) => {
     const tip = await open(page, 'ring-1');
     await expect(tip).toContainText('Soulbound. Unique-Equipped.');
     await expect(tip).toContainText('Wedding ring');
@@ -184,7 +184,11 @@ test.describe('the paper doll', () => {
       '+77 to all attributes',
       'Passive: permanent positive morale',
     ]);
-    await expect(tip).not.toContainText('Item level');
+    await expect(tip).toContainText('Item level 777');
+  });
+
+  test('shows the level of an uncommon item too', async ({ page }) => {
+    await expect(await open(page, 'chest')).toContainText('Item level 416');
   });
 
   test('shows what a trinket does on use, in green after its stats', async ({ page }) => {

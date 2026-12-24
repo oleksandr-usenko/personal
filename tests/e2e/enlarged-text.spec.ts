@@ -24,7 +24,7 @@ const PAGES = [
 /** What must keep its words whole: names, headings, labels and links, and the words drawn in a project's cover. */
 const NAMES = [
   'h1, h2, h3, dt, header a, .topic, .role-meta, .tile-cover',
-  '.slot-name, .boss-name, .raid-link, .raid-site',
+  '.slot-name, .boss-name, .raid-link, .raid-site, .standing-faction',
 ].join(', ');
 
 /** Sets the browser's own default text size, as its settings do: 16 px unless a visitor changes it. */
