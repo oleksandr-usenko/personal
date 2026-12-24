@@ -73,19 +73,23 @@ describe('citationProblems', () => {
 
   it("reports a number its entry doesn't have", () => {
     const copy = structuredClone(fantasy);
-    const ring = copy.gear.find((item) => item.slot === 'ring-2')!;
-    ring.equip[0]!.text = ring.equip[0]!.text.replace('94%', '95%');
-    const problems = citationProblems(cv, copy);
-    expect(problems).toHaveLength(1);
-    expect(problems[0]).toContain('ring-2');
-    expect(problems[0]).toContain('95');
+    const buildTime = copy.attributes.find((attribute) => attribute.label === 'Build time')!;
+    buildTime.value = buildTime.value.replace('94%', '95%');
+    expect(citationProblems(cv, copy)).toEqual(['attribute "Build time": 95 is not in the entry it cites']);
+  });
+
+  it("leaves a stat's number to the game", () => {
+    const copy = structuredClone(fantasy);
+    const stats = copy.gear.find((item) => item.slot === 'ring-2')!.stats;
+    if ('main' in stats) stats.main.value = 9001;
+    expect(copy).not.toEqual(fantasy);
+    expect(citationProblems(cv, copy)).toEqual([]);
   });
 
   it('reports a citation that no longer resolves', () => {
     const copy = structuredClone(fantasy);
-    copy.gear.find((item) => item.slot === 'head')!.equip[0]!.cites = [
-      { in: 'role', id: 'ctaima', has: 'a bullet since reworded' },
-    ];
+    const stats = copy.gear.find((item) => item.slot === 'head')!.stats;
+    if ('main' in stats) stats.main.cites = [{ in: 'role', id: 'ctaima', has: 'a bullet since reworded' }];
     const reworded = citationProblems(cv, copy);
     expect(reworded).toHaveLength(1);
     expect(reworded[0]).toMatch(/^gear head: .*a bullet since reworded/);
@@ -93,8 +97,9 @@ describe('citationProblems', () => {
     const withoutActeamo = { ...cv, projects: cv.projects.filter((project) => project.id !== 'acteamo') };
     const removed = citationProblems(withoutActeamo, fantasy);
     expect(removed.map((problem) => problem.slice(0, problem.indexOf(':')))).toEqual([
-      'gear ring-2',
-      'gear main-hand',
+      // Both stats of each: Architecture or Engineering, and Performance.
+      ...['gear ring-2', 'gear ring-2'],
+      ...['gear main-hand', 'gear main-hand'],
       'attribute "Build time"',
       'boss acteamo/angularjs-to-vue-2',
       'boss acteamo/vue-2-to-vue-3',

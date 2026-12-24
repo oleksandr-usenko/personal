@@ -104,9 +104,9 @@ export function uncitedNumbers(line: string, cited: string): string[] {
 
 /**
  * One line per citation that doesn't resolve and per number its cited entries lack, each naming its item. Checked: each
- * Equip line against its cites together, each attribute's label and value against its cite, each boss's name against
- * its milestone's project (a boss whose milestone is gone is a problem of its own), and each achievement's title and
- * text against its cites together. A language level without a standing is a problem too.
+ * stat's cites, but not its number, which is the game's, each attribute's label and value against its cite, each boss's
+ * name against its milestone's project (a boss whose milestone is gone is a problem of its own), and each achievement's
+ * title and text against its cites together. A language level without a standing is a problem too.
  */
 export function citationProblems(cv: Cv, fantasy: Fantasy): string[] {
   const check = (item: string, line: string, cites: FactRef[]): string[] => {
@@ -134,7 +134,11 @@ export function citationProblems(cv: Cv, fantasy: Fantasy): string[] {
     return check(`boss ${boss.milestone}`, boss.name, [{ in: 'project', id: projectId }]);
   };
   return [
-    ...fantasy.gear.flatMap((item) => item.equip.flatMap((line) => check(`gear ${item.slot}`, line.text, line.cites))),
+    ...fantasy.gear.flatMap(({ slot, stats }) =>
+      'all' in stats
+        ? []
+        : [stats.main, stats.secondary].flatMap((stat) => check(`gear ${slot}`, stat.name, stat.cites ?? [])),
+    ),
     ...fantasy.attributes.flatMap((attribute) =>
       check(`attribute "${attribute.label}"`, `${attribute.label} ${attribute.value}`, [attribute.cite]),
     ),

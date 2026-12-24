@@ -65,10 +65,10 @@ One typed data source for CV facts, validated against a schema at build time (As
 - Projects: four, each named after its product and linking to its site: Apunterra and Lessonberg, built alone (his role on both: sole owner and developer), then Twind (at CTAIMA) and Acteamo (at Datacave AG), the products he worked on in his jobs. On Twind he built the Inspections and Incidents module alone and worked on many of its other modules as part of the team.
 - Skills with a depth tier (core, strong, working). This drives the colored edge on skill tags (§5).
 - Project milestones (phase 2), each done or not, worded from facts already here. Fantasy mode shows them as raid bosses (§7.4).
-- Numbers, each inside the role bullet or project text it belongs to, never in a strip of their own on `/` and `/cv` (Oleksandr found a strip of metrics out of place, 2026-12-18). Fantasy mode restates some of them in character (Equip lines, achievements and an Attributes panel, which he approved on 2026-12-19, §7.1, §14), each checked against the entry it cites (§7.3), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv`. The numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
+- Numbers, each inside the role bullet or project text it belongs to, never in a strip of their own on `/` and `/cv` (Oleksandr found a strip of metrics out of place, 2026-12-18). Fantasy mode restates some of them in character (achievements and an Attributes panel, which he approved on 2026-12-19, §7.1, §14), each checked against the entry it cites (§7.3), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv`. The numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
 - Education (Master's in Applied Mathematics, 2015) and languages (English C1, Spanish B1, Ukrainian and Russian native).
 
-Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, "Equip" lines that reference facts, real-item details and an icon reference. If a referenced fact is removed, the build fails.
+Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, stats that reference facts, real-item details and an icon reference. If a referenced fact is removed, the build fails.
 
 ## 5. Main site (`/`)
 
@@ -115,33 +115,33 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
   - Under reduced motion there is no effect: the page simply switches, as every transition on the site turns off then. Browsers without cross-document view transitions, or without JavaScript, switch pages the same way.
   - Only a switch between modes plays it; every other navigation skips the transition (`/` to `/cv` or to `/contact/sent`, a 404), except that moving between fantasy tabs may get a quick crossfade. The arriving page decides, so `/` and every fantasy page carry a few lines of inline script in the `pagereveal` event that check where the visitor came from (`navigation.activation`, or `document.referrer` in browsers that lack it, skipping the transition when unsure, since the referrer is stale after Back) and skip or label the transition, within their JavaScript budgets. The page being left runs the same script and skips first when nothing will play, so a page that doesn't opt in, such as `/cv`, logs no error for a transition it can't handle.
 - Character tab: a "paper doll" of 16 slots (down both sides of the character model, main hand and off hand underneath; two rings and two trinkets, as players expect) plus a side column with Attributes and Raid progress.
-- Attributes: a few real numbers from §4 written as character stats (for example "Build time −94%", "Largest party led: 8"), each citing its CV fact like an Equip line (§7.3). That is a strip of numbers, which §4 rules out on `/` and `/cv`; on a character sheet stats are the genre, so fantasy mode is the exception (Oleksandr approved it on 2026-12-19, §14).
+- Attributes: what the gear adds up to, each stat of §7.3 with its total, the four main ones beside the four secondary ones. Under them, below a heading of their own, "From the CV", a few real numbers from §4 written as character stats (for example "Build time −94%", "Largest party led: 8"), each citing its CV fact as a stat does. That is a strip of numbers, which §4 rules out on `/` and `/cv`; on a character sheet stats are the genre, so fantasy mode is the exception (Oleksandr approved it on 2026-12-19, §14). The heading keeps the real numbers apart from the game's.
 - Visual tokens: base `#1B1E33` with a radial glow, panels `#23263F`, gold frame `#B8954A`/`#D9B45A`, parchment text `#E9E2CF`. Rarity: legendary `#FF8A3D`, epic `#A970FF`, rare `#4C9BFF`, uncommon `#3FD06B`. Type: Cinzel for names and headings, Karla for body.
 
 The paper-doll arrangement is a convention shared across RPGs and is fine to use. What must be original: icons, frame art, textures, fonts, logos, and names. Never use "Armory" or any Blizzard asset.
 
 ### 7.2 Gear (Oleksandr gave the real items and approved Claude's fills on 2026-12-19)
 
-| Slot | Item (display name) | Rarity | The real thing | Equip draws on (fact in `cv.ts`) |
+| Slot | Item (display name) | Rarity | The real thing | Stats (§7.3), and the fact in `cv.ts` behind them |
 |---|---|---|---|---|
-| Head | Headset of Endless Standups | Epic | SteelSeries Arctis Nova Pro, mic built in | working closely with design, product and backend (CTAIMA) |
-| Neck | Locket of Recorded Decisions | Rare | none: abstract, like the pager | the Architecture Decision Record he authored, and a second he contributed to (CTAIMA) |
-| Shoulders | Burden of the On-Call Pager | Rare | none: abstract | the PagerDuty on-call rotation (CTAIMA) |
-| Back | Throne of Lumbar Support | Rare | Hator Arc | 10+ years of B2B SaaS (summary) |
-| Chest | Hoodie of Remote Work | Uncommon | none named | available from Valencia (CET), full-time or B2B |
-| Wrist | Wrist Rest of Endurance | Uncommon | none, abstract (he doesn't use one) | seven years owning the frontend architecture (headline) |
-| Hands | Grip of the Upright Mouse | Epic | Logitech MX Vertical | building to WCAG accessibility standards (CTAIMA) |
-| Waist | Belt of Business Casual | Uncommon | the belt in his photo | mentoring a junior developer (Datacave) |
-| Legs | Sweatpants of the Daily Call | Uncommon | none named | leading a team of 8 through the product cycle (Cleveroad) |
-| Feet | Slippers of the Home Office | Uncommon | none named | shipping whole products on his own (Apunterra, Lessonberg) |
-| Ring 1 | Soulbound Band | Legendary | his wedding ring | none: no CV fact, only flavor ("Soulbound. Unique-Equipped.") |
-| Ring 2 | Band of Vite | Epic | none: abstract | build time cut by 94%, 43 s to 2.6 s (Acteamo) |
-| Trinket 1 | Rubber Duck of Debugging | Rare | a rubber duck | code reviews (CTAIMA), with Vitest and React Testing Library from his testing skills |
-| Trinket 2 | Spectacles of the Long Session | Epic | his screen glasses | initial JS chunk −30% and LCP 1.7 s to 1.1 s (Twind) |
-| Main hand | Keyboard of Two Migrations | Legendary | SteelSeries Apex Pro | AngularJS to Vue 2, then Vue 3 (Acteamo) |
-| Off hand | Tome of Written Specs | Legendary | none: abstract | specs driving implementation, testing and refactoring with Claude Code (CTAIMA, Apunterra) |
+| Head | Headset of Endless Standups | Epic | SteelSeries Arctis Nova Pro, mic built in | +27 Leadership, +18 Focus: managing collaboration across frontend, backend and product teams (Cleveroad) |
+| Neck | Locket of Recorded Decisions | Rare | none: abstract, like the pager | +23 Architecture, +13 Quality: the Architecture Decision Record he authored (CTAIMA) |
+| Shoulders | Burden of the On-Call Pager | Rare | none: abstract | +18 Engineering, +14 Quality: the PagerDuty on-call rotation (CTAIMA) |
+| Back | Throne of Lumbar Support | Rare | Hator Arc | +20 Leadership, +14 Focus: leading a team of 8 (Cleveroad) |
+| Chest | Hoodie of Remote Work | Uncommon | none named | +12 AI Workflow, +10 Multitasking: Claude Code working from written specs, on web, mobile and backend at once (Apunterra) |
+| Wrist | Wrist Rest of Endurance | Uncommon | none, abstract (he doesn't use one) | +11 Engineering, +9 Quality: building to WCAG accessibility standards (CTAIMA) |
+| Hands | Grip of the Upright Mouse | Epic | Logitech MX Vertical | +29 Architecture, +18 Focus: owning the frontend architecture (Datacave) |
+| Waist | Belt of Business Casual | Uncommon | the belt in his photo | +10 Leadership, +8 Focus: mentoring a junior developer (Datacave) |
+| Legs | Sweatpants of the Daily Call | Uncommon | none named | +11 AI Workflow, +9 Multitasking: as the hoodie (Apunterra) |
+| Feet | Slippers of the Home Office | Uncommon | none named | +12 Engineering, +10 Multitasking: the web portal, the mobile app and the backend (Apunterra) |
+| Ring 1 | Soulbound Band | Legendary | his wedding ring | +77 to all attributes, "Passive: permanent positive morale": no CV fact (his idea) |
+| Ring 2 | Band of Vite | Epic | none: abstract | +26 Architecture, +20 Performance: the build moved to Vite, 94% faster (Acteamo) |
+| Trinket 1 | Rubber Duck of Debugging | Rare | a rubber duck | +20 AI Workflow, +15 Quality: spec-driven development with Claude Code, and code reviews (CTAIMA) with his testing skills |
+| Trinket 2 | Spectacles of the Long Session | Epic | his screen glasses | +28 Engineering, +20 Performance: the module, with a smaller JS chunk and a faster LCP (Twind) |
+| Main hand | Keyboard of Two Migrations | Legendary | SteelSeries Apex Pro | +42 Engineering, +24 Performance: the two migrations and the faster build (Acteamo) |
+| Off hand | Tome of Written Specs | Legendary | none: abstract | +42 AI Workflow, +24 Quality: spec-driven development with Claude Code (CTAIMA) |
 
-**What's his and what's Claude's.** Oleksandr gave: the headset (its mic is built in, so there is no separate mic item), the Apex Pro, two mice (a Razer DeathAdder V3 Pro and the MX Vertical), the Hator Arc, the three machines (§7.4), the wedding ring ("may be used too"), the tome as an off hand rather than a trinket, a rubber duck ("for instance") and his screen glasses. He left Hands and Waist open. Claude's fills, which he approved on 2026-12-19 (§14): the mouse in Hands and the belt in Waist, the MX Vertical as the work mouse (the DeathAdder V3 Pro appears in its flavor line, as the raid-night swap), the wrist rest, the Neck item, the name "Soulbound Band", the glasses as a trinket, every rarity, and the fact each Equip line draws on. Names the first draft had and he didn't change stay.
+**What's his and what's Claude's.** Oleksandr gave: the headset (its mic is built in, so there is no separate mic item), the Apex Pro, two mice (a Razer DeathAdder V3 Pro and the MX Vertical), the Hator Arc, the three machines (§7.4), the wedding ring ("may be used too"), the tome as an off hand rather than a trinket, a rubber duck ("for instance") and his screen glasses. He left Hands and Waist open. Claude's fills, which he approved on 2026-12-19 (§14): the mouse in Hands and the belt in Waist, the MX Vertical as the work mouse (the DeathAdder V3 Pro appears in its flavor line, as the raid-night swap), the wrist rest, the Neck item, the name "Soulbound Band", the glasses as a trinket, and every rarity. The stats came on 2026-12-24 (§7.3). Names the first draft had and he didn't change stay.
 
 Coffee is a buff, not gear (his original idea put it in Hands; we moved it because players expect drinks as consumables). The hoodie moved from Shoulders to Chest for the same reason. The mouse left the off hand for Hands, where the hand rests on it, which frees the off hand for the tome.
 
@@ -151,13 +151,17 @@ Each item's tooltip, top to bottom:
 - Its name in its rarity color, with the rarity in words too (color never carries meaning alone, WCAG 1.4.1).
 - "Item level": a year, the start year of the role behind the item's first cited fact (a game number, not a dated claim; bought gear has no year of its own). A work product's facts belong to its employer's role: Acteamo to Datacave AG (2018), Twind to CTAIMA (2025). Side projects have no start year in `cv.ts`, so an item whose first fact is a side project's, the summary's, the headline's or the identity's shows no item level.
 - Slot and type.
-- Green **Equip** lines that state real CV facts (for example "Equip: reduces build time by 94% (43 s to 2.6 s)"). An item may have none, like the wedding ring, which carries only its flavor.
+- Two green **stats**, "+42 Engineering" and the like, a main one and then a secondary one. Until 2026-12-24 an item had "Equip" lines that stated a CV fact in a sentence; Oleksandr found that they read badly on an item and asked for a short list of stats with points allocated to them.
+  - The main stats are what he does: Engineering, AI Workflow, Architecture and Leadership. The secondary ones are how: Quality, Performance, Focus and Multitasking. Each cites the CV entry behind it, except Focus, the joke. Engineering isn't called Frontend, since he expects to work full stack; Multitasking is one person building web, mobile and backend, and cites Apunterra.
+  - The rarer the item, the better he knows what it adds to (his rule): the legendary keyboard and tome carry Engineering and AI Workflow, and Multitasking is on uncommon items only. The page doesn't explain this.
+  - The number is the game's, higher on a rarer item, and claims nothing. The totals in the Attributes panel are derived from the gear.
+  - The wedding ring adds 77 to every stat instead, and has a passive effect, "permanent positive morale". Neither cites anything.
 - A gold flavor line in quotation marks, set upright: the site's fonts have no italic face, and adding one would change `/`'s font files. A joke, never a fact.
 - The make and model of the real object, on a line of its own without a label, only for one he named that has them: the headset, the chair, the mouse and the keyboard. For the rest the type says enough ("Wedding ring", "Belt"). Later, an optional small photo.
 
 Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). Items and achievements name no person ("takes part in the PagerDuty on-call rotation", "Built Apunterra and Lessonberg alone"), and the Guild invite speaks as "me".
 
-**Facts stay in `cv.ts`.** Each item, attribute and achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, makes and models carry no CV facts.
+**Facts stay in `cv.ts`.** Each stat but Focus, each of the panel's real numbers and each achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it, a stat's aside, appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, makes and models carry no CV facts.
 
 ### 7.4 Other tabs
 
@@ -271,7 +275,7 @@ Phase 1 go-live requires all of these:
 - Exact responsive breakpoints and the tooltip implementation (popover vs dialog), within §7.6.
 - What each slot's icon shows (§7.5).
 - The cutout tool, as long as it runs locally (§7.5).
-- Equip, stat, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
+- Stat, attribute, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
 - Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
 
 ## 14. Calls made during review (Claude's; the phase 2 design calls approved by Oleksandr on 2026-12-19, the planning and building calls accepted with his go-ahead for the release on 2026-12-23, the last few made after it)
@@ -280,9 +284,9 @@ Phase 1 go-live requires all of these:
 - The PDF is A4, at most two pages, with the same bullets as the site.
 - The fantasy JavaScript budget excludes the React runtime: 30 KB gzipped for the island's code, about 100 KB gzipped in total.
 - Phase 1 goes live only when the domain is connected, the quality checks pass and the headline is confirmed. A monogram stands in for a missing photo.
-- Claude's phase 2 content, approved by Oleksandr on 2026-12-19: in §7.2 the Neck item, the mouse in Hands, the belt in Waist, the MX Vertical as the work mouse, the wrist rest, the name "Soulbound Band", the glasses as a trinket, every rarity and the fact each Equip line draws on; the three mount names and the raids' boss lists in §7.4; the transmog label in §7.5.
+- Claude's phase 2 content, approved by Oleksandr on 2026-12-19: in §7.2 the Neck item, the mouse in Hands, the belt in Waist, the MX Vertical as the work mouse, the wrist rest, the name "Soulbound Band", the glasses as a trinket, every rarity and the fact behind each item's Equip line, which the stats replaced on 2026-12-24 (§7.3); the three mount names and the raids' boss lists in §7.4; the transmog label in §7.5.
 - Item level is the start year of the role an item's first fact comes from, a work product counting as its employer's role; items without a dated fact show none (§7.3).
-- Fantasy mode's Attributes keep a few real numbers as stats. He approved it on 2026-12-19. Fantasy copy also restates numbers in Equip lines and achievements, so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
+- Fantasy mode's Attributes keep a few real numbers as stats. He approved it on 2026-12-19. Fantasy copy also restates numbers in achievements, so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv` (§4).
 - Every number in fantasy copy must appear in the `cv.ts` entry it cites, checked by a unit test (§7.3).
 - The character model is his photo, cut out locally from head to mid-thigh (§7.5).
 - `/fantasy`, its tabs and its result pages are `noindex` and left out of the sitemap (§10).
@@ -359,6 +363,12 @@ Calls made with the painted icons (2026-12-24):
 - A gear icon's backdrop is painted in its rarity's color. A unit test pins each icon to its rarity; nothing checks the pixels (§7.5).
 - The icons are image files at one, two and three times their frame, no longer shapes in the page's HTML. The doll's and the buff's load at once at a low priority; the mounts tab's and the emblem load lazily (§10, ADR 3). The character sheet's HTML halved, from 25 565 to about 13 100 bytes compressed, and its largest paint came no later: about 1 430 ms in ADR 3's forced case. The golden haze still played whole on every first and second play (`pnpm haze:first-play`).
 - The character sheet's HTML has to fit a first response now, as the home page's and the Mounts tab's do: padded past it, the page went to about 1 505 ms, over the budget. `pnpm check:build` holds it to the same 14 200 bytes (§10, ADR 3).
+
+Calls made with the stats (2026-12-24):
+
+- Oleksandr's own: stats with points instead of sentences, a few main and secondary ones that the items share, the rarer the item the better he knows what it adds to, the names Engineering and Multitasking, and the wedding ring's bonus and passive. He saw the points of every other item before they were built (§7.2, §7.3).
+- Claude's: the totals in the Attributes panel, the ring's bonus counted in each, and the heading "From the CV" over the real numbers (§7.1); which entry each stat cites (§7.2).
+- The header's class line keeps "Frontend Engineer", which is his headline today (§7.1).
 
 ## 15. Before the first public push
 

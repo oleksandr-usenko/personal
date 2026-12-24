@@ -479,6 +479,27 @@ a:hover {
   margin: 0;
 }
 
+/* The gear's totals: the main stats beside the secondary ones, or over them where only one fits. Green, as on items. */
+.stat-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  column-gap: 1rem;
+}
+
+.stat-totals .stat {
+  gap: 0.5rem;
+}
+
+.stat-totals .stat dd {
+  color: var(--fz-green);
+}
+
+.stats-title {
+  margin: 1.1rem 0 0.2rem;
+  color: var(--fz-gold);
+  font-size: 1rem;
+}
+
 .stat {
   display: flex;
   align-items: baseline;
@@ -878,9 +899,13 @@ a:hover {
   margin-top: 0.35rem;
 }
 
-.equip {
+.item-stat {
   margin-top: 0.5rem;
   color: var(--fz-green);
+}
+
+.item-stat + .item-stat {
+  margin-top: 0.1rem;
 }
 
 /* Gold, upright, in quotation marks (site spec §7.3): the fonts have no italic face. */
@@ -1380,7 +1405,7 @@ a:hover {
   font-weight: 600;
 }
 
-.gear-list-equip {
+.gear-list-stat {
   color: var(--fz-green);
 }
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { ICONS } from '../../src/data/fantasy-icons';
-import { fantasySchema, SLOTS } from '../../src/data/fantasy-schema';
-import { classLine, gearItems, guildTag, mountItems } from '../../src/lib/fantasy/sheet';
+import { fantasySchema, SLOTS, STATS } from '../../src/data/fantasy-schema';
+import { classLine, gearItems, guildTag, mountItems, statTotals } from '../../src/lib/fantasy/sheet';
 import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 
@@ -53,30 +53,117 @@ describe('the gear', () => {
       hands: 'Logitech MX Vertical',
       'main-hand': 'SteelSeries Apex Pro',
     });
-    expect(fantasy.gear.find((item) => item.slot === 'ring-1')?.type).toBe('Wedding ring');
-  });
-
-  it('gives every item but the wedding ring an Equip line', () => {
-    for (const item of fantasy.gear) {
-      if (item.slot === 'ring-1') expect(item.equip).toEqual([]);
-      else expect(item.equip.length, item.slot).toBeGreaterThan(0);
-    }
     const bySlot = (slot: string) => fantasy.gear.find((item) => item.slot === slot)!;
+    expect(bySlot('ring-1').type).toBe('Wedding ring');
     expect(bySlot('ring-1').flavor).toBe('Soulbound. Unique-Equipped.');
     expect(bySlot('hands').flavor).toContain('DeathAdder V3 Pro');
   });
 
+  /** The gear that adds to one main and one secondary stat: all of it but the wedding ring. */
+  const statted = fantasy.gear.flatMap(({ slot, rarity, stats }) =>
+    'all' in stats ? [] : [{ slot, rarity, main: stats.main, secondary: stats.secondary }],
+  );
+
+  it('allocates the points as the spec does', () => {
+    expect(STATS).toEqual({
+      main: ['Engineering', 'AI Workflow', 'Architecture', 'Leadership'],
+      secondary: ['Quality', 'Performance', 'Focus', 'Multitasking'],
+    });
+    const lines = gearItems(cv, fantasy, pictures).map((item) => [item.id, item.stats]);
+    expect(Object.fromEntries(lines)).toEqual({
+      head: ['+27 Leadership', '+18 Focus'],
+      neck: ['+23 Architecture', '+13 Quality'],
+      shoulders: ['+18 Engineering', '+14 Quality'],
+      back: ['+20 Leadership', '+14 Focus'],
+      chest: ['+12 AI Workflow', '+10 Multitasking'],
+      wrist: ['+11 Engineering', '+9 Quality'],
+      hands: ['+29 Architecture', '+18 Focus'],
+      waist: ['+10 Leadership', '+8 Focus'],
+      legs: ['+11 AI Workflow', '+9 Multitasking'],
+      feet: ['+12 Engineering', '+10 Multitasking'],
+      'ring-1': ['+77 to all attributes', 'Passive: permanent positive morale'],
+      'ring-2': ['+26 Architecture', '+20 Performance'],
+      'trinket-1': ['+20 AI Workflow', '+15 Quality'],
+      'trinket-2': ['+28 Engineering', '+20 Performance'],
+      'main-hand': ['+42 Engineering', '+24 Performance'],
+      'off-hand': ['+42 AI Workflow', '+24 Quality'],
+    });
+  });
+
+  it('gives only the wedding ring a bonus to every stat', () => {
+    expect(fantasy.gear.filter((item) => 'all' in item.stats).map((item) => item.slot)).toEqual(['ring-1']);
+  });
+
+  it("adds the gear up to each stat's total, the ring's bonus to every one", () => {
+    expect(statTotals(fantasy)).toEqual({
+      main: [
+        { name: 'Engineering', value: 188 },
+        { name: 'AI Workflow', value: 162 },
+        { name: 'Architecture', value: 155 },
+        { name: 'Leadership', value: 134 },
+      ],
+      secondary: [
+        { name: 'Quality', value: 152 },
+        { name: 'Performance', value: 141 },
+        { name: 'Focus', value: 135 },
+        { name: 'Multitasking', value: 106 },
+      ],
+    });
+  });
+
+  it('cites the CV data for every stat but the joke', () => {
+    // A main stat can't be without its cites: the schema refuses it.
+    for (const { slot, secondary } of statted) {
+      expect(secondary.cites === undefined, `${slot}: ${secondary.name}`).toBe(secondary.name === 'Focus');
+    }
+  });
+
+  it('puts what he knows best on the legendary items', () => {
+    // Oleksandr's rule (site spec §7.3): the rarer the item, the better he knows what it adds to.
+    const legendary = statted.filter((item) => item.rarity === 'legendary').map((item) => item.main.name);
+    expect(legendary.sort()).toEqual(['AI Workflow', 'Engineering']);
+    const multitasking = statted.filter((item) => item.secondary.name === 'Multitasking').map((item) => item.rarity);
+    expect(multitasking).toEqual(['uncommon', 'uncommon', 'uncommon']);
+  });
+
+  it('gives a rarer item the higher stats', () => {
+    for (const kind of ['main', 'secondary'] as const) {
+      const ranked = ['uncommon', 'rare', 'epic', 'legendary'].map((rarity) =>
+        statted.filter((item) => item.rarity === rarity).map((item) => item[kind].value),
+      );
+      for (const [index, values] of ranked.slice(1).entries()) {
+        expect(Math.min(...values), kind).toBeGreaterThan(Math.max(...ranked[index]!));
+      }
+    }
+    for (const { slot, main, secondary } of statted) expect(main.value, slot).toBeGreaterThan(secondary.value);
+  });
+
+  it('refuses a stat outside its list, or a main one without its fact', () => {
+    const keyboard = statted.find((item) => item.slot === 'main-hand')!;
+    const allowed = (stats: object) =>
+      fantasySchema.safeParse({
+        ...fantasy,
+        gear: fantasy.gear.map((item) => (item.slot === 'main-hand' ? { ...item, stats } : item)),
+      }).success;
+    const { main, secondary } = keyboard;
+    expect(allowed({ main, secondary })).toBe(true);
+    expect(allowed({ main: { ...main, name: 'Focus' }, secondary })).toBe(false);
+    expect(allowed({ main, secondary: { ...secondary, name: 'Stamina' } })).toBe(false);
+    expect(allowed({ main: { name: main.name, value: main.value }, secondary })).toBe(false);
+    expect(allowed({ main })).toBe(false);
+  });
+
   it('shows an item level only for a dated fact', () => {
     expect(Object.fromEntries(gearItems(cv, fantasy, pictures).map((item) => [item.id, item.itemLevel]))).toEqual({
-      head: 2025,
+      head: 2018,
       neck: 2025,
       shoulders: 2025,
-      back: undefined,
+      back: 2018,
       chest: undefined,
-      wrist: undefined,
-      hands: 2025,
+      wrist: 2025,
+      hands: 2018,
       waist: 2018,
-      legs: 2018,
+      legs: undefined,
       feet: undefined,
       'ring-1': undefined,
       'ring-2': 2018,
@@ -126,7 +213,7 @@ describe('the gear', () => {
       slot: 'Main hand',
       type: 'Keyboard',
       itemLevel: 2018,
-      equip: keyboard.equip.map((line) => line.text),
+      stats: ['+42 Engineering', '+24 Performance'],
       flavor: keyboard.flavor,
       real: 'SteelSeries Apex Pro',
       icon: pictures.keyboard,
@@ -273,7 +360,7 @@ describe('the mounts and pets', () => {
     for (const item of items) {
       expect(item, item.id).not.toHaveProperty('itemLevel');
       expect(item, item.id).not.toHaveProperty('toneLabel');
-      expect(item.equip, item.id).toEqual([]);
+      expect(item.stats, item.id).toEqual([]);
       expect(item.tone, item.id).toBe('plain');
     }
     const byId = Object.fromEntries(items.map((item) => [item.id, item]));
@@ -339,15 +426,17 @@ describe('the wording', () => {
     const citesLessonberg = (cites: { in: string; id?: string }[]) =>
       cites.some((cite) => cite.in === 'project' && cite.id === 'lessonberg');
     const entries = [
-      ...fantasy.gear.filter((item) => item.equip.some((line) => citesLessonberg(line.cites))),
+      ...fantasy.gear.filter(
+        ({ stats }) => !('all' in stats) && citesLessonberg([...stats.main.cites, ...(stats.secondary.cites ?? [])]),
+      ),
       ...fantasy.attributes.filter((attribute) => citesLessonberg([attribute.cite])),
       ...fantasy.achievements.filter((achievement) => citesLessonberg(achievement.cites)),
       ...fantasy.bosses.filter((boss) => boss.milestone.startsWith('lessonberg/')),
       ...fantasy.mounts.filter((mount) => mount.kind === 'pet'),
     ];
-    // The slippers, the achievement for the products built alone, the three bosses, and the three pets, two of them
-    // the products' mascots.
-    expect(entries).toHaveLength(8);
+    // The achievement for the products built alone, the three bosses, and the three pets, two of them the products'
+    // mascots.
+    expect(entries).toHaveLength(7);
     for (const entry of entries) expect(JSON.stringify(entry)).not.toMatch(TRACTION);
   });
 

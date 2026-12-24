@@ -22,7 +22,6 @@ function gear(slot: SlotId) {
 
 const KEYBOARD = 'Keyboard of Two Migrations, Legendary, Main hand';
 const keyboard = gear('main-hand');
-const headset = gear('head');
 const ring = gear('ring-1');
 
 /** The button of the item in `slot`, not the Close button its tooltip may hold. */
@@ -75,7 +74,7 @@ test.describe('the paper doll', () => {
     }
     // The make and model alone, without a label.
     await expect(tip.locator('.real')).toHaveText('SteelSeries Apex Pro');
-    await expect(tip.getByText(/^Equip: /)).toHaveCount(keyboard.equip.length);
+    await expect(tip.locator('.item-stat')).toHaveText(['+42 Engineering', '+24 Performance']);
 
     await page.keyboard.press('Escape');
     await expect(tooltip(page)).toHaveCount(0);
@@ -177,11 +176,14 @@ test.describe('the paper doll', () => {
     await expect(tooltip(page)).toHaveCount(0);
   });
 
-  test('gives the wedding ring no Equip line and no item level', async ({ page }) => {
+  test('gives the wedding ring its bonus and its passive, and no item level', async ({ page }) => {
     const tip = await open(page, 'ring-1');
     await expect(tip).toContainText('Soulbound. Unique-Equipped.');
     await expect(tip).toContainText('Wedding ring');
-    await expect(tip).not.toContainText('Equip:');
+    await expect(tip.locator('.item-stat')).toHaveText([
+      '+77 to all attributes',
+      'Passive: permanent positive morale',
+    ]);
     await expect(tip).not.toContainText('Item level');
   });
 
@@ -674,16 +676,20 @@ test.describe('the painted icons', () => {
 });
 
 test.describe('the paper doll without its island', () => {
-  /** Opens "Every item, as a list" and checks the keyboard's and the headset's Equip lines, as the data has them. */
+  /** Opens "Every item, as a list" and checks the stats of an item of each kind: two stats, and the ring's bonus. */
   async function expectGearListed(page: Page) {
     const list = page.locator('details.gear-list');
     await expect(list).not.toHaveAttribute('open');
     await expect(list.locator(':scope > ul')).toBeHidden();
     await list.getByText('Every item, as a list', { exact: true }).click();
     await expect(list.locator(':scope > ul > li')).toHaveCount(16);
-    for (const item of [keyboard, headset]) {
-      expect(item.equip.length).toBeGreaterThan(0);
-      for (const line of item.equip) await expect(list.getByText(`Equip: ${line.text}`, { exact: true })).toBeVisible();
+    for (const [name, stats] of [
+      ['Keyboard of Two Migrations', ['+42 Engineering', '+24 Performance']],
+      ['Soulbound Band', ['+77 to all attributes', 'Passive: permanent positive morale']],
+    ] as const) {
+      const entry = list.locator('li').filter({ has: page.getByText(name, { exact: true }) });
+      await expect(entry.locator('.gear-list-stat')).toHaveText([...stats]);
+      for (const stat of await entry.locator('.gear-list-stat').all()) await expect(stat).toBeVisible();
     }
     // The type too, unless it only repeats the slot: it is what says that the band is a wedding ring.
     for (const line of [

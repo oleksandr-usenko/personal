@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
+import { statTotals } from '../../src/lib/fantasy/sheet';
 import { inside, overlaps } from '../helpers/boxes';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { expectCurrentLinkFilled } from '../helpers/forced-colors';
@@ -119,10 +120,18 @@ test.describe('the character sheet shell', () => {
 
   test('shows the attributes', async ({ page }) => {
     const panel = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Attributes', exact: true }) });
-    await expect(panel.locator('dt')).toHaveText(fantasy.attributes.map((attribute) => attribute.label));
-    await expect(panel.locator('dd')).toHaveText(fantasy.attributes.map((attribute) => attribute.value));
+    // What the gear adds up to, the main stats and then the secondary ones; under it, the CV's own numbers, under a
+    // heading that tells the two apart.
+    const { main, secondary } = statTotals(fantasy);
+    const totals = [...main, ...secondary].map(({ name, value }) => ({ label: name, value: String(value) }));
+    const rows = [...totals, ...fantasy.attributes];
+    await expect(panel.locator('dt')).toHaveText(rows.map((row) => row.label));
+    await expect(panel.locator('dd')).toHaveText(rows.map((row) => row.value));
+    await expect(panel.locator('.stat-totals').locator('dt')).toHaveText(totals.map((row) => row.label));
+    const real = page.getByRole('heading', { name: 'From the CV', level: 3 }).locator('xpath=following-sibling::dl');
+    await expect(real.locator('dt')).toHaveText(fantasy.attributes.map((attribute) => attribute.label));
     // Each label and its value sit together, in their own row of the list.
-    for (const { label, value } of fantasy.attributes) {
+    for (const { label, value } of rows) {
       await expect(panel.locator('dl > div').filter({ has: page.getByText(label, { exact: true }) })).toContainText(value);
     }
   });

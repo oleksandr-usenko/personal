@@ -181,8 +181,10 @@ export default function ItemSheet({ items, layout, children }: Props) {
               {/* A type that only repeats the slot is said once. */}
               <span>{item.slot}</span> {item.type && item.type !== item.slot && <span>{item.type}</span>}
             </p>
-            {item.equip.map((line, index) => (
-              <p key={index} className="equip">{`Equip: ${line}`}</p>
+            {item.stats.map((stat) => (
+              <p key={stat} className="item-stat">
+                {stat}
+              </p>
             ))}
             {item.flavor && <p className="flavor">{`“${item.flavor}”`}</p>}
             {item.real && <p className="real">{item.real}</p>}
