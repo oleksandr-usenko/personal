@@ -3,7 +3,7 @@ paths:
   - "src/data/fantasy.ts"
   - "src/data/fantasy-schema.ts"
   - "src/data/fantasy-icons.ts"
-  - "src/lib/fantasy/{facts,icons,raids,sheet}.ts"
+  - "src/lib/fantasy/{facts,pictures,raids,sheet}.ts"
   - "src/assets/fantasy/**"
   - "src/components/fantasy/**"
   - "src/pages/fantasy/**"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
+import { ICONS } from '../../src/data/fantasy-icons';
 import { fantasySchema, SLOTS } from '../../src/data/fantasy-schema';
 import { classLine, gearItems, guildTag, mountItems } from '../../src/lib/fantasy/sheet';
 import { outsideLatin } from '../helpers/latin';
@@ -13,6 +14,9 @@ const MINUS = '\u2212'; // U+2212, the minus sign
 
 /** Wording that would claim an audience: Lessonberg and Apunterra are presented on what was built (site spec \u00a75). */
 const TRACTION = /\busers?\b|used by|tutors use|customers?/i;
+
+/** Stand-ins for the pictures a page makes of the icons' files. */
+const pictures = Object.fromEntries(ICONS.map((id) => [id, { src: `/${id}.webp`, srcset: `/${id}.webp 44w` }]));
 
 describe('the gear', () => {
   it('fills the sixteen slots, each once, in order', () => {
@@ -63,7 +67,7 @@ describe('the gear', () => {
   });
 
   it('shows an item level only for a dated fact', () => {
-    expect(Object.fromEntries(gearItems(cv, fantasy).map((item) => [item.id, item.itemLevel]))).toEqual({
+    expect(Object.fromEntries(gearItems(cv, fantasy, pictures).map((item) => [item.id, item.itemLevel]))).toEqual({
       head: 2025,
       neck: 2025,
       shoulders: 2025,
@@ -83,8 +87,34 @@ describe('the gear', () => {
     });
   });
 
+  it('pins each gear picture to the rarity its backdrop was painted for', () => {
+    // The glow is in the file: after changing a rarity, render the picture again, then change this list.
+    expect(Object.fromEntries(fantasy.gear.map((item) => [item.icon, item.rarity]))).toEqual({
+      headset: 'epic',
+      locket: 'rare',
+      pager: 'rare',
+      chair: 'rare',
+      hoodie: 'uncommon',
+      'wrist-rest': 'uncommon',
+      mouse: 'epic',
+      belt: 'uncommon',
+      sweatpants: 'uncommon',
+      slippers: 'uncommon',
+      'wedding-ring': 'legendary',
+      'vite-band': 'epic',
+      duck: 'rare',
+      glasses: 'epic',
+      keyboard: 'legendary',
+      tome: 'legendary',
+    });
+  });
+
+  it('refuses an item whose icon has no picture', () => {
+    expect(() => gearItems(cv, fantasy, {})).toThrow(/Headset of Endless Standups.*headset/);
+  });
+
   it('turns each item into plain values for the island', () => {
-    const items = gearItems(cv, fantasy);
+    const items = gearItems(cv, fantasy, pictures);
     expect(items.map((item) => item.id)).toEqual(SLOTS.map((slot) => slot.id));
     expect(JSON.parse(JSON.stringify(items))).toEqual(items);
     const keyboard = fantasy.gear.find((item) => item.slot === 'main-hand')!;
@@ -99,7 +129,7 @@ describe('the gear', () => {
       equip: keyboard.equip.map((line) => line.text),
       flavor: keyboard.flavor,
       real: 'SteelSeries Apex Pro',
-      icon: 'gi-delapouite-keyboard',
+      icon: pictures.keyboard,
       area: 'weapons',
     });
     expect(items.find((item) => item.id === 'ring-1')).not.toHaveProperty('itemLevel');
@@ -204,12 +234,12 @@ describe('the mounts and pets', () => {
 
   it('draws the mounts with icons and the pets with a portrait or an icon', () => {
     expect(Object.fromEntries(fantasy.mounts.map((mount) => [mount.id, mount.icon ?? mount.portrait]))).toEqual({
-      tower: 'skoll/pc',
-      notebook: 'delapouite/laptop',
-      strider: 'delapouite/game-console',
+      tower: 'tower',
+      notebook: 'notebook',
+      strider: 'console',
       whiskerstein: 'whiskerstein.webp',
       slotly: 'slotly.png',
-      orpheus: 'lorc/cat',
+      orpheus: 'cat',
     });
   });
 
@@ -221,7 +251,7 @@ describe('the mounts and pets', () => {
     const wrong = {
       'a mount with a portrait': { ...entry('tower'), portrait: 'whiskerstein.webp' },
       'a mount without an icon': without(entry('tower'), 'icon'),
-      'a pet with an icon and a portrait': { ...entry('whiskerstein'), icon: 'lorc/cat' },
+      'a pet with an icon and a portrait': { ...entry('whiskerstein'), icon: 'cat' },
       'a pet with neither': without(entry('whiskerstein'), 'portrait'),
     };
     for (const [what, mount] of Object.entries(wrong)) {
@@ -234,7 +264,7 @@ describe('the mounts and pets', () => {
       'whiskerstein.webp': { src: '/w.webp', srcset: '/w.webp 64w' },
       'slotly.png': { src: '/s.webp', srcset: '/s.webp 64w' },
     };
-    const items = mountItems(fantasy, portraits);
+    const items = mountItems(fantasy, portraits, pictures);
     expect(items).toHaveLength(6);
     expect(JSON.parse(JSON.stringify(items))).toEqual(items);
     for (const item of items) {
@@ -252,24 +282,25 @@ describe('the mounts and pets', () => {
     expect(byId.slotly?.portrait).toEqual(portraits['slotly.png']);
     expect(byId.whiskerstein).not.toHaveProperty('icon');
     expect(byId.slotly).not.toHaveProperty('icon');
-    expect(byId.orpheus?.icon).toBe('gi-lorc-cat');
+    expect(byId.orpheus?.icon).toEqual(pictures.cat);
     expect(byId.orpheus).not.toHaveProperty('portrait');
 
-    for (const id of ['tower', 'notebook', 'strider']) {
+    for (const [id, icon] of [['tower', 'tower'], ['notebook', 'notebook'], ['strider', 'console']] as const) {
       expect(byId[id]?.slot, id).toBe('Mount');
-      expect(byId[id]?.icon, id).toMatch(/^gi-/);
+      expect(byId[id]?.icon, id).toEqual(pictures[icon]);
       expect(byId[id], id).not.toHaveProperty('ring');
       expect(byId[id], id).not.toHaveProperty('portrait');
     }
 
-    expect(() => mountItems(fantasy, {})).toThrow(/whiskerstein/);
+    expect(() => mountItems(fantasy, {}, pictures)).toThrow(/whiskerstein/);
+    expect(() => mountItems(fantasy, portraits, {})).toThrow(/tower/);
   });
 
   it('stands the mounts in the left column and the pets in the right', () => {
     const portraits = Object.fromEntries(
       fantasy.mounts.flatMap((mount) => (mount.portrait === undefined ? [] : [[mount.portrait, { src: '/p', srcset: '/p 64w' }]])),
     );
-    expect(Object.fromEntries(mountItems(fantasy, portraits).map((item) => [item.id, item.area]))).toEqual({
+    expect(Object.fromEntries(mountItems(fantasy, portraits, pictures).map((item) => [item.id, item.area]))).toEqual({
       tower: 'left',
       notebook: 'left',
       strider: 'left',

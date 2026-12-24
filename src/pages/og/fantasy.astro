@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import IconSprite from '../../components/fantasy/IconSprite.astro';
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
-import { iconCreditLine } from '../../lib/fantasy/icons';
+import { iconPictures } from '../../lib/fantasy/pictures';
 import { classLine, gearItems, guildTag } from '../../lib/fantasy/sheet';
 import { SITE_URL } from '../../lib/site';
 import '../../styles/fantasy.css';
@@ -11,9 +10,12 @@ import '../../styles/fantasy.css';
 // Not a page for people: `pnpm assets` screenshots it at 1200×630 into public/og/fantasy.png, the image link previews
 // of the character sheet show (site spec §10). The gear stands in two columns of eight around the name, as on a paper
 // doll. Its text is the page's innerText, so every word on it is one you can see: nothing visually hidden.
-const gear = gearItems(cv, fantasy);
+const icons = await iconPictures(
+  fantasy.gear.map((item) => item.icon),
+  54,
+);
+const gear = gearItems(cv, fantasy, icons);
 const columns = [gear.slice(0, 8), gear.slice(8)];
-const icons = fantasy.gear.map((item) => item.icon);
 ---
 <BaseLayout
   theme="fantasy"
@@ -30,9 +32,7 @@ const icons = fantasy.gear.map((item) => item.icon);
           {items.map((item) => (
             <span class="og-frame" data-tone={item.tone}>
               {item.icon && (
-                <svg class="icon">
-                  <use href={`#${item.icon}`} />
-                </svg>
+                <img src={item.icon.src} srcset={item.icon.srcset} sizes="54px" width="54" height="54" alt="" decoding="sync" />
               )}
             </span>
           ))}
@@ -46,10 +46,8 @@ const icons = fantasy.gear.map((item) => item.icon);
     </div>
     <div class="og-foot">
       <p class="og-site">{new URL(SITE_URL).host}</p>
-      <p class="og-credit">{iconCreditLine(icons)}</p>
     </div>
   </div>
-  <IconSprite slot="footer" icons={icons} />
 </BaseLayout>
 
 <style>
@@ -113,7 +111,7 @@ const icons = fantasy.gear.map((item) => item.icon);
       inset 0 0 1rem color-mix(in srgb, var(--tone) 24%, transparent),
       0 0 0 1px color-mix(in srgb, var(--fz-tooltip) 80%, transparent),
       var(--frame-glow);
-    color: var(--fz-text);
+    overflow: hidden;
   }
 
   .og-frame[data-tone='legendary'] {
@@ -133,9 +131,10 @@ const icons = fantasy.gear.map((item) => item.icon);
     --tone: var(--rarity-uncommon);
   }
 
-  .og-frame .icon {
-    width: 38px;
-    height: 38px;
+  .og-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .og-identity {
@@ -178,7 +177,7 @@ const icons = fantasy.gear.map((item) => item.icon);
     text-wrap: balance;
   }
 
-  /* The host, then the icons' credit: an image can't link to each icon's page, so it names their authors. */
+  /* The site's host, at the card's foot. */
   .og-foot {
     position: absolute;
     bottom: 36px;
@@ -193,12 +192,5 @@ const icons = fantasy.gear.map((item) => item.icon);
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: 0.04em;
-  }
-
-  .og-credit {
-    margin-top: 8px;
-    color: var(--fz-muted);
-    font-size: 16px;
-    line-height: 1.3;
   }
 </style>

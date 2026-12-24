@@ -3,6 +3,7 @@ import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { overlaps } from '../helpers/boxes';
 import { twoFrames } from '../helpers/frames';
 import { islandsReady } from '../helpers/islands';
+import { loadedCount } from '../helpers/pictures';
 
 // A visitor whose browser is set to text twice the usual size, in a narrow window (WCAG 1.4.4, 1.4.10). Media queries in
 // rem move with that setting, so the page lays out as in a window half as wide, down to 160 px: nothing may reach past
@@ -106,6 +107,20 @@ test("keeps an item's slot and type whole in its panel at twice the text size", 
     expect(await brokenWords(kind), id).toEqual([]);
     await page.keyboard.press('Escape');
   }
+});
+
+// An image picked from a srcset by width reports the width `sizes` gave it as its natural one: a frame's inside, whose
+// border doesn't grow with the text.
+test('asks for a picture as wide as its frame at twice the text size', async ({ page }) => {
+  await setTextSize(page, 32);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/fantasy');
+  const pictures = page.locator('.item-sheet .slot-icon img');
+  await expect.poll(() => loadedCount(pictures)).toBe(16);
+  const widths = await pictures.evaluateAll((all) =>
+    all.map((img) => [Math.round((img as HTMLImageElement).naturalWidth), img.parentElement!.clientWidth]),
+  );
+  expect(widths).toEqual(Array.from({ length: 16 }, () => [92, 92]));
 });
 
 for (const path of ['/', '/fantasy']) {

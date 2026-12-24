@@ -113,7 +113,7 @@ describe.each([
     const formal = reveal('/', {});
     expect(formal.leave(true, to('/cv'))).toEqual(skippedOnce);
     expect(formal.leave(true, to('/contact/sent'))).toEqual(skippedOnce);
-    expect(formal.leave(true, to('/fantasy#credits'))).toEqual(untouched);
+    expect(formal.leave(true, to('/fantasy#guild-invite'))).toEqual(untouched);
 
     const sheet = reveal('/fantasy', {});
     expect(sheet.leave(true, to('/cv'))).toEqual(skippedOnce);

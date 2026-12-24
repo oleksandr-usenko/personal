@@ -8,11 +8,16 @@ import RaidProgress from '../../components/fantasy/RaidProgress.astro';
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
 import { RARITY_LABELS } from '../../data/fantasy-schema';
+import { iconPictures } from '../../lib/fantasy/pictures';
 import { gearItems } from '../../lib/fantasy/sheet';
 
-// The paper doll beside the attributes and raid progress (site spec §7.1). The island gets plain strings only; the
-// icons it names come from the layout's sprite, so the gear's icons go to the layout, which adds the buff's.
-const items = gearItems(cv, fantasy);
+// The paper doll beside the attributes and raid progress (site spec §7.1). The island gets plain strings only, the
+// addresses of its icons' pictures among them.
+const icons = await iconPictures(
+  fantasy.gear.map((item) => item.icon),
+  44,
+);
+const items = gearItems(cv, fantasy, icons);
 const rarities = Object.entries(RARITY_LABELS);
 ---
 <FantasyLayout
@@ -20,7 +25,6 @@ const rarities = Object.entries(RARITY_LABELS);
   path="/fantasy"
   title="Oleksandr Usenko, character sheet"
   description="Oleksandr Usenko's CV as an MMO character sheet: real gear, projects and numbers, in character."
-  icons={fantasy.gear.map((item) => item.icon)}
 >
   <div class="character-sheet container">
     <section class="panel equipment" aria-labelledby="equipment-title">

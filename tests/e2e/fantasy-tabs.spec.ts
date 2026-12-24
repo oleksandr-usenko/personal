@@ -6,8 +6,10 @@ import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { inside, overlaps } from '../helpers/boxes';
 import { SWEEP } from '../helpers/direct-email';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
+import { twoFrames } from '../helpers/frames';
 import { islandsReady } from '../helpers/islands';
 import { PHONE_PATTERN } from '../helpers/phone';
+import { isIcon, loadedCount, pictureFacts } from '../helpers/pictures';
 import { settled, walk } from '../helpers/tooltips';
 
 // The sheet's other tabs (site spec §7.4): each its own static route, which works without JavaScript, rendered through
@@ -473,7 +475,14 @@ test.describe('the mounts and pets', () => {
     const emblem = sheet(page).locator('.sheet-model');
     await expect(emblem).toBeVisible();
     // Decoration only: hidden from assistive tech, no words, nothing to focus.
-    await expect(emblem.locator('svg[aria-hidden="true"] use')).toHaveAttribute('href', '#gi-delapouite-horse-head');
+    const picture = emblem.locator('img.stable-emblem');
+    await expect(picture).toHaveAttribute('aria-hidden', 'true');
+    // Lazy: it loads once it is near the viewport.
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => loadedCount(picture)).toBe(1);
+    expect(await pictureFacts(picture)).toMatchObject([
+      { alt: '', loading: 'lazy', priority: null, decoding: 'async', widths: [208, 416, 624] },
+    ]);
     expect((await emblem.innerText()).trim()).toBe('');
     await expect(emblem.locator('a, button, input, select, textarea, [tabindex]')).toHaveCount(0);
 
@@ -488,6 +497,21 @@ test.describe('the mounts and pets', () => {
     // Below 900 px the slots are a list, and the emblem steps aside.
     await page.setViewportSize({ width: 800, height: 800 });
     await expect(emblem).toBeHidden();
+  });
+
+  test("frames the mounts' and Orpheus's pictures, loaded once they are near", async ({ page }) => {
+    const pictures = sheet(page).locator('.slot-icon img, .slot[data-slot="orpheus"] .portrait-ring img');
+    await expect(pictures).toHaveCount(4);
+    for (const picture of await pictures.all()) await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => loadedCount(pictures)).toBe(4);
+    for (const { box, inside: frame, ...facts } of await pictureFacts(pictures)) {
+      expect(facts).toEqual({
+        ...{ alt: '', hidden: true, loading: 'lazy', priority: null, decoding: 'async', clipped: true },
+        widths: [60, 120, 180],
+      });
+      expect(frame.slice(2)).toEqual([60, 60]);
+      expect(box).toEqual(frame);
+    }
   });
 
   test('shows each pet in a portrait ring', async ({ page }) => {
@@ -508,8 +532,19 @@ test.describe('the mounts and pets', () => {
       await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), pet).toBeGreaterThan(0);
       await expect(img, pet).toHaveAttribute('alt', '');
     }
-    await expect(sheet(page).locator('.slot[data-slot="orpheus"] .portrait-ring svg.icon')).toHaveCount(1);
   });
+});
+
+// Its column is hidden there, and a lazy picture that is never shown is never fetched.
+test('never asks for the emblem below 900 px', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => isIcon(request.url()) && asked.push(decodeURIComponent(request.url())));
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('/fantasy/mounts', { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await twoFrames(page);
+  expect(asked.some((url) => url.includes('/tower.webp'))).toBe(true);
+  expect(asked.filter((url) => url.includes('/horseshoe.webp'))).toEqual([]);
 });
 
 test.describe('the mounts and pets without JavaScript', () => {

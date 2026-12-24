@@ -1,10 +1,10 @@
+import type { IconId } from '../../data/fantasy-icons';
 import { RARITY_LABELS, SLOTS, type Fantasy, type Rarity } from '../../data/fantasy-schema';
 import type { Cv } from '../../data/schema';
 import { factYear } from './facts';
-import { iconId } from './icons';
 
-/** A portrait's image as the page's image pipeline made it: its 1x address and its `srcset`. */
-export interface Portrait {
+/** An icon's or a portrait's image as the page's image pipeline made it: its 1x address and its `srcset`. */
+export interface Picture {
   src: string;
   srcset: string;
 }
@@ -24,20 +24,30 @@ export interface SheetItem {
   flavor?: string;
   /** A real object's make and model, a machine's specs, or what a pet is. Shown as it is, without a label. */
   real?: string;
-  /** The icon's symbol id in the page's sprite. An item has an icon or a portrait; gear and mounts always an icon. */
-  icon?: string;
-  portrait?: Portrait;
+  /** The painted icon (site spec §7.5). An item has an icon or a portrait; gear and mounts always an icon. */
+  icon?: Picture;
+  portrait?: Picture;
   /** Shown in a portrait ring, as a companion pet is (site spec §7.4). */
   ring?: true;
   /** Where it stands from 900 px: the left or the right column beside the sheet's middle, or the doll's weapons' row. */
   area: 'left' | 'right' | 'weapons';
 }
 
+/** The pictures a page made of the icons' files. */
+type IconPictures = Partial<Record<IconId, Picture>>;
+
+/** The picture of an item's icon; an icon without one throws, naming the item. */
+function pictureOf(item: string, icon: IconId, icons: IconPictures): Picture {
+  const picture = icons[icon];
+  if (picture === undefined) throw new Error(`The item "${item}" names the icon "${icon}", which has no picture`);
+  return picture;
+}
+
 /**
- * The gear, in `SLOTS` order. The item level is derived, never written: the year of the first fact the first Equip line
+ * The gear, in `SLOTS` order, each with its icon's picture from `icons`. The item level is derived, never written: the year of the first fact the first Equip line
  * cites (site spec §7.3), so an item without Equip lines has none.
  */
-export function gearItems(cv: Cv, fantasy: Fantasy): SheetItem[] {
+export function gearItems(cv: Cv, fantasy: Fantasy, icons: IconPictures): SheetItem[] {
   return SLOTS.flatMap((slot) =>
     fantasy.gear
       .filter((item) => item.slot === slot.id)
@@ -55,7 +65,7 @@ export function gearItems(cv: Cv, fantasy: Fantasy): SheetItem[] {
           equip: item.equip.map((line) => line.text),
           flavor: item.flavor,
           ...(item.real === undefined ? {} : { real: item.real }),
-          icon: iconId(item.icon),
+          icon: pictureOf(item.name, item.icon, icons),
           area: slot.area,
         };
       }),
@@ -65,10 +75,10 @@ export function gearItems(cv: Cv, fantasy: Fantasy): SheetItem[] {
 /**
  * His mounts and pets, in the data's order, as items of a sheet: plain, with no rarity, item level or Equip line, since
  * they are his things and state no CV fact. The mounts stand in the left column, the pets in the right. Every pet sits
- * in a portrait ring, with its portrait from `portraits` (keyed by file name) when it names one; a pet naming a file
- * `portraits` lacks throws, naming the pet.
+ * in a portrait ring, with its portrait from `portraits` (keyed by file name) when it names one, and any other entry has
+ * its icon's picture from `icons`; one naming a picture that isn't there throws, naming the entry.
  */
-export function mountItems(fantasy: Fantasy, portraits: Record<string, Portrait>): SheetItem[] {
+export function mountItems(fantasy: Fantasy, portraits: Record<string, Picture>, icons: IconPictures): SheetItem[] {
   return fantasy.mounts.map((entry) => {
     const portrait = entry.portrait === undefined ? undefined : portraits[entry.portrait];
     if (entry.portrait !== undefined && portrait === undefined) {
@@ -82,7 +92,7 @@ export function mountItems(fantasy: Fantasy, portraits: Record<string, Portrait>
       equip: [],
       flavor: entry.flavor,
       real: entry.real,
-      ...(entry.icon === undefined ? {} : { icon: iconId(entry.icon) }),
+      ...(entry.icon === undefined ? {} : { icon: pictureOf(entry.id, entry.icon, icons) }),
       ...(portrait === undefined ? {} : { portrait }),
       ...(entry.kind === 'pet' ? { ring: true as const } : {}),
       area: entry.kind === 'pet' ? 'right' : 'left',

@@ -354,15 +354,12 @@ test.describe('switching modes', () => {
     await expect(arrival(page)).toHaveAttribute('data-arrival', 'none');
   });
 
-  test('links the footer to the icon credits', async ({ page }) => {
-    await page.goto('/');
-    const credits = page.getByRole('contentinfo').getByRole('link', { name: 'Icon credits', exact: true });
-    await expect(credits).toHaveAttribute('href', '/fantasy#credits');
-    await revealed(page);
-    await credits.click();
-    await expect(page).toHaveURL('/fantasy#credits');
-    await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-fantasy');
-    await expect(page.locator('#credits')).toBeInViewport();
+  test('keeps the switch the only link into fantasy mode', async ({ page }) => {
+    for (const [path, links] of [['/', 1], ['/contact/sent', 0], ['/no-such-page', 0]] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('contentinfo'), path).toBeVisible();
+      await expect(page.locator('a[href^="/fantasy"]'), path).toHaveCount(links);
+    }
   });
 
   test.describe('without JavaScript', () => {
@@ -417,7 +414,6 @@ test.describe('the warm-up on the home page', () => {
   const sample = (page: Page) => page.locator('[class*="hw-"]');
   const whole = (page: Page) => page.locator('body > .hw-sample');
   const fantasy = (page: Page) => modeSwitch(page).getByRole('link', { name: 'Fantasy', exact: true });
-  const credits = (page: Page) => page.getByRole('contentinfo').getByRole('link', { name: 'Icon credits', exact: true });
 
   /** Opens the home page with its frames stopped, so that the sample stays until the test lets them pass. */
   async function openStopped(page: Page): Promise<void> {
@@ -456,31 +452,20 @@ test.describe('the warm-up on the home page', () => {
     expect(requests).toEqual([]);
 
     // Never a second one on this page view.
-    await credits(page).focus();
-    await fantasy(page).hover();
+    await fantasy(page).focus();
     await expect(sample(page)).toHaveCount(0);
   });
 
-  for (const [how, reach] of [
-    [
-      'the keyboard on the switch',
-      async (page: Page) => {
-        await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).focus();
-        await expect(sample(page)).toHaveCount(0);
-        await page.keyboard.press('Tab');
-        await expect(fantasy(page)).toBeFocused();
-      },
-    ],
-    ['the pointer on "Icon credits"', (page: Page) => credits(page).hover()],
-  ] as const) {
-    test(`draws the same sample for ${how}`, async ({ page }) => {
-      await openStopped(page);
-      await reach(page);
-      await expect(whole(page)).toHaveCount(1);
-      for (let n = 0; n < 3; n++) await frame(page);
-      await expect(sample(page)).toHaveCount(0);
-    });
-  }
+  test('draws the same sample for the keyboard on the switch', async ({ page }) => {
+    await openStopped(page);
+    await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).focus();
+    await expect(sample(page)).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    await expect(fantasy(page)).toBeFocused();
+    await expect(whole(page)).toHaveCount(1);
+    for (let n = 0; n < 3; n++) await frame(page);
+    await expect(sample(page)).toHaveCount(0);
+  });
 
   // Nothing plays there, so there is nothing to get ready for.
   for (const [where, prepare] of [
@@ -494,7 +479,7 @@ test.describe('the warm-up on the home page', () => {
       await prepare(page);
       await openStopped(page);
       await fantasy(page).hover();
-      await credits(page).focus();
+      await fantasy(page).focus();
       await expect(sample(page)).toHaveCount(0);
     });
   }

@@ -2,12 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
-import { ICON_SOURCE, ICONS } from '../../src/data/fantasy-icons';
-import { iconPage } from '../../src/lib/fantasy/icons';
 import { inside, overlaps } from '../helpers/boxes';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { expectCurrentLinkFilled } from '../helpers/forced-colors';
 import { PHONE_PATTERN } from '../helpers/phone';
+import { loadedCount } from '../helpers/pictures';
 
 test.describe('the character sheet shell', () => {
   test.beforeEach(async ({ page }) => {
@@ -49,7 +48,9 @@ test.describe('the character sheet shell', () => {
       height: document.documentElement.scrollHeight,
     }));
     expect(size).toEqual({ width: 1200, height: 630 });
-    await expect(page.locator('.og-card .icon')).toHaveCount(fantasy.gear.length);
+    const pictures = page.locator('.og-card .og-frame img');
+    await expect(pictures).toHaveCount(fantasy.gear.length);
+    await expect.poll(() => loadedCount(pictures)).toBe(fantasy.gear.length);
 
     // The card hides its overflow, so the size above can't see clipped text: each line's text, measured by a range over
     // it rather than its block, stays inside the card's inner outline and clear of every other line.
@@ -68,7 +69,7 @@ test.describe('the character sheet shell', () => {
         }),
       };
     });
-    expect(lines.length).toBe(5);
+    expect(lines.length).toBe(4);
     for (const [index, { text, box }] of lines.entries()) {
       expect(inside(box, frame), `"${text}" inside the outline`).toBe(true);
       for (const other of lines.slice(index + 1)) {
@@ -126,21 +127,12 @@ test.describe('the character sheet shell', () => {
     }
   });
 
-  test('credits the icons', async ({ page }) => {
-    const credits = page.locator('#credits');
-    await expect(credits.locator(`a[href="${ICON_SOURCE.site}"]`)).toBeVisible();
-    await expect(credits.locator(`a[href="${ICON_SOURCE.license.url}"]`)).toBeVisible();
-    for (const author of ['Lorc', 'Delapouite', 'Lucas', 'Skoll', 'Caro Asercion']) {
-      await expect(credits).toContainText(author);
-    }
-    // Each icon is credited with a link to its own page.
-    for (const ref of ICONS) await expect(credits.locator(`a[href="${iconPage(ref)}"]`)).toHaveCount(1);
-  });
-
   test('gives a way to write', async ({ page }) => {
     const footer = page.getByRole('contentinfo');
     await expect(footer.locator(`a[href="mailto:${cv.identity.email}"]`)).toBeVisible();
     await expect(footer.getByRole('link', { name: 'CV', exact: true })).toHaveAttribute('href', '/cv');
+    // With LinkedIn and GitHub that is all: the art is the site's own, so nobody is credited (site spec §7.5).
+    await expect(footer.getByRole('link')).toHaveCount(4);
   });
 
   test('keeps the email address out of the HTML', async ({ request }) => {
@@ -149,8 +141,8 @@ test.describe('the character sheet shell', () => {
   });
 
   test('opens links to other sites in a new tab', async ({ page }) => {
-    // LinkedIn, GitHub, game-icons.net and the license, then the icons and their authors.
-    await expectExternalLinksOpenInNewTab(page, 4);
+    // LinkedIn and GitHub, in the footer.
+    await expectExternalLinksOpenInNewTab(page, 2);
   });
 
   test('preloads every font its first screen is set in', async ({ page }) => {

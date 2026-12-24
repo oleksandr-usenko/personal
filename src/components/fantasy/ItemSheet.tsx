@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
-import type { SheetItem } from '../../lib/fantasy/sheet';
+import type { Picture, SheetItem } from '../../lib/fantasy/sheet';
 import { CLOSED, sheetReducer, type SheetAction } from './sheet-state';
 import { opensBelow, scrollToShow, slide, type Span } from './tip-place';
 
@@ -69,11 +69,18 @@ function keepInWindow(tip: HTMLElement, scroll: boolean): void {
   if (distance !== 0) window.scrollBy({ top: distance });
 }
 
-/** An icon from the page's sprite. */
-const Icon = ({ id }: { id: string }) => (
-  <svg className="icon">
-    <use href={`#${id}`} />
-  </svg>
+/**
+ * How each layout asks for its icons, whose frames are 3 and 4 rem with a border of 2 px (`fantasy.css`): the doll's at
+ * once, but behind what the first paint needs, the grid's once they are near (ADR 3).
+ */
+const ICONS = {
+  doll: { width: 44, height: 44, sizes: 'calc(3rem - 4px)', fetchPriority: 'low' },
+  grid: { width: 60, height: 60, sizes: 'calc(4rem - 4px)', loading: 'lazy' },
+} as const;
+
+/** An item's painted icon, filling its frame. */
+const Icon = ({ icon, layout }: { icon: Picture; layout: Props['layout'] }) => (
+  <img src={icon.src} srcSet={icon.srcset} {...ICONS[layout]} alt="" decoding="async" />
 );
 
 const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';
@@ -155,12 +162,12 @@ export default function ItemSheet({ items, layout, children }: Props) {
                   decoding="async"
                 />
               ) : (
-                item.icon && <Icon id={item.icon} />
+                item.icon && <Icon icon={item.icon} layout={layout} />
               )}
             </span>
           ) : (
             <span className="slot-icon" aria-hidden="true">
-              {item.icon && <Icon id={item.icon} />}
+              {item.icon && <Icon icon={item.icon} layout={layout} />}
             </span>
           )}
           <span className="slot-text" aria-hidden="true">

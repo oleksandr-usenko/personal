@@ -5,7 +5,6 @@ import { pngText } from '../../scripts/png-text';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { availabilityLine } from '../../src/lib/format';
-import { iconCreditLine } from '../../src/lib/fantasy/icons';
 import { classLine, guildTag } from '../../src/lib/fantasy/sheet';
 import { SITE_URL } from '../../src/lib/site';
 
@@ -30,11 +29,10 @@ describe('the social image', () => {
     expect(comparableText(text!)).toBe(comparableText(expected));
   });
 
-  it("shows the character sheet's current name, tag and class, and credits its icons", () => {
+  it("shows the character sheet's current name, tag and class", () => {
     const text = cardText('og/fantasy.png');
     expect(text, 'public/og/fantasy.png carries no text: run pnpm build && pnpm assets').toBeDefined();
-    const credit = iconCreditLine(fantasy.gear.map((item) => item.icon));
-    const expected = [cv.identity.name, guildTag(cv, fantasy), classLine(cv, fantasy), host, credit].join(' ');
+    const expected = [cv.identity.name, guildTag(cv, fantasy), classLine(cv, fantasy), host].join(' ');
     expect(comparableText(text!)).toBe(comparableText(expected));
   });
 

@@ -18,7 +18,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       'not-looking': '<Not Recruiting>',
     },
     classLine: 'Max-level Frontend Engineer, Architect specialization.',
-    buff: { name: 'Flask of Espresso', effect: 'focus +20% for 1 hour', icon: 'lorc/coffee-mug' },
+    buff: { name: 'Flask of Espresso', effect: 'focus +20% for 1 hour', icon: 'espresso' },
   },
 
   invite: {
@@ -41,7 +41,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       ],
       flavor: 'Fifteen minutes, they said.',
       real: 'SteelSeries Arctis Nova Pro, mic built in',
-      icon: 'delapouite/headphones',
+      icon: 'headset',
     },
     {
       slot: 'neck',
@@ -55,7 +55,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'Opened whenever someone asks why it was built this way.',
-      icon: 'delapouite/heart-necklace',
+      icon: 'locket',
     },
     {
       slot: 'shoulders',
@@ -69,7 +69,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'Silent all week, until Saturday night.',
-      icon: 'delapouite/walkie-talkie',
+      icon: 'pager',
     },
     {
       slot: 'back',
@@ -84,7 +84,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       ],
       flavor: 'Deadlines come and go. The posture holds.',
       real: 'Hator Arc',
-      icon: 'delapouite/office-chair',
+      icon: 'chair',
     },
     {
       slot: 'chest',
@@ -99,7 +99,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'The commute is a hallway, so the hood is purely ceremonial.',
-      icon: 'delapouite/hoodie',
+      icon: 'hoodie',
     },
     {
       slot: 'wrist',
@@ -113,7 +113,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'Rests nothing, endures everything.',
-      icon: 'delapouite/bracer',
+      icon: 'wrist-rest',
     },
     {
       slot: 'hands',
@@ -128,7 +128,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       ],
       flavor: 'Ergonomic by day. On raid nights, a Razer DeathAdder V3 Pro takes its place.',
       real: 'Logitech MX Vertical',
-      icon: 'delapouite/mouse',
+      icon: 'mouse',
     },
     {
       slot: 'waist',
@@ -142,7 +142,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'Business above the desk, casual below it.',
-      icon: 'lucasms/belt',
+      icon: 'belt',
     },
     {
       slot: 'legs',
@@ -156,7 +156,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'Never once seen on camera, which is the whole point.',
-      icon: 'lorc/trousers',
+      icon: 'sweatpants',
     },
     {
       slot: 'feet',
@@ -173,7 +173,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'The bunny ears are not up for code review.',
-      icon: 'caro-asercion/bunny-slippers',
+      icon: 'slippers',
     },
     {
       slot: 'ring-1',
@@ -182,7 +182,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       type: 'Wedding ring',
       equip: [],
       flavor: 'Soulbound. Unique-Equipped.',
-      icon: 'delapouite/ring',
+      icon: 'wedding-ring',
     },
     {
       slot: 'ring-2',
@@ -191,7 +191,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       type: 'Ring',
       equip: [{ text: 'reduces build time by 94% (43 s to 2.6 s)', cites: [{ in: 'project', id: 'acteamo' }] }],
       flavor: 'Vite is French for quick. The ring took it personally.',
-      icon: 'delapouite/power-ring',
+      icon: 'vite-band',
     },
     {
       slot: 'trinket-1',
@@ -206,7 +206,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         { text: 'tests with Vitest and React Testing Library', cites: [{ in: 'skills', label: 'Testing' }] },
       ],
       flavor: 'It has heard every bug explained out loud, and never once interrupted.',
-      icon: 'delapouite/plastic-duck',
+      icon: 'duck',
     },
     {
       slot: 'trinket-2',
@@ -220,7 +220,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'For staring at a diff until it confesses.',
-      icon: 'lorc/spectacles',
+      icon: 'glasses',
     },
     {
       slot: 'main-hand',
@@ -235,7 +235,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       ],
       flavor: 'The Escape key is the most worn, for legacy reasons.',
       real: 'SteelSeries Apex Pro',
-      icon: 'delapouite/keyboard',
+      icon: 'keyboard',
     },
     {
       slot: 'off-hand',
@@ -252,7 +252,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
         },
       ],
       flavor: 'The rare tome read before the battle, not after.',
-      icon: 'delapouite/spell-book',
+      icon: 'tome',
     },
   ],
 
@@ -350,7 +350,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Armored Tower of 128 Gigabytes',
       real: 'Desktop with a Core i9-12900K, an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, and a 34-inch Samsung ultrawide',
       flavor: 'Roars like a dragon whenever a build starts.',
-      icon: 'skoll/pc',
+      icon: 'tower',
     },
     {
       id: 'notebook',
@@ -358,7 +358,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Silver Notebook of the Road',
       real: 'MacBook Pro M6 with 32 GB',
       flavor: 'The only mount that fits in a backpack.',
-      icon: 'delapouite/laptop',
+      icon: 'notebook',
     },
     {
       id: 'strider',
@@ -366,7 +366,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       name: 'Couch Strider of Leisure',
       real: 'PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun',
       flavor: 'Never leaves the couch, and still crosses whole worlds.',
-      icon: 'delapouite/game-console',
+      icon: 'console',
     },
     {
       id: 'whiskerstein',
@@ -391,7 +391,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       real: 'A real cat',
       flavor: 'Reviews the code by walking across the keyboard.',
       // His real cat, drawn with an icon until he sends a photo.
-      icon: 'lorc/cat',
+      icon: 'cat',
     },
   ],
 });

@@ -75,7 +75,7 @@ describe('the character sheet colors', () => {
   it('keeps every color a token', () => {
     const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(ROOT, '');
     // A declaration's value runs from its ":" to its ";" (or the "}" closing its block). A selector never matches: it
-    // ends at "{", so "#credits" or "a:hover" don't count.
+    // ends at "{", so "#guild-invite" or "a:hover" don't count.
     const values = [...rules.matchAll(/:([^:;{}]*)[;}]/g)].map(([, value]) => value!.trim());
     expect(values.length).toBeGreaterThan(0);
     const literals = values.filter((value) => /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?)\(/i.test(value));

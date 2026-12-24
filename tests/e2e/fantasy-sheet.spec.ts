@@ -7,6 +7,7 @@ import { inside, overlaps } from '../helpers/boxes';
 import { twoFrames } from '../helpers/frames';
 import { inviteReady } from '../helpers/invite';
 import { islandsReady } from '../helpers/islands';
+import { isIcon, loadedCount, pictureFacts } from '../helpers/pictures';
 import { settled, walk } from '../helpers/tooltips';
 
 // The paper doll (site spec §7.3, §7.6): sixteen slots, each a real button whose tooltip opens on hover where there is
@@ -598,6 +599,80 @@ test.describe('the character model', () => {
   });
 });
 
+// Each slot, and the buff, frames a painted picture (site spec §7.5). The page sizes and clips it; the frame's border,
+// ring and glow are the page's own.
+test.describe('the painted icons', () => {
+  const pictures = (page: Page) => page.locator('.item-sheet .slot-icon img');
+
+  test('frames a picture in every slot, as decoration', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/fantasy');
+    await expect(pictures(page)).toHaveCount(16);
+    await expect(page.locator('.item-sheet svg')).toHaveCount(0);
+    await expect.poll(() => loadedCount(pictures(page))).toBe(16);
+    const asDecoration = { alt: '', hidden: true, loading: null, priority: 'low', decoding: 'async', clipped: true };
+    for (const { box, inside: frame, ...facts } of await pictureFacts(pictures(page))) {
+      expect(facts).toEqual({ ...asDecoration, widths: [44, 88, 132] });
+      expect(frame.slice(2)).toEqual([44, 44]);
+      expect(box).toEqual(frame);
+    }
+
+    const buff = page.locator('.buff-icon img');
+    await expect.poll(() => loadedCount(buff)).toBe(1);
+    const [{ box, inside: frame, ...facts }] = (await pictureFacts(buff)) as [Awaited<ReturnType<typeof pictureFacts>>[number]];
+    expect(facts).toEqual({ ...asDecoration, widths: [30, 60, 90] });
+    expect(frame.slice(2)).toEqual([30, 30]);
+    expect(box).toEqual(frame);
+  });
+
+  for (const width of [320, 1280]) {
+    test(`keeps every slot's place while its picture loads at ${width}px`, async ({ page }) => {
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      await page.route(isIcon, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/fantasy', { waitUntil: 'domcontentloaded' });
+      await page.evaluate(() => document.fonts.ready);
+      const boxes = async () => [
+        await page.locator('.character-header').boundingBox(),
+        await page.locator('.item-sheet').boundingBox(),
+      ];
+      expect(await loadedCount(pictures(page))).toBe(0);
+      const before = await boxes();
+      release();
+      await expect.poll(() => loadedCount(pictures(page))).toBe(16);
+      expect(await boxes()).toEqual(before);
+    });
+  }
+
+  test('keeps its frames when a picture fails to load', async ({ page }) => {
+    let failed = 0;
+    await page.route(isIcon, (route) => {
+      failed += 1;
+      return route.abort();
+    });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/fantasy');
+    // The sixteen and the buff's.
+    await expect.poll(() => failed).toBeGreaterThanOrEqual(17);
+    const frames = await page.locator('.item-sheet .slot-icon').evaluateAll((all) =>
+      all.map((el) => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]),
+    );
+    expect(frames).toEqual(Array.from({ length: 16 }, () => [48, 48]));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
+  test('keeps the pictures in forced colors', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/fantasy');
+    await expect.poll(() => loadedCount(pictures(page))).toBe(16);
+    for (const picture of await pictures(page).all()) await expect(picture).toBeVisible();
+  });
+});
+
 test.describe('the paper doll without its island', () => {
   /** Opens "Every item, as a list" and checks the keyboard's and the headset's Equip lines, as the data has them. */
   async function expectGearListed(page: Page) {
@@ -653,6 +728,11 @@ test.describe('the paper doll without its island', () => {
       const sheet = page.locator('.item-sheet');
       for (const item of fantasy.gear) await expect(sheet.getByText(item.name, { exact: true })).toBeVisible();
       await expectGearListed(page);
+    });
+
+    test('shows the slots’ pictures without JavaScript', async ({ page }) => {
+      await page.goto('/fantasy');
+      await expect.poll(() => loadedCount(page.locator('.item-sheet .slot-icon img'))).toBe(16);
     });
   });
 });

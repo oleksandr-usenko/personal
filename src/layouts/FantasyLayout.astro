@@ -5,9 +5,6 @@ import ModeSwitch from '../components/ModeSwitch.astro';
 import CharacterHeader from '../components/fantasy/CharacterHeader.astro';
 import FantasyFooter from '../components/fantasy/FantasyFooter.astro';
 import GuildInvite from '../components/fantasy/GuildInvite.astro';
-import IconSprite from '../components/fantasy/IconSprite.astro';
-import { fantasy } from '../data/fantasy';
-import type { IconRef } from '../data/fantasy-icons';
 import { FANTASY_TABS, type TabId } from '../lib/fantasy/tabs';
 import '../styles/fantasy.css';
 import '../styles/haze.css';
@@ -16,18 +13,16 @@ import '../styles/haze.css';
  * Every fantasy page renders through this layout (site spec §7): the sheet's own styles, never the main site's, out of
  * search, and shared with the sheet's own social image (§10). A page with a `tab` gets the bar's current tab, the
  * character header first in main and the Guild invite panel last (§8); a page without one, such as a contact result
- * page, gets neither. The sprite holds the page's `icons` and the buff's, at the end of the body.
+ * page, gets neither.
  */
 interface Props {
   title: string;
   description: string;
   path: string;
   tab?: TabId;
-  icons?: IconRef[];
 }
 
-const { title, description, path, tab, icons = [] } = Astro.props;
-const sprite = [...new Set([...icons, fantasy.header.buff.icon])];
+const { title, description, path, tab } = Astro.props;
 ---
 <BaseLayout theme="fantasy" noindex ogImage="/og/fantasy.png" title={title} description={description} path={path}>
   <ModeReveal slot="head" hold />
@@ -50,8 +45,5 @@ const sprite = [...new Set([...icons, fantasy.header.buff.icon])];
   {tab && <CharacterHeader />}
   <slot />
   {tab && <GuildInvite />}
-  <Fragment slot="footer">
-    <FantasyFooter />
-    <IconSprite icons={sprite} />
-  </Fragment>
+  <FantasyFooter slot="footer" />
 </BaseLayout>
