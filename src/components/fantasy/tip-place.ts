@@ -7,16 +7,18 @@ export interface Span {
   bottom: number;
 }
 
-/** The space a moved card keeps from the window's edge. */
+/** The space a moved card keeps from the window's edge, and a weapon's from its slot at the usual text size. */
 export const EDGE = 8;
 
 /**
  * How far a side slot's card slides along its slot: up if the window cuts its foot, down if it cuts its head. A card
- * taller than the window shows its head. It never slides below its `column`, where the weapons are.
+ * taller than the window shows its head. It never slides below its `column`, where the weapons are, nor up past the head
+ * of its `slot`: the pointer has to reach it from there.
  */
-export function slide(card: Span, column: Span, view: number): number {
+export function slide(card: Span, slot: Span, column: Span, view: number): number {
   const top = Math.max(EDGE, Math.min(card.top, view - EDGE - (card.bottom - card.top)));
-  return Math.min(top - card.top, Math.max(0, column.bottom - card.bottom));
+  const highest = Math.min(0, slot.top + EDGE - card.bottom);
+  return Math.max(highest, Math.min(top - card.top, Math.max(0, column.bottom - card.bottom)));
 }
 
 /** Whether a weapon's card opens under its slot: only where the window cuts it above, and has more room below. */

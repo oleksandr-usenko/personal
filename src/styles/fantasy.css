@@ -1184,7 +1184,8 @@ a:hover {
  * slot, into the middle, over the centrepiece: the top slot's from its top edge, the bottom slot's ending at its bottom
  * edge, the one between centred on it. The middle column is a card's width and its gap wide, so no tooltip reaches the
  * far column; the centrepiece is a little taller than the tallest card (a pinned one, with Close), so every tooltip
- * stays inside the sheet. The tiles stretch to fill their column's height.
+ * stays inside the sheet, unless the window would cut it there (tip-place.ts). The tiles stretch to fill their column's
+ * height.
  */
 @media (min-width: 56.25rem) {
   .item-sheet[data-layout='grid'] {

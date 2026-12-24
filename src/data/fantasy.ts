@@ -7,8 +7,8 @@ import { fantasySchema, type Fantasy } from './fantasy-schema';
  * and Equip lines, attributes, boss names and achievements that restate CV facts in character. The facts stay in
  * `cv.ts`: every Equip line, attribute and achievement cites the entry it states, a boss names its milestone, and every
  * number in them must be a number of that entry, written the same way. Flavor, makes and models, the buff, the Guild
- * invite's wording and the mounts and pets carry no CV fact and cite nothing. No line speaks of Oleksandr as "he". Item levels, raids and their progress are
- * derived, never written here.
+ * invite's wording and the mounts and pets carry no CV fact and cite nothing. No line speaks of Oleksandr as "he". Item
+ * levels, raids and their progress are derived, never written here.
  */
 export const fantasy: Fantasy = fantasySchema.parse({
   header: {

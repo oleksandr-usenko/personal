@@ -33,7 +33,9 @@ for (const path of PAGES) {
       await resize(page, width);
       const { wide, out } = await page.evaluate(() => {
         const edge = document.documentElement.clientWidth;
-        const parts = document.querySelectorAll('h1, h2, h3, a, button, input:not([type="radio"]), textarea, summary, dt, dd');
+        const parts = document.querySelectorAll(
+          'h1, h2, h3, a, button, input:not([type="radio"]), textarea, summary, dt, dd',
+        );
         return {
           wide: document.documentElement.scrollWidth - edge,
           out: [...parts].flatMap((el) => {

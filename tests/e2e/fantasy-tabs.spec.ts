@@ -439,6 +439,34 @@ test.describe('the mounts and pets', () => {
     }
   });
 
+  test('keeps every card in a short window, hovered or pinned', async ({ page }) => {
+    const [width, height] = [1366, 500];
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height });
+    for (const { id } of fantasy.mounts) {
+      const button = sheet(page).locator(`.slot[data-slot="${id}"] > button`);
+      for (const block of ['start', 'end'] as const) {
+        for (const mode of ['hovered', 'pinned'] as const) {
+          const name = `${id} ${mode}, its slot at the window's ${block}`;
+          await page.mouse.move(1, 1);
+          await button.evaluate((el, at) => el.scrollIntoView({ block: at, behavior: 'instant' }), block);
+          if (mode === 'hovered') await button.hover();
+          else await button.click();
+          const tip = tooltip(page);
+          await expect(tip, name).toHaveAttribute('id', `tip-${id}`);
+          await settled(tip);
+          const box = (await tip.boundingBox())!;
+          // Under a column that ends too high for the whole card, a hovered one stops at the column's end, inside the sheet.
+          const end = await button.evaluate((el) => el.closest('[data-area]')!.getBoundingClientRect().bottom);
+          const top = mode === 'hovered' ? Math.min(0, end - box.height - 1) : 0;
+          expect(inside(box, { x: 0, y: top, width, height: height - top }), name).toBe(true);
+          await page.keyboard.press('Escape');
+          await expect(tooltip(page), name).toHaveCount(0);
+        }
+      }
+    }
+  });
+
   test('stands a stable’s emblem between the mounts and the pets', async ({ page }) => {
     const emblem = sheet(page).locator('.sheet-model');
     await expect(emblem).toBeVisible();

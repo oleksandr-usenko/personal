@@ -41,16 +41,16 @@ function closeAndRefocus(id: string, dispatch: Dispatch<SheetAction>): void {
 /** A card's top and bottom where the stylesheet puts it, without the slide or the entrance: both are in `translate`. */
 function placed(tip: HTMLElement): Span {
   const { top, bottom } = tip.getBoundingClientRect();
-  const moved = Number.parseFloat(getComputedStyle(tip).translate.split(' ')[1] ?? '0');
+  const moved = Number.parseFloat(getComputedStyle(tip).translate?.split(' ')[1] ?? '0');
   return { top: top - moved, bottom: bottom - moved };
 }
 
 /**
  * Keeps an open card in the window (`tip-place.ts`): a side slot's slides along it, a weapon's picks its side once, so
- * a click on the slot doesn't move the card a hover opened to the other one. What the window still cuts, a pinned card
- * scrolls into view; a hover never scrolls, which would take the slot from under the pointer.
+ * a click on the slot doesn't move the card a hover opened to the other one. What the window still cuts, a card being
+ * pinned scrolls into view; a hover never scrolls, which would take the slot from under the pointer.
  */
-function keepInWindow(tip: HTMLElement, pinned: boolean): void {
+function keepInWindow(tip: HTMLElement, scroll: boolean): void {
   const slot = tip.closest<HTMLElement>('.slot');
   const column = tip.closest<HTMLElement>('[data-area]');
   if (!slot || !column || !window.matchMedia(CARD_QUERY).matches) return;
@@ -59,12 +59,14 @@ function keepInWindow(tip: HTMLElement, pinned: boolean): void {
   if (column.dataset.area === 'weapons') {
     tip.dataset.side ??= opensBelow(slot.getBoundingClientRect(), tip.offsetHeight, view) ? 'below' : 'above';
   } else {
-    by = slide(placed(tip), column.getBoundingClientRect(), view);
+    by = slide(placed(tip), slot.getBoundingClientRect(), column.getBoundingClientRect(), view);
     tip.style.setProperty('--slide', `${by}px`);
   }
-  if (!pinned) return;
+  if (!scroll) return;
   const { top, bottom } = placed(tip);
-  window.scrollBy({ top: scrollToShow({ top: top + by, bottom: bottom + by }, view) });
+  const distance = scrollToShow({ top: top + by, bottom: bottom + by }, view);
+  // A scroll of 0 would still stop one under way, such as the browser's own to a slot that just got the focus.
+  if (distance !== 0) window.scrollBy({ top: distance });
 }
 
 /** An icon from the page's sprite. */
@@ -101,10 +103,15 @@ export default function ItemSheet({ items, layout, children }: Props) {
     };
   }, [open]);
 
-  // Before the browser draws the card, and again when it is pinned, which adds its Close button.
+  // Before the browser draws the card, again when it is pinned, which adds its Close button, and when the window's size
+  // changes under it.
   useLayoutEffect(() => {
     const tip = open === null ? null : document.getElementById(tipId(open));
-    if (tip) keepInWindow(tip, pinned);
+    if (!tip) return;
+    keepInWindow(tip, pinned);
+    const onResize = () => keepInWindow(tip, false);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, [open, pinned]);
 
   const slot = (item: SheetItem) => {

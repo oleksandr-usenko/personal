@@ -6,28 +6,38 @@ import { EDGE, opensBelow, scrollToShow, slide } from '../../src/components/fant
 const VIEW = 600;
 /** A column of slots tall enough to never be the limit. */
 const column = { top: -1000, bottom: 2000 };
+/** A slot tall enough to never be the limit. */
+const slot = { top: -1000, bottom: 2000 };
 
 describe('sliding a card beside its slot', () => {
   it('leaves a card alone that is wholly in the window', () => {
-    expect(slide({ top: EDGE, bottom: VIEW - EDGE }, column, VIEW)).toBe(0);
+    expect(slide({ top: EDGE, bottom: VIEW - EDGE }, slot, column, VIEW)).toBe(0);
   });
 
   it('moves a card up from under the window’s lower edge, and no further', () => {
-    expect(slide({ top: 400, bottom: 700 }, column, VIEW)).toBe(-(700 - (VIEW - EDGE)));
+    expect(slide({ top: 400, bottom: 700 }, slot, column, VIEW)).toBe(-(700 - (VIEW - EDGE)));
   });
 
   it('moves a card down from over the window’s upper edge, and no further', () => {
-    expect(slide({ top: -90, bottom: 200 }, column, VIEW)).toBe(90 + EDGE);
+    expect(slide({ top: -90, bottom: 200 }, slot, column, VIEW)).toBe(90 + EDGE);
   });
 
   it('shows the top of a card taller than the window', () => {
-    expect(slide({ top: 100, bottom: 900 }, column, VIEW)).toBe(EDGE - 100);
-    expect(slide({ top: -100, bottom: 700 }, column, VIEW)).toBe(EDGE + 100);
+    expect(slide({ top: 100, bottom: 900 }, slot, column, VIEW)).toBe(EDGE - 100);
+    expect(slide({ top: -100, bottom: 700 }, slot, column, VIEW)).toBe(EDGE + 100);
   });
 
   it('never moves a card down past its own column, where the weapons are', () => {
-    expect(slide({ top: -90, bottom: 200 }, { top: -400, bottom: 230 }, VIEW)).toBe(30);
-    expect(slide({ top: -90, bottom: 200 }, { top: -400, bottom: 200 }, VIEW)).toBe(0);
+    expect(slide({ top: -90, bottom: 200 }, slot, { top: -400, bottom: 230 }, VIEW)).toBe(30);
+    expect(slide({ top: -90, bottom: 200 }, slot, { top: -400, bottom: 200 }, VIEW)).toBe(0);
+    // A card taller than the window, too: what shows of its head is what the column leaves.
+    expect(slide({ top: -300, bottom: 400 }, slot, { top: -400, bottom: 450 }, VIEW)).toBe(50);
+  });
+
+  it('never moves a card up off its own slot, where the pointer or the focus is', () => {
+    // The slot's last visible pixels, then a slot out of the window: the card's foot stays level with its slot's head.
+    expect(slide({ top: 597, bottom: 897 }, { top: 597, bottom: 690 }, column, VIEW)).toBe(597 + EDGE - 897);
+    expect(slide({ top: 900, bottom: 1200 }, { top: 900, bottom: 990 }, column, VIEW)).toBe(900 + EDGE - 1200);
   });
 });
 
@@ -43,6 +53,7 @@ describe('scrolling to a card the window still cuts', () => {
 
   it('shows the head of a card taller than the window', () => {
     expect(scrollToShow({ top: 100, bottom: 900 }, VIEW)).toBe(100 - EDGE);
+    expect(scrollToShow({ top: -100, bottom: 700 }, VIEW)).toBe(-100 - EDGE);
   });
 });
 
