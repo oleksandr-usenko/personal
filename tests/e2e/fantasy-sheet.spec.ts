@@ -69,9 +69,11 @@ test.describe('the paper doll', () => {
     const tip = page.getByRole('group', { name: keyboard.name, exact: true });
     await expect(tip).toHaveAttribute('id', 'tip-main-hand');
     await expect(button).toHaveAttribute('aria-controls', 'tip-main-hand');
-    for (const text of ['Legendary', 'Item level 2018', 'Main hand', 'Keyboard', 'SteelSeries Apex Pro']) {
+    for (const text of ['Legendary', 'Item level 2018', 'Main hand', 'Keyboard']) {
       await expect(tip).toContainText(text);
     }
+    // The make and model alone, without a label.
+    await expect(tip.locator('.real')).toHaveText('SteelSeries Apex Pro');
     await expect(tip.getByText(/^Equip: /)).toHaveCount(keyboard.equip.length);
 
     await page.keyboard.press('Escape');
@@ -606,6 +608,10 @@ test.describe('the paper doll without its island', () => {
     for (const item of [keyboard, headset]) {
       expect(item.equip.length).toBeGreaterThan(0);
       for (const line of item.equip) await expect(list.getByText(`Equip: ${line.text}`, { exact: true })).toBeVisible();
+    }
+    // The type too, unless it only repeats the slot: it is what says that the band is a wedding ring.
+    for (const line of ['Soulbound Band, Legendary, Ring, Wedding ring', 'Throne of Lumbar Support, Rare, Back, Chair', 'Band of Vite, Epic, Ring']) {
+      await expect(list.getByText(line, { exact: true })).toBeVisible();
     }
   }
 

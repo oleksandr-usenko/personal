@@ -155,7 +155,7 @@ Each item's tooltip, top to bottom:
 - A gold flavor line in quotation marks, set upright: the site's fonts have no italic face, and adding one would change `/`'s font files. A joke, never a fact.
 - The make and model of the real object, on a line of its own without a label, only for one he named that has them: the headset, the chair, the mouse and the keyboard. For the rest the type says enough ("Wedding ring", "Belt"). Later, an optional small photo.
 
-Nothing on the sheet speaks of him in the third person, and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). Items and achievements name no person ("joins the PagerDuty on-call rotation", "Built Apunterra and Lessonberg alone"), and the Guild invite speaks as "me".
+Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). Items and achievements name no person ("takes part in the PagerDuty on-call rotation", "Built Apunterra and Lessonberg alone"), and the Guild invite speaks as "me".
 
 **Facts stay in `cv.ts`.** Each item, attribute and achievement cites the `cv.ts` entry its fact comes from (a role and its bullet, a project, a skill group, the summary, the headline, or the identity's availability and location). Its wording is its own, in character, but a unit test checks that every number in it appears in the cited entry, so the two can't drift: this is §10's "fantasy-to-fact mapping" test. Flavor lines, makes and models carry no CV facts.
 

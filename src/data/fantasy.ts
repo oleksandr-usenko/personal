@@ -64,7 +64,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       type: 'Pager',
       equip: [
         {
-          text: 'joins the PagerDuty on-call rotation for production incidents',
+          text: 'takes part in the PagerDuty on-call rotation for production incidents',
           cites: [{ in: 'role', id: 'ctaima', has: 'PagerDuty on-call rotation' }],
         },
       ],
@@ -122,7 +122,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       type: 'Mouse',
       equip: [
         {
-          text: "builds to WCAG accessibility standards, as in Twind's Inspections and Incidents module",
+          text: "builds Twind's Inspections and Incidents module to WCAG accessibility standards",
           cites: [{ in: 'role', id: 'ctaima', has: 'WCAG accessibility standards' }],
         },
       ],
@@ -348,7 +348,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       id: 'tower',
       kind: 'mount',
       name: 'Armored Tower of 128 Gigabytes',
-      real: 'Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+      real: 'Desktop with a Core i9-12900K, an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, and a 34-inch Samsung ultrawide',
       flavor: 'Roars like a dragon whenever a build starts.',
       icon: 'skoll/pc',
     },

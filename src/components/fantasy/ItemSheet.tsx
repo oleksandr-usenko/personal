@@ -175,7 +175,7 @@ export default function ItemSheet({ items, layout, children }: Props) {
             {item.toneLabel && <p className={`tooltip-rarity tone-${item.tone}`}>{item.toneLabel}</p>}
             {item.itemLevel !== undefined && <p className="tooltip-level">{`Item level ${item.itemLevel}`}</p>}
             <p className="tooltip-kind">
-              {/* A ring's type is its slot, said once. */}
+              {/* A type that only repeats the slot is said once. */}
               <span>{item.slot}</span> {item.type && item.type !== item.slot && <span>{item.type}</span>}
             </p>
             {item.equip.map((line, index) => (

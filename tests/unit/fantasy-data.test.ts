@@ -191,7 +191,7 @@ describe('the mounts and pets', () => {
         [
           'mount',
           'Armored Tower of 128 Gigabytes',
-          'Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide',
+          'Desktop with a Core i9-12900K, an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, and a 34-inch Samsung ultrawide',
         ],
       ],
       ['notebook', ['mount', 'Silver Notebook of the Road', 'MacBook Pro M6 with 32 GB']],
@@ -294,6 +294,13 @@ describe('the wording', () => {
     expect(all).not.toMatch(PHONE_PATTERN);
     expect(all).not.toMatch(/armory|blizzard|warcraft/i);
     expect(outsideLatin(all)).toEqual([]);
+  });
+
+  it('never speaks of Oleksandr as "he", even in a line no page shows today', () => {
+    const strings = (value: unknown): string[] =>
+      typeof value === 'string' ? [value] : value !== null && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+    expect(strings(fantasy).length).toBeGreaterThan(200);
+    expect(strings(fantasy).filter((text) => /\b(he|him|his|himself)\b|the real thing/i.test(text))).toEqual([]);
   });
 
   it('makes no traction claims for Lessonberg', () => {

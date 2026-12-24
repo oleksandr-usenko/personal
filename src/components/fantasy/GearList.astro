@@ -20,7 +20,8 @@ const { items } = Astro.props;
         <li>
           <p>
             <span class="gear-list-name">{item.name}</span>
-            {`, ${[item.toneLabel, item.slot].filter(Boolean).join(', ')}`}
+            {/* As in its tooltip, a type that only repeats the slot is said once. */}
+            {`, ${[item.toneLabel, item.slot, item.type !== item.slot && item.type].filter(Boolean).join(', ')}`}
           </p>
           {item.equip.map((line) => (
             <p class="gear-list-equip">{`Equip: ${line}`}</p>

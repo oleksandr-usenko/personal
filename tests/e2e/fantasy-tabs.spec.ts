@@ -109,14 +109,16 @@ for (const { label, path, island } of PAGES) {
   });
 }
 
-// The sheet is Oleksandr's own, so nothing on it talks about them from outside. The closed list holds every item's text.
+// The sheet is Oleksandr's own, so nothing on it says "he" or "his". The closed list holds every item's text.
 for (const path of [...FANTASY_TABS.map((tab) => tab.path), '/fantasy/sent', '/fantasy/error']) {
   test(`never speaks of Oleksandr in the third person on ${path}`, async ({ page }) => {
     await visit(page, path);
     const texts = await page.evaluate(() => [
       document.title,
       ...[...document.querySelectorAll('meta[content]')].map((meta) => meta.getAttribute('content')!),
-      ...[...document.querySelectorAll('[alt], [aria-label]')].map((el) => el.getAttribute('alt') ?? el.getAttribute('aria-label')!),
+      ...[...document.querySelectorAll('[alt], [aria-label]')].map(
+        (el) => el.getAttribute('alt') ?? el.getAttribute('aria-label')!,
+      ),
       ...document.body.innerText.split('\n'),
       ...[...document.querySelectorAll('.gear-list li')].map((item) => item.textContent!),
     ]);
@@ -359,7 +361,7 @@ test.describe('the mounts and pets', () => {
   test('shows each machine’s real specs in its tooltip', async ({ page }) => {
     await expect(sheet(page).getByRole('button')).toHaveCount(6);
     const tower = await openByName(page, 'Armored Tower of 128 Gigabytes, Mount');
-    await expect(tower).toContainText('Core i9-12900K with an RTX 3080');
+    await expect(tower.locator('.real')).toHaveText(/^Desktop with a Core i9-12900K, an RTX 3080, /);
     // The ring is the slot's, never the tooltip's.
     await expect(tower.locator('img')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -521,7 +523,7 @@ test.describe('the mounts and pets without JavaScript', () => {
 
     const list = page.locator('details.gear-list');
     await list.getByText('Every item, as a list', { exact: true }).click();
-    for (const text of ['Core i9-12900K with an RTX 3080', "Lessonberg's mascot", "Apunterra's mascot"]) {
+    for (const text of ['Desktop with a Core i9-12900K, an RTX 3080', "Lessonberg's mascot", "Apunterra's mascot"]) {
       await expect(list.getByText(text), text).toBeVisible();
     }
     await expect(list.getByText('Orpheus', { exact: true })).toBeVisible();
