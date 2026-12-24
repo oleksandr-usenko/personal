@@ -767,9 +767,10 @@ a:hover {
 }
 
 /*
- * The middle of the sheet, lit from behind: the character model on the doll, an emblem on the grid. The photo's lower
+ * The middle of the sheet, lit from behind: the character model on the doll, an emblem on the grid. It stands on the
+ * panel itself: the light is gone before the box's edges, so no box shows (fantasy-sheet.spec.ts). The photo's lower
  * edge is faded out in the file, so he needs no ground, and his label stands on that fade. `--light` is how strong the
- * light is, `--light-reach` how far it goes to each side of him.
+ * light is, `--light-reach` how far it goes to each side of him, at most 50%.
  */
 .sheet-model {
   --light: 20%;
@@ -778,14 +779,11 @@ a:hover {
   display: grid;
   place-items: end center;
   padding-top: 1rem;
-  border-radius: 10px;
-  background:
-    radial-gradient(
-      var(--light-reach) 36% at 50% 36%,
-      color-mix(in srgb, var(--fz-gold) var(--light), transparent),
-      transparent
-    ),
-    linear-gradient(color-mix(in srgb, var(--fz-panel) 70%, var(--fz-base)), var(--fz-panel) 90%);
+  background: radial-gradient(
+    var(--light-reach) 36% at 50% 36%,
+    color-mix(in srgb, var(--fz-gold) var(--light), transparent),
+    transparent
+  );
 }
 
 .character-model {

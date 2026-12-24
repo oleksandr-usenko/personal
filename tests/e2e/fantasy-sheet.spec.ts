@@ -489,6 +489,48 @@ test.describe('the character model', () => {
     expect(alpha.lowerEdge).toBeLessThan(16);
   });
 
+  for (const [path, width] of [
+    ['/fantasy', 320],
+    ['/fantasy', 600],
+    ['/fantasy', 1280],
+    ['/fantasy/mounts', 1280],
+  ] as const) {
+    test(`shows no box behind the middle of ${path} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.goto(path);
+      const middle = page.locator('.sheet-model');
+      await expect(middle).toBeVisible();
+      await page.addStyleTag({ content: '.sheet-model > * { visibility: hidden }' });
+      await middle.scrollIntoViewIfNeeded();
+      const box = (await middle.boundingBox())!;
+      // Two pixels more on each side: a frame of the panel around the box, then the box's own outermost pixel.
+      const [x, y] = [Math.floor(box.x) - 2, Math.floor(box.y) - 2];
+      const clip = { x, y, width: Math.ceil(box.x + box.width) + 2 - x, height: Math.ceil(box.y + box.height) + 2 - y };
+      const shot = (await page.screenshot({ clip })).toString('base64');
+      const colors = await page.evaluate(async (png) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = [image.width, image.height];
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, image.width, image.height);
+        const found = new Set<string>();
+        for (let row = 0; row < image.height; row++) {
+          for (let column = 0; column < image.width; column++) {
+            const depth = Math.min(row, column, image.height - 1 - row, image.width - 1 - column);
+            const at = (row * image.width + column) * 4;
+            if (depth < 3) found.add(`rgb(${data[at]}, ${data[at + 1]}, ${data[at + 2]})`);
+          }
+        }
+        return [...found];
+      }, shot);
+      // One color, with no slack: the shade this test was written against was two levels off the panel's.
+      expect(colors).toEqual([await page.locator('.panel').first().evaluate((el) => getComputedStyle(el).backgroundColor)]);
+    });
+  }
+
   test('lights him from behind in one shape, from a large phone to a desktop', async ({ page }) => {
     await page.goto('/fantasy');
     await page.addStyleTag({ content: '.character-model { visibility: hidden }' });
