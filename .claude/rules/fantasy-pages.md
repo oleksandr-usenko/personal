@@ -17,7 +17,7 @@ paths:
 
 # Fantasy mode's pages: the layout and tabs, the look, the island and its tooltips, the Guild invite panel
 
-- Every fantasy page renders through `FantasyLayout.astro`: the tab bar and the switch, the character header first in `main` on a tab, the footer with the credits, and the icon sprite. So every one is `noindex`, and the sitemap's filter leaves out every address with `/fantasy` in it.
+- Every fantasy page renders through `FantasyLayout.astro`: the tab bar and the switch, the character header first in `main` on a tab, and the footer. So every one is `noindex`, and the sitemap's filter leaves out every address with `/fantasy` in it.
 - Each tab is its own static route in `src/pages/fantasy/`, listed in `FANTASY_TABS` in the bar's order, so it can be shared and works without JavaScript (site spec §7.4). It renders through the layout with its `tab`: the name is the `h1`, the tab's label the first `h2`.
 - A bar is decoration, `aria-hidden` and filled by a custom property, and its words say the same: a raid's status ("Cleared", or "3/4 bosses"), a standing and its level. Never a `progress` element or a `progressbar` role, which would say it twice.
 - Colors are the thirteen tokens in `fantasy.css`'s `:root`; any other color is a `color-mix()` of them, never a new hex. The one exception is forced colors (Windows high contrast), where the browser drops every fill: there the current tab and mode take the system's `Highlight` pair. Rarity-colored text sits only on base, panel or the tooltip surface, where it keeps 4.5:1 (`fantasy-contrast.test.ts`), so panels behind text are flat, and the glow's brightest point stays dark enough for muted text.

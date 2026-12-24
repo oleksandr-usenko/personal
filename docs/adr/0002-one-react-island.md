@@ -1,6 +1,6 @@
 # 2. One React island: the paper doll
 
-Date: 2026-12-20. Status: accepted; its hydration amended by ADR 3.
+Date: 2026-12-20. Status: accepted; its hydration amended by ADR 3; since 2026-12-24 an item's icon reaches the island as an image's address and `srcset`, no longer an id in the page's sprite.
 
 ## Context
 

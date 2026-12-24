@@ -68,7 +68,7 @@ One typed data source for CV facts, validated against a schema at build time (As
 - Numbers, each inside the role bullet or project text it belongs to, never in a strip of their own on `/` and `/cv` (Oleksandr found a strip of metrics out of place, 2026-12-18). Fantasy mode restates some of them in character (Equip lines, achievements and an Attributes panel, which he approved on 2026-12-19, §7.1, §14), each checked against the entry it cites (§7.3), so in phase 2 `content.md`'s no-strip rule is scoped to `/` and `/cv`. The numbers: build time 43 s to 2.6 s (94%), initial JS chunk −30% (1.3 MB to 0.9 MB), LCP 1.7 s to 1.1 s, teams of 5 to 8 led, about 50 screens built, about 100 client companies.
 - Education (Master's in Applied Mathematics, 2015) and languages (English C1, Spanish B1, Ukrainian and Russian native).
 
-Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, "Equip" lines that reference facts, real-item details, icon reference and icon credit. If a referenced fact is removed, the build fails.
+Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift from the CV: item names, slot assignment, rarity, flavor text, "Equip" lines that reference facts, real-item details and an icon reference. If a referenced fact is removed, the build fails.
 
 ## 5. Main site (`/`)
 
@@ -85,7 +85,7 @@ Fantasy mode adds its own layer on top, **keyed to fact IDs** so it can't drift 
 3. Experience: the four roles, condensed to their first four bullets. The numbers stay in the bullets. A career line runs down the roles and fills as the reader scrolls.
 4. Skills, languages, education.
 5. Contact (§8).
-6. Footer: email, LinkedIn, GitHub, CV link, privacy note for the contact form; a link to the icon credits once fantasy mode ships.
+6. Footer: email, LinkedIn, GitHub, CV link, privacy note for the contact form.
 
 ## 6. CV page (`/cv`)
 
@@ -173,14 +173,17 @@ Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real 
   - Armored Tower of 128 Gigabytes: his desktop, a Core i9-12900K with an RTX 3080, 128 GB of RAM and six SSDs (7.75 TB in all) on an ASUS ROG Strix Z690-F, with a 34-inch Samsung ultrawide.
   - Silver Notebook of the Road: a MacBook Pro M6 with 32 GB.
   - Couch Strider of Leisure: a PS5 Pro on a Philips 55-inch OLED (55OLED854), for fun.
-  - Three companion pets, each shown in a portrait: Lessonberg's mascot, Professor Whiskerstein (a grey cat in a scholar's robe, from Lessonberg's own portrait art); Apunterra's mascot, Slotly the Sloth (from its logo art); and Orpheus, his real cat (a cat icon from game-icons.net until he sends a photo). Oleksandr added Slotly and Orpheus on 2026-12-19. Their committed images get the portrait's guard: no metadata and a size cap.
+  - Three companion pets, each shown in a portrait: Lessonberg's mascot, Professor Whiskerstein (a grey cat in a scholar's robe, from Lessonberg's own portrait art); Apunterra's mascot, Slotly the Sloth (from its logo art); and Orpheus, his real cat (a painted figurine of a gilded cat until he sends a photo). Oleksandr added Slotly and Orpheus on 2026-12-19. Their committed images get the portrait's guard: no metadata and a size cap.
 
 Each tab is its own static route (for example `/fantasy/raids`) so tabs are shareable and work without JavaScript.
 
 ### 7.5 Icons and art
 
-- Launch: icons from **game-icons.net**, licensed CC BY 3.0. Download the SVGs into the repo (no hotlinking) and recolor them to fit. Attribution is per author: record author and source for each icon in the fantasy data, and render a credits list (footer or a credits page).
-- Later: replace the signature items (headset, keyboard, mouse, chair) and the character model with painted icons and art made with AI from photos of his real gear, in one consistent style. Tooltips can show a small photo of the real item.
+- The icons are painted. Each item, the buff, each mount and Orpheus has a picture of its own: a 3D model built for this site and rendered with a painted finish, on a dark backdrop that glows in the item's rarity color (the sheet's gold for a mount or a pet, green for the buff). Oleksandr picked the style from samples on 2026-12-24, "for now", so each icon is one file, `src/assets/fantasy/icons/<id>.webp`, and a new picture replaces it with no other change. The mounts tab's centrepiece is a horseshoe, a cut-out with no backdrop, faint enough to stay behind the tooltips that open over it.
+- They are the site's own work, so nothing is credited. The models and the renderer stay out of the repo; the rendered files are committed with the portrait's guard: no metadata, 256 px square and under 24 000 bytes, the horseshoe 624 px and under 60 000. No picture shows a brand's logo, and nothing of Blizzard's.
+- The page frames a picture: a slot's border in its rarity color, its ring and its glow are CSS, and the picture fills the frame up to the border. The backdrop's color is in the file, so an item whose rarity changes needs a new picture.
+- Until 2026-12-24 the icons were game-icons.net's glyphs (CC BY 3.0), recolored at build and credited per author in the fantasy pages' footer and on the social image. All 22 were replaced, so the credits went with them.
+- Later: tooltips can show a small photo of the real item.
 - The character model in the center is his portrait photo (the one in the hero ring), at the full length it was taken: standing, facing the camera, framed from the head to mid-thigh, cut out from its background and color-graded toward the sheet's palette: his skin keeps its natural color, his clothes are a cool slate, lit the same on both sides, and the lower edge fades out. The light behind him leaves a thin rim in the sheet's gold on his crown and on both shoulders, as strong on one as on the other and gone by the upper arm, so neither sleeve has anything warm on it. He wears a blazer while his gear says hoodie and sweatpants, so a label under the model reads "Appearance: interview transmog" (in MMOs, transmog changes how gear looks without changing the gear).
 - The builder makes the cutout on his machine from his copy of the original, never by uploading the photo to an online service. The photo is his to show altered, with no credit (Oleksandr confirmed on 2026-12-22). The cutout came out clean the same day, so the stylized silhouette that stood in for it is gone. Only the background, the framing, the color and the light change: his face and body are never retouched or reshaped, and the rim of light is the only thing added.
 - The committed cutout gets the portrait's guard: no metadata and a size cap, checked by a test like `portrait.test.ts`. It is a truecolor PNG with alpha, because a palette made his skin look grainy, under 800 000 bytes and at most 1 004 px tall, which gives a double-density desktop two pixels for each of the 272 the page shows him at; visitors only get the small WebPs the image pipeline makes from it, the largest, meant for that desktop, at a higher quality than the rest, so his skin keeps its texture. The 8 MB original never enters the repo; Oleksandr keeps his copy to hand in case the cutout is made again.
@@ -229,7 +232,7 @@ Record the choice as an ADR in the repo (`docs/adr/0001-astro-with-react-islands
 - **Domain**: **`oleksandr-usenko.com`**. It was available on 2026-12-16 and matches his LinkedIn handle. He buys it before launch, and phase 1 launches on it, so canonical URLs, Open Graph, the sitemap, JSON-LD and the PDF's links all use the final address from day one. During development the `*.vercel.app` preview address is fine.
 - **Performance budgets** (mobile, Lighthouse lab): Performance, Accessibility, Best Practices and SEO all ≥ 95 on `/`, `/cv` and `/fantasy` (SEO on `/fantasy` without the crawlability audit, see SEO below); LCP ≤ 1.5 s; CLS ≤ 0.05. `/` and `/cv` ship no framework JavaScript beyond the optional contact-form enhancement. On `/fantasy`, the island's own code stays at or under 30 KB gzipped, **excluding** the React runtime, and total JavaScript on the page stays at or under about 100 KB gzipped. The island and the Guild invite panel's scripts wait for the first paint before they load, at most 3 s, and not at all in a browser that reports no paints (ADR 3). React stays: fantasy mode is where React shows (call made during review, §14).
 - **Fonts**: self-hosted, subset, `font-display: swap`, the hero face preloaded.
-- **Images**: the portrait goes through Astro's image pipeline (AVIF or WebP, explicit sizes). The committed file is a square crop of his photo, at most 1024 px, with its file details stripped, its green background toned down to sit on the dark base. The covers' artwork (Slotly, the Professor) goes through the same pipeline and loads lazily; the committed files carry no file details.
+- **Images**: the portrait goes through Astro's image pipeline (AVIF or WebP, explicit sizes). The committed file is a square crop of his photo, at most 1024 px, with its file details stripped, its green background toned down to sit on the dark base. The covers' artwork (Slotly, the Professor) goes through the same pipeline and loads lazily; the committed files carry no file details. The sheet's icons go through it at one, two and three times their frame: the doll's and the buff's load at once at a low priority, the mounts tab's lazily (ADR 3).
 - **Motion**: animations run only under `prefers-reduced-motion: no-preference`; reduced motion also cuts the short transitions, a button's press and a cover's shadow, to nothing. A cover waits on its first frame, plays on hover or keyboard focus, never by itself, and runs back when the mouse or the keyboard leaves, so it never jumps. Where none can play (a phone or a tablet, reduced motion, no JavaScript) it is the finished picture. What starts by itself ends within 5 s and never loops (WCAG 2.2.2).
 - **SEO and sharing**: page titles and descriptions, Open Graph images (one for `/`, and one for `/fantasy` that shows the character sheet, since that's the page people share), Person structured data (JSON-LD), sitemap. `/fantasy`, its tab routes and its result pages carry `noindex` and stay out of the sitemap, so a search for his name never lands on fantasy mode first (§2); people reach them by link, with their Open Graph image. Their Lighthouse SEO budget leaves out the crawlability audit, which `noindex` fails by design, so `/fantasy` gets a Lighthouse run of its own with that audit off.
 - **Analytics**: cookieless only, so no consent banner is needed. Vercel Web Analytics is the default candidate if its Hobby tier covers it; the builder confirms that.
@@ -247,9 +250,9 @@ Phase 1 go-live requires all of these:
 
 (Calls made during review, §14.)
 
-**Phase 2: fantasy mode.** `/fantasy` with all tabs, game-icons.net icons and credits, the phone and keyboard behavior from §7.6, the fantasy contact form (§8) and its own Open Graph image. Then the switch appears on `/`, with its golden-haze transition (§7.1).
+**Phase 2: fantasy mode.** `/fantasy` with all tabs, its icons (game-icons.net's, with their credits, at the release; painted ones since 2026-12-24, §7.5), the phone and keyboard behavior from §7.6, the fantasy contact form (§8) and its own Open Graph image. Then the switch appears on `/`, with its golden-haze transition (§7.1).
 
-**Later.** Painted icons for the signature items, real item photos in tooltips, character art, and maybe more languages.
+**Later.** Real item photos in tooltips, character art, and maybe more languages. The painted icons came on 2026-12-24 (§7.5).
 
 ## 12. Content Oleksandr still provides
 
@@ -267,7 +270,7 @@ Phase 1 go-live requires all of these:
 - Where PDF generation runs, within the §6 requirements.
 - Rate-limiting mechanism and honeypot details.
 - Exact responsive breakpoints and the tooltip implementation (popover vs dialog), within §7.6.
-- Which game-icons.net icons to use for each slot.
+- What each slot's icon shows (§7.5).
 - The cutout tool, as long as it runs locally (§7.5).
 - Equip, stat, flavor, achievement and mount copy, within §7.3's rules. Oleksandr reviews it on the built page.
 - Case-study copy, drafted from the CV. Oleksandr accepted it on 2026-12-16.
@@ -299,15 +302,15 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 - Each companion pet is shown in a portrait, the mascots in their own projects' art (§7.4).
 - Tooltips need JavaScript, so every item's facts are also in a closed "Every item, as a list" under the sheet: a visitor without JavaScript, or whose island fails to load, still reads them all (§7.6).
 - A tooltip is a disclosure: from 900 px wide a card placed by CSS next to its slot, over the sheet's middle, and below that a panel from the bottom of the screen (§13). Hover opens it only with a mouse on a screen at least 900 px wide; a click, a key or a tap pins it at any width, and it closes when focus leaves its item (§7.6). What it does in a short window is under the calls made after the release, below.
-- From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, a horse-head emblem between them, and tooltips that open into the middle and stay inside the sheet, short windows aside (below; §7.4; ruled while building).
+- From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, an emblem between them (a horse's head at the release, a horseshoe since the painted icons, below), and tooltips that open into the middle and stay inside the sheet, short windows aside (below; §7.4; ruled while building).
 - A role's bullet is cited by a phrase only it contains, and a project by its id, since bullets have no IDs of their own (§4).
 - The numbers check reads digits, and number words from "two" up ("one" is ordinary prose); each must appear in the cited CV entry written the same way ("eight" is not "8"). Flavor lines, makes and models, mount specs and the buff are exempt (§7.3).
 - Each availability status has its own guild tag, so a change of status stays one field in the CV data (§7.1).
 - In the JavaScript budget, "the React runtime" is every file the island's renderer loads. The rest of the page's JavaScript, inline scripts included, counts toward the 30 KB (30 720 bytes), and "about 100 KB" is 102 400 bytes for all of it (§10).
 - The sheet's React loads after the page's first paint, then at an idle moment, so its scripts don't compete with that paint. It waits at most 3 s, and not at all in a browser that reports no paints (§10, ADR 3; ruled while building).
 - Lighthouse runs on `/fantasy` and `/fantasy/mounts`, the two tabs that load React, not on every tab (§10).
-- Icons are vendored unmodified from a pinned commit of game-icons.net and recolored at build; their credits are in every fantasy page's footer (§7.5).
-- The character sheet's social image carries the credit for the icons it shows, and stays under 300 000 bytes, since messengers are reported to drop larger previews (§7.5, §10; ruled while building).
+- Icons were vendored unmodified from a pinned commit of game-icons.net and recolored at build, with their credits in every fantasy page's footer. Replaced on 2026-12-24 by painted icons, which need no credit (below; §7.5).
+- The character sheet's social image stays under 300 000 bytes, since messengers are reported to drop larger previews; until 2026-12-24 it also carried the credit for the icons it showed (§7.5, §10; ruled while building).
 - A mount or a pet has no rarity; where an item names its slot, it says "Mount" or "Companion pet" (§7.4).
 - On the Reputation tab, Exalted, Revered and Honored fill 8, 7 and 6 of a bar's 8 steps, with the real level in words beside each (§7.4).
 - Raids are listed in the CV's project order (§7.4).
@@ -328,7 +331,7 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 - During the haze the switch crossfades to its new colors in the browser's own 250 ms, ahead of the page, so the press is answered at once (§7.1; ruled while building).
 - On the home page the CV link sits beside the switch at the top right. Below 600 px the two share the first line and the section links get a line of their own under it. A keyboard still reaches the section links first, as on a wide screen, so below 600 px the focus order differs from the order on screen (§3; ruled while building).
 - The main site's styles for the switch are in a stylesheet of their own, which only the home page loads. Added to the stylesheet the main site's pages share, they made that one too large for Astro to write into the page, so it became one more file to download before the first paint: about 150 ms more on the home page in the slow case of ADR 3, which took it over the LCP budget (§10, ADR 3; ruled while building).
-- The main site's footer links to the icon credits on the character sheet instead of repeating them. From the home page that link is a change of mode and plays the haze; from the 404 and contact result pages, which carry it too, nothing plays (§5, §7.5).
+- Until 2026-12-24 the main site's footer linked to the icon credits on the character sheet instead of repeating them. From the home page that link was a change of mode and played the haze; from the 404 and contact result pages, which carried it too, nothing played. The link went with the credits (below; §5, §7.5).
 - The character model's photo loads at once, before the first paint, but at a low priority. Without that hint it took `/fantasy` over its LCP budget in the slow case of ADR 3 (about 1 655 ms); with it the page stays at about 1 430 ms. On the deployed site, in Chromium on slow lines, the hint makes the photo appear at most 14 ms later at the median, so it stays (§7.5, §10, ADR 3; ruled while building, measured on 2026-12-23).
 - The committed cutout is a truecolor PNG with alpha, at most 1 004 px tall and under 800 000 bytes, not a palette PNG, which looked grainy on skin; visitors only get the small WebPs made from it (§7.5; ruled while building).
 - Beside a contact form, the column with the email address is never narrower than the address, so on a tablet the form gives way and the address stays on one line (§7.1, §8; ruled while building).
@@ -346,6 +349,16 @@ Calls made after the release, while building the two fixes Oleksandr asked for (
 
 - A tooltip's card that the window would cut moves, on the Mounts tab too, where it may then leave the sheet (§7.4, §7.6): a side slot's slides up or down beside its slot, a weapon's opens downward when it is cut above and has more room below, and a pinned one still cut scrolls into view. Two hovered cards can still be cut, and a click then shows them whole: one of the lowest side slots' near the window's top, since sliding it further down would cover the weapons, and a weapon's in a window under about 750 px tall, where neither side has room for it (at 1366 by 600, by up to 73 px, at about one scroll position in three).
 - With the browser's text set to twice its size, every page still fits a window 320 px wide, without a sideways scroll. There the paper doll takes one column, a mount's words go under its picture, an achievement's medal sits above its title, the home page's CV link takes a line of its own, and headings and names shrink until their longest word fits; only a long word in running text, or the email address, may break. Nothing changes at the usual text size (§5, §6, §7.6).
+
+Calls made with the painted icons (2026-12-24):
+
+- Oleksandr picked the painted style from samples, "for now". So an icon is one file that a new picture replaces, and the page only frames it (§7.5).
+- All 22 icons changed, not only the signature items §7.5 first named for later, so no credited work is left: the credits list in the fantasy footer, the credit line on the social image and the main site's footer link to them are gone (§5, §7.5). From the home page the switch is the only way into fantasy mode again.
+- Orpheus is a gilded cat figurine until a photo arrives, and the Mounts tab's emblem is a horseshoe (§7.4).
+- A slot's own gradient and inner shadow lie under the picture and show only until it has loaded; its border, ring and glow are unchanged (§7.1).
+- A gear icon's backdrop is painted in its rarity's color. A unit test pins each icon to its rarity; nothing checks the pixels (§7.5).
+- The icons are image files at one, two and three times their frame, no longer shapes in the page's HTML. The doll's and the buff's load at once at a low priority; the mounts tab's, the cat's and the emblem load lazily (§10, ADR 3). The character sheet's HTML halved, from 25 565 to 13 052 bytes compressed, and its largest paint came no later: about 1 430 ms in ADR 3's forced case. The golden haze still played whole on every first and second play (`pnpm haze:first-play`).
+- The character sheet's HTML has to fit a first response now, as the home page's and the Mounts tab's do: padded past it, the page went to about 1 505 ms, over the budget. `pnpm check:build` holds it to the same 14 200 bytes (§10, ADR 3).
 
 ## 15. Before the first public push
 
