@@ -73,14 +73,14 @@ function keepInWindow(tip: HTMLElement, scroll: boolean): void {
  * How each layout asks for its icons, whose frames are 3 and 4 rem with a border of 2 px (`fantasy.css`): the doll's at
  * once, but behind what the first paint needs, the grid's once they are near (ADR 3).
  */
-const ICONS = {
+const ICON_IMG = {
   doll: { width: 44, height: 44, sizes: 'calc(3rem - 4px)', fetchPriority: 'low' },
   grid: { width: 60, height: 60, sizes: 'calc(4rem - 4px)', loading: 'lazy' },
 } as const;
 
 /** An item's painted icon, filling its frame. */
 const Icon = ({ icon, layout }: { icon: Picture; layout: Props['layout'] }) => (
-  <img src={icon.src} srcSet={icon.srcset} {...ICONS[layout]} alt="" decoding="async" />
+  <img src={icon.src} srcSet={icon.srcset} {...ICON_IMG[layout]} alt="" decoding="async" />
 );
 
 const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';

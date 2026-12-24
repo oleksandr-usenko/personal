@@ -44,8 +44,8 @@ function pictureOf(item: string, icon: IconId, icons: IconPictures): Picture {
 }
 
 /**
- * The gear, in `SLOTS` order, each with its icon's picture from `icons`. The item level is derived, never written: the year of the first fact the first Equip line
- * cites (site spec §7.3), so an item without Equip lines has none.
+ * The gear, in `SLOTS` order, each with its icon's picture from `icons`. The item level is derived, never written: the
+ * year of the first fact the first Equip line cites (site spec §7.3), so an item without Equip lines has none.
  */
 export function gearItems(cv: Cv, fantasy: Fantasy, icons: IconPictures): SheetItem[] {
   return SLOTS.flatMap((slot) =>

@@ -121,6 +121,20 @@ test('asks for a picture as wide as its frame at twice the text size', async ({ 
     all.map((img) => [Math.round((img as HTMLImageElement).naturalWidth), img.parentElement!.clientWidth]),
   );
   expect(widths).toEqual(Array.from({ length: 16 }, () => [92, 92]));
+
+  // Chromium cuts the fraction off a natural width, so these may be a pixel short.
+  const expectFramed = async (picture: Locator, inside: number) => {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => loadedCount(picture)).toBe(1);
+    const [asked, frame] = await picture.evaluate((img) => [(img as HTMLImageElement).naturalWidth, img.parentElement!.clientWidth]);
+    expect(frame).toBe(inside);
+    expect(Math.abs(asked! - inside)).toBeLessThanOrEqual(1);
+  };
+  await expectFramed(page.locator('.buff img'), 62);
+  await page.goto('/fantasy/mounts');
+  const mounts = await page.locator('.item-sheet .slot-icon img').all();
+  expect(mounts.length).toBe(3);
+  for (const mount of mounts) await expectFramed(mount, 124);
 });
 
 for (const path of ['/', '/fantasy']) {

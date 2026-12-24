@@ -1272,7 +1272,7 @@ a:hover {
   }
 }
 
-/* The mounts tab's centrepiece, a stable's emblem: large and quiet. How strongly it shows is in the picture. */
+/* The mounts tab's centrepiece, a stable's emblem. How strongly it shows is in the picture. */
 .stable-emblem {
   width: min(100%, 13rem);
   height: auto;

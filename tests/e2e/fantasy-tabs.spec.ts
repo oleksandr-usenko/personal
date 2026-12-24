@@ -535,7 +535,8 @@ test.describe('the mounts and pets', () => {
   });
 });
 
-// Its column is hidden there, and a lazy picture that is never shown is never fetched.
+// Its column is hidden there, and a lazy picture that is never shown is never fetched. Without JavaScript a browser
+// ignores `loading="lazy"` and fetches it all the same.
 test('never asks for the emblem below 900 px', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => isIcon(request.url()) && asked.push(decodeURIComponent(request.url())));
