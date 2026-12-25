@@ -164,7 +164,7 @@ Each item's tooltip, top to bottom:
 - A gold flavor line in quotation marks, set upright: the site's fonts have no italic face, and adding one would change `/`'s font files. A joke, never a fact.
 - The make and model of the real object, on a line of its own without a label, only for one he named that has them: the headset, the chair, the mouse and the keyboard. For the rest the type says enough ("Wedding ring", "Belt"). Later, an optional small photo.
 
-Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). Items, achievements and factions name no person, and the Guild invite speaks as "me".
+Nothing on the sheet calls him "he" or "his", and nothing is labelled "The real thing": Oleksandr found both odd on his own page (2026-12-24). No item, achievement or faction names Oleksandr, and the Guild invite speaks as "me". The one real person named is in the tower mount's joke (§14).
 
 **What is checked.** Nothing here is held to the CV data but the raids (§7.4). The unit tests pin the copy as this section has it, and hold what it may never say: no phone number, no claim about how many people use Apunterra or Lessonberg (§5), nothing of Blizzard's, no "he", and no character the fonts lack. A new title or faction is also looked up by hand, so that it isn't the name of an achievement or a quest in Blizzard's games: no test can know that.
 
@@ -215,7 +215,7 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 ### 7.6 Phones, keyboard, assistive tech (required; WCAG is on his CV)
 
 - Below roughly 900 px wide: the header stacks, the character art sits on top, slots become a two-column list, and the side panels move below.
-- Every slot is a real button. With a mouse, hover shows the tooltip beside the cursor, and it follows the cursor (§14); a click pins it beside its slot. Focus plus Enter or Space opens it from the keyboard, Escape closes it, and tap opens it on touch devices (as a popover or a bottom sheet). Tooltip content is reachable by screen readers, not hover-only.
+- Every slot is a real button. With a mouse, hover shows the tooltip beside the cursor, and it follows the cursor, which WCAG 1.4.13 doesn't allow for (§14); a click pins it beside its slot. Focus plus Enter or Space opens it from the keyboard, Escape closes it, and tap opens it on touch devices (as a popover or a bottom sheet). Tooltip content is reachable by screen readers, not hover-only.
 - Respect reduced motion. Glows and transitions are decoration only.
 
 ## 8. Contact
@@ -402,11 +402,12 @@ Calls made with the version for fun (2026-12-25):
 - The eight standings, Hated to Exalted, are the names and the order of World of Warcraft's own reputation ranks. Each is an ordinary English word, and three were on the page before; the other five came with the factions. Oleksandr kept the whole ladder, knowing whose it is (§7.4).
 - A faction's standing and note have a line of their own under its name at every width: beside it, some rows would have fitted on one line and others not (§7.4).
 - In a narrow window with the browser's text doubled, an achievement's title and a faction's name shrink until their longest words, "Archaeologist" and "TypeScript", stay whole. Nothing changes at the usual text size (§7.6).
+- Oleksandr's own, later that day: the tower mount's flavor line names a real person, Sam Altman, in a joke about its 128 GB of memory (§7.3, §7.4).
 
 Calls made with the tooltip that follows the cursor (2026-12-25):
 
 - Oleksandr's own: a hovered item's tooltip opens near the cursor and follows it.
-- Claude's: the card stands 20 px from the cursor's point, to its right and below it, or on its left or above it where the window ends, and it is whole in any window taller than itself. It lies over everything and takes no pointer events, so what it covers still works. It has no entrance, since it moves with the hand, and under reduced motion it still follows. A click pins it beside its slot, as before (§7.6).
+- Claude's: the card stands 20 px from the cursor's point, to its right and below it, or on its left or above it where the window ends, and it is whole in any window at least 8 px taller than itself. It lies over everything and takes no pointer events, so what it covers still works. It has no entrance, since it moves with the hand, and under reduced motion it still follows. A click pins it beside its slot, as before (§7.6).
 - Claude's finding: WCAG 1.4.13 (content on hover or focus) isn't met by a hovered card. The criterion asks that the pointer can be moved onto the content, and a card that moves with the pointer is never reached. Its other two conditions are met: Escape closes the card without a move of the pointer, and the card stays while the pointer is over the slot. What is lost is resting the pointer on the card, selecting its text and, with a screen magnifier, bringing its far side into view by moving the pointer there. A click pins the same card beside its slot, where the pointer can go onto it, the keyboard always opens the pinned one, and the closed list under the sheet has every item. These give the content another way; they don't make the criterion pass, and axe doesn't test it.
 - Oleksandr was told on 2026-12-25 that the mouse can't be moved onto a card that follows it and that a click pins it for anyone who needs that, and then approved releasing the change.
 - The invisible bridge between a slot and its card, which let the pointer cross onto a hovered card, is gone with it.
