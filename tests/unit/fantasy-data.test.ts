@@ -133,8 +133,8 @@ describe('the gear', () => {
     });
   });
 
-  it('puts what he knows best on the legendary items', () => {
-    // Oleksandr's rule (site spec §7.3): the rarer the item, the better he knows what it adds to.
+  it('gives the legendary items Engineering and AI Workflow, and only uncommon ones Multitasking', () => {
+    // The allocation Oleksandr asked for (site spec §7.3).
     const legendary = statted.filter((item) => item.rarity === 'legendary').map((item) => item.main.name);
     expect(legendary.sort()).toEqual(['AI Workflow', 'Engineering']);
     const multitasking = statted.filter((item) => item.secondary.name === 'Multitasking').map((item) => item.rarity);
