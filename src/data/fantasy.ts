@@ -277,7 +277,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
       kind: 'mount',
       name: 'Armored Tower of 128 Gigabytes',
       real: 'Core i9-12900K, RTX 3080, 128 GB of RAM',
-      flavor: 'Roars like a dragon whenever a build starts.',
+      flavor: "Sam Altman's worst nightmare.",
       icon: 'tower',
     },
     {
