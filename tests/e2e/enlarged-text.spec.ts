@@ -95,6 +95,23 @@ for (const path of PAGES) {
   });
 }
 
+test('hides the skip link whole, until it has focus, at twice the text size', async ({ page }) => {
+  await setTextSize(page, 32);
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of ['/', '/cv', '/fantasy']) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    // Its words take two lines there, so it is taller than one line would be.
+    const hidden = (await skip.boundingBox())!;
+    expect(hidden.y + hidden.height, `the foot of the link on ${path}`).toBeLessThanOrEqual(0);
+    await skip.focus();
+    const shown = (await skip.boundingBox())!;
+    expect(shown.y, `the head of the focused link on ${path}`).toBe(32);
+    expect(shown.x + shown.width).toBeLessThanOrEqual(320);
+  }
+});
+
 test("keeps an item's slot and type whole in its panel at twice the text size", async ({ page }) => {
   await setTextSize(page, 32);
   await page.goto('/fantasy');

@@ -58,7 +58,8 @@ main:focus {
 /* Its position and colors come from the theme. */
 .skip-link {
   position: absolute;
-  top: -4rem;
+  /* Just above the page, however many lines its words take. */
+  bottom: 100%;
   z-index: 10;
   padding: 0.6rem 1rem;
   border-radius: 6px;
@@ -67,4 +68,5 @@ main:focus {
 
 .skip-link:focus {
   top: 1rem;
+  bottom: auto;
 }

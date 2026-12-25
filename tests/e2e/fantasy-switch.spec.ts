@@ -347,7 +347,7 @@ test.describe('switching modes', () => {
       const page = await browser.newPage({ baseURL });
       await page.goto('/');
       const scrollbar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
-      expect(scrollbar, "the scrollbar's width").toBeGreaterThan(0);
+      test.skip(scrollbar === 0, 'This browser draws its scrollbar over the page.');
       await expectHeldStill(page, [1280, 1890]);
     } finally {
       await browser.close();

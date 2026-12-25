@@ -133,7 +133,7 @@ test.describe('the character sheet shell', () => {
     await page.evaluate(() => document.fonts.ready);
     const tabs = await page.getByRole('navigation', { name: 'Character sheet' }).getByRole('link').all();
     expect(tabs.length).toBe(5);
-    for (const width of [320, 390, 768, 899, 900, 1024, 1280]) {
+    for (const width of [320, 360, 390, 768, 899, 900, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await twoFrames(page);
       const modes = await page.getByRole('navigation', { name: 'Site mode' }).boundingBox();
