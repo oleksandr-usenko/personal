@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EDGE, opensBelow, scrollToShow, slide } from '../../src/components/fantasy/tip-place';
+import { beside, EDGE, NEAR, opensBelow, scrollToShow, slide } from '../../src/components/fantasy/tip-place';
 
 // How a tooltip card keeps inside the window (site spec §7.6). Spans are tops and bottoms in the window, in px.
 
@@ -34,7 +34,7 @@ describe('sliding a card beside its slot', () => {
     expect(slide({ top: -300, bottom: 400 }, slot, { top: -400, bottom: 450 }, VIEW)).toBe(50);
   });
 
-  it('never moves a card up off its own slot, where the pointer or the focus is', () => {
+  it('never moves a card up past its own slot, so the two stay level', () => {
     // The slot's last visible pixels, then a slot out of the window: the card's foot stays level with its slot's head.
     expect(slide({ top: 597, bottom: 897 }, { top: 597, bottom: 690 }, column, VIEW)).toBe(597 + EDGE - 897);
     expect(slide({ top: 900, bottom: 1200 }, { top: 900, bottom: 990 }, column, VIEW)).toBe(900 + EDGE - 1200);
@@ -70,5 +70,56 @@ describe('the side a weapon’s card opens on', () => {
 
   it('stays above when neither side fits the card and above has more room', () => {
     expect(opensBelow({ top: 290, bottom: 390 }, card, VIEW)).toBe(false);
+  });
+});
+
+describe('a card beside the cursor', () => {
+  const view = { width: 1280, height: 800 };
+  const card = { width: 304, height: 280 };
+
+  it('stands to the right of the cursor and below it', () => {
+    expect(beside({ x: 400, y: 300 }, card, view)).toEqual({ x: 420, y: 320 });
+  });
+
+  it('stands on the cursor’s left once the right has no room', () => {
+    // It ends exactly at the space a card keeps from the window's edge, then would be a pixel over it.
+    expect(beside({ x: 948, y: 300 }, card, view).x).toBe(968);
+    expect(beside({ x: 949, y: 300 }, card, view).x).toBe(625);
+  });
+
+  it('stands above the cursor near the window’s foot', () => {
+    expect(beside({ x: 400, y: 700 }, card, view)).toEqual({ x: 420, y: 400 });
+  });
+
+  it('stays whole in a window with no room below the cursor or above it', () => {
+    expect(beside({ x: 400, y: 250 }, card, { width: 1280, height: 500 })).toEqual({ x: 420, y: 500 - EDGE - 280 });
+  });
+
+  it('shows the head of a card taller than the window, and the start of a wider one', () => {
+    expect(beside({ x: 400, y: 100 }, card, { width: 1280, height: 200 }).y).toBe(EDGE);
+    expect(beside({ x: 100, y: 300 }, card, { width: 200, height: 800 }).x).toBe(EDGE);
+  });
+
+  it('stands on whole pixels, which keep its text sharp', () => {
+    expect(beside({ x: 400.4, y: 300.6 }, card, view)).toEqual({ x: 420, y: 321 });
+  });
+
+  it('is whole in the window and clear of the cursor, wherever that is', () => {
+    const tall = { width: 304, height: 330 };
+    for (const window of [
+      { width: 900, height: 500 },
+      { width: 1366, height: 600 },
+    ]) {
+      for (let x = 0; x <= window.width; x += 10) {
+        for (let y = 0; y <= window.height; y += 10) {
+          const at = beside({ x, y }, tall, window);
+          const name = `the cursor at ${x}, ${y} in ${window.width} by ${window.height}`;
+          expect(Math.min(at.x, at.y), name).toBeGreaterThanOrEqual(EDGE);
+          expect(at.x + tall.width, name).toBeLessThanOrEqual(window.width - EDGE);
+          expect(at.y + tall.height, name).toBeLessThanOrEqual(window.height - EDGE);
+          expect([x + NEAR, x - NEAR - tall.width], name).toContain(at.x);
+        }
+      }
+    }
   });
 });
