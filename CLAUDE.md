@@ -25,7 +25,7 @@ The site at oleksandr-usenko.com, for recruiters and B2B contract clients: its o
 - TypeScript strict, ESM. Pages and anything static are Astro components; React only for an island that needs state in the browser.
 - Write or update tests with every change. Run `pnpm check`, `pnpm test` and `pnpm test:e2e` before committing.
 - No phone number anywhere: not on the site, in the PDF, the data, the tests, the docs or a commit. Tests look for one with `PHONE_PATTERN`, never with the real number. The source CV PDF is never committed.
-- Every fact about Oleksandr lives once, in `src/data/cv.ts`: the home page, `/cv`, the PDF and the fantasy sheet all read it from there.
+- Every fact about Oleksandr lives once, in `src/data/cv.ts`: the home page, `/cv` and the PDF all read it from there. The fantasy sheet takes only the name, the availability, the contacts and the projects from it; the rest of the character is invented, for fun.
 - Everything in the repo is written to be public: no local file paths, private notes or unconfirmed claims in code, docs or these rules.
 - A new dependency or an upgrade, and everything it pulls in, uses versions released at least two weeks ago. Pin direct dependencies exactly. `.npmrc`'s `resolution-mode=time-based` keeps transitive ones close to their parents' release dates; hold a younger one back with `pnpm.overrides` in `package.json`, and drop the override at the next upgrade of the package that pulled it in.
 - Keys and secrets come only from the environment: Vercel's environment variables in production. `.env` is gitignored and holds the dummy values from `.env.example` for local work; never put a real key in it or in any tracked file.
@@ -47,7 +47,7 @@ The rules for one part of the code live in `.claude/rules/`, a file per topic. E
 - `.claude/rules/seo.md`: the layout's head: titles, canonical URLs, social cards and structured data
 - `.claude/rules/contact.md`: the contact form and its endpoint: validation, spam defence, Mailgun and settings
 - `.claude/rules/cv.md`: the CV page, its PDF, the social images and the build checks
-- `.claude/rules/fantasy-data.md`: fantasy mode's data: its citations of the CV data, the real things, the social image and the icons
+- `.claude/rules/fantasy-data.md`: fantasy mode's data: what the sheet invents and what it reads, the real things, the social image and the icons
 - `.claude/rules/fantasy-pages.md`: fantasy mode's pages: the layout and tabs, the look, the island and its tooltips, the Guild invite panel
 - `.claude/rules/testing.md`: tests
 

@@ -221,9 +221,9 @@ export const fantasy: Fantasy = fantasySchema.parse({
   statistics: [
     { label: 'Bugs slain', value: '9,001' },
     { label: 'Bugs summoned', value: '9,002' },
-    { label: 'Friday deploys', value: 'Just the one' },
-    { label: 'Meetings survived', value: '1,337' },
-    { label: 'Browser tabs open', value: 'Yes' },
+    { label: 'Friday deploys', value: 'Never again' },
+    { label: 'Meetings survived', value: 'Barely' },
+    { label: 'Browser tabs open', value: 'Lost count' },
   ],
 
   // In-character names for the projects' milestones, which the raids tab shows as bosses beside their labels. A name

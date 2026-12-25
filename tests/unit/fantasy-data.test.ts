@@ -268,9 +268,9 @@ describe('the statistics', () => {
     expect(fantasy.statistics.map(({ label, value }) => [label, value])).toEqual([
       ['Bugs slain', '9,001'],
       ['Bugs summoned', '9,002'],
-      ['Friday deploys', 'Just the one'],
-      ['Meetings survived', '1,337'],
-      ['Browser tabs open', 'Yes'],
+      ['Friday deploys', 'Never again'],
+      ['Meetings survived', 'Barely'],
+      ['Browser tabs open', 'Lost count'],
     ]);
   });
 });
