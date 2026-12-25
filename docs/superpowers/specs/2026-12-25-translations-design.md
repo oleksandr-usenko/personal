@@ -1,6 +1,6 @@
 # Translations: Spanish and Ukrainian
 
-Status: draft, waiting for Oleksandr's approval. Extends the site spec, whose rules hold here unless this one says otherwise.
+Status: approved by Oleksandr on 2026-12-25. Extends the site spec, whose rules hold here unless this one says otherwise.
 
 ## 1. Why, and for whom
 
