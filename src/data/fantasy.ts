@@ -22,7 +22,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
 
   invite: {
     title: 'Guild invite',
-    intro: 'Recruiting for your guild, or forming a group? Tell me about the role or the contract.',
+    intro: 'Recruiting for your guild? Tell me about the role or the contract.',
     call: 'Invite to guild',
   },
 

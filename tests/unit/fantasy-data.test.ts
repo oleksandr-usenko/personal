@@ -487,7 +487,7 @@ describe('the wording', () => {
     expect(fantasy.invite.title).toBe('Guild invite');
     expect(fantasy.invite).toHaveProperty('call', 'Invite to guild');
     expect(fantasy.invite).not.toHaveProperty('calls');
-    expect(strings(fantasy).filter((text) => /invite to group/i.test(text))).toEqual([]);
+    expect(strings(fantasy).filter((text) => /\bgroups?\b/i.test(text))).toEqual([]);
   });
 
   it('offers the invitation unless not looking', () => {
