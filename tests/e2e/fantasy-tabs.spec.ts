@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { NEAR } from '../../src/components/fantasy/tip-place';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
@@ -11,7 +12,7 @@ import { islandsReady } from '../helpers/islands';
 import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { isIcon, loadedCount, pictureFacts } from '../helpers/pictures';
-import { settled, walk } from '../helpers/tooltips';
+import { besidePoint, settled } from '../helpers/tooltips';
 
 // The sheet's other tabs (site spec §7.4): each its own static route, which works without JavaScript, rendered through
 // the fantasy layout with the character header, the tab's label as its first heading under the name, and out of search.
@@ -414,62 +415,77 @@ test.describe('the mounts and pets', () => {
     }
   });
 
-  test('opens each tooltip into the middle, clear of the other slots, inside the sheet and the viewport', async ({ page }) => {
-    // Four widths, six slots, hovered and pinned, each with a walk a pixel at a time.
+  test('pins each tooltip into the middle, clear of the other slots, inside the sheet and the viewport', async ({ page }) => {
+    // Four widths, six slots.
     test.slow();
     const grid = page.locator('.item-sheet[data-layout="grid"]');
     const slots = grid.locator('.slot');
     for (const width of [900, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       await expect(slots).toHaveCount(6);
-      for (const mode of ['hovered', 'pinned'] as const) {
-        for (let index = 0; index < 6; index++) {
-          const slot = slots.nth(index);
-          const id = await slot.getAttribute('data-slot');
-          const name = `${id}, ${mode}, at ${width}px`;
-          const button = slot.locator(':scope > button');
-          await slot.scrollIntoViewIfNeeded();
-          if (mode === 'hovered') await button.hover();
-          else await button.click();
-          const tip = tooltip(page);
-          await expect(tip, name).toHaveAttribute('id', `tip-${id}`);
-          await settled(tip);
-          expect(await tip.evaluate((el) => getComputedStyle(el).position), name).toBe('absolute');
+      for (let index = 0; index < 6; index++) {
+        const slot = slots.nth(index);
+        const id = await slot.getAttribute('data-slot');
+        const name = `${id} at ${width}px`;
+        await slot.scrollIntoViewIfNeeded();
+        await slot.locator(':scope > button').click();
+        const tip = tooltip(page);
+        await expect(tip, name).toHaveAttribute('id', `tip-${id}`);
+        await settled(tip);
+        expect(await tip.evaluate((el) => getComputedStyle(el).position), name).toBe('absolute');
 
-          // Measured together, after any scroll: boxes are relative to the viewport.
-          const others = (await slots.all()).filter((_, other) => other !== index);
-          const [box, slotBox, sheetBox, ...otherBoxes] = await Promise.all([
-            tip.boundingBox(),
-            slot.boundingBox(),
-            grid.boundingBox(),
-            ...others.map((other) => other.boundingBox()),
-          ]);
-          expect(box && slotBox && sheetBox, name).toBeTruthy();
-          // It opens beside its slot, toward the middle: a slot in the sheet's left half opens to the right.
-          const rightward = box!.x >= slotBox!.x + slotBox!.width - 1;
-          const leftward = box!.x + box!.width <= slotBox!.x + 1;
-          const inLeftHalf = slotBox!.x + slotBox!.width / 2 < sheetBox!.x + sheetBox!.width / 2;
-          expect(inLeftHalf ? rightward : leftward, `${name}: toward the middle`).toBe(true);
+        // Measured together, after any scroll: boxes are relative to the viewport.
+        const others = (await slots.all()).filter((_, other) => other !== index);
+        const [box, slotBox, sheetBox, ...otherBoxes] = await Promise.all([
+          tip.boundingBox(),
+          slot.boundingBox(),
+          grid.boundingBox(),
+          ...others.map((other) => other.boundingBox()),
+        ]);
+        expect(box && slotBox && sheetBox, name).toBeTruthy();
+        // It opens beside its slot, toward the middle: a slot in the sheet's left half opens to the right.
+        const rightward = box!.x >= slotBox!.x + slotBox!.width - 1;
+        const leftward = box!.x + box!.width <= slotBox!.x + 1;
+        const inLeftHalf = slotBox!.x + slotBox!.width / 2 < sheetBox!.x + sheetBox!.width / 2;
+        expect(inLeftHalf ? rightward : leftward, `${name}: toward the middle`).toBe(true);
 
-          // 1. It covers no other slot.
-          for (const other of otherBoxes) expect(overlaps(box!, other!), `${name}: over another slot`).toBe(false);
-          // 2. It stays inside the sheet, so it covers no link, button, summary or field outside it.
-          expect(inside(box!, sheetBox!), `${name}: inside the sheet`).toBe(true);
-          // 3. With its slot in view, it is in the viewport too, its top edge included.
-          expect(inside(box!, { x: 0, y: 0, width, height: 800 }), `${name}: inside the viewport`).toBe(true);
-          expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(width);
+        // 1. It covers no other slot.
+        for (const other of otherBoxes) expect(overlaps(box!, other!), `${name}: over another slot`).toBe(false);
+        // 2. It stays inside the sheet, so it covers no link, button, summary or field outside it.
+        expect(inside(box!, sheetBox!), `${name}: inside the sheet`).toBe(true);
+        // 3. With its slot in view, it is in the viewport too, its top edge included.
+        expect(inside(box!, { x: 0, y: 0, width, height: 800 }), `${name}: inside the viewport`).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(width);
 
-          // 4. A pointer crossing from the slot onto it a pixel at a time keeps this same tooltip open: no row or column
-          // of the gap lets it leave the item, which would close it, or reach another slot, which would open that one's.
-          const y = slotBox!.y + slotBox!.height / 2;
-          const from = rightward ? slotBox!.x + slotBox!.width - 4 : slotBox!.x + 4;
-          const to = rightward ? box!.x + 12 : box!.x + box!.width - 12;
-          await walk(page, { x: from, y }, { x: to, y });
-          await expect(tip, `${name}: after the walk`).toHaveAttribute('id', `tip-${id}`);
+        await page.keyboard.press('Escape');
+        await expect(tooltip(page), name).toHaveCount(0);
+      }
+    }
+  });
 
-          await page.keyboard.press('Escape');
-          await expect(tooltip(page), name).toHaveCount(0);
-        }
+  test('stands each hovered card beside the cursor, whole in the window', async ({ page }) => {
+    const slots = sheet(page).locator('.slot');
+    for (const width of [900, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(slots).toHaveCount(6);
+      for (const slot of await slots.all()) {
+        const id = await slot.getAttribute('data-slot');
+        const name = `${id} at ${width}px`;
+        await slot.scrollIntoViewIfNeeded();
+        const slotBox = (await slot.boundingBox())!;
+        const at = { x: Math.round(slotBox.x + slotBox.width / 2), y: Math.round(slotBox.y + slotBox.height / 2) };
+        await page.mouse.move(at.x, at.y);
+        const tip = tooltip(page);
+        await expect(tip, name).toHaveAttribute('id', `tip-${id}`);
+        await twoFrames(page);
+        expect(await tip.evaluate((el) => getComputedStyle(el).position), name).toBe('fixed');
+        const box = (await tip.boundingBox())!;
+        expect(besidePoint(box, at), `${name}: across from the cursor`).toBe(true);
+        // The card of a slot between two others is centred on it once pinned, and only then.
+        const down = Math.max(box.y - at.y, at.y - (box.y + box.height));
+        expect(Math.abs(down - NEAR), `${name}: down from the cursor`).toBeLessThanOrEqual(0.5);
+        expect(inside(box, { x: 0, y: 0, width, height: 800 }), `${name}: whole`).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(width);
       }
     }
   });
@@ -490,11 +506,7 @@ test.describe('the mounts and pets', () => {
           const tip = tooltip(page);
           await expect(tip, name).toHaveAttribute('id', `tip-${id}`);
           await settled(tip);
-          const box = (await tip.boundingBox())!;
-          // Under a column that ends too high for the whole card, a hovered one stops at the column's end, inside the sheet.
-          const end = await button.evaluate((el) => el.closest('[data-area]')!.getBoundingClientRect().bottom);
-          const top = mode === 'hovered' ? Math.min(0, end - box.height - 1) : 0;
-          expect(inside(box, { x: 0, y: top, width, height: height - top }), name).toBe(true);
+          expect(inside((await tip.boundingBox())!, { x: 0, y: 0, width, height }), name).toBe(true);
           await page.keyboard.press('Escape');
           await expect(tooltip(page), name).toHaveCount(0);
         }

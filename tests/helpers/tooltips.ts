@@ -1,19 +1,17 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
+import { NEAR, type Point } from '../../src/components/fantasy/tip-place';
+import type { Box } from './boxes';
 
 /** Waits for an element's own animations to end, so its box is where it comes to rest. */
 export async function settled(locator: Locator): Promise<void> {
   await locator.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
 }
 
-type Point = { x: number; y: number };
-
 /**
- * Moves the mouse in a straight line from `from` to `to`, a pixel per move, as a slow hand does: a gap of one pixel
- * that lets the pointer leave an item shows, where coarse steps would jump over it.
+ * Whether a hovered card stands clear of the mouse's point `at`: its near edge `NEAR` px across from it, on either side,
+ * give or take half a pixel. A hit test would prove nothing, since the card takes no pointer events.
  */
-export async function walk(page: Page, from: Point, to: Point): Promise<void> {
-  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y))));
-  for (let step = 0; step <= steps; step++) {
-    await page.mouse.move(from.x + ((to.x - from.x) * step) / steps, from.y + ((to.y - from.y) * step) / steps);
-  }
+export function besidePoint(box: Box, at: Point): boolean {
+  const gap = Math.max(box.x - at.x, at.x - (box.x + box.width));
+  return Math.abs(gap - NEAR) <= 0.5;
 }

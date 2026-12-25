@@ -823,7 +823,8 @@ a:hover {
 
 /*
  * The tooltip, an MMO item card on the darkest surface, which rarity text keeps 4.5:1 on. Below 900 px it is a bottom
- * sheet; from 900 px up it opens beside its slot, into the sheet's middle (each layout's rules further down).
+ * sheet; from 900 px up it is a card that follows the cursor, until a click, a key or a tap pins it beside its slot, in
+ * the sheet's middle (each layout's rules further down).
  */
 .tooltip {
   position: fixed;
@@ -974,11 +975,11 @@ a:hover {
 
 /*
  * From 900 px up: the left column, the model and the right column side by side, and the weapons in a row of their own
- * under the model, as the mockups have them. A tooltip opens beside its slot, toward the middle, touching it so the
- * pointer can cross onto it: the upper four of a column's eight run down from their slot's top, the lower four up from
- * its bottom, the weapons' upward. The side columns end above the weapons' row, so no side slot's tooltip reaches the weapons; the
- * middle column is a little wider than a tooltip, so none reaches the opposite column. Where the window would cut a
- * card, the island slides it along its slot by --slide, or opens a weapon's downward (`tip-place.ts`).
+ * under the model, as the mockups have them. A pinned tooltip stands beside its slot, toward the middle: the upper four
+ * of a column's eight run down from their slot's top, the lower four up from its bottom, the weapons' upward. The side
+ * columns end above the weapons' row, so no side slot's pinned tooltip reaches the weapons; the middle column is a little
+ * wider than a tooltip, so none reaches the opposite column. Where the window would cut one, the island slides it along
+ * its slot by --slide, or opens a weapon's downward (`tip-place.ts`).
  */
 @media (min-width: 56.25rem) {
   .item-sheet[data-layout='doll'] {
@@ -1040,12 +1041,9 @@ a:hover {
     position: relative;
   }
 
-  /* In both layouts, a tooltip is a card from here up, beside its slot (the grid's placement is further down). */
+  /* In both layouts, a tooltip is a card from here up, hovered or pinned. */
   .item-sheet[data-layout='doll'] .tooltip,
   .item-sheet[data-layout='grid'] .tooltip {
-    position: absolute;
-    inset: auto;
-    z-index: 3;
     width: 19rem;
     max-width: none;
     max-height: none;
@@ -1058,71 +1056,61 @@ a:hover {
       inset 0 1px 0 color-mix(in srgb, var(--tone) 50%, transparent),
       0 1.25rem 2.5rem color-mix(in srgb, var(--fz-tooltip) 75%, transparent);
     font-size: 0.9rem;
+  }
+
+  /*
+   * Hovered, it is fixed to the window beside the cursor, where the island puts it by --at-x and --at-y
+   * (`tip-place.ts`). It moves with the hand, so nothing else moves it, and the pointer goes through it to what it covers.
+   */
+  .item-sheet[data-layout='doll'] .tooltip:not([data-pinned]),
+  .item-sheet[data-layout='grid'] .tooltip:not([data-pinned]) {
+    position: fixed;
+    inset: 0 auto auto 0;
+    translate: var(--at-x, 0px) var(--at-y, 0px);
+    pointer-events: none;
+    animation: none;
+  }
+
+  /* Pinned, it stands beside its slot, at a gap (the grid's placement is further down). */
+  .item-sheet[data-layout='doll'] .tooltip[data-pinned],
+  .item-sheet[data-layout='grid'] .tooltip[data-pinned] {
+    position: absolute;
+    inset: auto;
+    z-index: 3;
     translate: 0 var(--slide, 0px);
     animation-name: tooltip-in;
     animation-duration: 0.14s;
   }
 
-  /*
-   * A gap from the slot, which an invisible bridge spans, so the pointer never leaves the item on its way across. The
-   * bridge is placed against the tooltip's padding box, so each side's reaches 1 px further, past the border, to the slot.
-   */
-  .item-sheet[data-layout='doll'] .tooltip::before,
-  .item-sheet[data-layout='grid'] .tooltip::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .item-sheet[data-layout='doll'] [data-area='left'] .tooltip {
+  .item-sheet[data-layout='doll'] [data-area='left'] .tooltip[data-pinned] {
     top: 0;
     left: calc(100% + var(--tooltip-gap));
   }
 
-  .item-sheet[data-layout='doll'] [data-area='left'] .tooltip::before {
-    right: 100%;
-    left: calc(-1 * var(--tooltip-gap) - 1px);
-  }
-
-  .item-sheet[data-layout='doll'] [data-area='right'] .tooltip {
+  .item-sheet[data-layout='doll'] [data-area='right'] .tooltip[data-pinned] {
     top: 0;
     right: calc(100% + var(--tooltip-gap));
   }
 
-  .item-sheet[data-layout='doll'] [data-area='right'] .tooltip::before {
-    right: calc(-1 * var(--tooltip-gap) - 1px);
-    left: 100%;
-  }
-
-  .item-sheet[data-layout='doll'] :is([data-area='left'], [data-area='right']) .slot:nth-child(n + 5) .tooltip {
+  .item-sheet[data-layout='doll'] :is([data-area='left'], [data-area='right']) .slot:nth-child(n + 5) .tooltip[data-pinned] {
     top: auto;
     bottom: 0;
   }
 
-  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip {
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip[data-pinned] {
     bottom: calc(100% + var(--tooltip-gap));
   }
 
-  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip::before {
-    top: 100%;
-    bottom: calc(-1 * var(--tooltip-gap) - 1px);
-  }
-
-  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip[data-side='below'] {
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip[data-pinned][data-side='below'] {
     top: calc(100% + var(--tooltip-gap));
     bottom: auto;
   }
 
-  .item-sheet[data-layout='doll'] [data-area='weapons'] .tooltip[data-side='below']::before {
-    top: calc(-1 * var(--tooltip-gap) - 1px);
-    bottom: 100%;
-  }
-
-  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:first-child .tooltip {
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:first-child .tooltip[data-pinned] {
     left: 0;
   }
 
-  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:last-child .tooltip {
+  .item-sheet[data-layout='doll'] [data-area='weapons'] .slot:last-child .tooltip[data-pinned] {
     right: 0;
   }
 
@@ -1196,12 +1184,11 @@ a:hover {
 
 /*
  * From 900 px up, the doll's pattern: the left area (on the mounts tab, the mounts) stacked in a column, the
- * centrepiece in the middle, and the right area (the pets) in a column on the other side. A tooltip opens beside its
- * slot, into the middle, over the centrepiece: the top slot's from its top edge, the bottom slot's ending at its bottom
- * edge, the one between centred on it. The middle column is a card's width and its gap wide, so no tooltip reaches the
- * far column; the centrepiece is a little taller than the tallest card (a pinned one, with Close), so every tooltip
- * stays inside the sheet, unless the window would cut it there (tip-place.ts). The tiles stretch to fill their column's
- * height.
+ * centrepiece in the middle, and the right area (the pets) in a column on the other side. A pinned tooltip stands beside
+ * its slot, in the middle, over the centrepiece: the top slot's from its top edge, the bottom slot's ending at its bottom
+ * edge, the one between centred on it. The middle column is a card's width and its gap wide, so none reaches the far
+ * column; the centrepiece is a little taller than the tallest card, so each stays inside the sheet, unless the window
+ * would cut it there (tip-place.ts). The tiles stretch to fill their column's height.
  */
 @media (min-width: 56.25rem) {
   .item-sheet[data-layout='grid'] {
@@ -1246,36 +1233,26 @@ a:hover {
     position: relative;
   }
 
-  .item-sheet[data-layout='grid'] [data-area='left'] .tooltip {
+  .item-sheet[data-layout='grid'] [data-area='left'] .tooltip[data-pinned] {
     left: calc(100% + var(--tooltip-gap));
   }
 
-  .item-sheet[data-layout='grid'] [data-area='right'] .tooltip {
+  .item-sheet[data-layout='grid'] [data-area='right'] .tooltip[data-pinned] {
     right: calc(100% + var(--tooltip-gap));
   }
 
-  .item-sheet[data-layout='grid'] .slot:first-child .tooltip {
+  .item-sheet[data-layout='grid'] .slot:first-child .tooltip[data-pinned] {
     top: 0;
   }
 
-  .item-sheet[data-layout='grid'] .slot:last-child .tooltip {
+  .item-sheet[data-layout='grid'] .slot:last-child .tooltip[data-pinned] {
     bottom: 0;
   }
 
   /* Centred with transform, since the cards' entrance animates translate. */
-  .item-sheet[data-layout='grid'] .slot:not(:first-child, :last-child) .tooltip {
+  .item-sheet[data-layout='grid'] .slot:not(:first-child, :last-child) .tooltip[data-pinned] {
     top: 50%;
     transform: translateY(-50%);
-  }
-
-  .item-sheet[data-layout='grid'] [data-area='left'] .tooltip::before {
-    right: 100%;
-    left: calc(-1 * var(--tooltip-gap) - 1px);
-  }
-
-  .item-sheet[data-layout='grid'] [data-area='right'] .tooltip::before {
-    right: calc(-1 * var(--tooltip-gap) - 1px);
-    left: 100%;
   }
 }
 

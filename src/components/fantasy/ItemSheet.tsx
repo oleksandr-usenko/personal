@@ -1,16 +1,16 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, type Dispatch, type PointerEvent, type ReactNode } from 'react';
 import type { Picture, SheetItem } from '../../lib/fantasy/sheet';
 import { CLOSED, sheetReducer, type SheetAction } from './sheet-state';
-import { opensBelow, scrollToShow, slide, type Span } from './tip-place';
+import { beside, opensBelow, scrollToShow, slide, type Point, type Span } from './tip-place';
 
 /**
  * The paper doll, and the site's only island (site spec §7.3, §7.6, §9). Each item is a real button that opens its
- * tooltip, a disclosure rendered right after it: hover previews it where there is a mouse and room beside the slot;
- * a click, Enter, Space or a tap pins it. Escape, a press outside the sheet, Close, or focus leaving the item close
- * it. The state is `sheetReducer`'s; this file only wires events to it. Each item stands in its area's column: in `doll`
- * down both sides of the children (the character model), the weapons under it; in `grid` down both sides of the
- * children (a centrepiece) from 900 px, and in one list, wrapping in rows, below. A companion pet shows its
- * portrait in a ring, any other item its icon.
+ * tooltip, a disclosure rendered right after it: hover shows it beside the cursor, which it follows, where there is a
+ * mouse and room; a click, Enter, Space or a tap pins it beside the slot. Escape, a press outside the sheet, Close, or
+ * focus leaving the item close it. Which one is open is `sheetReducer`'s state; where it stands is not state, but
+ * written to the element. Each item stands in its area's column: in `doll` down both sides of the children (the
+ * character model), the weapons under it; in `grid` down both sides of the children (a centrepiece) from 900 px, and in
+ * one list, wrapping in rows, below. A companion pet shows its portrait in a ring, any other item its icon.
  */
 interface Props {
   items: SheetItem[];
@@ -18,9 +18,9 @@ interface Props {
   children?: ReactNode;
 }
 
-/** The width at which a tooltip is a card beside its slot, not a bottom sheet (`fantasy.css`). */
+/** The width at which a tooltip is a card, not a bottom sheet (`fantasy.css`). */
 const CARD_QUERY = '(min-width: 56.25rem)';
-/** Where hover opens a tooltip: a mouse, and room for the card. */
+/** Where hover shows a tooltip, beside the cursor: a mouse, and room for the card. */
 const HOVER_QUERY = `(hover: hover) and ${CARD_QUERY}`;
 const AREAS = ['left', 'right', 'weapons'] as const;
 
@@ -46,9 +46,8 @@ function placed(tip: HTMLElement): Span {
 }
 
 /**
- * Keeps an open card in the window (`tip-place.ts`): a side slot's slides along it, a weapon's picks its side once, so
- * a click on the slot doesn't move the card a hover opened to the other one. What the window still cuts, a card being
- * pinned scrolls into view; a hover never scrolls, which would take the slot from under the pointer.
+ * Keeps a pinned card in the window (`tip-place.ts`): a side slot's slides along it, a weapon's takes the side with room.
+ * What the window still cuts scrolls into view when the card is pinned (`scroll`), not when the window's size changes.
  */
 function keepInWindow(tip: HTMLElement, scroll: boolean): void {
   const slot = tip.closest<HTMLElement>('.slot');
@@ -57,7 +56,7 @@ function keepInWindow(tip: HTMLElement, scroll: boolean): void {
   const view = document.documentElement.clientHeight;
   let by = 0;
   if (column.dataset.area === 'weapons') {
-    tip.dataset.side ??= opensBelow(slot.getBoundingClientRect(), tip.offsetHeight, view) ? 'below' : 'above';
+    tip.dataset.side = opensBelow(slot.getBoundingClientRect(), tip.offsetHeight, view) ? 'below' : 'above';
   } else {
     by = slide(placed(tip), slot.getBoundingClientRect(), column.getBoundingClientRect(), view);
     tip.style.setProperty('--slide', `${by}px`);
@@ -67,6 +66,16 @@ function keepInWindow(tip: HTMLElement, scroll: boolean): void {
   const distance = scrollToShow({ top: top + by, bottom: bottom + by }, view);
   // A scroll of 0 would still stop one under way, such as the browser's own to a slot that just got the focus.
   if (distance !== 0) window.scrollBy({ top: distance });
+}
+
+/** Puts a hovered card beside the cursor, `at` a point of the window (`tip-place.ts`). */
+function follow(tip: HTMLElement, at: Point): void {
+  // Without a scrollbar, which `innerWidth` and `innerHeight` would count as room.
+  const { clientWidth, clientHeight } = document.documentElement;
+  const card = { width: tip.offsetWidth, height: tip.offsetHeight };
+  const { x, y } = beside(at, card, { width: clientWidth, height: clientHeight });
+  tip.style.setProperty('--at-x', `${x}px`);
+  tip.style.setProperty('--at-y', `${y}px`);
 }
 
 /**
@@ -90,6 +99,9 @@ const canHover = (event: PointerEvent) => isMouse(event) && window.matchMedia(HO
 export default function ItemSheet({ items, layout, children }: Props) {
   const [state, dispatch] = useReducer(sheetReducer, CLOSED);
   const sheet = useRef<HTMLDivElement>(null);
+  /** The mouse's last point over a slot, and what to tell of a new one while a hovered card is open. */
+  const pointer = useRef<Point>({ x: 0, y: 0 });
+  const moved = useRef<(() => void) | null>(null);
 
   // While a tooltip is open, Escape anywhere and a press outside the sheet close it. The press leaves focus alone: it
   // goes where the press lands, and sending it back to the item would scroll the page away from what was pressed.
@@ -110,15 +122,41 @@ export default function ItemSheet({ items, layout, children }: Props) {
     };
   }, [open]);
 
-  // Before the browser draws the card, again when it is pinned, which adds its Close button, and when the window's size
-  // changes under it.
+  // Places the card before the browser draws it, again when it is pinned, and when the window's size changes under it. A
+  // hovered card also follows the mouse, at most once a frame, and closes once a scroll has taken its slot from under it.
   useLayoutEffect(() => {
     const tip = open === null ? null : document.getElementById(tipId(open));
-    if (!tip) return;
-    keepInWindow(tip, pinned);
-    const onResize = () => keepInWindow(tip, false);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    if (open === null || !tip) return;
+    if (pinned) {
+      keepInWindow(tip, true);
+      const onResize = () => keepInWindow(tip, false);
+      window.addEventListener('resize', onResize);
+      return () => window.removeEventListener('resize', onResize);
+    }
+    const place = () => follow(tip, pointer.current);
+    let frame = 0;
+    moved.current = () => {
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    };
+    const onScroll = () => {
+      const under = document.elementFromPoint(pointer.current.x, pointer.current.y);
+      if (!tip.closest('.slot')?.contains(under)) dispatch({ type: 'leave', id: open });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      moved.current = null;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', onScroll);
+      // A click pins this same element, which then stands beside its slot.
+      tip.style.removeProperty('--at-x');
+      tip.style.removeProperty('--at-y');
+    };
   }, [open, pinned]);
 
   const slot = (item: SheetItem) => {
@@ -132,7 +170,18 @@ export default function ItemSheet({ items, layout, children }: Props) {
         className="slot"
         data-slot={item.id}
         data-tone={item.tone}
-        onPointerEnter={(event) => canHover(event) && dispatch({ type: 'hover', id: item.id })}
+        onPointerEnter={(event) => {
+          if (!canHover(event)) return;
+          pointer.current = { x: event.clientX, y: event.clientY };
+          dispatch({ type: 'hover', id: item.id });
+        }}
+        onPointerMove={(event) => {
+          // Never a dispatch: a move renders nothing. Stored here, not from the effect, since React renders a hover a
+          // little later, and the mouse may stop before that.
+          if (!isMouse(event)) return;
+          pointer.current = { x: event.clientX, y: event.clientY };
+          moved.current?.();
+        }}
         onPointerLeave={(event) => isMouse(event) && dispatch({ type: 'leave', id: item.id })}
         onBlur={(event) => {
           // A null relatedTarget (the window lost focus, or a press on nothing focusable) is the outside press's call.
@@ -173,7 +222,14 @@ export default function ItemSheet({ items, layout, children }: Props) {
           <span className="visually-hidden">{name}</span>
         </button>
         {expanded && (
-          <div id={tipId(item.id)} className="tooltip" role="group" aria-label={item.name} tabIndex={-1}>
+          <div
+            id={tipId(item.id)}
+            className="tooltip"
+            data-pinned={pinned ? '' : undefined}
+            role="group"
+            aria-label={item.name}
+            tabIndex={-1}
+          >
             <p className={`tooltip-name tone-${item.tone}`}>{item.name}</p>
             {item.toneLabel && <p className={`tooltip-rarity tone-${item.tone}`}>{item.toneLabel}</p>}
             {item.itemLevel !== undefined && <p className="tooltip-level">{`Item level ${item.itemLevel}`}</p>}

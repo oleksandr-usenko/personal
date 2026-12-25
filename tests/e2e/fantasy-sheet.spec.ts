@@ -1,18 +1,20 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { NEAR, type Point } from '../../src/components/fantasy/tip-place';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { RARITY_LABELS, SLOTS, type SlotId } from '../../src/data/fantasy-schema';
-import { inside, overlaps } from '../helpers/boxes';
+import { inside, overlaps, type Box } from '../helpers/boxes';
 import { twoFrames } from '../helpers/frames';
 import { inviteReady } from '../helpers/invite';
 import { islandsReady } from '../helpers/islands';
 import { isIcon, loadedCount, pictureFacts } from '../helpers/pictures';
-import { settled, walk } from '../helpers/tooltips';
+import { besidePoint, settled } from '../helpers/tooltips';
 
-// The paper doll (site spec §7.3, §7.6): eighteen slots, each a real button whose tooltip opens on hover where there is
-// a mouse and room, and from a click, a key or a tap everywhere; Escape, a press outside, focus leaving and Close shut
-// it. Every item's facts are also in a closed list that works without the island.
+// The paper doll (site spec §7.3, §7.6): eighteen slots, each a real button whose tooltip follows the cursor on hover,
+// where there is a mouse and room, and is pinned beside the slot by a click, a key or a tap, or at the foot of a narrow
+// window; Escape, a press outside, focus leaving and Close shut it. Every item's facts are also in a closed list that
+// works without the island.
 
 function gear(slot: SlotId) {
   const item = fantasy.gear.find((candidate) => candidate.slot === slot);
@@ -27,6 +29,30 @@ const ring = gear('ring-1');
 /** The button of the item in `slot`, not the Close button its tooltip may hold. */
 const slotButton = (page: Page, slot: SlotId) => page.locator(`.item-sheet .slot[data-slot="${slot}"] > button`);
 const tooltip = (page: Page) => page.locator('.item-sheet .tooltip');
+
+/** The point of the item in `slot` that is `across` and `down` its box, from 0 to 1, in whole px as a mouse reports it. */
+async function pointIn(page: Page, slot: SlotId, across = 0.5, down = 0.5): Promise<Point> {
+  const box = (await page.locator(`.item-sheet .slot[data-slot="${slot}"]`).boundingBox())!;
+  return { x: Math.round(box.x + box.width * across), y: Math.round(box.y + box.height * down) };
+}
+
+/** Puts the mouse on a point of the item in `slot`, without the scroll `hover()` may add, and says where that is. */
+async function pointAt(page: Page, slot: SlotId, across?: number, down?: number): Promise<Point> {
+  const at = await pointIn(page, slot, across, down);
+  await page.mouse.move(at.x, at.y);
+  await expect(tooltip(page)).toHaveAttribute('id', `tip-${slot}`);
+  await twoFrames(page);
+  return at;
+}
+
+/** Scrolls the page down, so that a card in the upper part of the sheet has room to spare below it. */
+const scrollDown = (page: Page) => page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }));
+
+/** Expects a card right of the point and below it, where a hovered one stands when the window has room there. */
+function expectBelowRight(box: Box, at: Point): void {
+  expect(Math.abs(box.x - (at.x + NEAR)), 'across from the point').toBeLessThanOrEqual(0.5);
+  expect(Math.abs(box.y - (at.y + NEAR)), 'down from the point').toBeLessThanOrEqual(0.5);
+}
 
 async function open(page: Page, slot: SlotId): Promise<Locator> {
   await slotButton(page, slot).focus();
@@ -105,11 +131,10 @@ test.describe('the paper doll', () => {
     const weapon = (slot: SlotId) => page.locator(`.item-sheet .slot[data-slot="${slot}"]`);
 
     for (const slot of ['wrist', 'trinket-2'] as const) {
-      await slotButton(page, slot).hover();
-      const tip = tooltip(page);
+      const tip = await open(page, slot);
       await expect(tip).toHaveAttribute('id', `tip-${slot}`);
       await settled(tip);
-      // Measured after the hover, which may have scrolled the page: boxes are relative to the viewport.
+      // Measured after it opened, which may have scrolled the page: boxes are relative to the viewport.
       const [box, keyboardBox, tomeBox] = await Promise.all([
         tip.boundingBox(),
         weapon('main-hand').boundingBox(),
@@ -223,107 +248,226 @@ test.describe('the paper doll', () => {
     await expect(tooltip(page)).toHaveCount(0);
   });
 
-  test('stays open while the pointer is on the tooltip', async ({ page }) => {
-    await slotButton(page, 'head').hover();
-    const tip = tooltip(page);
-    await expect(tip).toBeVisible();
-    await settled(tip);
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test.describe(`with prefers-reduced-motion: ${reducedMotion}`, () => {
+      test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion }));
 
-    // Across to the tooltip's first line, then down to its text, in small steps as a hand moves.
-    for (const part of [tip.locator('.tooltip-name'), tip.locator('.flavor')]) {
-      const box = await part.boundingBox();
-      expect(box).not.toBeNull();
-      await page.mouse.move(box!.x + 8, box!.y + box!.height / 2, { steps: 12 });
-      await expect(tip).toBeVisible();
-    }
+      test('opens a hovered card beside the cursor, before its first paint', async ({ page }) => {
+        // Where each card is as soon as the page's own scripts have added it, before the browser can draw it.
+        const added = await page.locator('.item-sheet').evaluateHandle((sheet) => {
+          const boxes: DOMRect[] = [];
+          new MutationObserver((records) => {
+            for (const node of records.flatMap(({ addedNodes }) => [...addedNodes])) {
+              if (node instanceof HTMLElement && node.matches('.tooltip')) boxes.push(node.getBoundingClientRect());
+            }
+          }).observe(sheet, { childList: true, subtree: true });
+          return boxes;
+        });
 
-    await page.keyboard.press('Escape');
-    await expect(tooltip(page)).toHaveCount(0);
-  });
+        const at = await pointAt(page, 'head', 0.4);
+        const tip = tooltip(page);
+        const style = await tip.evaluate((el) => {
+          const { position, pointerEvents } = getComputedStyle(el);
+          return { position, pointerEvents, animations: el.getAnimations().length };
+        });
+        expect(style).toEqual({ position: 'fixed', pointerEvents: 'none', animations: 0 });
+        await expect(tip).not.toHaveAttribute('data-pinned');
+        await expect(tip.getByRole('button', { name: 'Close' })).toHaveCount(0);
 
-  // One slot behind each of the three bridges: the left column's tooltips open to the right, the right column's to the
-  // left, the weapons' upward.
-  for (const [slot, direction] of [
-    ['neck', 'right'],
-    ['hands', 'left'],
-    ['main-hand', 'up'],
-  ] as const) {
-    test(`keeps the ${slot} slot's tooltip open while the pointer crosses onto it a pixel at a time`, async ({ page }) => {
-      await slotButton(page, slot).hover();
-      const tip = tooltip(page);
-      await expect(tip).toHaveAttribute('id', `tip-${slot}`);
-      await settled(tip);
+        const box = (await tip.boundingBox())!;
+        expectBelowRight(box, at);
+        const first = await added.evaluate((boxes) => boxes.map(({ x, y, width, height }) => ({ x, y, width, height })));
+        expect(first).toEqual([box]);
+      });
 
-      // From inside the slot to inside the tooltip, along a line that lies in both: no pixel of the gap between them
-      // may let the pointer leave the item.
-      const item = page.locator(`.item-sheet .slot[data-slot="${slot}"]`);
-      const [slotBox, box] = await Promise.all([item.boundingBox(), tip.boundingBox()]);
-      expect(slotBox && box).toBeTruthy();
-      const middle = { x: slotBox!.x + slotBox!.width / 2, y: slotBox!.y + slotBox!.height / 2 };
-      const [from, to] = {
-        right: [
-          { x: slotBox!.x + slotBox!.width - 4, y: middle.y },
-          { x: box!.x + 12, y: middle.y },
-        ],
-        left: [
-          { x: slotBox!.x + 4, y: middle.y },
-          { x: box!.x + box!.width - 12, y: middle.y },
-        ],
-        up: [
-          { x: middle.x, y: slotBox!.y + 4 },
-          { x: middle.x, y: box!.y + box!.height - 12 },
-        ],
-      }[direction];
-      await walk(page, from!, to!);
-      await expect(tip).toHaveAttribute('id', `tip-${slot}`);
+      test('moves a hovered card with the cursor, on a scrolled page too', async ({ page }) => {
+        // Scrolled, so a card placed against an ancestor instead of the window would show.
+        await scrollDown(page);
+        await pointAt(page, 'neck');
+        const tip = tooltip(page);
+        const card = (await tip.elementHandle())!;
+        for (const [across, down] of [
+          [0.1, 0.2],
+          [0.9, 0.3],
+          [0.6, 0.8],
+          [0.2, 0.7],
+        ] as const) {
+          const at = await pointIn(page, 'neck', across, down);
+          await page.mouse.move(at.x, at.y, { steps: 6 });
+          await twoFrames(page);
+          expectBelowRight((await tip.boundingBox())!, at);
+          expect(await card.evaluate((el) => el.isConnected && el.getAnimations().length === 0), 'the same card').toBe(true);
+          await expect(slotButton(page, 'neck')).toHaveAttribute('aria-expanded', 'true');
+        }
+      });
     });
   }
 
+  test('keeps a move that comes before a hovered card is on the page', async ({ page }) => {
+    await scrollDown(page);
+    const [from, to] = [await pointIn(page, 'neck', 0.1), await pointIn(page, 'neck', 0.8)];
+    // In one task, which leaves React no time to render the card in between, as on a busy computer.
+    await slotButton(page, 'neck').evaluate(
+      (button, [enter, move]) => {
+        const send = (type: string, { x, y }: Point) =>
+          button.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y }));
+        send('pointerover', enter!);
+        send('pointermove', move!);
+      },
+      [from, to],
+    );
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-neck');
+    expectBelowRight((await tooltip(page).boundingBox())!, to);
+  });
+
+  test('stands a hovered card on the cursor’s left where the right has no room', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+    const at = await pointAt(page, 'hands', 0.95);
+    const box = (await tooltip(page).boundingBox())!;
+    expect(Math.abs(at.x - NEAR - (box.x + box.width))).toBeLessThanOrEqual(0.5);
+    expect(inside(box, { x: 0, y: 0, width: 1000, height: 800 })).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1000);
+  });
+
+  test('stands a hovered card above the cursor near the window’s foot', async ({ page }) => {
+    const slot = page.locator('.item-sheet .slot[data-slot="wrist"]');
+    await slot.evaluate((el) => scrollBy({ top: el.getBoundingClientRect().bottom - 760, behavior: 'instant' }));
+    const at = await pointAt(page, 'wrist');
+    expect(at.y).toBeGreaterThan(650);
+    const box = (await tooltip(page).boundingBox())!;
+    expect(Math.abs(at.y - NEAR - (box.y + box.height))).toBeLessThanOrEqual(0.5);
+    expect(besidePoint(box, at)).toBe(true);
+  });
+
+  test('pins a hovered card beside its slot on a click', async ({ page }) => {
+    const started = await page.evaluateHandle(() => {
+      const names: string[] = [];
+      document.addEventListener('animationstart', (event) => names.push(event.animationName));
+      return names;
+    });
+    await scrollDown(page);
+    const at = await pointAt(page, 'neck', 0.4);
+    const tip = tooltip(page);
+    const card = (await tip.elementHandle())!;
+    await page.mouse.click(at.x, at.y);
+    await expect(tip).toHaveAttribute('data-pinned', '');
+    await expect(tip.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
+    // The hover plays nothing; the pin plays the card's entrance, on the same element.
+    await expect.poll(() => started.evaluate((names) => names)).toEqual(['tooltip-in']);
+    expect(await card.evaluate((el) => el.isConnected)).toBe(true);
+    expect(
+      await tip.evaluate((el: HTMLElement) => {
+        const { position, pointerEvents } = getComputedStyle(el);
+        return { position, pointerEvents, written: ['--at-x', '--at-y'].map((name) => el.style.getPropertyValue(name)) };
+      }),
+    ).toEqual({ position: 'absolute', pointerEvents: 'auto', written: ['', ''] });
+
+    await settled(tip);
+    const [slotBox, box] = [
+      (await page.locator('.item-sheet .slot[data-slot="neck"]').boundingBox())!,
+      (await tip.boundingBox())!,
+    ];
+    expect(Math.abs(box.x - (slotBox.x + slotBox.width + 8)), 'its gap from the slot').toBeLessThanOrEqual(0.5);
+    expect(Math.abs(box.y - slotBox.y), 'level with the slot').toBeLessThanOrEqual(0.5);
+
+    const to = await pointIn(page, 'neck', 0.8, 0.8);
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+    await twoFrames(page);
+    expect(await tip.boundingBox(), 'after a move over its slot').toEqual(box);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
+    await twoFrames(page);
+    await expect(tip, 'with the mouse on it').toHaveAttribute('id', 'tip-neck');
+  });
+
+  test('closes a hovered card when the mouse leaves the window', async ({ page }) => {
+    await pointAt(page, 'head');
+    // What a browser sends then: the pointer goes out, to nothing on the page.
+    await slotButton(page, 'head').dispatchEvent('pointerout', { pointerType: 'mouse', relatedTarget: null });
+    await expect(tooltip(page)).toHaveCount(0);
+  });
+
+  test('shows the next item’s card when the mouse runs down a column', async ({ page }) => {
+    await scrollDown(page);
+    await pointAt(page, 'head');
+    const at = await pointIn(page, 'neck');
+    await page.mouse.move(at.x, at.y, { steps: 12 });
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-neck');
+    await twoFrames(page);
+    await expect(tooltip(page)).toHaveCount(1);
+    expectBelowRight((await tooltip(page).boundingBox())!, at);
+  });
+
+  test('keeps a hovered card by a still mouse while the page scrolls, until its slot has gone', async ({ page }) => {
+    // Without the page's smooth scroll.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const at = await pointAt(page, 'head');
+    const box = await tooltip(page).boundingBox();
+    await page.mouse.wheel(0, 10);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(10);
+    await twoFrames(page);
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-head');
+    expect(await tooltip(page).boundingBox()).toEqual(box);
+
+    await page.mouse.wheel(0, 5000);
+    await expect(page.getByRole('contentinfo')).toBeInViewport();
+    // Closed, or the card of whichever item is under the mouse now.
+    await expect
+      .poll(() =>
+        page.evaluate(({ x, y }) => {
+          const card = document.querySelector('.item-sheet .tooltip');
+          if (card === null) return true;
+          return card.id !== 'tip-head' && card.closest('.slot')!.contains(document.elementFromPoint(x, y));
+        }, at),
+      )
+      .toBe(true);
+  });
+
+  test('places a hovered card again when the window gets shorter', async ({ page }) => {
+    const at = await pointAt(page, 'head');
+    expectBelowRight((await tooltip(page).boundingBox())!, at);
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await expect
+      .poll(async () => {
+        const box = (await tooltip(page).boundingBox())!;
+        return inside(box, { x: 0, y: 0, width: 1280, height: 600 }) && besidePoint(box, at);
+      })
+      .toBe(true);
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-head');
+  });
+
   // A laptop's window under its browser's bars, and a window no taller than two cards. At each step down the page, every
-  // side slot wholly in the window opens its card there: beside it, so its name and its last line can both be read. A
-  // weapon's card can't slide without covering its slot: it takes the side with room for it, or else with more room.
+  // slot wholly in the window shows its card there whole, to the cursor's side, so its name and its last line can both be
+  // read; the page neither scrolls nor grows.
   for (const { width, height } of [
     { width: 1366, height: 600 },
     { width: 900, height: 500 },
   ]) {
-    test(`keeps a hovered card in a ${width} by ${height} window, clear of the other slots`, async ({ page }) => {
+    test(`keeps a hovered card whole in a ${width} by ${height} window`, async ({ page }) => {
       test.slow();
       await page.setViewportSize({ width, height });
-      const slots = page.locator('.item-sheet .slot');
       const end = await page.locator('.item-sheet').evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+      const extent = () =>
+        page.evaluate(() => {
+          const { scrollWidth, scrollHeight } = document.documentElement;
+          return { scrollY, scrollWidth, scrollHeight };
+        });
       const seen = new Set<string>();
       for (let y = 0; y < end; y += Math.round(height / 3)) {
+        await page.mouse.move(1, 1);
+        await expect(tooltip(page)).toHaveCount(0);
         await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
-        const scrolled = await page.evaluate(() => scrollY);
-        const boxes = await slots.evaluateAll((all) =>
-          all.map((el) => {
-            const { x, y, width, height } = el.getBoundingClientRect();
-            return { id: el.getAttribute('data-slot')!, area: el.closest('[data-area]')!.getAttribute('data-area')!, x, y, width, height };
-          }),
-        );
-        const columnEnd = Math.max(...boxes.filter(({ area }) => area !== 'weapons').map((box) => box.y + box.height));
-        for (const slot of boxes) {
+        const before = await extent();
+        for (const { id } of SLOTS) {
+          const slot = (await page.locator(`.item-sheet .slot[data-slot="${id}"]`).boundingBox())!;
           if (slot.y < 0 || slot.y + slot.height > height) continue;
-          const name = `${slot.id} at ${y}px`;
-          await page.mouse.move(slot.x + slot.width / 2, slot.y + slot.height / 2);
-          const tip = tooltip(page);
-          await expect(tip, name).toHaveAttribute('id', `tip-${slot.id}`);
-          await settled(tip);
-          const box = (await tip.boundingBox())!;
-          expect(await page.evaluate(() => scrollY), `${name}: a hover never scrolls`).toBe(scrolled);
-          for (const other of boxes) if (other.id !== slot.id) expect(overlaps(box, other), `${name}: over ${other.id}`).toBe(false);
-          seen.add(slot.id);
-          if (slot.area === 'weapons') {
-            const above = slot.y;
-            const below = height - slot.y - slot.height;
-            const opened = box.y < slot.y ? 'above' : 'below';
-            expect(opened, `${name}: its side`).toBe(above >= box.height + 8 || above >= below ? 'above' : 'below');
-            expect(overlaps(box, slot), `${name}: over its slot`).toBe(false);
-            continue;
-          }
-          expect(box.y + box.height, `${name}: its foot`).toBeLessThanOrEqual(height);
-          // Where the weapons start higher than a card is tall, its head gives way, never the weapons.
-          if (columnEnd >= box.height + 16) expect(box.y, `${name}: its head`).toBeGreaterThanOrEqual(0);
+          const name = `${id} at ${y}px`;
+          const at = await pointAt(page, id);
+          const box = (await tooltip(page).boundingBox())!;
+          expect(inside(box, { x: 0, y: 0, width, height }), `${name}: whole`).toBe(true);
+          expect(besidePoint(box, at), `${name}: beside the cursor`).toBe(true);
+          expect(await extent(), `${name}: the page`).toEqual(before);
+          seen.add(id);
         }
       }
       expect(seen.size).toBe(fantasy.gear.length);
@@ -371,35 +515,15 @@ test.describe('the paper doll', () => {
   test('opens a weapon’s card downward where the window has no room above it', async ({ page }) => {
     const slot = page.locator('.item-sheet .slot[data-slot="main-hand"]');
     await slot.evaluate((el) => scrollBy({ top: el.getBoundingClientRect().top - 40, behavior: 'instant' }));
-    await slotButton(page, 'main-hand').hover();
+    await slotButton(page, 'main-hand').evaluate((el: HTMLElement) => el.focus({ preventScroll: true }));
+    await page.keyboard.press('Enter');
     const tip = tooltip(page);
     await expect(tip).toBeVisible();
     await settled(tip);
+    await expect(tip).toHaveAttribute('data-side', 'below');
     const [slotBox, box] = await Promise.all([slot.boundingBox(), tip.boundingBox()]);
     expect(box!.y).toBeGreaterThanOrEqual(slotBox!.y + slotBox!.height);
     expect(box!.y + box!.height).toBeLessThanOrEqual(800);
-
-    // Its bridge is on the other side then, and still leaves no pixel of the gap where the pointer leaves the item.
-    const x = slotBox!.x + slotBox!.width / 2;
-    await walk(page, { x, y: slotBox!.y + slotBox!.height - 4 }, { x, y: box!.y + 12 });
-    await expect(tip).toHaveAttribute('id', 'tip-main-hand');
-  });
-
-  test('keeps a weapon’s card on the side it opened when a click pins it and adds Close', async ({ page }) => {
-    const slot = page.locator('.item-sheet .slot[data-slot="main-hand"]');
-    const height = await slotButton(page, 'main-hand').hover().then(async () => {
-      await settled(tooltip(page));
-      return (await tooltip(page).boundingBox())!.height;
-    });
-    await page.keyboard.press('Escape');
-    // Room above for the hovered card and its gap, and not for the taller pinned one.
-    await slot.evaluate((el, top) => scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' }), height + 12);
-    await page.mouse.move(1, 1);
-    await slotButton(page, 'main-hand').hover();
-    await expect(tooltip(page)).toHaveAttribute('data-side', 'above');
-    await slotButton(page, 'main-hand').click();
-    await expect(tooltip(page).getByRole('button', { name: 'Close' })).toBeVisible();
-    await expect(tooltip(page)).toHaveAttribute('data-side', 'above');
   });
 
   test('keeps an open card in the window when the window gets shorter', async ({ page }) => {
@@ -445,6 +569,14 @@ test.describe('the paper doll', () => {
         await expect
           .poll(async () => inside((await tip.boundingBox())!, { x: 0, y: 0, width: 1024, height: 500 }), { message: name })
           .toBe(true);
+        // Beside its slot, over no other; a weapon's card, above or below its slot, not over that one either.
+        const box = (await tip.boundingBox())!;
+        const weapon = SLOTS.some(({ id, area }) => id === slot && area === 'weapons');
+        for (const { id } of SLOTS) {
+          if (id === slot && !weapon) continue;
+          const other = (await page.locator(`.item-sheet .slot[data-slot="${id}"]`).boundingBox())!;
+          expect(overlaps(box, other), `${name}: over ${id}`).toBe(false);
+        }
         await page.keyboard.press('Escape');
         await expect(tooltip(page), name).toHaveCount(0);
       }
@@ -483,6 +615,13 @@ test.describe('the paper doll', () => {
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       expect(results.violations, `at ${width}px`).toEqual([]);
     }
+  });
+
+  test('has no accessibility violations with a hovered card open', async ({ page }) => {
+    await pointAt(page, 'head');
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations).toEqual([]);
+    await expect(tooltip(page)).toHaveAttribute('id', 'tip-head');
   });
 
   test.describe('on a phone', () => {
