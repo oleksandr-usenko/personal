@@ -21,7 +21,7 @@ The site is itself a work sample. His CV claims Core Web Vitals work, bundle-siz
 
 **Non-goals (for now)**
 - Blog, CMS, admin interface.
-- Languages other than English (keep content structured so adding them later is possible, but don't build i18n). Karla and Cinzel have no Cyrillic, so Ukrainian and Russian will need other body and heading fonts when i18n comes.
+- Languages other than English. Spanish and Ukrainian came later, with a spec of their own: the translations spec.
 - A light/dark theme switch.
 - Painted item icons at launch (see §7.5).
 
