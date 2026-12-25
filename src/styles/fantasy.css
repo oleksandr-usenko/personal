@@ -1,3 +1,5 @@
+@import './bar.css';
+
 /*
  * Fantasy mode: the character sheet (site spec §7). Its colors are the thirteen tokens below and nothing else: every
  * other color is a token or a color-mix() of tokens (fantasy-contrast.test.ts), or in forced colors one of the system's.
@@ -36,8 +38,6 @@ html {
 body {
   --page-width: 75rem;
   --gutter: clamp(1rem, 4vw, 2.5rem);
-  /* The bar's tabs line up with the page's content, however wide the window. */
-  --edge: max(var(--gutter), (100% - var(--page-width)) / 2);
 
   margin: 0;
   min-height: 100vh;
@@ -176,35 +176,12 @@ a:hover {
 }
 
 /*
- * The Formal | Fantasy switch. The main site's stylesheet repeats this geometry unchanged where it shows the switch, so
- * the switch holds still when the mode changes. It is placed against the page itself: no ancestor may be positioned.
- * Only its colors, below, are the theme's.
+ * The Formal | Fantasy switch's colors; its place and size are bar.css's. Its fill lets nothing through: the haze
+ * captures the switch apart from the page, whose glow would show in it.
  */
 .mode-switch {
-  position: absolute;
-  top: 0.75rem;
-  right: 1rem;
-  z-index: 5;
-  display: flex;
-  gap: 0.25rem;
-  height: 2.5rem;
-  padding: 0.25rem;
-  border: 1px solid;
-  border-radius: 999px;
-}
-
-.mode-switch a {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 0.85rem;
-  border-radius: 999px;
-  font: 600 0.9rem/1 var(--font-body);
-}
-
-.mode-switch {
-  border-color: color-mix(in srgb, var(--fz-frame) 70%, var(--fz-panel));
-  background: var(--fz-panel);
-  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--fz-tooltip) 60%, transparent);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fz-tooltip) 70%, var(--fz-panel));
 }
 
 .mode-switch a {
@@ -221,29 +198,56 @@ a:hover {
   color: var(--fz-base);
 }
 
-/* On enlarged text (base.css) the switch would be wider than a phone. site-switch.css has the same rule. */
-@media (max-width: 18rem) {
-  .mode-switch a {
-    padding-inline: 0.4rem;
-  }
-}
-
 /*
- * The bar: the tabs, with room kept for the switch at every width. Below 900 px the tabs sit under the switch and wrap,
- * each a framed chip; from 900 px up they share its line, end before it, and become folder tabs on the bar's edge.
+ * The bar: the tabs and the switch in one frame as wide as the sheet, in a panel's shape, built from bar.css's measures.
+ * Below 900 px the switch has the first line, across from a gold diamond and a fading rule, the character header's own,
+ * and the tabs wrap under it. From 900 px they share its line and end before it.
  */
 .fantasy-bar {
-  /* The switch's offset from the right edge (1 rem), its width (about 10.5 rem) and 2 rem of air. */
-  --switch-room: 13.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.5rem;
+  margin: var(--bar-top) var(--bar-edge) 0;
+  padding: var(--bar-pad);
+  border: 1px solid var(--fz-frame);
+  border-radius: 10px;
+  background: var(--fz-panel);
+  box-shadow:
+    inset 0 0 0 3px var(--fz-panel),
+    inset 0 0 0 4px color-mix(in srgb, var(--fz-frame) 30%, transparent);
+}
 
-  padding: 4rem var(--edge) 0.75rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--fz-frame) 45%, transparent);
+/* The diamond's left tip stands on the first tab's words: the tab's padding, and the 2px it reaches out once turned. */
+.fantasy-bar::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-left: calc(0.75rem + 2px);
+  border: 1px solid var(--fz-gold);
+  background: var(--fz-base);
+  transform: rotate(45deg);
+}
+
+.fantasy-bar::after {
+  content: '';
+  flex: 1;
+  height: 2.5rem;
+  margin-right: var(--bar-switch);
+  background: linear-gradient(90deg, var(--fz-frame), color-mix(in srgb, var(--fz-frame) 30%, transparent) 70%, transparent)
+    center / 100% 1px no-repeat;
+}
+
+.fantasy-tabs {
+  order: 1;
+  flex-basis: 100%;
 }
 
 .fantasy-tabs ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -253,50 +257,52 @@ a:hover {
   display: flex;
   align-items: center;
   min-height: 2.5rem;
-  padding: 0 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--fz-muted) 28%, transparent);
+  padding: 0.25rem 0.75rem;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--fz-panel) 55%, var(--fz-base));
   color: var(--fz-muted);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font: 600 0.9375rem/1rem var(--font-body);
   text-decoration: none;
 }
 
 .fantasy-tabs a:hover {
-  border-color: color-mix(in srgb, var(--fz-muted) 50%, transparent);
+  background: color-mix(in srgb, var(--fz-muted) 10%, transparent);
   color: var(--fz-text);
 }
 
 .fantasy-tabs a[aria-current='page'] {
-  border-color: var(--fz-frame);
-  background: var(--fz-base);
+  background: color-mix(in srgb, var(--fz-gold) 14%, transparent);
   color: var(--fz-gold);
-  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--fz-gold) 70%, transparent);
 }
 
 @media (min-width: 56.25rem) {
   .fantasy-bar {
-    padding: 0.75rem max(var(--edge), var(--switch-room)) 0 var(--edge);
+    padding-right: calc(var(--bar-pad) + var(--bar-switch));
   }
 
-  .fantasy-tabs ul {
-    gap: 0.25rem;
+  .fantasy-bar::before,
+  .fantasy-bar::after {
+    content: none;
   }
 
   .fantasy-tabs a {
-    margin-bottom: -1px;
-    border-bottom-color: transparent;
-    border-radius: 8px 8px 0 0;
+    padding-inline: 1rem;
+  }
+}
+
+/* On enlarged text (base.css) the switch fills the first line alone: the rule only keeps that line for it. */
+@media (max-width: 18rem) {
+  .fantasy-bar::before {
+    content: none;
   }
 
-  .fantasy-tabs a:hover {
-    border-bottom-color: transparent;
+  .fantasy-bar::after {
+    flex-basis: 100%;
+    margin-right: 0;
+    background: none;
   }
 
-  /* The current tab opens onto the page, cut out of the bar's line. */
-  .fantasy-tabs a[aria-current='page'] {
-    border-bottom-color: var(--fz-base);
+  .fantasy-tabs a {
+    padding-inline: 0.5rem;
   }
 }
 
@@ -309,11 +315,14 @@ a:hover {
   .mode-switch a[aria-current='true'],
   .fantasy-tabs a[aria-current='page'] {
     forced-color-adjust: none;
-    border-color: Highlight;
     outline-color: Highlight;
     background: Highlight;
-    box-shadow: none;
     color: HighlightText;
+  }
+
+  /* The browser drops the bar's gold rule, a background, and would leave its diamond standing alone. */
+  .fantasy-bar::before {
+    content: none;
   }
 }
 

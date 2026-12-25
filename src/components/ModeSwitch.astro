@@ -1,8 +1,9 @@
 ---
 /**
- * The Formal | Fantasy switch (site spec §7.1): two plain links, so it works without JavaScript. The current mode carries
- * `aria-current="true"`: it marks a mode, not the page. It has no styles of its own: each theme styles `.mode-switch` in
- * its own stylesheet, at the same position and size, so the switch holds still when the mode changes.
+ * The Formal | Fantasy switch (site spec §7.1): two plain links, so it works without JavaScript. The current mode
+ * carries `aria-current="true"`: it marks a mode, not the page. It has no styles of its own: bar.css, which both themes'
+ * stylesheets import, gives `.mode-switch` its place and size, so it holds still when the mode changes, and each theme
+ * gives it its colors.
  */
 interface Props {
   current: 'formal' | 'fantasy';

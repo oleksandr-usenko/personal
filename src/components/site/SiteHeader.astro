@@ -2,9 +2,9 @@
 import ModeSwitch from '../ModeSwitch.astro';
 
 /**
- * The main site's header. With `modeSwitch` it holds the Formal | Fantasy switch and keeps room for it; only the home
- * page asks for it, the one formal page a press of it can play the haze from (site spec §7.1). Its styles live in
- * site.css, and the switch's in site-switch.css, so neither reaches /cv.
+ * The main site's header. With `modeSwitch` it is a framed bar with the Formal | Fantasy switch at its right end; only
+ * the home page asks for it, the one formal page a press of it can play the haze from (site spec §7.1). The plain
+ * header's styles live in site.css, the framed one's and the switch's in site-switch.css, so neither reaches /cv.
  */
 interface Props {
   modeSwitch?: boolean;

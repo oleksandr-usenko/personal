@@ -54,3 +54,22 @@ export async function expectCurrentLinkFilled(nav: Locator): Promise<void> {
     expect.soft(marked, 'the links on a fill').toEqual(current.map((name) => `${name}, ${colorScheme}`));
   }
 }
+
+/** In forced colors, where a frame's fill is dropped, `frame` keeps a line that shows against the page. */
+export async function expectFrameLine(frame: Locator): Promise<void> {
+  const page = frame.page();
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    const { line, color, canvas } = await frame.evaluate((el) => {
+      const probe = document.createElement('div');
+      probe.style.backgroundColor = 'Canvas';
+      document.body.append(probe);
+      const page = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      const { borderTopStyle, borderTopColor } = getComputedStyle(el);
+      return { line: borderTopStyle, color: borderTopColor, canvas: page };
+    });
+    expect(line, `the frame's line, ${colorScheme}`).toBe('solid');
+    expect(color, `the frame's line, ${colorScheme}`).not.toBe(canvas);
+  }
+}

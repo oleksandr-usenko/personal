@@ -38,6 +38,15 @@ function contrast(a: string, b: string): number {
   return (light! + 0.05) / (dark! + 0.05);
 }
 
+/** `part` of one #rrggbb color over another, as `color-mix(in srgb, …)` and a see-through fill give it. */
+function mix(color: string, over: string, part: number): string {
+  const channels = [1, 3, 5].map((i) => {
+    const [a, b] = [color, over].map((hex) => parseInt(hex.slice(i, i + 2), 16));
+    return Math.round(a! * part + b! * (1 - part));
+  });
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
 const SURFACES = ['fz-base', 'fz-panel', 'fz-tooltip'];
 const TEXT = [
   'fz-text',
@@ -64,6 +73,16 @@ describe('the character sheet colors', () => {
     for (const surface of ['fz-panel', 'fz-base']) {
       expect(contrast(token('fz-error'), token(surface)), `fz-error on ${surface}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('keeps the current tab readable', () => {
+    // Its gold words sit on a little of the same gold over the bar, which is a panel.
+    const rule = /^\.fantasy-tabs a\[aria-current='page'\]\s*\{([^}]*)\}/m.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/\bcolor:\s*var\(--fz-gold\)/);
+    const fill = /\bbackground:\s*color-mix\(in srgb, var\(--fz-gold\) (\d+)%, transparent\)/.exec(rule);
+    expect(fill, "the current tab's fill").not.toBeNull();
+    const mixed = mix(token('fz-gold'), token('fz-panel'), Number(fill![1]) / 100);
+    expect(contrast(token('fz-gold'), mixed)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps frames visible', () => {

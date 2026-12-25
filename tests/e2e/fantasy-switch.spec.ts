@@ -1,5 +1,7 @@
-import { type CDPSession, expect, type Page, test } from '@playwright/test';
-import { overlaps } from '../helpers/boxes';
+import { type CDPSession, expect, type Locator, type Page, test } from '@playwright/test';
+import { barOf, middle, wordsOf } from '../helpers/bar';
+import { type Box, inside, overlaps } from '../helpers/boxes';
+import { twoFrames } from '../helpers/frames';
 
 // How `/` and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
 // two tabs, nothing otherwise. The arriving page decides, and marks what it decided on <html> as `data-arrival`.
@@ -121,6 +123,54 @@ async function paintsAt(devtools: CDPSession, path: string): Promise<{ painted: 
   await devtools.send('Page.enable');
   await devtools.send('Page.setLifecycleEventsEnabled', { enabled: true });
   return { painted };
+}
+
+/**
+ * The boxes of the switch and its two links on the page at `path`, at each of `widths`: the switch's height is fixed, so
+ * its box alone wouldn't show a link that moved. On the way, the switch stands inside the bar's frame, as far from its
+ * top as from its right side, and clear of the bar's other links.
+ */
+async function switchBoxes(page: Page, path: string, widths: number[]): Promise<Box[][]> {
+  await page.goto(path);
+  // A late font would move it.
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const parts = [modeSwitch(page), ...(await modeSwitch(page).getByRole('link').all())];
+  expect(parts.length, `the switch and its links on ${path}`).toBe(3);
+  const others = await barOf(page).locator('a:not(.mode-switch a)').all();
+  expect(others.length).toBeGreaterThan(0);
+
+  const boxes: Box[][] = [];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    // Until its next frame, Chromium may still size what is in vw by the old window.
+    await twoFrames(page);
+    const [place, ...links] = await Promise.all(parts.map(async (part) => (await part.boundingBox())!));
+    boxes.push([place!, ...links]);
+
+    const frame = (await barOf(page).boundingBox())!;
+    expect(inside(place!, frame), `the switch inside the frame on ${path} at ${width}px`).toBe(true);
+    const [above, beside] = [place!.y - frame.y, frame.x + frame.width - place!.x - place!.width];
+    expect(Math.abs(above - beside), `its two insets on ${path} at ${width}px`).toBeLessThanOrEqual(0.5);
+    for (const link of others) {
+      const clear = !overlaps(place!, (await link.boundingBox())!);
+      expect(clear, `the switch clear of "${await link.textContent()}" on ${path} at ${width}px`).toBe(true);
+    }
+  }
+  return boxes;
+}
+
+/** Neither the switch nor a link in it stands anywhere else on the home page than on the sheet, at any of `widths`. */
+async function expectHeldStill(page: Page, widths: number[]): Promise<void> {
+  const inFantasy = await switchBoxes(page, '/fantasy', widths);
+  const inFormal = await switchBoxes(page, '/', widths);
+  for (const [at, width] of widths.entries()) {
+    for (const [part, box] of inFormal[at]!.entries()) {
+      for (const side of ['x', 'y', 'width', 'height'] as const) {
+        const moved = Math.abs(box[side] - inFantasy[at]![part]![side]);
+        expect(moved, `${['the switch', 'Formal', 'Fantasy'][part]}: ${side} at ${width}px`).toBeLessThanOrEqual(0.5);
+      }
+    }
+  }
 }
 
 /** Opens the home page and presses the switch's "Fantasy". */
@@ -285,32 +335,51 @@ test.describe('switching modes', () => {
   });
 
   test('holds the switch still between the modes', async ({ page }) => {
-    // The switch's own box, then its two links': its height is fixed, so its box alone wouldn't show a link that moved.
-    const boxesOn = async (path: string) => {
-      await page.goto(path);
-      // A late font would move it.
-      await page.evaluate(() => document.fonts.ready.then(() => true));
-      const parts = [modeSwitch(page), ...(await modeSwitch(page).getByRole('link').all())];
-      expect(parts.length, `the switch and its links on ${path}`).toBe(3);
-      return Promise.all(parts.map(async (part) => (await part.boundingBox())!));
+    // Each breakpoint of either bar from both sides, phones, a tablet, the width from which the home page's padding
+    // follows its content, and wide windows.
+    await expectHeldStill(page, [320, 360, 390, 599, 600, 639, 640, 768, 899, 900, 1024, 1240, 1280, 1890]);
+  });
+
+  test('holds the switch still beside a scrollbar that takes room', async ({ playwright, baseURL }) => {
+    // Playwright hides scrollbars. On Windows, by default, one takes some of the page's width, but none of its vw.
+    const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+    try {
+      const page = await browser.newPage({ baseURL });
+      await page.goto('/');
+      const scrollbar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+      expect(scrollbar, "the scrollbar's width").toBeGreaterThan(0);
+      await expectHeldStill(page, [1280, 1890]);
+    } finally {
+      await browser.close();
+    }
+  });
+
+  test("sets every word in the bar on the frame's middle", async ({ page }) => {
+    /** The middles of the words in `links` and of the switch, on the open page at one width. */
+    const middlesAt = async (width: number, links: Locator) => {
+      await page.setViewportSize({ width, height: 800 });
+      await twoFrames(page);
+      const words = (await wordsOf(links)).map(({ text, box }) => ({ part: text, at: middle(box) }));
+      return [...words, { part: 'the switch', at: middle((await modeSwitch(page).boundingBox())!) }];
     };
-    for (const [width, height] of [[1280, 800], [320, 640]] as const) {
-      await page.setViewportSize({ width, height });
-      const inFantasy = await boxesOn('/fantasy');
-      const inFormal = await boxesOn('/');
-      for (const [part, box] of inFormal.entries()) {
-        for (const side of ['x', 'y', 'width', 'height'] as const) {
-          const moved = Math.abs(box[side] - inFantasy[part]![side]);
-          expect(moved, `${['the switch', 'Formal', 'Fantasy'][part]}: ${side} at ${width}px`).toBeLessThanOrEqual(1);
+    for (const [path, widths] of [['/fantasy/mounts', [900, 1280, 1890]], ['/', [640, 1280, 1890]]] as const) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      for (const width of widths) {
+        const middles = await middlesAt(width, barOf(page).getByRole('link'));
+        expect(middles.length).toBeGreaterThan(5);
+        const frame = middle((await barOf(page).boundingBox())!);
+        for (const { part, at } of middles) {
+          expect(Math.abs(at - frame), `${part} on ${path} at ${width}px`).toBeLessThanOrEqual(0.5);
         }
       }
+    }
 
-      const others = await page.locator('.site-header a:not(.mode-switch a)').all();
-      expect(others.length).toBeGreaterThan(0);
-      for (const link of others) {
-        const clear = !overlaps(inFormal[0]!, (await link.boundingBox())!);
-        expect(clear, `the switch clear of "${await link.textContent()}" at ${width}px`).toBe(true);
-      }
+    // On a phone the CV link and the switch share the home page's first line.
+    const [cv, ...modes] = await middlesAt(390, page.locator('.site-cv-link, .site-header .mode-switch a'));
+    expect(modes.map(({ part }) => part)).toEqual(['Formal', 'Fantasy', 'the switch']);
+    for (const { part, at } of modes) {
+      expect(Math.abs(at - cv!.at), `${part} beside "${cv!.part}" at 390px`).toBeLessThanOrEqual(0.5);
     }
   });
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type RevealSetup, runReveal } from '../../scripts/reveal-harness';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
@@ -199,5 +200,76 @@ describe('revealScript', () => {
     expect(Buffer.byteLength(HOME)).toBeLessThan(2000);
     expect(HOME).not.toContain('PerformanceObserver');
     expect(Buffer.byteLength(FANTASY)).toBeLessThan(2500);
+  });
+});
+
+// The switch may not move when the mode changes. So its place, its size and the measures of the frame around it are in
+// one stylesheet, bar.css, which both themes' stylesheets import (site spec §14).
+describe("the switch's place", () => {
+  /** A stylesheet without its comments, and its rules: those inside a media query too, by their own selectors. */
+  function sheet(name: string) {
+    const css = readFileSync(new URL(`../../src/styles/${name}.css`, import.meta.url), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
+    const rules = [...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(([, selectors, body]) => ({
+      selectors: selectors!.split(',').map((selector) => selector.trim()),
+      declared: new Map(
+        body!
+          .split(';')
+          .map((line) => line.split(/:([\s\S]*)/).map((part) => part.trim()))
+          .filter(([property]) => property)
+          .map(([property, value]) => [property!, value!]),
+      ),
+    }));
+    return { name, css, rules };
+  }
+
+  const bar = sheet('bar');
+  const themes = [sheet('fantasy'), sheet('site-switch')];
+
+  /** What `rules` declare of the properties `matching`, each as "selector: property". */
+  const declaring = (rules: typeof bar.rules, matching: RegExp) =>
+    rules.flatMap(({ selectors, declared }) =>
+      [...declared.keys()].filter((name) => matching.test(name)).map((name) => `${selectors.join(', ')}: ${name}`),
+    );
+
+  it('comes from one file', () => {
+    for (const { name, css } of themes) expect(css, `${name}.css`).toMatch(/@import '\.\/bar\.css';/);
+    for (const property of ['--bar-edge', '--bar-top', '--bar-pad', '--bar-switch']) {
+      expect(declaring(bar.rules, new RegExp(`^${property}$`)), property).toContain(`body: ${property}`);
+    }
+    // The two themes' own measures differ.
+    expect(bar.css).not.toMatch(/--gutter|--page-width/);
+    const place = bar.rules.find(({ selectors }) => selectors.join() === '.mode-switch')!.declared;
+    expect(place.get('position')).toBe('absolute');
+    // The inset inside the frame, and the frame's border.
+    for (const side of ['top', 'right']) expect(place.get(side), side).toMatch(/var\(--bar-pad\) \+ 1px/);
+  });
+
+  it('is never moved by a theme', () => {
+    const PLACE = new RegExp(
+      '^(position|top|right|bottom|left|inset.*|display|flex.*|(row-|column-)?gap|margin.*|padding.*|font.*|' +
+        'line-height|letter-spacing|(min-|max-)?(width|height|inline-size|block-size)|border|border-width|' +
+        'border-(top|right|bottom|left|inline|block).*|transform|translate|scale|rotate|zoom)$',
+    );
+    for (const { name, rules } of themes) {
+      const styling = rules.filter(({ selectors }) => selectors.some((selector) => selector.includes('.mode-switch')));
+      expect(styling.length, `${name}.css gives the switch its colors`).toBeGreaterThan(0);
+      expect(declaring(styling, PLACE), `${name}.css`).toEqual([]);
+      expect(declaring(rules, /^--bar-/), `${name}.css`).toEqual([]);
+    }
+  });
+
+  it('has no positioned ancestor', () => {
+    // Any of these would make the bar or the body what the switch is placed against, on one page only.
+    const HOLDS =
+      /^(position|transform|translate|scale|rotate|perspective|(backdrop-)?filter|contain|container.*|will-change)$/;
+    // The elements themselves: a pseudo-element of theirs, such as the bar's diamond, holds nothing.
+    const ancestor = /^(html|body|\.fantasy-bar|\.site-header(\.has-switch)?)$/;
+    for (const { name, rules } of [bar, ...themes, sheet('base'), sheet('site')]) {
+      const around = rules.filter(({ selectors }) => selectors.some((selector) => ancestor.test(selector)));
+      expect(declaring(around, HOLDS), `${name}.css`).toEqual([]);
+    }
   });
 });

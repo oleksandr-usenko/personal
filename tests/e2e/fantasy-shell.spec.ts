@@ -1,11 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { statTotals } from '../../src/lib/fantasy/sheet';
-import { inside, overlaps } from '../helpers/boxes';
+import { barOf, expectOutlinesInside } from '../helpers/bar';
+import { type Box, inside, overlaps } from '../helpers/boxes';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
-import { expectCurrentLinkFilled } from '../helpers/forced-colors';
+import { expectCurrentLinkFilled, expectFrameLine } from '../helpers/forced-colors';
+import { twoFrames } from '../helpers/frames';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { loadedCount } from '../helpers/pictures';
 
@@ -118,20 +120,77 @@ test.describe('the character sheet shell', () => {
   test('fills the current tab and the current mode in forced colors', async ({ page }) => {
     await expectCurrentLinkFilled(page.getByRole('navigation', { name: 'Character sheet' }));
     await expectCurrentLinkFilled(page.getByRole('navigation', { name: 'Site mode' }));
+    await expectFrameLine(barOf(page));
+    // On a phone the browser drops the bar's gold rule there, which is a background: the diamond goes with it.
+    await page.setViewportSize({ width: 390, height: 800 });
+    const diamond = () => barOf(page).evaluate((bar) => getComputedStyle(bar, '::before').content);
+    expect(await diamond()).toBe('none');
+    await page.emulateMedia({ forcedColors: 'none' });
+    expect(await diamond()).not.toBe('none');
   });
 
   test('keeps the switch clear of the tabs', async ({ page }) => {
-    for (const width of [1280, 320]) {
+    await page.evaluate(() => document.fonts.ready);
+    const tabs = await page.getByRole('navigation', { name: 'Character sheet' }).getByRole('link').all();
+    expect(tabs.length).toBe(5);
+    for (const width of [320, 390, 768, 899, 900, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 });
+      await twoFrames(page);
       const modes = await page.getByRole('navigation', { name: 'Site mode' }).boundingBox();
       expect(modes, `the switch at ${width}px`).not.toBeNull();
-      const tabs = await page.getByRole('navigation', { name: 'Character sheet' }).getByRole('link').all();
-      expect(tabs.length).toBeGreaterThan(0);
+      const tops: number[] = [];
       for (const tab of tabs) {
         const box = await tab.boundingBox();
         expect(box, `a tab at ${width}px`).not.toBeNull();
         expect(overlaps(modes!, box!), `${await tab.textContent()} at ${width}px`).toBe(false);
+        tops.push(box!.y);
       }
+      // One line with the switch from 900 px; narrower, the switch's line comes first and the tabs wrap under it.
+      const under = Math.min(...tops) - (modes!.y + modes!.height);
+      if (width >= 900) expect(new Set(tops).size, `the tabs' lines at ${width}px`).toBe(1);
+      else expect(under, `the tabs under the switch at ${width}px`).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  test('frames the bar as wide as the sheet', async ({ page }) => {
+    const edges = async (part: Locator) => {
+      const { x, width } = (await part.boundingBox())!;
+      return [x, x + width];
+    };
+    const bars: Box[] = [];
+    for (const width of [390, 1280, 1890]) {
+      await page.setViewportSize({ width, height: 800 });
+      await twoFrames(page);
+      const [left, right] = await edges(barOf(page));
+      const [sheetLeft, sheetRight] = await edges(page.locator('.character-header'));
+      expect(Math.abs(left! - sheetLeft!), `the left edges at ${width}px`).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(right! - sheetRight!), `the right edges at ${width}px`).toBeLessThanOrEqual(0.5);
+      bars.push((await barOf(page).boundingBox())!);
+    }
+    // A contact result page has the same bar, without the character header.
+    await page.goto('/fantasy/sent');
+    await expect(page.locator('.character-header')).toHaveCount(0);
+    expect(await barOf(page).boundingBox()).toEqual(bars.at(-1));
+  });
+
+  test('keeps the air above the bar inside the page', async ({ page }) => {
+    // Collapsed through the body, the frame's top margin would push the page's background down, and make a page that
+    // fits the window scroll.
+    await page.setViewportSize({ width: 1280, height: 1400 });
+    await page.goto('/fantasy/sent');
+    const { top, bar, height } = await page.evaluate(() => ({
+      top: document.body.getBoundingClientRect().top,
+      bar: document.querySelector('.fantasy-bar')!.getBoundingClientRect().top,
+      height: document.documentElement.scrollHeight,
+    }));
+    expect({ top, height }).toEqual({ top: 0, height: 1400 });
+    expect(bar).toBeGreaterThan(0);
+  });
+
+  test("keeps a focused link's outline inside the frame", async ({ page }) => {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await test.step(`at ${width}px`, () => expectOutlinesInside(page));
     }
   });
 

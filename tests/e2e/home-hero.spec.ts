@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { cv } from '../../src/data/cv';
-import { expectCurrentLinkFilled } from '../helpers/forced-colors';
+import { barOf, expectOutlinesInside, wordsOf } from '../helpers/bar';
+import { inside } from '../helpers/boxes';
+import { expectCurrentLinkFilled, expectFrameLine } from '../helpers/forced-colors';
+import { twoFrames } from '../helpers/frames';
 
 test.describe('home hero', () => {
   test.beforeEach(async ({ page }) => {
@@ -89,6 +92,40 @@ test.describe('home hero', () => {
 
   test('fills the current mode in forced colors', async ({ page }) => {
     await expectCurrentLinkFilled(page.getByRole('navigation', { name: 'Site mode' }));
+    await expectFrameLine(barOf(page));
+  });
+
+  test("starts the section links on the content's edge in a wide window", async ({ page }) => {
+    await page.evaluate(() => document.fonts.ready);
+    const portfolio = async (width: number) => {
+      await page.setViewportSize({ width, height: 800 });
+      await twoFrames(page);
+      const [first] = await wordsOf(page.locator('.site-nav a'));
+      expect(first!.text).toBe('Portfolio');
+      return first!.box;
+    };
+    for (const width of [1280, 1890]) {
+      const { x } = await portfolio(width);
+      const content = (await page.locator('.hero-intro').boundingBox())!.x;
+      expect(Math.abs(x - content), `"Portfolio" on the content's edge at ${width}px`).toBeLessThanOrEqual(0.5);
+    }
+    // On a phone the links stand just inside the frame, which is then as wide as they are.
+    expect(inside(await portfolio(390), (await barOf(page).boundingBox())!)).toBe(true);
+  });
+
+  test("keeps a focused link's outline inside the frame", async ({ page }) => {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await test.step(`at ${width}px`, () => expectOutlinesInside(page));
+    }
+  });
+
+  test('keeps the plain header where there is no switch', async ({ page }) => {
+    await expect(barOf(page)).not.toHaveCSS('border-top-width', '0px');
+    for (const path of ['/no-such-page', '/contact/sent']) {
+      await page.goto(path);
+      await expect(barOf(page), path).toHaveCSS('border-top-width', '0px');
+    }
   });
 
   test('fits the switch at 320px', async ({ page }) => {
