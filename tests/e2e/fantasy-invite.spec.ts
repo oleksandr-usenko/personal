@@ -6,7 +6,7 @@ import { twoFrames } from '../helpers/frames';
 import { inviteReady } from '../helpers/invite';
 
 // The Guild invite panel (site spec §7.1, §8): the site's contact form in the sheet's look, at the foot of every tab,
-// reached from the character header's calls to action. Its labels, privacy note and errors are the home form's, word
+// reached from the character header's call to action. Its labels, privacy note and errors are the home form's, word
 // for word; its button and success line are its own. It posts to the same function, naming itself, and a plain post
 // lands on the fantasy result pages.
 
@@ -19,7 +19,8 @@ const API = '**/api/contact?form=fantasy';
 
 const panel = (page: Page) => page.locator('#guild-invite');
 const inviteForm = (page: Page) => panel(page).locator('form');
-const call = (page: Page, name: string) => page.locator('.character-header').getByRole('link', { name, exact: true });
+const call = (page: Page) =>
+  page.locator('.character-header').getByRole('link', { name: 'Invite to guild', exact: true });
 
 /** Opens `path`, failing on anything but a page: a test must never pass on the dev server's 404. */
 async function visit(page: Page, path: string): Promise<void> {
@@ -47,12 +48,12 @@ async function expectNoAxeViolations(page: Page, where: string) {
 }
 
 test.describe('the Guild invite panel', () => {
-  test('offers both invitations on every tab', async ({ page }) => {
+  test('offers one invitation on every tab', async ({ page }) => {
     for (const { path } of FANTASY_TABS) {
       await visit(page, path);
-      for (const name of ['Invite to guild', 'Invite to group']) {
-        await expect(call(page, name), `${name} on ${path}`).toHaveAttribute('href', '#guild-invite');
-      }
+      await expect(page.locator('.character-header a[href="#guild-invite"]'), path).toHaveCount(1);
+      await expect(call(page), path).toHaveAttribute('href', '#guild-invite');
+      await expect(page.getByText('Invite to group'), path).toHaveCount(0);
       // Always there, never behind a click: contact is the site's one job.
       await expect(panel(page), path).toBeVisible();
       await expect(inviteForm(page), path).toHaveCount(1);
@@ -90,43 +91,45 @@ test.describe('the Guild invite panel', () => {
     }
   });
 
-  test('picks the topic for the invitation', async ({ page }) => {
+  test('leaves the topic to the visitor', async ({ page }) => {
     await visitEnhanced(page, '/fantasy');
     const form = inviteForm(page);
     const name = form.getByLabel('Name', { exact: true });
 
-    await call(page, 'Invite to group').click();
-    await expect(form.getByLabel('B2B contract')).toBeChecked();
+    await form.getByLabel('B2B contract').check();
+    await call(page).click();
     await expect(name).toBeFocused();
+    await expect(form.getByLabel('B2B contract')).toBeChecked();
+    await expect(form.getByLabel('Full-time role')).not.toBeChecked();
     // Focus stays once the link's own jump is over: typing goes into the field.
     await twoFrames(page);
     await page.keyboard.type('Ada');
     await expect(name).toHaveValue('Ada');
 
-    await call(page, 'Invite to guild').click();
-    await expect(form.getByLabel('Full-time role')).toBeChecked();
-    await twoFrames(page);
+    // A new page, where nobody has picked a topic yet, not a reload, which may bring the form back as it was left.
+    await visitEnhanced(page, '/fantasy/raids');
+    await call(page).click();
     await expect(name).toBeFocused();
+    await expect(form.getByLabel('Full-time role')).toBeChecked();
   });
 
   test('highlights the panel on arrival', async ({ page }) => {
     await visitEnhanced(page, '/fantasy');
     await expect(panel(page)).not.toHaveAttribute('data-arrived');
-    await call(page, 'Invite to group').click();
+    await call(page).click();
     await expect(panel(page)).toHaveAttribute('data-arrived', '');
     expect(await panel(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('invite-arrive');
 
-    // Once it has played, a second call plays it again.
+    // Once it has played, a second press plays it again.
     await expect.poll(() => panel(page).evaluate((el) => el.getAnimations().length), { timeout: 5_000 }).toBe(0);
-    await call(page, 'Invite to guild').click();
+    await call(page).click();
     expect(await panel(page).evaluate((el) => el.getAnimations().length)).toBe(1);
 
-    // Nothing moves under reduced motion; the call still picks the topic.
+    // Nothing moves under reduced motion.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await visitEnhanced(page, '/fantasy');
-    await call(page, 'Invite to group').click();
+    await call(page).click();
     await expect(panel(page)).toHaveAttribute('data-arrived', '');
-    await expect(inviteForm(page).getByLabel('B2B contract')).toBeChecked();
     expect(await panel(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 

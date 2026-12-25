@@ -11,10 +11,10 @@ import { sentMessage } from '../../lib/contact/forms';
  * The Guild invite panel (site spec §7.1, §8): the site's contact form in the sheet's look, at the foot of every tab and
  * never hidden. Its heading and intro are in character; the fields, the privacy note and every error are the home
  * form's, in plain words. It names itself in the address it posts to, so a plain post lands on the fantasy result
- * pages. The home form's script sends it in place; the calls to action in the character header lead here.
+ * pages. The home form's script sends it in place; the call to action in the character header leads here.
  *
  * Its scripts wait in a template, where the browser neither fetches nor runs them, until the first paint is on screen
- * (ADR 3). Until then the calls are plain links and the form a plain post, as without JavaScript.
+ * (ADR 3). Until then the call is a plain link and the form a plain post, as without JavaScript.
  */
 const [emailUser, emailDomain] = cv.identity.email.split('@');
 const { title, intro } = fantasy.invite;

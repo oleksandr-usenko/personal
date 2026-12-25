@@ -3,7 +3,8 @@ import { cv } from '../../src/data/cv';
 import { fantasy } from '../../src/data/fantasy';
 import { ICONS } from '../../src/data/fantasy-icons';
 import { fantasySchema, SLOTS, STANDING_RANKS, STATS } from '../../src/data/fantasy-schema';
-import { gearItems, guildTag, mountItems, statTotals } from '../../src/lib/fantasy/sheet';
+import type { Cv } from '../../src/data/schema';
+import { gearItems, guildTag, inviteCall, mountItems, statTotals } from '../../src/lib/fantasy/sheet';
 import { outsideLatin } from '../helpers/latin';
 import { PHONE_PATTERN } from '../helpers/phone';
 
@@ -481,9 +482,22 @@ describe('the wording', () => {
     expect(guildTag({ ...cv, identity: { ...cv.identity, availability } }, fantasy)).toBe('<Open to Guild Invites>');
   });
 
-  it('words the invitations as the spec does', () => {
-    // Site spec §7.1, §8: each call to action names its topic in character, and the panel is the Guild invite.
+  it('words the one invitation', () => {
+    // Site spec §7.1, §8: one call to action, whatever the topic, and the panel is the Guild invite.
     expect(fantasy.invite.title).toBe('Guild invite');
-    expect(fantasy.invite.calls).toEqual({ 'full-time': 'Invite to guild', 'b2b-contract': 'Invite to group' });
+    expect(fantasy.invite).toHaveProperty('call', 'Invite to guild');
+    expect(fantasy.invite).not.toHaveProperty('calls');
+    expect(strings(fantasy).filter((text) => /invite to group/i.test(text))).toEqual([]);
+  });
+
+  it('offers the invitation unless not looking', () => {
+    // The guild tag then reads "<Not Recruiting>", which a button asking for an invite would contradict.
+    const callFor = (status: Cv['identity']['availability']['status']) => {
+      const availability = { ...cv.identity.availability, status };
+      return inviteCall({ ...cv, identity: { ...cv.identity, availability } }, fantasy);
+    };
+    expect(callFor('available-now')).toBe('Invite to guild');
+    expect(callFor('open')).toBe('Invite to guild');
+    expect(callFor('not-looking')).toBeUndefined();
   });
 });

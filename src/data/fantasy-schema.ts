@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { ICONS } from './fantasy-icons';
-import { cvSchema, openToSchema } from './schema';
+import { cvSchema } from './schema';
 
 const text = z.string().min(1);
 
@@ -62,9 +62,9 @@ export const fantasySchema = z.strictObject({
     classLine: text,
     buff: z.strictObject({ name: text, effect: text, icon: iconSchema }),
   }),
-  // The Guild invite panel, the contact form in character (site spec §7.1, §8): its heading, one line under it, and a
-  // call to action per kind of work the CV data says he is open to, each picking that topic in the form.
-  invite: z.strictObject({ title: text, intro: text, calls: z.record(openToSchema, text) }),
+  // The Guild invite panel, the contact form in character (site spec §7.1, §8): its heading, one line under it, and the
+  // words of the one call to action that leads to it.
+  invite: z.strictObject({ title: text, intro: text, call: text }),
   gear: z.array(
     z.strictObject({
       slot: z.enum(SLOTS.map((slot) => slot.id)),

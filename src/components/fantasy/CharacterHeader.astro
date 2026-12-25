@@ -2,14 +2,14 @@
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
 import { iconPictures } from '../../lib/fantasy/pictures';
-import { guildTag } from '../../lib/fantasy/sheet';
+import { guildTag, inviteCall } from '../../lib/fantasy/sheet';
 
-// The name, then his availability as a guild tag, the class and realm, and a buff (site spec §7.1). The layout renders
+// The name, then the availability as a guild tag, the class and realm, and a buff (site spec §7.1). The layout renders
 // it first in main, so the skip link lands on the name.
-// A call to action for each kind of work he is open to, in the CV data's order: a plain link to the Guild invite panel,
-// whose script also picks the call's topic (its value is the form's), focuses the name field and highlights the panel.
+// Then one call to action: a plain link to the Guild invite panel, whose script also focuses the name field and
+// highlights the panel. The visitor picks the topic, in the form.
 const { buff } = fantasy.header;
-const { openTo } = cv.identity.availability;
+const call = inviteCall(cv, fantasy);
 const { [buff.icon]: icon } = await iconPictures([buff.icon], 30);
 ---
 <header class="character-header">
@@ -33,13 +33,5 @@ const { [buff.icon]: icon } = await iconPictures([buff.icon], 30);
       <span>{`${buff.name}: ${buff.effect}`}</span>
     </p>
   </div>
-  <div class="character-calls">
-    {
-      openTo.map((topic, index) => (
-        <a class:list={['button', { 'button-primary': index === 0 }]} href="#guild-invite" data-invite-topic={topic}>
-          {fantasy.invite.calls[topic]}
-        </a>
-      ))
-    }
-  </div>
+  {call && <a class="button button-primary character-call" href="#guild-invite">{call}</a>}
 </header>

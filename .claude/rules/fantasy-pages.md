@@ -38,6 +38,6 @@ paths:
 - Every item's facts are also in `GearList.astro`'s closed list after the sheet, static HTML that works when the island fails to load or JavaScript is off.
 - An end-to-end test of the island waits for `islandsReady` first: before React has hydrated, the slots render but do nothing.
 - Every tab ends with the Guild invite panel (`GuildInvite.astro`), which the layout renders last in `main`: always visible, never collapsed or behind a click, since contact is the site's one job (site spec §7.1, §8).
-- The character header's calls to action are plain links to the panel, one per entry of `openTo` in its order, the first one primary. With JavaScript a call also picks its topic, focuses the name field and highlights the panel briefly (`guild-invite.ts`); under reduced motion nothing moves.
+- The character header has one call to action, "Invite to guild", a plain link to the panel, and none while the status is `not-looking`. With JavaScript it also focuses the name field and highlights the panel briefly (`guild-invite.ts`), and never changes the topic; under reduced motion nothing moves.
 - The panel's heading and intro are in character; its labels, privacy note and errors are in plain words, the home form's (site spec §8).
 - Its result pages are `/fantasy/sent` and `/fantasy/error`, through the layout without a tab: the bar and the footer, without the character header or the panel.

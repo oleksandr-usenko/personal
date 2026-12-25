@@ -101,13 +101,13 @@ The PDF is generated from `/cv` with a headless browser, so it can never drift f
 
 ## 7. Fantasy mode (`/fantasy`)
 
-The sheet is a game character, for fun: Oleksandr decided on 2026-12-25 that it doesn't have to match him. So its class, levels, stats, statistics, achievements and reputation are invented, and nobody has to keep them true. What is real on it: the name, the guild tag and the calls to action (his availability), the contact panel, the raids with their links, the makes and models of the gear and the machines, and the pets. `/`, `/cv` and the PDF are where the facts are, and they stay exact.
+The sheet is a game character, for fun: Oleksandr decided on 2026-12-25 that it doesn't have to match him. So its class, levels, stats, statistics, achievements and reputation are invented, and nobody has to keep them true. What is real on it: the name, the guild tag and the call to action (his availability), the contact panel, the raids with their links, the makes and models of the gear and the machines, and the pets. `/`, `/cv` and the PDF are where the facts are, and they stay exact.
 
 ### 7.1 Layout (approved as a first iteration from the mockup)
 
 - Top: tabs (Character, Raids, Achievements, Reputation, Mounts and pets) and the Formal | Fantasy switch.
 - Header: name; `<Looking for Guild>` in green (his availability, in character); "Level 99 Keyboard Warrior, Refactoring specialization. Realm: Localhost"; a buff, "Flask of Espresso: focus +20% for 1 hour".
-- Calls to action: **Invite to guild** (full-time role) and **Invite to group** (B2B contract). Both lead to a "Guild invite" panel on the fantasy page itself, always visible at the foot of every tab: the site's contact form in the sheet's look, with the matching topic picked (§8). Oleksandr chose this on 2026-12-19 over sending visitors to the home page's form, for the sake of the experience.
+- Call to action: **Invite to guild**, one button. It leads to a "Guild invite" panel on the fantasy page itself, always visible at the foot of every tab: the site's contact form in the sheet's look (§8). Oleksandr chose this on 2026-12-19 over sending visitors to the home page's form, for the sake of the experience. Until 2026-12-25 "Invite to group" stood beside it for B2B contracts, and each call picked its own topic in the form. Both opened the same form, so Oleksandr chose to keep one and leave the topic to the visitor.
 - Switching modes: the **Formal | Fantasy** switch is a link between `/` and `/fantasy`, so it works without JavaScript. It shows only on `/` and the fantasy pages, the pages that opt into the haze, so every press of it plays the haze. Switching plays the "golden haze", which Oleksandr picked on 2026-12-19 from a throwaway prototype of three effects (a blur dissolve, a portal opening from the switch, and this):
   - It is a cross-document view transition, in CSS (`@view-transition`), with no animation code. Only `/` and the fantasy pages opt in, in their own styles, never in the stylesheet `/` shares with `/contact/sent` and the 404 page.
   - Into fantasy: the leaving page goes to `blur(22px) sepia(.9) saturate(1.8) brightness(1.9)` and opacity 0 over 550 ms (ease-in), in front of a gold radial glow (`#f6dc8e` at the center, through `#b8954a`, to the base), which fades to the base at the screen's edges too, where the blurred page thins out and would show it as a gold rim. The arriving page comes in from the same filter over 650 ms (ease-out), starting 300 ms in.
@@ -229,8 +229,8 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 - Copy: the button says **Send message**, and success says "Message sent. I'll reply within a day or two." Errors say what went wrong and offer the email address.
 - **Fantasy mode's form** (§7.1): the same form in the sheet's look, as a "Guild invite" panel on every fantasy page, posting to the same function with the same checks, honeypot and rate limit.
   - Its headings are in character. The field labels, the privacy note and the error messages stay in plain words, so nobody misreads them. The button says **Send invite**, and success says "Invite sent. I'll reply within a day or two."
-  - With JavaScript, each call to action scrolls to the panel, picks its topic and focuses the name field, and the form sends inline.
-  - Without JavaScript, the calls to action are links to the panel, the topic starts at full-time role (visible and changeable), and a post lands on fantasy-styled result pages (`/fantasy/sent`, and an error page to match).
+  - With JavaScript, the call to action scrolls to the panel and focuses the name field, leaving the topic as it is, and the form sends inline.
+  - Without JavaScript, the call to action is a link to the panel, the topic starts at full-time role (visible and changeable), and a post lands on fantasy-styled result pages (`/fantasy/sent`, and an error page to match).
   - The form names itself in the address it posts to (`/api/contact?form=fantasy`), checked against a fixed list, because the rate limit answers before the body is read. Every answer to a plain post, the rate limit's and the honeypot's quiet success included, goes to that form's result page; the function never redirects to an address taken from the request.
 
 ## 9. Approaches considered
@@ -313,7 +313,7 @@ Phase 1 go-live requires all of these:
 
 Calls made while planning and building phase 2 (from 2026-12-19), accepted by Oleksandr with his go-ahead for the release on 2026-12-23:
 
-- The "Guild invite" panel stays visible at the foot of every tab, and a call to action scrolls to it, picks the topic and briefly highlights it, rather than opening a panel hidden behind a button, so contact is never hidden (§7.1, §8).
+- The "Guild invite" panel stays visible at the foot of every tab, and the call to action scrolls to it and briefly highlights it, rather than opening a panel hidden behind a button, so contact is never hidden (§7.1, §8).
 - The switch shows only on `/` and the fantasy pages, so every press of it plays the haze; `/cv`, the 404 page and the main site's contact result pages don't carry it (§7.1).
 - Flavor lines are gold, upright and in quotation marks, because the fonts have no italic face (§7.3).
 - The "interview transmog" label stands under the cutout, never under a drawn stand-in (§7.5).
@@ -339,7 +339,7 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 - The "Guild invite" form isn't a React island: the home form's script sends it, so that behavior and its tests exist once (§8).
 - A post whose address names a form that isn't on the list is treated as the main site's form, not refused, so a plain post lands on the main site's result pages (§8).
 - An email from the fantasy form carries one extra line, "Form: Fantasy sheet"; its subject reads like the home form's (§8).
-- A call to action shows only for the kinds of work the CV data's `openTo` lists, so one disappears when that list changes (§7.1).
+- The one call to action shows unless the availability status is `not-looking`, when the guild tag says "Not Recruiting" and a button asking for an invite would contradict it; the panel stays. The CV data's `openTo` no longer decides it: until 2026-12-25 there was a call for each kind of work that list names (§7.1).
 - `/fantasy/sent` and `/fantasy/error` have the tab bar, with its switch, and the footer, but neither the character header nor the panel, although §8 puts the form on every fantasy page: a page that reports a sent or failed message doesn't offer the form again, and the error page links back to it (§8).
 - The "Guild invite" form's field errors take the main site's error color, `#FFA39A`: 7.7:1 on the panel, 8.6:1 on the base (§7.1).
 - The "Guild invite" panel's scripts wait for the first paint, as the sheet's React does; until then a call to action is a plain link and the form a plain post (§10, ADR 3; ruled while building).

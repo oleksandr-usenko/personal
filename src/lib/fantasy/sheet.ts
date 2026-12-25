@@ -128,3 +128,12 @@ export function mountItems(fantasy: Fantasy, portraits: Record<string, Picture>,
 export function guildTag(cv: Cv, fantasy: Fantasy): string {
   return fantasy.header.guildTags[cv.identity.availability.status];
 }
+
+/**
+ * The words of the call to action to the Guild invite panel, or nothing while the status is `not-looking`: the guild tag
+ * then says "Not Recruiting", which a button asking for an invite would contradict. The panel itself stays (site spec
+ * §7.1).
+ */
+export function inviteCall(cv: Cv, fantasy: Fantasy): string | undefined {
+  return cv.identity.availability.status === 'not-looking' ? undefined : fantasy.invite.call;
+}

@@ -23,7 +23,7 @@ export const fantasy: Fantasy = fantasySchema.parse({
   invite: {
     title: 'Guild invite',
     intro: 'Recruiting for your guild, or forming a group? Tell me about the role or the contract.',
-    calls: { 'full-time': 'Invite to guild', 'b2b-contract': 'Invite to group' },
+    call: 'Invite to guild',
   },
 
   // One main and one secondary stat an item (`STATS`), as on any game's gear, with more points and a higher level on a
