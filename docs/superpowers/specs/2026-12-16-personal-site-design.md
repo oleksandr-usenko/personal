@@ -215,7 +215,7 @@ Each tab is its own static route (for example `/fantasy/raids`) so tabs are shar
 ### 7.6 Phones, keyboard, assistive tech (required; WCAG is on his CV)
 
 - Below roughly 900 px wide: the header stacks, the character art sits on top, slots become a two-column list, and the side panels move below.
-- Every slot is a real button. Hover opens the tooltip on pointer devices. Focus plus Enter or Space opens it from the keyboard, Escape closes it, and tap opens it on touch devices (as a popover or a bottom sheet). Tooltip content is reachable by screen readers, not hover-only.
+- Every slot is a real button. With a mouse, hover shows the tooltip beside the cursor, and it follows the cursor (§14); a click pins it beside its slot. Focus plus Enter or Space opens it from the keyboard, Escape closes it, and tap opens it on touch devices (as a popover or a bottom sheet). Tooltip content is reachable by screen readers, not hover-only.
 - Respect reduced motion. Glows and transitions are decoration only.
 
 ## 8. Contact
@@ -319,8 +319,8 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 - The "interview transmog" label stands under the cutout, never under a drawn stand-in (§7.5).
 - Each companion pet is shown in a portrait, the mascots in their own projects' art (§7.4).
 - Tooltips need JavaScript, so every item's facts are also in a closed "Every item, as a list" under the sheet: a visitor without JavaScript, or whose island fails to load, still reads them all (§7.6).
-- A tooltip is a disclosure: from 900 px wide a card placed by CSS next to its slot, over the sheet's middle, and below that a panel from the bottom of the screen (§13). Hover opens it only with a mouse on a screen at least 900 px wide; a click, a key or a tap pins it at any width, and it closes when focus leaves its item (§7.6). What it does in a short window is under the calls made after the release, below.
-- From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, an emblem between them (a horse's head at the release, a horseshoe since the painted icons, below), and tooltips that open into the middle and stay inside the sheet, short windows aside (below; §7.4; ruled while building).
+- A tooltip is a disclosure: from 900 px wide a pinned one is a card placed by CSS next to its slot, over the sheet's middle, and below that a panel from the bottom of the screen (§13). Hover opens it only with a mouse on a screen at least 900 px wide, and shows it beside the cursor (the calls of 2026-12-25, below); a click, a key or a tap pins it at any width, and it closes when focus leaves its item (§7.6). What it does in a short window is under the calls made after the release, below.
+- From 900 px wide the Mounts tab takes the paper doll's layout: mounts in a left column, pets in a right one, an emblem between them (a horse's head at the release, a horseshoe since the painted icons, below), and pinned tooltips that open into the middle and stay inside the sheet, short windows aside (below; §7.4; ruled while building).
 - A role's bullet is cited by a phrase only it contains, and a project by its id, since bullets have no IDs of their own (§4). Until 2026-12-25, when the last citation went (below); a boss still names its milestone by its project's id and its own.
 - The numbers check reads digits, and number words from "two" up ("one" is ordinary prose); each must appear in the cited CV entry written the same way ("eight" is not "8"). Flavor lines, makes and models, mount specs and the buff are exempt (§7.3). Until 2026-12-25 (below).
 - Each availability status has its own guild tag, so a change of status stays one field in the CV data (§7.1).
@@ -365,7 +365,7 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 
 Calls made after the release, while building the two fixes Oleksandr asked for (2026-12-24):
 
-- A tooltip's card that the window would cut moves, on the Mounts tab too, where it may then leave the sheet (§7.4, §7.6): a side slot's slides up or down beside its slot, a weapon's opens downward when it is cut above and has more room below, and a pinned one still cut scrolls into view. Two hovered cards can still be cut, and a click then shows them whole: one of the lowest side slots' near the window's top, since sliding it further down would cover the weapons, and a weapon's in a window under about 750 px tall, where neither side has room for it (at 1366 by 600, by up to 73 px, at about one scroll position in three).
+- A pinned tooltip's card that the window would cut moves, on the Mounts tab too, where it may then leave the sheet (§7.4, §7.6): a side slot's slides up or down beside its slot, a weapon's opens downward when it is cut above and has more room below, and one still cut scrolls into view. Until 2026-12-25 a hovered card stood beside its slot too, and two could be left cut (below).
 - With the browser's text set to twice its size, every page still fits a window 320 px wide, without a sideways scroll. There the paper doll takes one column, a mount's words go under its picture, an achievement's medal sits above its title, the home page's CV link takes a line of its own, and headings and names shrink until their longest word fits; only a long word in running text, or the email address, may break. Nothing changes at the usual text size (§5, §6, §7.6).
 
 Calls made with the painted icons (2026-12-24):
@@ -400,6 +400,14 @@ Calls made with the version for fun (2026-12-25):
 - The eight standings, Hated to Exalted, are the names and the order of World of Warcraft's own reputation ranks. Each is an ordinary English word, and three were on the page before; the other five came with the factions. Oleksandr kept the whole ladder, knowing whose it is (§7.4).
 - A faction's standing and note have a line of their own under its name at every width: beside it, some rows would have fitted on one line and others not (§7.4).
 - In a narrow window with the browser's text doubled, an achievement's title and a faction's name shrink until their longest words, "Archaeologist" and "TypeScript", stay whole. Nothing changes at the usual text size (§7.6).
+
+Calls made with the tooltip that follows the cursor (2026-12-25):
+
+- Oleksandr's own: a hovered item's tooltip opens near the cursor and follows it.
+- Claude's: the card stands 20 px from the cursor's point, to its right and below it, or on its left or above it where the window ends, and it is whole in any window taller than itself. It lies over everything and takes no pointer events, so what it covers still works. It has no entrance, since it moves with the hand, and under reduced motion it still follows. A click pins it beside its slot, as before (§7.6).
+- Claude's finding: WCAG 1.4.13 (content on hover or focus) isn't met by a hovered card. The criterion asks that the pointer can be moved onto the content, and a card that moves with the pointer is never reached. Its other two conditions are met: Escape closes the card without a move of the pointer, and the card stays while the pointer is over the slot. What is lost is resting the pointer on the card, selecting its text and, with a screen magnifier, bringing its far side into view by moving the pointer there. A click pins the same card beside its slot, where the pointer can go onto it, the keyboard always opens the pinned one, and the closed list under the sheet has every item. These give the content another way; they don't make the criterion pass, and axe doesn't test it.
+- Oleksandr was told on 2026-12-25 that the mouse can't be moved onto a card that follows it and that a click pins it for anyone who needs that, and then approved releasing the change.
+- The invisible bridge between a slot and its card, which let the pointer cross onto a hovered card, is gone with it.
 
 ## 15. Before the first public push
 
