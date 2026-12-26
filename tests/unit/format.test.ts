@@ -8,6 +8,8 @@ import {
   tierLabel,
 } from '../../src/lib/format';
 import { cv } from '../../src/data/cv';
+import { wordsFor } from '../../src/data/words';
+import { LOCALES } from '../../src/lib/locales';
 
 describe('formatPeriod', () => {
   it('formats a closed period', () => {
@@ -33,6 +35,14 @@ describe('the availability parts', () => {
   });
   it('says availability without the location, for the printed contact line', () => {
     expect(availabilityShort(cv, 'en')).toBe('Available now for full-time roles and B2B contracts');
+  });
+});
+
+// The descriptions are written whole, availability included, so a change of status doesn't reach them by itself.
+describe.each(LOCALES)('the home page\'s description in "%s"', (locale) => {
+  it('says the availability the data has', () => {
+    const { description } = wordsFor(locale).meta.home;
+    expect(description, `meta.home.description in words.${locale}.ts`).toContain(statusText(cv, locale));
   });
 });
 
