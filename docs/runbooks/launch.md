@@ -1,6 +1,6 @@
 # Launching oleksandr-usenko.com
 
-A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the contact form. §8 is the release of phase 2, the character sheet. Steps marked **(you)** are Oleksandr's own: accounts, payments, DNS. Steps marked **(Claude)** are repository work Claude does once Oleksandr says go. Nothing is pushed, merged or made public without that go-ahead.
+A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the contact form. §8 is the release of phase 2, the character sheet, and §9 that of the Spanish pages. Steps marked **(you)** are Oleksandr's own: accounts, payments, DNS. Steps marked **(Claude)** are repository work Claude does once Oleksandr says go. Nothing is pushed, merged or made public without that go-ahead.
 
 ## 1. Before the first push
 
@@ -50,7 +50,7 @@ The GitHub repository is already public, so the first push publishes everything 
 - [x] The reply promise, "I'll reply within a day or two", in the contact section's intro and in the message a sender sees (site spec §8): kept as written on 2026-12-16.
 - [x] The GitHub link in the footer, which your CV doesn't have: kept on 2026-12-16.
 - [x] **(Claude)** Once you've confirmed everything above, remove the one draft comment left in the code: the one in `src/data/cv.ts` that calls the case studies a draft. (The headline's markers went when you confirmed it.)
-- [x] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open `public/og/home.png`, `public/og/fantasy.png` and `public/oleksandr-usenko-cv.pdf` and look at them before committing. The tests fail when a social image's text is stale, but only your eyes check how it looks.
+- [x] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open both PDFs, `public/oleksandr-usenko-cv.pdf` and `public/oleksandr-usenko-cv-es.pdf`, and the three social images, `home.png`, `home-es.png` and `fantasy.png` in `public/og/`, and look at them before committing. The tests fail when a social image's text is stale, but only your eyes check how it looks.
 
 ## 3. GitHub
 
@@ -122,7 +122,7 @@ Before the merge:
 - [ ] **(you)** In Vercel, check that the **Preview** environment has the variables of §4, `CONTACT_DRY_RUN=true` among them. Without that one, a form sent from the preview sends a real email. If you add or change a variable, redeploy the preview before the steps below: a changed variable reaches only a new deployment.
 - [ ] **(you)** On the preview, logged in to Vercel, switch to fantasy for the first time, on a phone and on your computer, before the steps below open the sheet there. A browser that has already opened the sheet shows no first play. So use a phone that never has, and on the computer a new browser profile, not a private window of one that has; the new profile has to log in to Vercel first. The page should dissolve into gold and the sheet come out of it, with no long pause.
 - [x] **(you)** Sign off the calls in site spec §14: read the ones made while planning and building phase 2, and overrule any you disagree with. Claude then changes the spec's lines that call them unchecked. Accepted on 2026-12-23, with the go-ahead for the release.
-- [ ] **(you)** On the preview, logged in to Vercel, open `/fantasy/error?reason=rate_limited` and `/contact/error?reason=invalid`, and look. The function renders both when they are asked for, so no automated check sees them as built. The first should look like the sheet and the second like the main site, each with its message, your email address and a link back to the form.
+- [ ] **(you)** On the preview, logged in to Vercel, open `/fantasy/error?reason=rate_limited` and `/contact/error?reason=invalid`, and on a preview that has the Spanish pages (§9) `/es/contact/error?reason=invalid` too, and look. The function renders them when they are asked for, so no automated check sees them as built. The first should look like the sheet and the others like the main site, each with its message, your email address and a link back to the form; the Spanish one says all of it in Spanish.
   - Opening them sends nothing.
 - [ ] **(you)** Open the fantasy pages on a phone: each tab, an item's tooltip, the Guild invite form, and the switch both ways. An iPhone if you can: nobody has tried the sheet on one, or in Safari. With the dry run set, the Guild invite answers and sends nothing.
 
@@ -138,7 +138,35 @@ After the release:
 - [ ] **(you)** In Vercel, Logs show no errors from these steps.
 - [x] **(Claude)** Measure what the low-priority hint on the character's photo costs a visitor (ADR 3): on the live site, on a desktop screen, at 1.6 and at 10 Mbit/s, with the hint and without it. If the hint makes the photo appear more than 100 ms later at the median at either speed, it goes, and `/fantasy` gets under its LCP budget another way. Then write the figure into ADR 3. Measured on 2026-12-23: at most 14 ms later at the median, so it stays. The lines ran at about 1.1 and 1.5 Mbit/s, not 1.6 and 10; ADR 3 says why 10 would not change the answer.
 
-## 9. After launch
+## 9. The Spanish release
+
+`/es`, `/es/cv` with its own PDF and social image, the contact form's result pages in Spanish, and the language codes EN and ES on the home pages and the CV pages. It is on the branch `translations`.
+
+Before the merge:
+
+- [ ] **(you)** Say go for the push. It publishes the branch, since the repository is public; `main` and the live site don't change.
+- [ ] **(you)** In Vercel, check that the **Preview** environment has the variables of §4. The push makes a preview, and without them its build fails, which leaves production untouched.
+- [ ] **(Claude)** Push `translations` and wait for GitHub's checks. Only they show the Spanish PDF as Linux prints it, where letters are a little wider: its second page has room for one more line, and `pnpm check:assets` fails on a third page. Then one Spanish sentence gets shorter.
+- [ ] **(you)** On the preview, logged in to Vercel, look at `/es/contact/error?reason=invalid` (§8 says why by hand), and at `/es` and `/es/cv` on a phone.
+
+The merge:
+
+- [ ] **(Claude)** When the checks have passed on the branch, and on your go-ahead for the release, merge `translations` into `main`. Vercel deploys `main` to production. Check that GitHub's run and the deployment are both green.
+
+After the deploy, on the live site, by hand and with only a few loads:
+
+- [ ] **(you)** `/es` and `/es/cv` open in Spanish, without redirecting to an address that ends in a slash.
+- [ ] **(you)** On `/es/cv`, choose "Descargar CV (PDF)". The PDF opens, is in Spanish and runs to two pages.
+- [ ] **(you)** Press the codes both ways, from `/es` to `/` and back, and on the CV pages too. Then switch to Fantasy from `/es` and back with "Formal": it leads to `/es`, not to `/`.
+- [ ] **(you)** Send a real message through the form on `/es`. The page answers in Spanish, and the email arrives with the line "Language: Spanish".
+- [ ] **(you)** `/sitemap-index.xml` leads to a sitemap that lists four pages: `/`, `/cv`, `/es` and `/es/cv`.
+
+After the release:
+
+- [ ] A fluent Spanish speaker reads all the Spanish (translations spec §5), on the sheet that `pnpm exec tsx scripts/translation-sheet.ts es` writes, and sends back what they would change.
+- [ ] **(Claude)** Put the corrections in, run `pnpm build && pnpm assets`, look at the Spanish PDF's page count, and commit the text with the PDF and the image it changed.
+
+## 10. After launch
 
 - [ ] Put the link on LinkedIn, on your GitHub profile and in applications.
-- [ ] To change a fact later, edit `src/data/cv.ts`, run `pnpm build && pnpm assets`, and commit the PDF and the social images whose content changed along with it. The tests fail if a social image is stale, and CI fails if any of the three files no longer matches the site.
+- [ ] To change a fact later, edit `src/data/cv.ts` and the Spanish made from it (`src/data/cv.es.ts`; a test names the sentences to read again), run `pnpm build && pnpm assets`, and commit the PDFs and the social images whose content changed along with it. The tests fail if a social image is stale, and CI fails if any of the five files no longer matches the site.

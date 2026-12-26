@@ -45,7 +45,8 @@ Oleksandr chose it from three sketches on 2026-12-25: short codes in the header'
 - Each code is a plain link to the same page in that language, so it works without JavaScript. A code only appears where that page exists.
 - The codes are in Latin letters, so the English page needs no Cyrillic font. "UA" is what Ukrainian sites use; the address and the `lang` value are `uk`, the language's own code.
 - The codes are a `nav` named "Language" in the page's language. Each link has the language's full name in visually hidden text after the code, in the page's own language ("UA, Ukrainian" on the English page), so no page holds a letter its fonts can't draw. It has its `hreflang`, and the current one `aria-current="true"`.
-- **On a phone** the codes and the CV link share the first line with the Formal | Fantasy switch, which doesn't move or resize (site spec §7.1). That switch is placed over the bar, so the bar has to keep its room free. By the sketch's sizes all three codes fit from about 380 px. Below that the current language's code steps aside, which leaves the two a visitor can press and fits from about 360 px. Only narrower windows, or enlarged text, give the codes a line of their own. The exact widths are measured when it is built.
+- **On a phone** the codes and the CV link share the first line with the Formal | Fantasy switch, which doesn't move or resize (site spec §7.1). That switch is placed over the bar, so the bar has to keep its room free. The section links take the line below.
+- **The bar's stages,** measured with two codes, in rem, and the same in every language, so that the bar keeps its shape when the language changes. From 768 px everything is on one line. Below 375 px the current language's code steps aside, which leaves the one a visitor can press. Below 342 px, and so on enlarged text, all the codes take a line of their own, between the two others. The longest language needs 738, 365 and 333 px; the rest is room for Linux's wider letters and, on the one line, for a scrollbar. Ukrainian's code means measuring again.
 - Nothing overlaps or scrolls sideways at 320 px, also with the text at twice its size, and a code's target is at least 24 px each way.
 
 ## 4. Moving between languages, the CV and fantasy
@@ -88,10 +89,12 @@ Oleksandr chose it from three sketches on 2026-12-25: short codes in the header'
 
 ## 7. Speed, and the Ukrainian fonts
 
-The home page is about 70 ms under its LCP budget in the slowest case (ADR 3), and 1 144 bytes of compressed HTML under the line past which a page costs one more round trip, 150 ms. Longer sentences use that room up: by a rough estimate Spanish comes to about the line, and Ukrainian, whose letters take two bytes each, some 1 500 bytes over it. So each language is tried before its page is built.
+The home page is about 70 ms under its LCP budget in the slowest case (ADR 3), and about 1 000 bytes of compressed HTML under the line past which a page costs one more round trip, 150 ms. Longer sentences use that room up: Spanish takes a third of it, and Ukrainian, whose letters take two bytes each, comes by a rough estimate to some 1 500 bytes over the line. So each language is tried before its page is built.
 
 - `/es` and `/es/cv`, and later `/uk`, join Lighthouse with today's budgets, and `pnpm check:build` holds each to what it holds its English page to.
 - **The trial.** A throwaway page with real text runs through `pnpm lcp:forced`, and must stay under 1 500 ms. If it doesn't, the HTML gets lighter first: the scripts written into it can wait for the first paint, as the Guild invite panel's do. No words are cut for speed, and the budget isn't lowered. If nothing is enough, Oleksandr gets the figures and decides.
+- **Spanish passed its trial** with nothing made lighter: 13 697 of 14 200 bytes, a forced LCP of 1 428 to 1 431 ms for the home page, the same as for the English one, and 1 353 to 1 358 ms for the CV page. As built, on 2026-12-26, `/es` is 13 499 bytes and `/` 13 172, and the slowest of five forced samples is 1 430 ms for `/es`, 1 432 ms for `/`, 1 361 ms for `/es/cv` and 1 364 ms for `/cv`.
+- **The trailing slash.** Lighthouse's own server answers `/es` with a redirect to `/es/`, which Vercel doesn't. That round trip took the page to 1 580 ms and more, over its budget for a delay no visitor meets. So Lighthouse and `pnpm lcp:forced` ask for `/es/`. The CV pages are asked for without the slash and meet their budget redirect included.
 - The English pages load no new file.
 - **The Ukrainian fonts.** Cormorant Garamond has Cyrillic letters; Karla has none. So `/uk` gets another body font, for all of its body text, so that a line with "React" in it isn't set in two fonts. Oleksandr picks it from real screenshots of the candidates, among those that pass the trial. The page needs both alphabets, so with a file for each it would load twice as many fonts. If that is too slow, each face becomes one file with only the characters the page can need.
 
@@ -105,7 +108,7 @@ The home page is about 70 ms under its LCP budget in the slowest case (ADR 3), a
 
 ## 9. The Spanish PDF
 
-It is printed from `/es/cv` as the English one is from `/cv`, and holds to the same rules: A4, one column in reading order, at most two pages, one font, no phone number. The English one already fills its two pages, and Spanish runs longer. So the Spanish sentences are written tightly from the start, one version for the home page, the CV and the PDF alike, and the type doesn't get smaller. If it still passes two pages, Oleksandr chooses which points the printed CV leaves out; the web page keeps them all. The headings are the Spanish words applicant tracking systems know.
+It is printed from `/es/cv` as the English one is from `/cv`, and holds to the same rules: A4, one column in reading order, at most two pages, one font, no phone number. The English one already fills its two pages, and Spanish runs longer. So the Spanish sentences are written tightly from the start, one version for the home page, the CV and the PDF alike, and the type doesn't get smaller. It comes to two pages with no point left out, and the second has room for about one more line. If a later change passes two pages, Oleksandr chooses which points the printed CV leaves out, and leaving them out is built then; the web page keeps them all. The headings are the Spanish words applicant tracking systems know.
 
 `pnpm assets` renders both PDFs and every social image, and `pnpm check:assets` compares each.
 
@@ -124,5 +127,14 @@ It is printed from `/es/cv` as the English one is from `/cv`, and holds to the s
 
 **Calls made while building it,** each open to change too:
 - A home page notes its address a second time whenever the browser shows it (`pageshow`). Back can bring a page up from the browser's cache, where no script runs anew. Without the second note, going from `/es` to `/`, back to `/es` and on to the sheet left `/` noted, and "Formal" opened the English page, against §4. It costs 82 bytes of script. A sheet that itself comes up from that cache keeps the links it was loaded with, so a jump of several steps through the history can lead to the earlier language.
+- The home page's bar takes one line from 768 px, in English too, where it was 640 px: the codes need the room. Between the two widths an English visitor now sees the two-line bar of a phone. In the same way the codes move the two actions in the English CV's bar to a second line below about 565 px, where it was about 470 px.
+- A code that steps aside is gone for a screen reader too (`display: none`); the page's `lang` says which language it is.
+- Every language but English has a smaller gap between the section links, and from 352 to 374 px a smaller size, since its section names are longer. Below 352 px the last of them may stand alone on a second row.
+- On a narrow phone with the text at twice its size, the headings of the sections and of the contact result pages are a little smaller than before, in every language, so that "Habilidades" and "enviado." stay whole at 320 px.
+- The switch's two English words carry `lang="en"` on a page in another language, so that a screen reader says them in English, and the switch's own name is translated (§4).
+- The website named on the Spanish CV, on the page and in the PDF, opens `/es`. It reads "oleksandr-usenko.com", as on the English one (§9).
+- A missing page word fails the type check. A missing sentence of the CV data fails the build. An English sentence or word that changed after its translation was made fails a test. What no formal page shows isn't translated (§5).
+- The fantasy form is in English whatever language a post names, and the email's language line comes after the one that names that form (§6).
+- `/es/cv` shares the Spanish home page's social image, as `/cv` shares the English one's. `og:locale` is `en_US` and `es_ES` (§8).
 
-**Open:** the word forms (§5), who reads the Spanish (§5), and the Ukrainian body font (§7). None of them holds up the shared groundwork.
+**Open:** the word forms (§5), a fluent speaker's reading of the Spanish, which follows its release (§5), and the Ukrainian body font (§7). None of them holds up the shared groundwork.
