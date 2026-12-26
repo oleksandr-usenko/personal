@@ -4,8 +4,6 @@ import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import { SITE_URL, canonicalUrl } from '../lib/site';
 import '../styles/base.css';
-// A new import goes below base.css. Astro orders a page's stylesheets by the places of the imports that lead to them, so
-// one more above it can put these shared rules after the page's own, where they win.
 import { wordsFor } from '../data/words';
 import { LOCALE_INFO, type Locale } from '../lib/locales';
 
