@@ -108,7 +108,7 @@ The home page is about 70 ms under its LCP budget in the slowest case (ADR 3), a
 
 ## 9. The Spanish PDF
 
-It is printed from `/es/cv` as the English one is from `/cv`, and holds to the same rules: A4, one column in reading order, at most two pages, one font, no phone number. The English one already fills its two pages, and Spanish runs longer. So the Spanish sentences are written tightly from the start, one version for the home page, the CV and the PDF alike, and the type doesn't get smaller. It comes to two pages with no point left out, and the second has room for about one more line. If a later change passes two pages, Oleksandr chooses which points the printed CV leaves out, and leaving them out is built then; the web page keeps them all. The headings are the Spanish words applicant tracking systems know.
+It is printed from `/es/cv` as the English one is from `/cv`, and holds to the same rules: A4, one column in reading order, at most two pages, one font, no phone number. The English one already fills its two pages, and Spanish runs longer. So the Spanish sentences are written tightly from the start, one version for the home page, the CV and the PDF alike, and the type doesn't get smaller. It comes to two pages with no point left out, and the second has room for about one more line. If a later change, or the wider letters of GitHub's Linux, takes it to a third, the text is tightened or the printed CV leaves a point out, and Oleksandr chooses. Leaving one out is built then; the web page keeps them all. The headings are the Spanish words applicant tracking systems know.
 
 `pnpm assets` renders both PDFs and every social image, and `pnpm check:assets` compares each.
 

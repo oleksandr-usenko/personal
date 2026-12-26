@@ -145,13 +145,13 @@ After the release:
 Before the merge:
 
 - [ ] **(you)** Say go for the push. It publishes the branch, since the repository is public; `main` and the live site don't change.
-- [ ] **(you)** In Vercel, check that the **Preview** environment has the variables of §4. The push makes a preview, and without them its build fails, which leaves production untouched.
-- [ ] **(Claude)** Push `translations` and wait for GitHub's checks. Only they show the Spanish PDF as Linux prints it, where letters are a little wider: its second page has room for one more line, and `pnpm check:assets` fails on a third page. Then one Spanish sentence gets shorter.
+- [ ] **(you)** In Vercel, check that the **Preview** environment has the variables of §4, `CONTACT_DRY_RUN=true` among them. The push makes a preview. Without the variables its build fails, which leaves production untouched; without that one, a form sent from the preview sends a real email.
+- [ ] **(Claude)** Push `translations` and wait for GitHub's checks. Only they show the Spanish PDF as Linux prints it, where letters are a little wider: its second page has room for one more line, and `pnpm check:assets` fails on a third page. Then the text is tightened or the printed CV leaves a point out, and you choose.
 - [ ] **(you)** On the preview, logged in to Vercel, look at `/es/contact/error?reason=invalid` (§8 says why by hand), and at `/es` and `/es/cv` on a phone.
 
 The merge:
 
-- [ ] **(Claude)** When the checks have passed on the branch, and on your go-ahead for the release, merge `translations` into `main`. Vercel deploys `main` to production. Check that GitHub's run and the deployment are both green.
+- [ ] **(Claude)** When the checks have passed on the branch, and on your go-ahead for the release, merge `translations` into `main` with `--no-ff`. Before pushing, check that `git diff translations main` prints nothing: then the merge commit holds exactly what GitHub tested. Vercel deploys `main` to production. Check that GitHub's run and the deployment are both green.
 
 After the deploy, on the live site, by hand and with only a few loads:
 
@@ -160,6 +160,13 @@ After the deploy, on the live site, by hand and with only a few loads:
 - [ ] **(you)** Press the codes both ways, from `/es` to `/` and back, and on the CV pages too. Then switch to Fantasy from `/es` and back with "Formal": it leads to `/es`, not to `/`.
 - [ ] **(you)** Send a real message through the form on `/es`. The page answers in Spanish, and the email arrives with the line "Language: Spanish".
 - [ ] **(you)** `/sitemap-index.xml` leads to a sitemap that lists four pages: `/`, `/cv`, `/es` and `/es/cv`.
+
+If something is wrong after the deploy, go back first and look for the cause afterwards:
+
+1. **(you)** In Vercel, promote the last production deployment from before the merge. The site is as it was. If you use Instant Rollback for it instead, Vercel keeps later deployments of `main` off the domain until you promote one of them.
+2. **(Claude)** On your go-ahead, undo the release on `main` and push: `git revert -m 1 <merge>`, one commit, because the release is one merge commit. Until then the next push to `main` would bring the Spanish pages back.
+
+Links to `/es` and `/es/cv` that were already shared or indexed then lead to the 404 page, which is in English. To release again, Claude first reverts that revert and then merges the fix: merging the branch alone would bring back only what is new on it.
 
 After the release:
 
