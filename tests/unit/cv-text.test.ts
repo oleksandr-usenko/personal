@@ -182,6 +182,15 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
 
   it('was made from the English the site has now', () => expect(staleSources(cv, translation)).toEqual([]));
 
+  // A page's words carry no `from`: the file holds the English each was translated from. When this fails, read the
+  // translation of the lines that differ again, change it where it has to, and only then run this test with -u.
+  it('was made from the English page words the site has now', async () => {
+    // The periods are the data's dates, not words.
+    const words = leaves.filter(({ path }) => !path.startsWith('format.period('));
+    const made = Object.fromEntries(words.map(({ path, english }) => [path, english]));
+    await expect(`${JSON.stringify(made, null, 2)}\n`).toMatchFileSnapshot(`snapshots/english-of-words.${locale}.json`);
+  });
+
   it('states the same numbers as the English, in every sentence, label and word', () => {
     for (const { path, english, sourced } of sourcedOf(cv, translation)) {
       expect(numbersOf(sourced.text, DECIMAL[locale]), path).toEqual(numbersOf(english, '.'));
