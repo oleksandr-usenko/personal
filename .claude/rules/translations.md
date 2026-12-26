@@ -13,6 +13,7 @@ paths:
   - "scripts/{build-pages,translation-*}.ts"
   - "tests/unit/{locales,no-literal-words}.test.ts"
   - "tests/unit/{cv-text,translation-rows,build-pages}.test.ts"
+  - "tests/unit/snapshots/**"
   - "tests/e2e/translated-pages.spec.ts"
 ---
 

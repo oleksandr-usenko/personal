@@ -142,6 +142,8 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
       const person = JSON.parse((await blocks.textContent())!);
       expect(person['@type']).toBe('Person');
       expect(person.jobTitle).toBe(identity.role);
+      const known = cv.skillTags.filter(({ tier }) => tier !== 'working').map(({ name }) => name);
+      expect(person.knowsAbout).toEqual(known);
       expect(person.knowsLanguage).toHaveLength(cv.languages.length);
       for (const code of person.knowsLanguage) expect(code).toMatch(/^[a-z]{2}$/);
     });
@@ -385,6 +387,8 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
         expect(found, 'a single word').toContain(skills.education);
         if (english === '/') {
           expect(found, 'an accessible name').toContain(hero.skillsLabel);
+          expect(found, "a picture's description").toContain(hero.portraitAlt(cv.identity.name));
+          expect(found, 'a short label').toContain('Practices');
           expect(found, "a data attribute, which only the form's script reads").toContain(contact.errors.generic);
         }
       });

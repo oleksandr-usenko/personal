@@ -6,7 +6,7 @@ import { wordsFor } from '../../src/data/words';
 
 const oneSpaced = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-/** Every English text that this language says otherwise: the CV data's sentences and short labels, the pages' words. */
+/** Every English text a page in this language can't show: what the language says otherwise, and what no formal page shows. */
 function translatedEnglish(locale: TranslatedLocale): string[] {
   const text = CV_TEXTS[locale];
   const own = wordLeaves(wordsFor(locale), cvFor(locale));
@@ -18,6 +18,8 @@ function translatedEnglish(locale: TranslatedLocale): string[] {
     ...wordLeaves(wordsFor('en'), cvFor('en'))
       .filter(({ value }, at) => value !== own[at]!.value)
       .map(({ value }) => value),
+    // No translation has these, so a page that read them from the data itself would show them in English.
+    ...cv.projects.flatMap(({ built, outcome, milestones }) => [built, outcome, ...milestones.map(({ label }) => label)]),
   ];
 }
 

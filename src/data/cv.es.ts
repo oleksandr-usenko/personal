@@ -119,7 +119,7 @@ export const cvEs: CvText = {
       role: { from: 'Sole owner and developer, side project', text: 'Proyecto propio, desarrollado en solitario' },
       status: {
         from: 'Live. The mobile app is on the App Store outside the EU, with the EU to follow.',
-        text: 'En funcionamiento. La app móvil está en el App Store fuera de la UE; en la UE, próximamente.',
+        text: 'En funcionamiento. La app móvil está en el App Store fuera de la UE; en la UE, más adelante.',
       },
       product: {
         from: 'An online booking platform for beauty and wellness professionals: their clients book appointments on the web or in the app, without back-and-forth messages.',
