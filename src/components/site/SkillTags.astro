@@ -1,18 +1,21 @@
 ---
 import type { Cv } from '../../data/schema';
+import { wordsFor } from '../../data/words';
 import { tierLabel } from '../../lib/format';
+import type { Locale } from '../../lib/locales';
 
 /** Skill tags, listed by depth of experience, with an edge color per tier; each names its tier to a screen reader. */
 interface Props {
   tags: Cv['skillTags'];
+  locale: Locale;
 }
-const { tags } = Astro.props;
+const { tags, locale } = Astro.props;
 ---
-<ul class="skill-tags" data-testid="skill-tags" aria-label="Main skills">
+<ul class="skill-tags" data-testid="skill-tags" aria-label={wordsFor(locale).hero.skillsLabel}>
   {
     tags.map((tag) => (
       <li class={`tag tag-${tag.tier}`}>
-        {tag.name}<span class="visually-hidden">, {tierLabel(tag.tier)}</span>
+        {tag.name}<span class="visually-hidden">, {tierLabel(tag.tier, locale)}</span>
       </li>
     ))
   }

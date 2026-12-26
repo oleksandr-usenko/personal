@@ -13,6 +13,7 @@ import { personJsonLd } from '../lib/site';
 import '../styles/home.css';
 ---
 <BaseLayout
+  locale="en"
   theme="site"
   path="/"
   title="Oleksandr Usenko, senior frontend engineer"
@@ -21,10 +22,10 @@ import '../styles/home.css';
   modeSwitch
 >
   <ModeReveal slot="head" />
-  <Hero />
-  <PortfolioSection />
-  <ExperienceSection />
-  <SkillsSection />
-  <ContactSection />
+  <Hero locale="en" />
+  <PortfolioSection locale="en" />
+  <ExperienceSection locale="en" />
+  <SkillsSection locale="en" />
+  <ContactSection locale="en" />
   <HazeWarmUp slot="footer" />
 </BaseLayout>

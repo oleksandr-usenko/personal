@@ -25,7 +25,7 @@ const { title, intro } = fantasy.invite;
   <div class="invite-layout">
     <div class="invite-main">
       <form class="contact-form" method="post" action="/api/contact?form=fantasy" data-contact-form>
-        <ContactFields submitLabel="Send invite" />
+        <ContactFields locale="en" submitLabel="Send invite" />
       </form>
       <p
         class="contact-status"
@@ -43,7 +43,7 @@ const { title, intro } = fantasy.invite;
     </div>
     <aside class="invite-direct" aria-label="Email">
       <p>Or email me directly:</p>
-      <ObfuscatedEmail email={cv.identity.email} class="invite-email" />
+      <ObfuscatedEmail locale="en" email={cv.identity.email} class="invite-email" />
     </aside>
   </div>
 </section>

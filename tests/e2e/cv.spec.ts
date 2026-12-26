@@ -45,7 +45,7 @@ test.describe('CV page', () => {
       cv.experience.map((role) => role.company),
     );
     for (const role of cv.experience) {
-      await expect(experience).toContainText(formatPeriod(role.start, role.end));
+      await expect(experience).toContainText(formatPeriod(role.start, role.end, 'en'));
       for (const bullet of role.bullets) await expect(experience).toContainText(bullet);
     }
   });

@@ -1,5 +1,7 @@
 ---
 import ModeSwitch from '../ModeSwitch.astro';
+import { wordsFor } from '../../data/words';
+import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 
 /**
  * The main site's header. With `modeSwitch` it is a framed bar with the Formal | Fantasy switch at its right end; only
@@ -7,20 +9,23 @@ import ModeSwitch from '../ModeSwitch.astro';
  * header's styles live in site.css, the framed one's and the switch's in site-switch.css, so neither reaches /cv.
  */
 interface Props {
+  locale: Locale;
   modeSwitch?: boolean;
 }
 
-const { modeSwitch = false } = Astro.props;
+const { locale, modeSwitch = false } = Astro.props;
+const info = LOCALE_INFO[locale];
+const words = wordsFor(locale).header;
 ---
 <header class={modeSwitch ? 'site-header has-switch' : 'site-header container'}>
-  <nav aria-label="Main">
+  <nav aria-label={words.navLabel}>
     <ul class="site-nav">
-      <li><a href="/#portfolio">Portfolio</a></li>
-      <li><a href="/#experience">Experience</a></li>
-      <li><a href="/#skills">Skills</a></li>
-      <li><a href="/#contact">Contact</a></li>
+      <li><a href={sectionHref(locale, 'portfolio')}>{words.portfolio}</a></li>
+      <li><a href={sectionHref(locale, 'experience')}>{words.experience}</a></li>
+      <li><a href={sectionHref(locale, 'skills')}>{words.skills}</a></li>
+      <li><a href={sectionHref(locale, 'contact')}>{words.contact}</a></li>
     </ul>
   </nav>
-  <a class="site-cv-link" href="/cv">CV</a>
-  {modeSwitch && <ModeSwitch current="formal" />}
+  <a class="site-cv-link" href={info.cv}>{words.cv}</a>
+  {modeSwitch && <ModeSwitch current="formal" label={words.modeLabel} home={info.home} />}
 </header>

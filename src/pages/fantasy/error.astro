@@ -18,7 +18,7 @@ const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
 >
   <section class="result-page container">
     <h1>{CONTACT_FORMS.fantasy.notSentTitle}</h1>
-    <p>{message} <ObfuscatedEmail email={cv.identity.email} /></p>
+    <p>{message} <ObfuscatedEmail locale="en" email={cv.identity.email} /></p>
     <p><a href="/fantasy#guild-invite">Back to the form</a></p>
   </section>
 </FantasyLayout>

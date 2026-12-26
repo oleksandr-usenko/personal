@@ -4,6 +4,10 @@ import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import { SITE_URL, canonicalUrl } from '../lib/site';
 import '../styles/base.css';
+// A new import goes below base.css. Astro orders a page's stylesheets by the places of the imports that lead to them, so
+// one more above it can put these shared rules after the page's own, where they win.
+import { wordsFor } from '../data/words';
+import { LOCALE_INFO, type Locale } from '../lib/locales';
 
 /**
  * Head, SEO and page frame. Only the shared base.css comes from here: theme CSS is imported by the page itself
@@ -14,6 +18,7 @@ import '../styles/base.css';
  * header carries the Formal | Fantasy switch only on a page that passes `modeSwitch`.
  */
 interface Props {
+  locale: Locale;
   title: string;
   description: string;
   path: string;
@@ -26,6 +31,7 @@ interface Props {
 }
 
 const {
+  locale,
   title,
   description,
   path,
@@ -36,6 +42,7 @@ const {
   bare = false,
   modeSwitch = false,
 } = Astro.props;
+const words = wordsFor(locale);
 const framed = theme === 'site' && !bare;
 // A meta tag can't read a CSS token, so each theme's base color is repeated here.
 const THEME_COLORS = { site: '#22253a', cv: '#ffffff', fantasy: '#1b1e33' } as const;
@@ -45,7 +52,7 @@ const ogImageUrl = new URL(ogImage, SITE_URL).href;
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 ---
 <!doctype html>
-<html lang="en">
+<html lang={LOCALE_INFO[locale].lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -71,13 +78,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <slot name="head" />
   </head>
   <body class={`theme-${theme}`}>
-    {!bare && <a class="skip-link" href="#main">Skip to content</a>}
+    {!bare && <a class="skip-link" href="#main">{words.layout.skipLink}</a>}
     <slot name="header" />
-    {framed && <SiteHeader modeSwitch={modeSwitch} />}
+    {framed && <SiteHeader locale={locale} modeSwitch={modeSwitch} />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    {framed && <SiteFooter />}
+    {framed && <SiteFooter locale={locale} />}
     <slot name="footer" />
   </body>
 </html>

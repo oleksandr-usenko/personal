@@ -5,6 +5,15 @@ import ApunterraCover from './covers/ApunterraCover.astro';
 import LessonbergCover from './covers/LessonbergCover.astro';
 import TwindCover from './covers/TwindCover.astro';
 import { cv } from '../../data/cv';
+import { wordsFor } from '../../data/words';
+import type { Locale } from '../../lib/locales';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const words = wordsFor(locale).portfolio;
 
 /**
  * The projects as big tiles, each under a drawn scene of what the product does (site spec §5). Experience tells what
@@ -24,8 +33,8 @@ const tiles = cv.projects.map((project) => {
 });
 ---
 <section id="portfolio" class="section container" aria-labelledby="portfolio-title">
-  <h2 id="portfolio-title">Portfolio</h2>
-  <p class="section-intro">Apunterra and Lessonberg are products I built alone. Twind and Acteamo are the products I worked on at CTAIMA and Datacave.</p>
+  <h2 id="portfolio-title">{words.title}</h2>
+  <p class="section-intro">{words.intro}</p>
   <div class="tiles">
     {
       tiles.map((project) => (
@@ -36,7 +45,7 @@ const tiles = cv.projects.map((project) => {
           <div class="tile-body">
             <div class="tile-head">
               <h3>{project.name}</h3>
-              <ExternalLink class="tile-link" href={project.url}>
+              <ExternalLink locale={locale} class="tile-link" href={project.url}>
                 {new URL(project.url).hostname}
               </ExternalLink>
             </div>
@@ -44,17 +53,17 @@ const tiles = cv.projects.map((project) => {
             {project.status && <p class="tile-status">{project.status}</p>}
             <dl class="tile-story">
               <div>
-                <dt>The product</dt>
+                <dt>{words.product}</dt>
                 <dd>{project.product}</dd>
               </div>
               {!project.isWork && (
                 <div>
-                  <dt>What I built</dt>
+                  <dt>{words.built}</dt>
                   <dd>{project.built}</dd>
                 </div>
               )}
             </dl>
-            <ul class="tile-stack" aria-label={`${project.name} stack`}>
+            <ul class="tile-stack" aria-label={words.stackLabel(project.name)}>
               {project.stack.map((tech) => (
                 <li>{tech}</li>
               ))}

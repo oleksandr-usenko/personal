@@ -8,6 +8,7 @@ import '../../styles/site.css';
 // Not a page for people: `pnpm assets` screenshots it at 1200×630 into public/og/home.png, the image link previews show.
 ---
 <BaseLayout
+  locale="en"
   theme="site"
   bare
   noindex
@@ -18,7 +19,7 @@ import '../../styles/site.css';
   <div class="og-card">
     <h1 class="og-name">{cv.identity.name}</h1>
     <p class="og-headline">{cv.identity.headline}</p>
-    <p class="og-availability"><span class="og-dot" aria-hidden="true"></span>{availabilityLine(cv)}</p>
+    <p class="og-availability"><span class="og-dot" aria-hidden="true"></span>{availabilityLine(cv, 'en')}</p>
     <p class="og-site">{new URL(SITE_URL).host}</p>
   </div>
 </BaseLayout>

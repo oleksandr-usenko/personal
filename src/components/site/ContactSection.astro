@@ -3,17 +3,28 @@ import ContactFields from '../ContactFields.astro';
 import ContactScript from '../ContactScript.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { cv } from '../../data/cv';
+import { wordsFor } from '../../data/words';
 import { sentMessage } from '../../lib/contact/forms';
+import type { Locale } from '../../lib/locales';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+// The intro and the privacy note go in with set:html: an expression would write their apostrophes as "&#39;". They are
+// this site's own words, never a visitor's, so nothing in them needs escaping.
+const words = wordsFor(locale).contact;
 
 const [emailUser, emailDomain] = cv.identity.email.split('@');
 ---
 <section id="contact" class="section container" aria-labelledby="contact-title">
-  <h2 id="contact-title">Contact</h2>
-  <p class="section-intro">Tell me about the role or the contract, and I'll reply within a day or two.</p>
+  <h2 id="contact-title">{words.title}</h2>
+  <p class="section-intro" set:html={words.intro} />
   <div class="contact-layout">
     <div class="contact-main">
       <form class="contact-form" method="post" action="/api/contact" data-contact-form>
-        <ContactFields submitLabel="Send message" />
+        <ContactFields locale={locale} submitLabel={words.submit} />
       </form>
       <p
         class="contact-status"
@@ -25,13 +36,11 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
         data-email-domain={emailDomain}
       >
       </p>
-      <p class="privacy-note">
-        I use what you send only to reply to you. It reaches me by email and isn't stored anywhere else.
-      </p>
+      <p class="privacy-note" set:html={words.privacy} />
     </div>
-    <aside class="contact-direct" aria-label="Email">
-      <p>Or email me directly:</p>
-      <ObfuscatedEmail email={cv.identity.email} class="contact-email" />
+    <aside class="contact-direct" aria-label={words.emailLabel}>
+      <p>{words.direct}</p>
+      <ObfuscatedEmail locale={locale} email={cv.identity.email} class="contact-email" />
     </aside>
   </div>
 </section>

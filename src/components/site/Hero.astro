@@ -2,26 +2,35 @@
 import Portrait from './Portrait.astro';
 import SkillTags from './SkillTags.astro';
 import { cv } from '../../data/cv';
+import { wordsFor } from '../../data/words';
 import { availabilityLine } from '../../lib/format';
+import { LOCALE_INFO, type Locale } from '../../lib/locales';
 
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const info = LOCALE_INFO[locale];
+const words = wordsFor(locale).hero;
 const { identity } = cv;
 ---
 <section class="hero container" aria-labelledby="hero-name">
   <div class="hero-intro">
-    <Portrait name={identity.name} />
+    <Portrait locale={locale} name={identity.name} />
     <div class="hero-text">
       <h1 id="hero-name">{identity.name}</h1>
       <p class="hero-headline">{identity.headline}</p>
       <p class="hero-availability">
-        <span class="hero-dot" aria-hidden="true"></span>{availabilityLine(cv)}
+        <span class="hero-dot" aria-hidden="true"></span>{availabilityLine(cv, locale)}
       </p>
       <div class="hero-actions">
-        <a class="button button-primary" href="#contact">Write to me</a>
-        <a class="button button-secondary" href="/oleksandr-usenko-cv.pdf" download="Oleksandr_Usenko_CV.pdf">Download CV (PDF)</a>
+        <a class="button button-primary" href="#contact">{words.write}</a>
+        <a class="button button-secondary" href={info.pdf} download={info.pdfName}>{words.downloadCv}</a>
       </div>
     </div>
   </div>
-  <SkillTags tags={cv.skillTags} />
+  <SkillTags locale={locale} tags={cv.skillTags} />
 </section>
 
 <style>

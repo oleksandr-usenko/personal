@@ -9,9 +9,9 @@ const { email, links } = cv.identity;
 <footer class="fantasy-footer">
   <div class="container">
     <ul class="footer-links">
-      <li><ObfuscatedEmail email={email} /></li>
-      <li><ExternalLink href={links.linkedin}>LinkedIn</ExternalLink></li>
-      <li><ExternalLink href={links.github}>GitHub</ExternalLink></li>
+      <li><ObfuscatedEmail locale="en" email={email} /></li>
+      <li><ExternalLink locale="en" href={links.linkedin}>LinkedIn</ExternalLink></li>
+      <li><ExternalLink locale="en" href={links.github}>GitHub</ExternalLink></li>
       <li><a href="/cv">CV</a></li>
     </ul>
   </div>

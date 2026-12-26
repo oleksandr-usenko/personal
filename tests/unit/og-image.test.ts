@@ -25,7 +25,7 @@ describe('the social image', () => {
   it('shows the current name, headline and availability', () => {
     const text = cardText('og/home.png');
     expect(text, 'public/og/home.png carries no text: run pnpm build && pnpm assets').toBeDefined();
-    const expected = [cv.identity.name, cv.identity.headline, availabilityLine(cv), host].join(' ');
+    const expected = [cv.identity.name, cv.identity.headline, availabilityLine(cv, 'en'), host].join(' ');
     expect(comparableText(text!)).toBe(comparableText(expected));
   });
 

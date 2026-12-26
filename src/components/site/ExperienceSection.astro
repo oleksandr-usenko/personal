@@ -1,18 +1,27 @@
 ---
 import { cv } from '../../data/cv';
+import { wordsFor } from '../../data/words';
 import { formatPeriod } from '../../lib/format';
+import { LOCALE_INFO, type Locale } from '../../lib/locales';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const words = wordsFor(locale).experience;
 
 // The home page is the condensed view (site spec §5); /cv lists every bullet. Four, so the build-time cut is on it.
 const HOME_BULLETS = 4;
 ---
 <section id="experience" class="section container" aria-labelledby="experience-title">
-  <h2 id="experience-title">Experience</h2>
+  <h2 id="experience-title">{words.title}</h2>
   <ol class="roles">
     {
       cv.experience.map((role) => (
         <li class="role">
           <div class="role-meta">
-            <p class="role-period">{formatPeriod(role.start, role.end)}</p>
+            <p class="role-period">{formatPeriod(role.start, role.end, locale)}</p>
             <p>{role.location}</p>
           </div>
           <div class="role-body">
@@ -32,7 +41,7 @@ const HOME_BULLETS = 4;
       ))
     }
   </ol>
-  <p class="roles-more"><a href="/cv">Read every role in full on the CV page</a></p>
+  <p class="roles-more"><a href={LOCALE_INFO[locale].cv}>{words.more}</a></p>
 </section>
 
 <style>

@@ -7,14 +7,18 @@
  */
 interface Props {
   current: 'formal' | 'fantasy';
+  /** What a screen reader calls the switch, in the page's language. */
+  label: string;
+  /** The home page that "Formal" leads to. */
+  home: string;
 }
 
-const { current } = Astro.props;
+const { current, label, home } = Astro.props;
 const MODES = [
-  { id: 'formal', label: 'Formal', href: '/' },
+  { id: 'formal', label: 'Formal', href: home },
   { id: 'fantasy', label: 'Fantasy', href: '/fantasy' },
 ] as const;
 ---
-<nav class="mode-switch" aria-label="Site mode">
+<nav class="mode-switch" aria-label={label}>
   {MODES.map((mode) => <a href={mode.href} aria-current={mode.id === current ? 'true' : undefined}>{mode.label}</a>)}
 </nav>
