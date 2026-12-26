@@ -1,6 +1,7 @@
 /**
- * Writes the sheet a language's reader works from: all its text beside the English, a row for each line, with room for
- * what they would change (translations spec §5). It lands in .tmp/translations/<locale>.html, which stays out of git.
+ * Writes the sheet a language's reader works from: all its text beside the English, a row for each line, with a field for
+ * what they would change and a button that copies the changes (translations spec §5). It is one file that needs no
+ * network, .tmp/translations/<locale>.html, which stays out of git.
  *   pnpm exec tsx scripts/translation-sheet.ts <locale>
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,6 @@ import { dirname } from 'node:path';
 import { cv } from '../src/data/cv';
 import { CV_TEXTS, type CvText, type TranslatedLocale } from '../src/data/cv-text';
 import { wordsFor } from '../src/data/words';
-import { LOCALE_INFO, type LocaleInfo } from '../src/lib/locales';
 import { sheetPage, sheetRows } from './translation-rows';
 
 const [asked = ''] = process.argv.slice(2);
@@ -19,11 +19,9 @@ if (!Object.hasOwn(CV_TEXTS, asked)) {
 }
 const locale = asked as TranslatedLocale;
 const text: CvText = CV_TEXTS[locale];
-const { lang }: LocaleInfo = LOCALE_INFO[locale];
-const english = wordsFor('en');
 
-const rows = sheetRows(cv, text, english, wordsFor(locale));
+const rows = sheetRows(cv, text, wordsFor('en'), wordsFor(locale));
 const file = `.tmp/translations/${locale}.html`;
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, sheetPage(rows, { name: english.languageNames[locale], lang }));
+writeFileSync(file, sheetPage(rows, locale));
 console.log(`${rows.length} rows written to ${file}`);

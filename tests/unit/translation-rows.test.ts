@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEPT_NOTE, sheetPage, sheetRows, wordLeaves } from '../../scripts/translation-rows';
+import { changesText, sheetPage, sheetRows, wordLeaves } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import { cvFor, sourcedOf } from '../../src/data/cv-text';
 import { wordsFor, type PageWords } from '../../src/data/words';
@@ -91,33 +91,88 @@ describe("the reader's sheet", () => {
       translated: 'The role, translated',
     });
     expect(row('labels.Mentoring')).toMatchObject({ english: 'Mentoring', translated: 'The label, translated' });
-    expect(row('kept.TypeScript')).toMatchObject({ english: 'TypeScript', translated: KEPT_NOTE });
+    expect(row('kept.TypeScript')).toMatchObject({ english: 'TypeScript', translated: 'TypeScript', kept: true });
     expect(row('layout.skipLink')).toMatchObject({
       english: 'Skip to content',
       translated: 'The skip link, translated',
     });
   });
 
-  it('is a page with a row for each line, every cell in its language, and room for a change', () => {
-    const page = sheetPage(rows, { name: 'Spanish', lang: 'es' });
+  // A sentence carries its context; a label or a button's word doesn't.
+  it('says where a short label and a word of the pages are used', () => {
+    const where = (path: string) => rows.find((candidate) => candidate.path === path)!.where;
+    expect(where('kept.Valencia'), "the availability line, the CV's facts, the data for search engines").toBe(
+      'home page, CV, search results',
+    );
+    expect(where('kept.Spain')).toBe('CV');
+    // A tag; a tag of the lowest tier, which search engines aren't told; a tag that is in a skill group too; only in one.
+    expect(where('kept.AI-assisted development')).toBe('home page, search results');
+    expect(where('kept.Accessibility')).toBe('home page');
+    expect(where('kept.TypeScript')).toBe('home page, CV, search results');
+    expect(where('labels.Mentoring')).toBe('home page, CV');
+    expect(where('hero.write')).toBe('home page, CV');
+    expect(where('hero.skillsLabel')).toBe('home page');
+    expect(where('contact.fields.topics.other')).toBe('contact form');
+    expect(where('meta.home.title')).toBe('search results, link previews');
+    expect(where('format.period(ctaima)')).toBe('home page, CV');
+    const without = rows.filter((row) => row.where === undefined).map(({ path }) => path);
+    expect(without).toEqual(sourcedOf(cv, text).map(({ path }) => path));
+  });
+
+  const page = sheetPage(rows, 'es');
+
+  it('is a page with a numbered row for each line, every cell in its language, and a field for a change', () => {
     expect(page).toMatch(/^<!doctype html>\n<html lang="en">/);
     expect(page.match(/<table>/g)).toHaveLength(1);
-    expect(page).toContain('<th>Where</th><th>English</th><th>Spanish</th><th>Change to</th>');
-    expect(page.match(/<tr><td lang="en">/g)).toHaveLength(rows.length);
+    expect(page).toContain('<th>Row</th><th>Where</th><th>English</th><th>Spanish</th><th>Change to</th>');
+    expect(page.match(/<tr><td>\d+<\/td>/g)).toEqual(rows.map((_, at) => `<tr><td>${at + 1}</td>`));
     expect(page).toContain(
-      '<tr><td lang="en">identity.role</td><td lang="en">Senior Frontend Engineer</td>' +
-        '<td lang="es">The role, translated</td><td lang="es"></td></tr>',
+      '<tr><td>1</td><td><small>identity.role</small></td><td lang="en">Senior Frontend Engineer</td>' +
+        '<td lang="es">The role, translated</td>' +
+        '<td><textarea lang="es" aria-label="Row 1, change to"></textarea></td></tr>',
     );
-    // The note on a label that stays is written in English, for whoever reads the sheet.
-    expect(page).toContain(
-      '<tr><td lang="en">kept.TypeScript</td><td lang="en">TypeScript</td>' +
-        `<td lang="en">${KEPT_NOTE}</td><td lang="es"></td></tr>`,
+    expect(page.match(/<textarea lang="es"/g)).toHaveLength(rows.length);
+    // A label that stays is shown as the page has it, with a note.
+    expect(page).toMatch(
+      /<td>home page, CV, search results; stays as it is<br><small>kept\.TypeScript<\/small><\/td><td lang="en">TypeScript<\/td><td lang="en">TypeScript<\/td>/,
     );
   });
 
+  it('says in both languages what it is and how to send the changes back, and asks nothing of a network', () => {
+    for (const lang of ['es', 'en']) {
+      const told = new RegExp(`<div lang="${lang}">\\n((?:<p>.+</p>\\n)+)</div>`).exec(page)?.[1];
+      expect(told?.match(/<p>/g), lang).toHaveLength(3);
+    }
+    expect(page.match(/<button/g)).toHaveLength(1);
+    expect(page).toContain('Copy my changes');
+    expect(page).not.toMatch(/\b(src|href|action)=|@import|url\(|fetch\(|localStorage|sessionStorage|document\.cookie/);
+  });
+
   it('shows a line as it is written, not as markup', () => {
-    const rows = [{ path: 'x', english: 'A < B & "C"', translated: '<b>D</b>' }];
-    const page = sheetPage(rows, { name: 'Spanish', lang: 'es' });
+    const page = sheetPage([{ path: 'x', english: 'A < B & "C"', translated: '<b>D</b>' }], 'es');
     expect(page).toContain('<td lang="en">A &lt; B &amp; "C"</td><td lang="es">&lt;b&gt;D&lt;/b&gt;</td>');
+  });
+});
+
+describe('the changes a reader copies', () => {
+  it('are the filled rows, each with its number, the line as it is and the text proposed', () => {
+    const text = changesText([
+      { row: '1', now: 'Contacto', change: '' },
+      { row: '2', now: 'Escríbeme', change: ' Escríbeme ya\n' },
+      { row: '3', now: 'Perfil', change: '  \n' },
+      { row: '12', now: 'un 30\u00A0%', change: 'el 30\u00A0%' },
+    ]);
+    expect(text).toBe(
+      'Row 2\nNow: Escríbeme\nChange to: Escríbeme ya\n\nRow 12\nNow: un 30\u00A0%\nChange to: el 30\u00A0%',
+    );
+  });
+
+  it('are none when nothing was written', () => {
+    expect(changesText([{ row: '1', now: 'Contacto', change: ' ' }])).toBe('');
+  });
+
+  it('are put together by the page itself, with the same function', () => {
+    const page = sheetPage([{ path: 'x', english: 'A', translated: 'B' }], 'es');
+    expect(page).toContain(`const changesText = (${changesText});`);
   });
 });
