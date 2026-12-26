@@ -10,6 +10,11 @@ const SITE = 'src/components/site/';
 
 const TRANSLATED = [
   'src/layouts/BaseLayout.astro',
+  `${SITE}HomePage.astro`,
+  'src/components/cv/CvPage.astro',
+  `${SITE}ContactSentPage.astro`,
+  `${SITE}ContactErrorPage.astro`,
+  `${SITE}OgHomeCard.astro`,
   `${SITE}SiteHeader.astro`,
   `${SITE}SiteFooter.astro`,
   `${SITE}Hero.astro`,
@@ -24,8 +29,13 @@ const TRANSLATED = [
   'src/components/ObfuscatedEmail.astro',
 ];
 
-/** Names that are the same in every language. */
-const ALLOWED = ['LinkedIn', 'GitHub'];
+/** Names that are the same in every language, and what the social image's page is called: it is no page for people. */
+const ALLOWED = [
+  'LinkedIn',
+  'GitHub',
+  'Oleksandr Usenko, social image',
+  'The picture shown when a link to the site is shared.',
+];
 
 /** A value in braces, with one more pair inside it: a template literal's `${…}`, or an object. */
 const BRACES = String.raw`\{(?:[^{}]|\{[^{}]*\})*\}`;

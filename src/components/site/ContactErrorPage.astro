@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ObfuscatedEmail from '../ObfuscatedEmail.astro';
+import { cv } from '../../data/cv';
+import { wordsFor } from '../../data/words';
+import { CONTACT_FORMS } from '../../lib/contact/forms';
+import { contactErrorMessage } from '../../lib/contact/messages';
+import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
+import '../../styles/site.css';
+
+/**
+ * Where a plain post of the site's form lands when its message wasn't sent, in the language the page file names. It
+ * reads the reason from the address, so the page file renders it on demand (`prerender = false`).
+ */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { meta, result } = wordsFor(locale);
+const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
+---
+<BaseLayout
+  locale={locale}
+  theme="site"
+  path={LOCALE_INFO[locale].contactError}
+  title={meta.notSent.title}
+  description={meta.notSent.description}
+  noindex
+>
+  <section class="result-page container">
+    <h1>{CONTACT_FORMS.site.notSentTitle}</h1>
+    <p>{message} <ObfuscatedEmail locale={locale} email={cv.identity.email} /></p>
+    <p><a href={sectionHref(locale, 'contact')}>{result.backToForm}</a></p>
+  </section>
+</BaseLayout>

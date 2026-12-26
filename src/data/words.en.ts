@@ -44,6 +44,23 @@ export const wordsEn: PageWords = {
       `${availabilityShort(status, openTo)}, from ${city} (${timezone})`,
     tier: { core: 'core skill', strong: 'strong skill', working: 'working knowledge' },
   },
+  meta: {
+    home: {
+      title: 'Oleksandr Usenko, senior frontend engineer',
+      description:
+        'Senior frontend engineer in Valencia: React, TypeScript, Vue. Ten years building B2B products, seven owning the frontend architecture. Available now.',
+    },
+    cv: {
+      title: 'Oleksandr Usenko, CV',
+      description:
+        'CV of Oleksandr Usenko, senior frontend engineer in Valencia: React, TypeScript and Vue. Experience, portfolio, skills and education on one page, with a PDF to download.',
+    },
+    sent: { title: 'Message sent, Oleksandr Usenko', description: 'Your message reached Oleksandr Usenko.' },
+    notSent: {
+      title: 'Message not sent, Oleksandr Usenko',
+      description: "Your message to Oleksandr Usenko wasn't sent.",
+    },
+  },
   layout: { skipLink: 'Skip to content' },
   header: {
     navLabel: 'Main',
@@ -86,6 +103,21 @@ export const wordsEn: PageWords = {
       message: 'Message',
       honeypot: 'Leave this field empty',
     },
+  },
+  result: { backHome: 'Back to the home page', backToForm: 'Back to the form' },
+  cv: {
+    navLabel: 'CV',
+    back: 'Back to site',
+    facts: { availability: 'Availability', openTo: 'Open to', basedIn: 'Based in', mainStack: 'Main stack' },
+    sections: {
+      summary: 'Summary',
+      experience: 'Experience',
+      portfolio: 'Portfolio',
+      skills: 'Skills',
+      education: 'Education',
+      languages: 'Languages',
+    },
+    stack: 'Stack',
   },
   links: { newTab: '(opens in a new tab)', emailAt: '[at]' },
 };

@@ -7,7 +7,7 @@
  * they would take it past the 4 096 bytes up to which Astro writes a stylesheet into the page, and make it one more file
  * for those pages to load before their first paint (ADR 3).
  *
- * The haze comes in here, not in index.astro, so that it reaches the home page in the one stylesheet the page links.
+ * The haze comes in here, not in HomePage.astro, so that it reaches the home page in the one stylesheet the page links.
  * Imported by the page itself, it would be written into the HTML, as it is on the fantasy pages, and home.css says why
  * nothing should be; `pnpm check:build` fails then.
  */

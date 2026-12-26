@@ -1,27 +1,7 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ObfuscatedEmail from '../../components/ObfuscatedEmail.astro';
-import { cv } from '../../data/cv';
-import { CONTACT_FORMS } from '../../lib/contact/forms';
-import { contactErrorMessage } from '../../lib/contact/messages';
-import '../../styles/site.css';
+import ContactErrorPage from '../../components/site/ContactErrorPage.astro';
 
 // Rendered on demand: the message depends on the reason in the address.
 export const prerender = false;
-
-const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
 ---
-<BaseLayout
-  locale="en"
-  theme="site"
-  path="/contact/error"
-  title="Message not sent, Oleksandr Usenko"
-  description="Your message to Oleksandr Usenko wasn't sent."
-  noindex
->
-  <section class="result-page container">
-    <h1>{CONTACT_FORMS.site.notSentTitle}</h1>
-    <p>{message} <ObfuscatedEmail locale="en" email={cv.identity.email} /></p>
-    <p><a href="/#contact">Back to the form</a></p>
-  </section>
-</BaseLayout>
+<ContactErrorPage locale="en" />

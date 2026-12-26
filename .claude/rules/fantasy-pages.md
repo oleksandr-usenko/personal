@@ -2,11 +2,10 @@
 paths:
   - "src/pages/fantasy/**"
   - "src/components/fantasy/**"
-  - "src/components/{ModeSwitch,ModeReveal,HazeWarmUp}.astro"
+  - "src/components/{ModeSwitch,ModeReveal,HazeWarmUp,site/HomePage}.astro"
   - "src/layouts/FantasyLayout.astro"
   - "src/pages/og/fantasy.astro"
   - "src/styles/{bar,fantasy,haze,home,site-switch}.css"
-  - "src/pages/index.astro"
   - "src/scripts/guild-invite.ts"
   - "src/lib/fantasy/{after-paint,tabs}.ts"
   - "src/lib/mode-switch.ts"

@@ -5,7 +5,7 @@ paths:
   - "tests/unit/contact-*.test.ts"
   - "astro.config.ts"
   - ".env.example"
-  - "src/components/site/ContactSection.astro"
+  - "src/components/site/Contact{Section,SentPage,ErrorPage}.astro"
   - "src/components/{ContactFields,ContactScript}.astro"
   - "src/components/fantasy/GuildInvite.astro"
   - "src/scripts/contact-form.ts"

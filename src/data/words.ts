@@ -28,6 +28,8 @@ export interface PageWords {
     /** "core skill" */
     tier: Record<Tier, string>;
   };
+  /** Each page's title and description, as search results and link previews show them. */
+  meta: Record<'home' | 'cv' | 'sent' | 'notSent', { title: string; description: string }>;
   layout: { skipLink: string };
   header: {
     navLabel: string;
@@ -58,6 +60,23 @@ export interface PageWords {
       message: string;
       honeypot: string;
     };
+  };
+  /** The links on the pages that a plain post of the contact form lands on. */
+  result: { backHome: string; backToForm: string };
+  cv: {
+    navLabel: string;
+    back: string;
+    facts: { availability: string; openTo: string; basedIn: string; mainStack: string };
+    sections: {
+      summary: string;
+      experience: string;
+      portfolio: string;
+      skills: string;
+      education: string;
+      languages: string;
+    };
+    /** "Stack", before a colon and a list of technologies. */
+    stack: string;
   };
   /** What `ExternalLink.astro` adds for a screen reader, and what stands for the "@" of an address without JavaScript. */
   links: { newTab: string; emailAt: string };

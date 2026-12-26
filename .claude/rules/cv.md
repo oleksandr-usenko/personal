@@ -1,9 +1,11 @@
 ---
 paths:
   - "src/pages/cv.astro"
+  - "src/components/cv/**"
   - "src/styles/cv.css"
   - "src/styles/cv-print.css"
   - "src/pages/og/**"
+  - "src/components/site/OgHomeCard.astro"
   - "scripts/**"
   - "public/oleksandr-usenko-cv.pdf"
   - "public/og/**"
@@ -15,7 +17,7 @@ paths:
 
 # The CV page, its PDF, the social images and the build checks
 
-- `/cv` is the CV in the Swiss style (site spec §6, mockup A): white, black ink and one red, set in Hanken Grotesk. Its colors are the tokens in `cv.css`'s `:root`. The page imports `cv.css` and `cv-print.css` itself, never the main site's styles. It shows every role with every bullet, and only the projects with `showOnCv`.
+- `/cv` is the CV in the Swiss style (site spec §6, mockup A): white, black ink and one red, set in Hanken Grotesk. Its colors are the tokens in `cv.css`'s `:root`. `CvPage.astro`, its body, imports `cv.css` and `cv-print.css` itself, never the main site's styles. It shows every role with every bullet, and only the projects with `showOnCv`.
 - Its `h2`s are exactly Summary, Experience, Portfolio, Skills, Education and Languages, in that order (`cv.spec.ts` checks them, and `cv-pdf.test.ts` finds Portfolio in the PDF). Portfolio is the home page's word too. The facts column has no heading of its own.
 - Printed (`cv-print.css`), the page is one column in reading order, because applicant tracking systems read a PDF's text in order: the name, a role line, a contact line, then the sections. The top bar and the facts column hide, and the contact line (`.print-only`) shows. A4, a 10 pt body, at most two pages, the same bullets as the screen.
 - Printed, a project link's visually hidden "(opens in a new tab)" hides too (`.new-tab-note` in `cv-print.css`): an applicant tracking system would read it as part of the CV (`cv-pdf.test.ts`).

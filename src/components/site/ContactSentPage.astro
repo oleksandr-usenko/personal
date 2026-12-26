@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+// Up here on purpose: Astro orders a page's stylesheets by the places of the imports that lead to them, so with more
+// imports above it this one would land behind the base.css that BaseLayout.astro brings.
+import '../../styles/site.css';
+import { wordsFor } from '../../data/words';
+import { CONTACT_FORMS } from '../../lib/contact/forms';
+import { SENT_DETAIL } from '../../lib/contact/messages';
+import { LOCALE_INFO, type Locale } from '../../lib/locales';
+
+/** Where a plain post of the site's form lands once its message is sent, in the language the page file names. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const info = LOCALE_INFO[locale];
+const { meta, result } = wordsFor(locale);
+---
+<BaseLayout
+  locale={locale}
+  theme="site"
+  path={info.contactSent}
+  title={meta.sent.title}
+  description={meta.sent.description}
+  noindex
+>
+  <section class="result-page container">
+    <h1>{CONTACT_FORMS.site.sentTitle}</h1>
+    <p>{SENT_DETAIL}</p>
+    <p><a href={info.home}>{result.backHome}</a></p>
+  </section>
+</BaseLayout>
