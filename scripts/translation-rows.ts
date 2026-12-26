@@ -72,10 +72,14 @@ const WORD_PLACES: Record<keyof PageWords, string> & Record<string, string> = {
 };
 
 /** The place of the longest part of a word's path that has one: "hero.write", else "hero". */
-function wordPlace(path: string): string {
+export function wordPlace(path: string): string {
   const parts = path.replace(/\(.*$/, '').split('.');
-  while (!Object.hasOwn(WORD_PLACES, parts.join('.'))) parts.pop();
-  return WORD_PLACES[parts.join('.')]!;
+  for (; parts.length > 0; parts.pop()) {
+    const part = parts.join('.');
+    if (Object.hasOwn(WORD_PLACES, part)) return WORD_PLACES[part]!;
+  }
+  // The type check asks for a new part's place, and the script that writes the sheet runs without one.
+  throw new Error(`${path} is on the pages, and WORD_PLACES in translation-rows.ts doesn't say where`);
 }
 
 const STATUSES = cvSchema.shape.identity.shape.availability.shape.status.options;
@@ -159,6 +163,8 @@ export function sheetRows(cv: Cv, text: CvText, english: PageWords, other: PageW
 
 /** What the sheet says to its reader, in the reader's language and in English beside it. */
 interface ReaderWords {
+  /** For a preview, which shows the file and runs no script: the button would do nothing there. */
+  noScript: string;
   /** What the file is, that every line may be changed, how to send the changes back. */
   intro: [what: string, change: string, send: string];
   copy: string;
@@ -170,24 +176,26 @@ interface ReaderWords {
 
 const READER: Record<Locale, ReaderWords> = {
   en: {
+    noScript: "Open this file in a browser on a computer. The button doesn't work without it.",
     intro: [
       'This file holds all the text of the website, line by line: the English and, beside it, its translation.',
-      'You may change any line, the short ones and those that say "stays as it is" too. Write your version under "Change to", and leave the rest empty.',
+      'You may change any line, the short ones and those that say "stays as it is" too. Write your version in the "Change to" column, only on the lines you want to change; leave the others empty.',
       'When you are done, press "Copy my changes" and paste them into a message. This page saves nothing, so copy them before you close it.',
     ],
     copy: 'Copy my changes',
-    copied: 'Copied. Paste it into a message.',
+    copied: 'Copied. Paste them into a message.',
     byHand: 'Copy the text below and paste it into a message.',
     nothing: 'There are no changes yet.',
   },
   es: {
+    noScript: 'Abre este archivo en el navegador de un ordenador. Sin él, el botón no funciona.',
     intro: [
       'Este archivo contiene todo el texto del sitio web, línea por línea: el inglés y, al lado, su traducción.',
-      'Puedes cambiar cualquier línea, también las cortas y las que dicen "stays as it is". Escribe tu versión en la columna "Change to" y deja vacías las demás.',
-      'Cuando termines, pulsa "Copiar mis cambios" y pégalos en un mensaje. Esta página no guarda nada: copia los cambios antes de cerrarla.',
+      'Puedes cambiar cualquier línea, también las cortas y las que dicen «stays as it is». Escribe tu versión en la columna «Change to», solo en las líneas que quieras cambiar; deja las demás en blanco.',
+      'Cuando termines, pulsa «Copiar mis cambios» y pégalos en un mensaje. Esta página no guarda nada: copia los cambios antes de cerrarla.',
     ],
     copy: 'Copiar mis cambios',
-    copied: 'Copiado. Pégalo en un mensaje.',
+    copied: 'Copiados. Pégalos en un mensaje.',
     byHand: 'Copia el texto de abajo y pégalo en un mensaje.',
     nothing: 'Todavía no hay cambios.',
   },
@@ -196,46 +204,53 @@ const READER: Record<Locale, ReaderWords> = {
 /** A row of the page, as its script reads it. */
 interface ReadRow {
   row: string;
+  path: string;
   now: string;
   change: string;
 }
 
 /**
- * The filled rows as plain text, to paste into a message. It ships in the page as its own source text, so it is
- * self-contained: it uses nothing from outside its body.
+ * The filled rows as plain text, to paste into a message. Each has its path beside its number, which shifts when the
+ * data changes. A line break typed in becomes a space, since every line of the site is one line. It ships in the page as
+ * its own source text, so it is self-contained: it uses nothing from outside its body, and names no function in it, which
+ * tsx would wrap in a helper of its own.
  */
 export function changesText(rows: ReadRow[]): string {
   return rows
     .filter(({ change }) => change.trim() !== '')
-    .map(({ row, now, change }) => `Row ${row}\nNow: ${now}\nChange to: ${change.trim()}`)
+    .map(({ row, path, now, change }) => {
+      const oneLine = change.trim().replace(/[ \t]*\n[ \t\n]*/g, ' ');
+      return `Row ${row} (${path})\nNow: ${now}\nChange to: ${oneLine}`;
+    })
     .join('\n\n');
 }
 
 /**
  * The page's script. The button copies the changes, and shows them selected, for a browser that refuses. It copies the
  * old way, by `execCommand`: `navigator.clipboard` may ask for a permission, or not be there, for a file opened from the
- * disk. The browser asks before it closes the page on changes that weren't copied, since nothing else keeps them.
+ * disk. Nothing else keeps the changes, so the browser asks before it closes the page while the fields hold some that
+ * aren't what was last copied. Fields emptied again hold nothing to lose.
  */
 const SCRIPT = `
 const changesText = (${changesText});
 const [button, output, said] = ['button', '#changes', '[role="status"]'].map((part) => document.querySelector(part));
 const say = (name) => said.replaceChildren(document.querySelector('template[data-say="' + name + '"]').content.cloneNode(true));
-let uncopied = false;
+const written = () => changesText([...document.querySelectorAll('tbody tr')].map(({ cells }) => ({
+  row: cells[0].textContent,
+  path: cells[1].querySelector('small').textContent,
+  now: cells[3].textContent,
+  change: cells[4].firstElementChild.value,
+})));
+let copied = '';
 document.querySelector('table').addEventListener('input', () => {
-  uncopied = true;
   // What was copied before is out of date now.
   output.hidden = true;
   said.replaceChildren();
 });
-addEventListener('beforeunload', (event) => { if (uncopied) event.preventDefault(); });
-output.addEventListener('copy', () => { uncopied = false; });
+addEventListener('beforeunload', (event) => { if (!['', copied].includes(written())) event.preventDefault(); });
+output.addEventListener('copy', () => { copied = output.value.slice(output.selectionStart, output.selectionEnd); });
 button.addEventListener('click', () => {
-  const rows = [...document.querySelectorAll('tbody tr')].map(({ cells }) => ({
-    row: cells[0].textContent,
-    now: cells[3].textContent,
-    change: cells[4].firstElementChild.value,
-  }));
-  output.value = changesText(rows);
+  output.value = written();
   output.hidden = output.value === '';
   if (output.hidden) return say('nothing');
   output.select();
@@ -249,6 +264,7 @@ const escaped = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', 
 export function sheetPage(rows: SheetRow[], locale: TranslatedLocale): string {
   const { lang } = LOCALE_INFO[locale];
   const name = wordsFor(DEFAULT_LOCALE).languageNames[locale];
+  const headings = ['Row', 'Where', 'English', name, 'Change to'];
   const cell = (cellLang: string, text: string) => `<td lang="${cellLang}">${escaped(text)}</td>`;
   const body = rows.map(({ path, english, translated, where, kept }, at) => {
     const place = where === undefined ? '' : `${where}${kept ? '; stays as it is' : ''}<br>`;
@@ -284,16 +300,30 @@ textarea { box-sizing: border-box; width: 100%; min-height: 3.5rem; field-sizing
 tr { break-inside: avoid; }
 .send { position: sticky; bottom: 0; padding: 0.75rem 0; border-top: 1px solid #bbb; background: #fff; }
 .send button { padding: 0.5rem 1rem; font: inherit; }
-#changes { min-height: 8rem; max-height: 30vh; margin-top: 0.75rem; }
+/* A set height, a small one in a small window: the rows need the room more. */
+#changes { height: min(8rem, 15vh); min-height: 0; margin-top: 0.75rem; field-sizing: fixed; }
+/* Too narrow for five columns: a row is a block, its cells one under the other, each under its column's heading. */
+@media (width < 44rem) {
+  body { margin: 1rem; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { margin-bottom: 1rem; border: 1px solid #bbb; }
+  td { border: 0; }
+  td::before { display: block; color: #595959; font-size: 0.875rem; font-weight: 600; }
+${headings.map((heading, at) => `  td:nth-child(${at + 1})::before { content: "${heading}"; }`).join('\n')}
+}
 </style>
 </head>
 <body>
+<noscript>
+${both(({ noScript }, own) => `<p lang="${own}">${escaped(noScript)}</p>`).join('\n')}
+</noscript>
 <div class="intro">
 ${both(({ intro }, own) => `<div lang="${own}">\n${intro.map((line) => `<p>${escaped(line)}</p>\n`).join('')}</div>`).join('\n')}
 </div>
 <table>
 <thead>
-<tr><th>Row</th><th>Where</th><th>English</th><th>${name}</th><th>Change to</th></tr>
+<tr>${headings.map((heading) => `<th>${heading}</th>`).join('')}</tr>
 </thead>
 <tbody>
 ${body.join('\n')}
@@ -302,7 +332,7 @@ ${body.join('\n')}
 <div class="send">
 <button type="button">${both(({ copy }, own) => `<span lang="${own}">${escaped(copy)}</span>`).join(' / ')}</button>
 <span role="status"></span>
-<textarea id="changes" readonly hidden aria-label="${escaped(READER[DEFAULT_LOCALE].copy)}"></textarea>
+<textarea id="changes" readonly hidden aria-label="Your changes, to copy"></textarea>
 </div>
 ${says.join('\n')}
 <script>${SCRIPT}</script>

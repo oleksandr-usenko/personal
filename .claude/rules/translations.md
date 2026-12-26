@@ -15,7 +15,7 @@ paths:
   - "tests/unit/{locales,no-literal-words,way-back}.test.ts"
   - "tests/unit/{cv-text,translation-rows,build-pages,generated-files,page-links}.test.ts"
   - "tests/unit/snapshots/**"
-  - "tests/e2e/{translated-pages,language-switch,seo,way-back}.spec.ts"
+  - "tests/e2e/{translated-pages,translation-sheet,language-switch,seo,way-back}.spec.ts"
   - "tests/helpers/bar.ts"
 ---
 

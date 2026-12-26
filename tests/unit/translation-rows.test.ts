@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changesText, sheetPage, sheetRows, wordLeaves } from '../../scripts/translation-rows';
+import { changesText, sheetPage, sheetRows, wordLeaves, wordPlace } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import { cvFor, sourcedOf } from '../../src/data/cv-text';
 import { wordsFor, type PageWords } from '../../src/data/words';
@@ -119,6 +119,10 @@ describe("the reader's sheet", () => {
     expect(without).toEqual(sourcedOf(cv, text).map(({ path }) => path));
   });
 
+  it('refuses a word whose part of the words file has no place', () => {
+    expect(() => wordPlace('footer.madeWith')).toThrow(/footer\.madeWith/);
+  });
+
   const page = sheetPage(rows, 'es');
 
   it('is a page with a numbered row for each line, every cell in its language, and a field for a change', () => {
@@ -145,7 +149,15 @@ describe("the reader's sheet", () => {
     }
     expect(page.match(/<button/g)).toHaveLength(1);
     expect(page).toContain('Copy my changes');
+    expect(page).toContain('aria-label="Your changes, to copy"');
     expect(page).not.toMatch(/\b(src|href|action)=|@import|url\(|fetch\(|localStorage|sessionStorage|document\.cookie/);
+  });
+
+  // A preview, a mail app's or a phone's, shows the file and runs no script, so its button does nothing.
+  it('says in both languages where to open it, to a reader whose button would do nothing', () => {
+    const told = /<noscript>([\s\S]*?)<\/noscript>/.exec(page)?.[1];
+    expect(told).toMatch(/<p lang="es">.*\bordenador\b.*<\/p>/);
+    expect(told).toMatch(/<p lang="en">.*\bcomputer\b.*<\/p>/);
   });
 
   it('shows a line as it is written, not as markup', () => {
@@ -155,20 +167,29 @@ describe("the reader's sheet", () => {
 });
 
 describe('the changes a reader copies', () => {
-  it('are the filled rows, each with its number, the line as it is and the text proposed', () => {
+  // The number alone wouldn't do: it shifts when the data changes, and some lines read the same as another.
+  it('are the filled rows, each with its number, its path, the line as it is and the text proposed', () => {
     const text = changesText([
-      { row: '1', now: 'Contacto', change: '' },
-      { row: '2', now: 'Escríbeme', change: ' Escríbeme ya\n' },
-      { row: '3', now: 'Perfil', change: '  \n' },
-      { row: '12', now: 'un 30\u00A0%', change: 'el 30\u00A0%' },
+      { row: '1', path: 'contact.title', now: 'Contacto', change: '' },
+      { row: '2', path: 'hero.write', now: 'Escríbeme', change: ' Escríbeme ya\n' },
+      { row: '3', path: 'cv.sections.summary', now: 'Perfil', change: '  \n' },
+      { row: '12', path: 'x[0]', now: 'un 30\u00A0%', change: 'el 30\u00A0%' },
     ]);
     expect(text).toBe(
-      'Row 2\nNow: Escríbeme\nChange to: Escríbeme ya\n\nRow 12\nNow: un 30\u00A0%\nChange to: el 30\u00A0%',
+      'Row 2 (hero.write)\nNow: Escríbeme\nChange to: Escríbeme ya\n\n' +
+        'Row 12 (x[0])\nNow: un 30\u00A0%\nChange to: el 30\u00A0%',
+    );
+  });
+
+  it('take one line each, whatever line breaks were typed', () => {
+    const change = 'Te respondo\n en uno \n\no dos días, un 30\u00A0%\nmás';
+    expect(changesText([{ row: '1', path: 'x', now: 'A', change }])).toBe(
+      'Row 1 (x)\nNow: A\nChange to: Te respondo en uno o dos días, un 30\u00A0% más',
     );
   });
 
   it('are none when nothing was written', () => {
-    expect(changesText([{ row: '1', now: 'Contacto', change: ' ' }])).toBe('');
+    expect(changesText([{ row: '1', path: 'contact.title', now: 'Contacto', change: ' ' }])).toBe('');
   });
 
   it('are put together by the page itself, with the same function', () => {
