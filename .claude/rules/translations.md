@@ -5,6 +5,8 @@ paths:
   - "src/data/cv*.ts"
   - "src/components/{site,cv}/**"
   - "src/components/*.astro"
+  - "src/components/LanguageSwitch.astro"
+  - "src/styles/{site-switch,cv}.css"
   - "src/pages/{index,cv,404}.astro"
   - "src/pages/es/**"
   - "src/pages/contact/**"
@@ -14,7 +16,8 @@ paths:
   - "tests/unit/{locales,no-literal-words}.test.ts"
   - "tests/unit/{cv-text,translation-rows,build-pages}.test.ts"
   - "tests/unit/snapshots/**"
-  - "tests/e2e/translated-pages.spec.ts"
+  - "tests/e2e/{translated-pages,language-switch}.spec.ts"
+  - "tests/helpers/bar.ts"
 ---
 
 # The site in other languages: the text files, the language switch, the way back and the checks
@@ -31,6 +34,10 @@ paths:
 - The Spanish sentences are one version for the home page, the CV and the PDF, written tight, because the PDF has at most two pages and its type doesn't get smaller (translations spec §9). A change to one of them means `pnpm build && pnpm assets` and a look at the PDF's page count.
 - No translated line gives Oleksandr's gender away until they name the forms to use: it is worded around. Spanish is Spain's and says "tú".
 - A language's text is drafted whole, as a table beside the English. A second AI model, which didn't write it, reads it before the release: the language, the meaning, what is claimed, and the numbers, those in words too. A fluent speaker reads the sheet after the release, which doesn't wait for it; what they find is fixed then (translations spec §5).
+- The language codes (`LanguageSwitch.astro`, translations spec §3) stand in a home page's bar, before the CV link, and in a CV page's top bar, which doesn't print. Nowhere else: the contact result pages, the 404 page and the fantasy pages have none. A code appears only where its page exists, so on a CV page only a language with `ownCv` has one.
+- Each code is a plain link to the same page in that language, in a `nav` named in the page's language. It is in Latin letters, and the language's full name follows it visually hidden, in the page's own language too, so that no page needs another alphabet's font. It carries `hreflang`, and the current one `aria-current="true"` and an underline, so that color isn't its only mark. It is at least 24 px each way.
+- A home page's bar has four stages, at the same widths in every language, so that it keeps its shape when the language changes. From 760 px it is one line. Below that, the codes and the CV link share the first line with the Formal | Fantasy switch, and the section links take the next. Below 375 px the current language's code steps aside (`display: none`). Below 342 px, and so on enlarged text, all the codes take a line of their own between the two. They are media queries in `site-switch.css`, in rem, because no ancestor of that switch may be a container.
+- Each of those widths is the narrowest at which the longest language fits (738, 365 and 333 px) and about 3% more, since Linux draws letters wider than Windows. Another code, or a longer word in the bar, means measuring again and changing `BAR_FROM` (`bar.ts`), which `language-switch.spec.ts` holds the page to. Two rules for every language but English make the section links' gap (on one line) or their size (352 to 374 px) smaller, so that longer words fit where the English ones do.
 - "Formal" and "Fantasy" are the same two English words on every page (translations spec §4). On a page in another language their links carry `lang="en"`, so that a screen reader says them in English.
 - What a page decides, it decides from the English data, never from translated words: `work`, which tells a job's project from a side project, is worked out from the English role.
 - `pnpm exec tsx scripts/translation-sheet.ts <locale>` writes the sheet for a language's reader, every line beside its English with room for a change, to `.tmp/translations/<locale>.html`, outside git. Its rows are made from the data (`translation-rows.ts`), so it can't miss a line: a new function in the words files stops it until it has its inputs there.

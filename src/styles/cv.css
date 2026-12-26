@@ -77,6 +77,45 @@ a:hover {
   font-weight: 500;
 }
 
+/*
+ * The language codes: beside the actions, or across from the way back on a phone. The current one is underlined, in
+ * longhands for Safari, as site-switch.css says.
+ */
+.lang-switch {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  color: var(--cv-grey);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.lang-switch a:hover {
+  color: var(--cv-red);
+}
+
+.lang-switch a[aria-current='true'] {
+  color: var(--cv-ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--cv-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+/* On enlarged text (base.css) they have a line of their own, and start it. */
+@media (max-width: 18rem) {
+  .lang-switch {
+    margin-left: 0;
+  }
+}
+
 .cv-actions {
   display: flex;
   flex-wrap: wrap;

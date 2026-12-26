@@ -1,12 +1,12 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { fantasy } from '../../src/data/fantasy';
 import { wordsFor } from '../../src/data/words';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { barOf } from '../helpers/bar';
 import { inside, overlaps } from '../helpers/boxes';
-import { twoFrames } from '../helpers/frames';
 import { islandsReady } from '../helpers/islands';
 import { loadedCount } from '../helpers/pictures';
+import { resize, setTextSize } from '../helpers/window';
 
 // A visitor whose browser is set to text twice the usual size, in a narrow window (WCAG 1.4.4, 1.4.10). Media queries in
 // rem move with that setting, so the page lays out as in a window half as wide, down to 160 px: nothing may reach past
@@ -32,18 +32,6 @@ const NAMES = [
   'h1, h2, h3, dt, header a, .topic, .role-meta, .tile-cover',
   '.slot-name, .boss-name, .raid-link, .raid-site, .standing-faction',
 ].join(', ');
-
-/** Sets the browser's own default text size, as its settings do: 16 px unless a visitor changes it. */
-async function setTextSize(page: Page, size: number): Promise<void> {
-  const devtools = await page.context().newCDPSession(page);
-  await devtools.send('Page.setFontSizes', { fontSizes: { standard: size } });
-}
-
-/** Resizes the window. Until its next frame, Chromium may still size what is in vw by the old one. */
-async function resize(page: Page, width: number): Promise<void> {
-  await page.setViewportSize({ width, height: 800 });
-  await twoFrames(page);
-}
 
 /** The words in `names` that the page shows broken over two lines. */
 async function brokenWords(names: Locator): Promise<string[]> {
@@ -188,7 +176,8 @@ for (const [path, locale] of [['/', 'en'], ['/es', 'es'], ['/fantasy', 'en']] as
       await resize(page, width);
       const box = (await modes.boundingBox())!;
       expect(inside(box, (await barOf(page).boundingBox())!), `inside the frame at ${width}px`).toBe(true);
-      for (const link of await page.locator('header nav:not(.mode-switch) a, header > a').all()) {
+      // One of the language codes steps aside in some windows, and has no box there.
+      for (const link of await page.locator('header :is(nav:not(.mode-switch) a, header > a):visible').all()) {
         expect(overlaps(box, (await link.boundingBox())!), `${await link.textContent()} at ${width}px`).toBe(false);
       }
     }

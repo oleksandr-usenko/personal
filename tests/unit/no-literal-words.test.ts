@@ -29,6 +29,7 @@ const TRANSLATED = [
   `${SITE}ContactSection.astro`,
   `${COMPONENTS}ContactFields.astro`,
   `${COMPONENTS}ExternalLink.astro`,
+  `${COMPONENTS}LanguageSwitch.astro`,
   `${COMPONENTS}ObfuscatedEmail.astro`,
 ];
 

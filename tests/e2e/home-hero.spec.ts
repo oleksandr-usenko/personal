@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { cv } from '../../src/data/cv';
+import { wordsFor } from '../../src/data/words';
 import { barOf, expectOutlinesInside, wordsOf } from '../helpers/bar';
 import { inside } from '../helpers/boxes';
 import { expectCurrentLinkFilled, expectFrameLine } from '../helpers/forced-colors';
@@ -114,9 +115,13 @@ test.describe('home hero', () => {
   });
 
   test("keeps a focused link's outline inside the frame", async ({ page }) => {
-    for (const width of [1280, 390]) {
-      await page.setViewportSize({ width, height: 800 });
-      await test.step(`at ${width}px`, () => expectOutlinesInside(page));
+    for (const [path, locale] of [['/', 'en'], ['/es', 'es']] as const) {
+      await page.goto(path);
+      const { skipLink } = wordsFor(locale).layout;
+      for (const width of [1280, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        await test.step(`${path} at ${width}px`, () => expectOutlinesInside(page, skipLink));
+      }
     }
   });
 

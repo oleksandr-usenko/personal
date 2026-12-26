@@ -1,12 +1,14 @@
 ---
+import LanguageSwitch from '../LanguageSwitch.astro';
 import ModeSwitch from '../ModeSwitch.astro';
 import { wordsFor } from '../../data/words';
 import { DEFAULT_LOCALE, LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 
 /**
- * The main site's header. With `modeSwitch` it is a framed bar with the Formal | Fantasy switch at its right end; only
- * the home page asks for it, the one formal page a press of it can play the haze from (site spec §7.1). The plain
- * header's styles live in site.css, the framed one's and the switch's in site-switch.css, so neither reaches /cv.
+ * The main site's header. With `modeSwitch` it is a framed bar with the language codes and, at its right end, the
+ * Formal | Fantasy switch; only the home page asks for it, the one formal page a press of that switch can play the haze
+ * from (site spec §7.1). The plain header's styles live in site.css, the framed one's and both switches' in
+ * site-switch.css, so neither reaches /cv.
  */
 interface Props {
   locale: Locale;
@@ -28,6 +30,7 @@ const modesLang = locale === DEFAULT_LOCALE ? undefined : DEFAULT_LOCALE;
       <li><a href={sectionHref(locale, 'contact')}>{words.contact}</a></li>
     </ul>
   </nav>
+  {modeSwitch && <LanguageSwitch locale={locale} page="home" />}
   <a class="site-cv-link" href={info.cv}>{words.cv}</a>
   {modeSwitch && <ModeSwitch current="formal" label={words.modeLabel} home={info.home} wordsLang={modesLang} />}
 </header>

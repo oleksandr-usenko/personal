@@ -1,0 +1,30 @@
+---
+import { wordsFor } from '../data/words';
+import { LOCALE_INFO, LOCALES, type Locale } from '../lib/locales';
+
+/**
+ * The language codes in the bar of a home page or a CV page (translations spec §3): a plain link to the same page in
+ * each language that has it, so it works without JavaScript. The codes are in Latin letters, and the languages' full
+ * names, which a screen reader says after them, in the page's own language, so no page needs another alphabet's font.
+ * It has no styles of its own: site-switch.css gives it its place and colors on a home page, cv.css on a CV page.
+ */
+interface Props {
+  locale: Locale;
+  page: 'home' | 'cv';
+}
+
+const { locale, page } = Astro.props;
+const { header, languageNames } = wordsFor(locale);
+const languages = LOCALES.filter((language) => page === 'home' || LOCALE_INFO[language].ownCv);
+---
+<nav class="lang-switch" aria-label={header.languageLabel}>
+  {
+    languages.map((language) => (
+      <a
+        href={LOCALE_INFO[language][page]}
+        hreflang={LOCALE_INFO[language].lang}
+        aria-current={language === locale ? 'true' : undefined}
+      >{LOCALE_INFO[language].code}<span class="visually-hidden">, {languageNames[language]}</span></a>
+    ))
+  }
+</nav>

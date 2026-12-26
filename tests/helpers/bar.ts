@@ -1,17 +1,35 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { wordsFor } from '../../src/data/words';
+import { LOCALE_INFO, type Locale } from '../../src/lib/locales';
 import { type Box, inside } from './boxes';
 
 /** The bar at the top of the home page or of a fantasy page: the frame around its links and the switch. */
 export const barOf = (page: Page) => page.locator('.site-header, .fantasy-bar');
 
-/** The box of the words in each of `links`: a range over them, since a link's own box is taller and wider. */
+/**
+ * The narrowest window, in px, of each stage of the home page's bar (translations spec §3): everything on one line; both
+ * language codes beside the CV link; the other language's code alone there. In a narrower one the codes have a line of
+ * their own. They are the widths of site-switch.css's media queries.
+ */
+export const BAR_FROM = { oneLine: 760, bothCodes: 375, otherCode: 342 } as const;
+
+/**
+ * What a language's code is called on a page in `locale`: "ES, Spanish". The browser adds a space before the hidden part,
+ * which is laid out apart from the line.
+ */
+export const codeName = (locale: Locale, code: Locale) =>
+  new RegExp(`^${LOCALE_INFO[code].code} ?, ${wordsFor(locale).languageNames[code]}$`);
+
+/** The box of the words seen in each of `links`: a range over them, since a link's own box is taller and wider. */
 export async function wordsOf(links: Locator): Promise<{ text: string; box: Box }[]> {
   return links.evaluateAll((all) =>
     all.map((link) => {
       const words = document.createRange();
       words.selectNodeContents(link);
+      const hidden = link.querySelector('.visually-hidden');
+      if (hidden) words.setEndBefore(hidden);
       const { x, y, width, height } = words.getBoundingClientRect();
-      return { text: link.textContent!.trim(), box: { x, y, width, height } };
+      return { text: words.toString().trim(), box: { x, y, width, height } };
     }),
   );
 }
@@ -19,14 +37,16 @@ export async function wordsOf(links: Locator): Promise<{ text: string; box: Box 
 /** The middle of a box, from top to bottom. */
 export const middle = ({ y, height }: Box) => y + height / 2;
 
-/** Tabs through the bar's links: each shows its focus outline, and the whole of it lies inside the bar's frame. */
-export async function expectOutlinesInside(page: Page): Promise<void> {
+/**
+ * Tabs through the bar's links, from the skip link before it, which `skipLink` names: each shows its focus outline, and
+ * the whole of it lies inside the bar's frame.
+ */
+export async function expectOutlinesInside(page: Page, skipLink = 'Skip to content'): Promise<void> {
   const bar = barOf(page);
   await expect(bar, 'nothing cuts what reaches past the frame').toHaveCSS('overflow', 'visible');
   const links = await bar.getByRole('link').all();
   expect(links.length).toBeGreaterThan(0);
-  // The skip link comes before the bar.
-  await page.getByRole('link', { name: 'Skip to content' }).focus();
+  await page.getByRole('link', { name: skipLink }).focus();
   for (const link of links) {
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();

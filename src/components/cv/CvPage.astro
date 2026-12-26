@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ExternalLink from '../ExternalLink.astro';
+import LanguageSwitch from '../LanguageSwitch.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { wordsFor } from '../../data/words';
 import { availabilityShort, formatPeriod, openToText, statusText } from '../../lib/format';
@@ -34,6 +35,7 @@ const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
   <div class="cv">
     <nav class="cv-bar" aria-label={words.navLabel}>
       <a class="cv-back" href={info.home}>{words.back}</a>
+      <LanguageSwitch locale={locale} page="cv" />
       <div class="cv-actions">
         <a class="cv-download" href={info.pdf} download={info.pdfName}>{hero.downloadCv}</a>
         <a class="cv-button" href={sectionHref(locale, 'contact')}>{hero.write}</a>
