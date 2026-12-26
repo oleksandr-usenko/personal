@@ -88,7 +88,7 @@ function presenceProblems(path: string, wanted: boolean, sourced: Sourced | unde
   return [`${path}: ${wanted ? 'missing' : extra}`];
 }
 
-/** Every missing, extra or doubled entry of a language's text, by its path; none when it fits the data. */
+/** Every missing, empty, extra or doubled entry of a language's text, by its path; none when it fits the data. */
 export function textProblems(cv: Cv, text: CvText): string[] {
   const strays = (list: 'experience' | 'projects') =>
     Object.keys(text[list])
@@ -114,6 +114,12 @@ export function textProblems(cv: Cv, text: CvText): string[] {
       ];
     }),
     ...strays('projects'),
+    ...sourcedOf(cv, text)
+      .filter(({ sourced }) => sourced.text.trim() === '')
+      .map(({ path }) => `${path}: empty`),
+    ...Object.entries(text.labels)
+      .filter(([, translated]) => translated.trim() === '')
+      .map(([label]) => `labels.${label}: empty`),
     ...[...labels]
       .filter((label) => !listed.includes(label))
       .map((label) => `labels.${label}: neither translated nor kept`),

@@ -48,6 +48,16 @@ describe("a language's text for the CV data", () => {
     expect(() => localizeCv(cv, noRole)).toThrow(/experience\.cleveroad/);
   });
 
+  it('refuses an empty sentence or label, which would leave a hole on the page', () => {
+    const sentence = text();
+    sentence.projects.lessonberg!.cvBullets[0]!.text = ' ';
+    expect(textProblems(cv, sentence)).toEqual([expect.stringContaining('projects.lessonberg.cvBullets[0]')]);
+    const label = text();
+    label.kept = label.kept.filter((name) => name !== 'Mentoring');
+    label.labels.Mentoring = '';
+    expect(textProblems(cv, label)).toEqual([expect.stringContaining('labels.Mentoring')]);
+  });
+
   it('wants `built` and `status` exactly where the home page shows them', () => {
     const work = text();
     work.projects.twind!.built = { from: 'x', text: 'y' };
