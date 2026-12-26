@@ -24,6 +24,12 @@
  *   waits for, and a larger one takes the page over its LCP budget in ADR 3's forced case.
  * - Sitemap: it lists exactly the home pages and the CV pages.
  * - Canonical: each of those pages names its own canonical URL.
+ * - Alternates: each home page names every language's home page in its head, itself included, and English's as the
+ *   `x-default`; the CV pages do the same. No other page names any, and no link anywhere names a language off the list.
+ * - Links: every link to the site, on every built page, leads to a built file or to a route rendered on demand, so none
+ *   leads to a language that has no pages yet.
+ * - Language: every page at or under another language's home says so in `<html lang>` and `og:locale`, and links only to
+ *   that language's pages, outside the language switch and the Formal | Fantasy switch (translations spec §4).
  * - View transition opt-in: of all the built pages, exactly the home pages and those at or under `/fantasy` carry
  *   `@view-transition` in their styles, inline or in a stylesheet they link (site spec §7.1).
  * - No switch styles on the CV: a CV page's styles never mention `.mode-switch`.
@@ -44,13 +50,14 @@
  * Exits 1, naming each failed check.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { sep } from 'node:path';
-import { LOCALE_INFO, LOCALES } from '../src/lib/locales';
+import { extname, sep } from 'node:path';
+import { alternates, DEFAULT_LOCALE, LOCALE_INFO, LOCALES, type TranslatedPage } from '../src/lib/locales';
 import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { CV_PAGES, HOME_PAGES, INDEXED_PAGES } from './build-pages';
 import { DOCUMENT_LIMIT_BYTES, documentBytes, FONT_LIMIT_BYTES, fontPreloadsOf } from './first-paint';
 import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
+import { attributeOf, hreflangsOf, siteLinksOf } from './page-links';
 import { colorMixesOf, stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
 import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
@@ -68,6 +75,12 @@ const STYLESHEET_LIMITS: Record<string, number> = {
 const FANTASY_STYLESHEET_LIMIT = 1;
 /** The pages whose HTML has to fit a first response: near the line, with no room in ADR 3's forced case for a round trip. */
 const FIRST_RESPONSE_PAGES = [...HOME_PAGES, '/fantasy', '/fantasy/mounts'];
+/** The routes rendered on demand, which a page may lead to and the static build doesn't hold. */
+const ON_DEMAND_ROUTES = [
+  '/api/contact',
+  ...LOCALES.map((locale) => LOCALE_INFO[locale].contactError),
+  `${FANTASY_ROOT}/error`,
+];
 /** What a home page's linked stylesheet carries and its HTML may not, each by a text only that file has. */
 const LINKED_ON_HOME = { 'haze.css': '@view-transition', 'site.css': '--color-base:' };
 
@@ -173,6 +186,61 @@ function checkCanonical(): void {
     const tag = /<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>/i.exec(readBuilt(page))?.[0];
     const href = tag ? /\bhref\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1] : undefined;
     if (href !== canonicalUrl(page)) failures.push(`Canonical: ${page} names ${href ?? 'none'}, expected ${canonicalUrl(page)}.`);
+  }
+}
+
+function checkAlternates(): void {
+  const known = alternates('home').map(({ hreflang }) => hreflang);
+  const inHead = (page: TranslatedPage) =>
+    alternates(page).map(({ hreflang, path }) => ({ hreflang, href: canonicalUrl(path) }));
+  for (const page of builtPages()) {
+    const html = readBuilt(page);
+    const expected = HOME_PAGES.includes(page) ? inHead('home') : CV_PAGES.includes(page) ? inHead('cv') : [];
+    const named = hreflangsOf(html);
+    if (JSON.stringify(named) !== JSON.stringify(expected)) {
+      failures.push(`Alternates: ${page} names ${JSON.stringify(named)}, expected ${JSON.stringify(expected)}.`);
+    }
+    // The language switch's links carry one too.
+    for (const [tag] of html.matchAll(/<\w[^>]*\shreflang\s*=[^>]*>/gi)) {
+      const hreflang = attributeOf(tag, 'hreflang');
+      if (!hreflang || !known.includes(hreflang)) failures.push(`Alternates: ${page} names "${hreflang}", no language of the site.`);
+    }
+  }
+}
+
+/** The path a link to the site leads to, without its query and its hash. */
+const pathOf = (href: string) => new URL(href, SITE_URL).pathname;
+
+function checkLinks(): void {
+  for (const page of builtPages()) {
+    for (const href of new Set(siteLinksOf(readBuilt(page)).map((link) => link.href))) {
+      const path = pathOf(href);
+      if (staticFileFor(path) || ON_DEMAND_ROUTES.includes(path)) continue;
+      failures.push(`Links: ${page} leads to ${href}, which is neither in the build nor rendered on demand.`);
+    }
+  }
+}
+
+function checkPageLanguage(): void {
+  for (const locale of LOCALES.filter((other) => other !== DEFAULT_LOCALE)) {
+    const { home, cv, lang, ogLocale } = LOCALE_INFO[locale];
+    const inside = (path: string) => path === home || path.startsWith(`${home}/`);
+    const pages = builtPages().filter(inside);
+    if (!pages.includes(home)) throw new Error(`${home} is not in the build`);
+    for (const page of pages) {
+      const html = readBuilt(page);
+      const htmlLang = attributeOf(/<html\b[^>]*>/i.exec(html)?.[0] ?? '', 'lang');
+      if (htmlLang !== lang) failures.push(`Language: ${page} has <html lang="${htmlLang}">, expected "${lang}".`);
+      const meta = /<meta\b[^>]*\sproperty\s*=\s*["']og:locale["'][^>]*>/i.exec(html)?.[0] ?? '';
+      const named = attributeOf(meta, 'content');
+      if (named !== ogLocale) failures.push(`Language: ${page} has og:locale ${named ?? 'none'}, expected ${ogLocale}.`);
+      for (const { href, nav } of siteLinksOf(html)) {
+        const path = pathOf(href);
+        // A file isn't a page, and a CV borrowed from English isn't under the home.
+        if (nav || extname(path) !== '' || path.startsWith('/_astro/') || inside(path) || path === cv) continue;
+        failures.push(`Language: ${page} leads to ${href}, out of its language.`);
+      }
+    }
   }
 }
 
@@ -324,6 +392,9 @@ for (const check of [
   checkFonts,
   checkSitemap,
   checkCanonical,
+  checkAlternates,
+  checkLinks,
+  checkPageLanguage,
   checkTransitionOptIn,
   checkNoSwitchOnCv,
   checkRevealScript,
@@ -344,6 +415,7 @@ if (failures.length > 0) {
 console.log(
   'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
     "the home pages' styles out of their HTML, their fonts, the first response of the home pages, the sheet and the mounts " +
-    'tab, sitemap, canonical URLs, the view transition only on the home and fantasy pages, no switch styles on the CV, ' +
+    "tab, sitemap, canonical URLs, each page's languages, links that lead somewhere, translated pages that stay in " +
+    'their language, the view transition only on the home and fantasy pages, no switch styles on the CV, ' +
     "the reveal script and its hold, the haze's warm-up, the career line.",
 );

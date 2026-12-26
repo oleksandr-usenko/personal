@@ -61,6 +61,21 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
 /** Every language's home page, in the order of `LOCALES`. */
 export const HOME_PATHS: readonly string[] = LOCALES.map((locale) => LOCALE_INFO[locale].home);
 
+/** The pages that exist in more than one language. */
+export type TranslatedPage = 'home' | 'cv';
+
+/**
+ * The languages a page exists in, each with its address, then `x-default`, which is English's: what each page of the set
+ * names in its head, itself included (translations spec §8). Only a language with a CV of its own has a CV page.
+ */
+export function alternates(page: TranslatedPage): { hreflang: string; path: string }[] {
+  const locales = LOCALES.filter((locale) => page === 'home' || LOCALE_INFO[locale].ownCv);
+  return [
+    ...locales.map((locale) => ({ hreflang: LOCALE_INFO[locale].lang, path: LOCALE_INFO[locale][page] })),
+    { hreflang: 'x-default', path: LOCALE_INFO[DEFAULT_LOCALE][page] },
+  ];
+}
+
 /** Whether a value names a language on the list. An inherited name ("toString") is none. */
 export function isLocale(value: unknown): value is Locale {
   return (LOCALES as readonly unknown[]).includes(value);

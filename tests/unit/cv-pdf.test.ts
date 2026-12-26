@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CV_PDFS } from '../../scripts/cv-pdfs';
 import { wordsFor } from '../../src/data/words';
+import { LOCALE_INFO } from '../../src/lib/locales';
+import { canonicalUrl, SITE_URL } from '../../src/lib/site';
 import { PHONE_PATTERN } from '../helpers/phone';
 
 type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
@@ -15,6 +17,7 @@ describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
   let text: string;
 
   beforeAll(async () => {
+    expect(existsSync(path), `public/${file} isn't there: run pnpm build && pnpm assets`).toBe(true);
     pdf = await getDocumentProxy(new Uint8Array(readFileSync(path)));
     text = (await extractText(pdf, { mergePages: true })).text.replace(/\s+/g, ' ');
   });
@@ -57,6 +60,13 @@ describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
   it('carries the email address and the website', () => {
     expect(text).toContain('olexandr.usenko@gmail.com');
     expect(text).toContain('oleksandr-usenko.com');
+  });
+
+  // `pnpm check:assets` compares only the text, so it wouldn't see a link that leads elsewhere.
+  it("links the website to its language's home page", async () => {
+    const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, at) => pdf.getPage(at + 1)));
+    const links = (await Promise.all(pages.map((page) => page.getAnnotations()))).flat().map(({ url }) => url);
+    expect(links.filter((url) => url?.startsWith(SITE_URL))).toEqual([canonicalUrl(LOCALE_INFO[locale].home)]);
   });
 
   it('sets all its text in Hanken Grotesk, not a fallback font', () => {

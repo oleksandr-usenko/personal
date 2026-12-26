@@ -7,6 +7,7 @@ import { contactAction, sentMessage } from '../../src/lib/contact/forms';
 import { availabilityLine, formatPeriod, openToText, statusText, tierLabel } from '../../src/lib/format';
 import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { SITE_URL } from '../../src/lib/site';
+import { alternatesOn } from '../helpers/alternates';
 import { englishLeftOn } from '../helpers/english-left';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { PHONE_PATTERN } from '../helpers/phone';
@@ -256,6 +257,8 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
       test(`${path} stays out of search, under the plain header`, async ({ page }) => {
         await page.goto(path);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+        await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', info.ogLocale);
+        expect(await alternatesOn(page)).toEqual([]);
         const header = page.locator('header');
         await expect(header.locator('nav a')).toHaveText([
           words.header.portfolio,
@@ -326,6 +329,12 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
         await expect(link(words.hero.downloadCv)).toHaveAttribute('download', info.pdfName);
       });
 
+      test("prints the site's address, which leads to its home page", async ({ page }) => {
+        await page.emulateMedia({ media: 'print' });
+        const link = page.locator('.cv-contact').getByRole('link', { name: 'oleksandr-usenko.com', exact: true });
+        await expect(link).toHaveAttribute('href', `${SITE_URL}${info.home}`);
+      });
+
       test('shows the facts column', async ({ page }) => {
         const facts = page.getByTestId('cv-facts');
         const { availability, openTo, basedIn, mainStack } = words.cv.facts;
@@ -383,6 +392,15 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
   ];
   for (const { path, englishPath, links } of pages) {
     test.describe(`${path}, all of it`, () => {
+      test('names its language, and the same pages as its English page does', async ({ page }) => {
+        await page.goto(path);
+        await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', info.ogLocale);
+        const named = await alternatesOn(page);
+        expect(named).toContainEqual({ hreflang: info.lang, href: `${SITE_URL}${path}` });
+        await page.goto(englishPath);
+        expect(await alternatesOn(page)).toEqual(named);
+      });
+
       test('says nothing in English', async ({ page }) => {
         await page.goto(path);
         expect(await englishLeftOn(page, locale)).toEqual([]);

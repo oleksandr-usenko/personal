@@ -5,7 +5,7 @@ import SiteFooter from '../components/site/SiteFooter.astro';
 import { SITE_URL, canonicalUrl } from '../lib/site';
 import '../styles/base.css';
 import { wordsFor } from '../data/words';
-import { LOCALE_INFO, type Locale } from '../lib/locales';
+import { alternates, LOCALE_INFO, type Locale, type TranslatedPage } from '../lib/locales';
 
 /**
  * Head, SEO and page frame. Only the shared base.css comes from here: theme CSS is imported by the page, or the component
@@ -20,6 +20,8 @@ interface Props {
   title: string;
   description: string;
   path: string;
+  /** Which page this is, when it exists in several languages: the head then names each, this one included. */
+  alternates?: TranslatedPage;
   /** The social image; without one, the language's own. */
   ogImage?: string;
   noindex?: boolean;
@@ -34,6 +36,7 @@ const {
   title,
   description,
   path,
+  alternates: translatedPage,
   ogImage = LOCALE_INFO[locale].ogImage,
   noindex = false,
   jsonLd,
@@ -46,6 +49,7 @@ const framed = theme === 'site' && !bare;
 // A meta tag can't read a CSS token, so each theme's base color is repeated here.
 const THEME_COLORS = { site: '#22253a', cv: '#ffffff', fantasy: '#1b1e33' } as const;
 const canonical = canonicalUrl(path);
+const languages = translatedPage ? alternates(translatedPage) : [];
 const ogImageUrl = new URL(ogImage, SITE_URL).href;
 // Keep "</script>" sequences in data from closing the tag.
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
@@ -58,10 +62,12 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {languages.map((language) => <link rel="alternate" hreflang={language.hreflang} href={canonicalUrl(language.path)} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content={THEME_COLORS[theme]} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={LOCALE_INFO[locale].ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

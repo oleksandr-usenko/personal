@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LOCALE, HOME_PATHS, isLocale, LOCALE_INFO, LOCALES, sectionHref } from '../../src/lib/locales';
+import {
+  alternates,
+  DEFAULT_LOCALE,
+  HOME_PATHS,
+  isLocale,
+  LOCALE_INFO,
+  LOCALES,
+  sectionHref,
+} from '../../src/lib/locales';
 
 describe('the languages', () => {
   it('lists English first, with the addresses it had before there were others', () => {
@@ -55,6 +63,19 @@ describe('the languages', () => {
       expect(isLocale(value)).toBe(false);
     }
     for (const value of LOCALES) expect(isLocale(value)).toBe(true);
+  });
+
+  it('names every language a page exists in, and English for any other', () => {
+    expect(alternates('home')).toEqual([
+      { hreflang: 'en', path: '/' },
+      { hreflang: 'es', path: '/es' },
+      { hreflang: 'x-default', path: '/' },
+    ]);
+    expect(alternates('cv')).toEqual([
+      { hreflang: 'en', path: '/cv' },
+      { hreflang: 'es', path: '/es/cv' },
+      { hreflang: 'x-default', path: '/cv' },
+    ]);
   });
 
   it('links to a section of a home page', () => {

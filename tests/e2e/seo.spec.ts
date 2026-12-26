@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { alternatesOn } from '../helpers/alternates';
 
 test.describe('home page head and basics', () => {
   for (const path of ['/', '/cv']) {
@@ -17,6 +18,27 @@ test.describe('home page head and basics', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://oleksandr-usenko.com/');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/home\.png$/);
   });
+
+  // Written out, so that a wrong address in the languages' list shows (translations spec §8).
+  for (const [path, spanish] of [['/', '/es'], ['/cv', '/es/cv']] as const) {
+    test(`${path} names its language and the same page in the others`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+      expect(await alternatesOn(page)).toEqual([
+        { hreflang: 'en', href: `https://oleksandr-usenko.com${path}` },
+        { hreflang: 'es', href: `https://oleksandr-usenko.com${spanish}` },
+        { hreflang: 'x-default', href: `https://oleksandr-usenko.com${path}` },
+      ]);
+    });
+  }
+
+  for (const path of ['/contact/sent', '/fantasy', '/no-such-page']) {
+    test(`${path} names its language and no other page`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+      expect(await alternatesOn(page)).toEqual([]);
+    });
+  }
 
   test('has one Person in structured data', async ({ page }) => {
     await page.goto('/');

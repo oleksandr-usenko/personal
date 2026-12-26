@@ -25,11 +25,14 @@ const [firstName, ...lastNames] = identity.name.split(' ');
 const cvProjects = cv.projects.filter((project) => project.showOnCv);
 /** "https://linkedin.com/in/x" → "linkedin.com/in/x": what a printed page should show. */
 const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+/** The site's address, leading to the home page in this language. The page shows it without that page's path. */
+const website = `${identity.links.website}${info.home}`.replace(/\/$/, '');
 ---
 <BaseLayout
   locale={locale}
   theme="cv"
   path={info.cv}
+  alternates="cv"
   title={meta.cv.title}
   description={meta.cv.description}
 >
@@ -52,7 +55,7 @@ const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
           <li>{identity.location.city}, {identity.location.country} ({identity.location.timezone}). {identity.location.remoteNote}</li>
           <li><ObfuscatedEmail locale={locale} email={identity.email} /></li>
           <li><a href={identity.links.linkedin}>{bare(identity.links.linkedin)}</a></li>
-          <li><a href={identity.links.website}>{bare(identity.links.website)}</a></li>
+          <li><a href={website}>{bare(identity.links.website)}</a></li>
           <li>{identity.workAuthorization}</li>
           <li>{availabilityShort(cv, locale)}</li>
         </ul>

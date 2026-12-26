@@ -24,6 +24,12 @@ test.describe('CV page', () => {
     await expect(page.getByRole('link', { name: 'Back to site' })).toHaveAttribute('href', '/');
   });
 
+  test("prints the site's address, which leads to the home page", async ({ page }) => {
+    await page.emulateMedia({ media: 'print' });
+    const link = page.locator('.cv-contact').getByRole('link', { name: 'oleksandr-usenko.com', exact: true });
+    await expect(link).toHaveAttribute('href', 'https://oleksandr-usenko.com');
+  });
+
   test('shows the facts column', async ({ page }) => {
     const facts = page.getByTestId('cv-facts');
     await expect(facts).toContainText('Available now');

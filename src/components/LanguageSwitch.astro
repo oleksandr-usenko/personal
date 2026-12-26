@@ -1,6 +1,6 @@
 ---
 import { wordsFor } from '../data/words';
-import { LOCALE_INFO, LOCALES, type Locale } from '../lib/locales';
+import { LOCALE_INFO, LOCALES, type Locale, type TranslatedPage } from '../lib/locales';
 
 /**
  * The language codes in the bar of a home page or a CV page (translations spec §3): a plain link to the same page in
@@ -10,7 +10,7 @@ import { LOCALE_INFO, LOCALES, type Locale } from '../lib/locales';
  */
 interface Props {
   locale: Locale;
-  page: 'home' | 'cv';
+  page: TranslatedPage;
 }
 
 const { locale, page } = Astro.props;
