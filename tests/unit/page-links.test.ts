@@ -70,11 +70,20 @@ describe('siteLinksOf', () => {
   it('finds none on a page without one', () => {
     expect(siteLinksOf('<p>No links</p>', '/')).toEqual([]);
   });
+
+  it('names the page and an address no browser can read', () => {
+    const page = '<a href="/cv">CV</a><a href="http://">Nowhere</a>';
+    expect(() => siteLinksOf(page, '/es/cv')).toThrow('/es/cv leads to "http://", which is no address');
+  });
 });
 
 describe('formTargetsOf', () => {
   it('reads where each form that names an address of the site posts to', () => {
     expect(formTargetsOf(PAGE, '/es')).toEqual([{ href: '/api/contact?lang=es', path: '/api/contact' }]);
+  });
+
+  it('names the page and an address no browser can read', () => {
+    expect(() => formTargetsOf('<form action="//"></form>', '/es')).toThrow('/es leads to "//", which is no address');
   });
 });
 

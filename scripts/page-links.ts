@@ -31,10 +31,13 @@ const markupOf = (html: string) => html.replace(/<!--[\s\S]*?-->|<(script|style)
 
 /**
  * Where an address on a page leads, read from the page's own address as a browser does, or undefined when it leaves the
- * site: "//example.com" and "https://oleksandr-usenko.com.example.com" do. "http://" and "www." are the site too.
+ * site: "//example.com" and "https://oleksandr-usenko.com.example.com" do. "http://" and "www." are the site too. One
+ * that can't be read as an address at all, such as "https://" alone, is a mistake on the page.
  */
 function siteTarget(href: string, page: string): SiteTarget | undefined {
-  const { protocol, host, pathname } = new URL(href, canonicalUrl(page));
+  const url = URL.parse(href, canonicalUrl(page));
+  if (!url) throw new Error(`${page} leads to "${href}", which is no address`);
+  const { protocol, host, pathname } = url;
   const ours = /^https?:$/.test(protocol) && host.replace(/^www\./, '') === new URL(SITE_URL).host;
   return ours ? { href, path: pathname } : undefined;
 }
