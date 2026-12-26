@@ -268,6 +268,19 @@ test.describe('the language switch', () => {
     expect(errors).toEqual([]);
   });
 
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('changes the language', async ({ page }) => {
+      await page.goto('/');
+      for (const [from, to] of [['en', 'es'], ['es', 'en']] as const) {
+        await languages(page, from).getByRole('link', { name: codeName(from, to) }).click();
+        await expect(page).toHaveURL(LOCALE_INFO[to].home);
+        await expect(page.locator('html')).toHaveAttribute('lang', LOCALE_INFO[to].lang);
+      }
+    });
+  });
+
   test('fits the CV pages, and leads from one to the other', async ({ page }) => {
     for (const { path } of PAGES.filter(({ page: kind }) => kind === 'cv')) {
       await open(page, path);
