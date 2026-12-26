@@ -168,6 +168,20 @@ describe('handleContact', () => {
     expect(sent[0]!.subject).toBe('Site contact (Full-time role): Eve  Bcc: x@example.test');
   });
 
+  // Characters a mail client may break a line at, though a JavaScript string's "\n" they are not.
+  it.each([
+    ['U+0085', '\u0085'],
+    ['U+2028', '\u2028'],
+    ['U+2029', '\u2029'],
+  ])('counts %s as a line break, in the subject and in the name', async (_, lineBreak) => {
+    const { deps, sent } = setup();
+
+    await handleContact(post({ ...validFields, name: `Eve${lineBreak}Language: Spanish` }), IP, deps);
+
+    expect(sent[0]!.subject).toBe('Site contact (Full-time role): Eve Language: Spanish');
+    expect(sent[0]!.text.split('\n')[0]).toBe('Name: Eve Language: Spanish');
+  });
+
   it("keeps the name on its own line of the email, so that it can't write another", async () => {
     const { deps, sent } = setup();
 

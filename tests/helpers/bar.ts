@@ -11,7 +11,7 @@ export const barOf = (page: Page) => page.locator('.site-header, .fantasy-bar');
  * language codes beside the CV link; the other language's code alone there. In a narrower one the codes have a line of
  * their own. They are the widths of site-switch.css's media queries.
  */
-export const BAR_FROM = { oneLine: 760, bothCodes: 375, otherCode: 342 } as const;
+export const BAR_FROM = { oneLine: 768, bothCodes: 375, otherCode: 342 } as const;
 
 /**
  * What a language's code is called on a page in `locale`: "ES, Spanish". The browser adds a space before the hidden part,

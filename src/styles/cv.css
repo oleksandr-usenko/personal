@@ -79,7 +79,7 @@ a:hover {
 
 /*
  * The language codes: beside the actions, or across from the way back on a phone. The current one is underlined, in
- * longhands for Safari, as site-switch.css says.
+ * longhands for the reason site-switch.css gives.
  */
 .lang-switch {
   display: flex;
@@ -92,6 +92,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   min-width: 1.5rem;
+  min-height: 1.5rem;
   color: var(--cv-grey);
   font-weight: 500;
   text-decoration: none;

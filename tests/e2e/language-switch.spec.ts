@@ -67,15 +67,40 @@ const STAGE = {
   'own line': '2 on a line of their own',
 };
 
+/** The narrowest window, in px, whose section links take one line in every language: site-switch.css's 22rem. */
+const SECTIONS_FIT_FROM = 352;
+
 /** The stage in windows as wide as phones are, and on both sides of each width a stage starts at, in every language. */
 const STAGES: Record<number, keyof typeof STAGE> = {
   ...{ 320: 'own line', 356: 'other only', 360: 'other only', 375: 'all', 390: 'all', 412: 'all' },
+  [SECTIONS_FIT_FROM]: 'other only',
   [BAR_FROM.otherCode - 1]: 'own line',
   [BAR_FROM.otherCode]: 'other only',
   [BAR_FROM.bothCodes - 1]: 'other only',
   [BAR_FROM.bothCodes]: 'all',
 };
 const PHONES = Object.keys(STAGES).map(Number);
+
+/** The boxes of the bar's links: the sections', the codes' and the CV link's. */
+async function barLinks(page: Page): Promise<{ sections: Box[]; codes: Box[]; cv: Box }> {
+  return {
+    sections: await boxesOf(page.locator('.site-nav a')),
+    codes: await boxesOf(page.locator('.lang-switch a')),
+    cv: await boxOf(page.locator('.site-cv-link')),
+  };
+}
+
+/** Everything in the bar stands on one line, and two neighbours on it are at least 0.5rem apart. */
+async function expectOneLine(page: Page, where: string): Promise<void> {
+  const { sections, codes, cv } = await barLinks(page);
+  const line = [...sections, ...codes, cv];
+  expect(onOneLine(line), `one line, ${where}`).toBe(true);
+  for (const [at, box] of line.slice(1).entries()) {
+    const gap = box.x - line[at]!.x - line[at]!.width;
+    expect(gap, `from link ${at + 1} to the next, ${where}`).toBeGreaterThanOrEqual(8);
+  }
+  await expectRoom(page, where);
+}
 
 test.describe('the language switch', () => {
   for (const { locale, page: kind, path } of PAGES) {
@@ -158,7 +183,7 @@ test.describe('the language switch', () => {
         expect(await stageOf(page), where).toBe(STAGE[STAGES[width]!]);
         // The longest words of the section links, too, fit their line on every phone but the narrowest.
         const sections = await boxesOf(page.locator('.site-nav a'));
-        if (width >= 356) expect(onOneLine(sections), `the section links on one line, ${where}`).toBe(true);
+        if (width >= SECTIONS_FIT_FROM) expect(onOneLine(sections), `the section links on one line, ${where}`).toBe(true);
         const here = await modes();
         expect(here).toHaveLength(3);
         for (const [part, box] of here.entries()) {
@@ -181,45 +206,52 @@ test.describe('the language switch', () => {
 
     test(`takes one line on ${home} where everything fits it`, async ({ page }) => {
       await open(page, home);
-      const boxesAt = async (width: number) => {
-        await resize(page, width);
-        return {
-          sections: await boxesOf(page.locator('.site-nav a')),
-          codes: await boxesOf(page.locator('.lang-switch a')),
-          cv: await boxOf(page.locator('.site-cv-link')),
-        };
-      };
       for (const width of [BAR_FROM.oneLine, 1280]) {
-        const { sections, codes, cv } = await boxesAt(width);
-        const line = [...sections, ...codes, cv];
-        expect(onOneLine(line), `one line at ${width}px`).toBe(true);
-        for (const [at, box] of line.slice(1).entries()) {
-          const gap = box.x - line[at]!.x - line[at]!.width;
-          // Two neighbours on a line are at least 0.5rem apart.
-          expect(gap, `from link ${at + 1} to the next at ${width}px`).toBeGreaterThanOrEqual(8);
-        }
-        await expectRoom(page, `${home} at ${width}px`);
+        await resize(page, width);
+        await expectOneLine(page, `${home} at ${width}px`);
       }
-      const { sections, codes, cv } = await boxesAt(BAR_FROM.oneLine - 1);
+      await resize(page, BAR_FROM.oneLine - 1);
+      const { sections, codes, cv } = await barLinks(page);
       expect(onOneLine([...codes, cv]), 'the codes beside the CV link').toBe(true);
       expect(onOneLine(sections), 'the section links on a line').toBe(true);
       expect(sections[0]!.y, 'which is below').toBeGreaterThanOrEqual(cv.y + cv.height);
     });
 
-    test(`comes in the keyboard's order on ${home}`, async ({ page }) => {
-      await page.goto(home);
-      const words = wordsFor(locale).header;
-      await page.locator('.site-nav').getByRole('link', { name: words.contact, exact: true }).focus();
-      const codes = languages(page, locale).getByRole('link');
-      for (const next of [
-        ...LOCALES.map((_, at) => codes.nth(at)),
-        page.getByRole('banner').getByRole('link', { name: words.cv, exact: true }),
-        page.getByRole('link', { name: 'Formal', exact: true }),
-      ]) {
-        await page.keyboard.press('Tab');
-        await expect(next).toBeFocused();
+    test(`takes one line on ${home} beside a scrollbar that takes room`, async ({ playwright, baseURL }) => {
+      // Playwright hides scrollbars. One that takes room counts in a media query's width, and the bar doesn't get it.
+      const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+      try {
+        const page = await browser.newPage({ baseURL });
+        await open(page, home);
+        await resize(page, BAR_FROM.oneLine);
+        const scrollbar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+        test.skip(scrollbar === 0, 'This browser draws its scrollbar over the page.');
+        await expectOneLine(page, `${home} at ${BAR_FROM.oneLine}px, ${scrollbar} of them the scrollbar's`);
+      } finally {
+        await browser.close();
       }
     });
+
+    // One window of each stage. The code that steps aside is no stop between two others.
+    for (const width of [320, BAR_FROM.otherCode, BAR_FROM.bothCodes, BAR_FROM.oneLine]) {
+      test(`comes in the keyboard's order on ${home} at ${width}px`, async ({ page }) => {
+        await open(page, home);
+        await resize(page, width);
+        const words = wordsFor(locale).header;
+        await page.locator('.site-nav').getByRole('link', { name: words.contact, exact: true }).focus();
+        const aside = STAGES[width] === 'other only' ? locale : undefined;
+        for (const next of [
+          ...LOCALES.filter((code) => code !== aside).map((code) =>
+            page.locator(`.lang-switch a[hreflang="${LOCALE_INFO[code].lang}"]`),
+          ),
+          page.getByRole('banner').getByRole('link', { name: words.cv, exact: true }),
+          page.getByRole('link', { name: 'Formal', exact: true }),
+        ]) {
+          await page.keyboard.press('Tab');
+          await expect(next).toBeFocused();
+        }
+      });
+    }
   }
 
   test('changes the language and plays nothing', async ({ page }) => {
@@ -256,6 +288,16 @@ test.describe('the language switch', () => {
     await expect(page).toHaveURL('/cv');
     await languages(page, 'en').getByRole('link', { name: codeName('en', 'es') }).click();
     await expect(page).toHaveURL('/es/cv');
+  });
+
+  test('keeps each code on a CV page 24 px high whatever its line height', async ({ page }) => {
+    for (const { path } of PAGES.filter(({ page: kind }) => kind === 'cv')) {
+      await open(page, path);
+      await page.addStyleTag({ content: '.lang-switch a { line-height: 1 !important; }' });
+      for (const { height } of await boxesOf(page.locator('.lang-switch a'))) {
+        expect(height, path).toBeGreaterThanOrEqual(24);
+      }
+    }
   });
 
   test("doesn't print", async ({ page }) => {

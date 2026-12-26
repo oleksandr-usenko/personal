@@ -89,7 +89,8 @@
 
 /*
  * The language codes: links in the sections' color, but the current one, whose gold line says it without color. The line
- * is written out: Safari has long dropped a `text-decoration` that names more than the line, and the mark with it.
+ * is in longhands, in case a browser drops a `text-decoration` that names more than the line, as Safari is said to: the
+ * mark would go with it.
  */
 .has-switch .lang-switch {
   display: flex;
@@ -134,12 +135,13 @@
 /*
  * Narrower, the bar changes in three steps (translations spec §3), the same in every language, so it keeps its shape
  * when the language changes. Each width is the one at which the longest words still fit, measured in every language, and
- * about 3% more, since Linux draws letters wider. One more code means measuring again (language-switch.spec.ts).
+ * about 3% more, since Linux draws letters wider. The first is wider by a scrollbar too, which a media query counts and
+ * the bar doesn't get. One more code means measuring again (language-switch.spec.ts).
  *
- * Below 47.5rem the bar takes two lines: the codes and the CV link sit across from the switch, and the sections' links
+ * Below 48rem the bar takes two lines: the codes and the CV link sit across from the switch, and the sections' links
  * spread over a line of their own.
  */
-@media (max-width: 47.4375rem) {
+@media (max-width: 47.9375rem) {
   .site-header.has-switch {
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -169,9 +171,13 @@
   }
 }
 
-/* There the other languages' longer words fit their line only a little smaller. Below 22rem they wrap even so. */
+/*
+ * There the other languages' longer words fit their line only a little smaller, and closer together where a system draws
+ * them wider. Below 22rem they wrap even so.
+ */
 @media (min-width: 22rem) and (max-width: 23.375rem) {
   html:not(:lang(en)) .has-switch .site-nav {
+    column-gap: 0.375rem;
     font-size: 0.875rem;
   }
 }
