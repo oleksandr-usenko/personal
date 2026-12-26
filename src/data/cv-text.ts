@@ -170,17 +170,24 @@ export function sourcedOf(cv: Cv, text: CvText): { path: string; english: string
   ];
 }
 
-/** The translations made from an English sentence that has changed since, each to be read again. */
+/** The translations made from an English sentence that has changed since, each with what to do about it. */
 export function staleSources(cv: Cv, text: CvText): string[] {
   return sourcedOf(cv, text)
     .filter(({ english, sourced }) => sourced.from !== english)
-    .map(({ path, english, sourced }) => `${path}: made from "${sourced.from}"; the English is now "${english}"`);
+    .map(
+      ({ path, english, sourced }) =>
+        `${path}: made from "${sourced.from}"; the English is now "${english}". ` +
+        'Read the translation again, then copy the new English into `from`.',
+    );
 }
 
-/** The CV in another language. A text that doesn't fit the data stops it: English never stands in for what is missing. */
-export function localizeCv(cv: Cv, text: CvText): LocalCv {
+/**
+ * The CV in another language. A text that doesn't fit the data stops it, by the name of its file where it has one:
+ * English never stands in for what is missing.
+ */
+export function localizeCv(cv: Cv, text: CvText, file = 'A translation'): LocalCv {
   const problems = textProblems(cv, text);
-  if (problems.length > 0) throw new Error(`A translation doesn't fit cv.ts:\n${problems.join('\n')}`);
+  if (problems.length > 0) throw new Error(`${file} doesn't fit cv.ts:\n${problems.join('\n')}`);
   const shown = shownCv(cv);
   // A label that isn't translated is on the text's list of those that stay: textProblems has seen to that.
   const label = (english: string) => (Object.hasOwn(text.labels, english) ? text.labels[english]! : english);
@@ -233,7 +240,10 @@ export function localizeCv(cv: Cv, text: CvText): LocalCv {
 
 // Made when the module loads, so a text that doesn't fit the data fails the build, whichever page is built first.
 const SHOWN = Object.fromEntries(
-  LOCALES.map((locale) => [locale, locale === 'en' ? shownCv(cv) : localizeCv(cv, CV_TEXTS[locale])]),
+  LOCALES.map((locale) => [
+    locale,
+    locale === 'en' ? shownCv(cv) : localizeCv(cv, CV_TEXTS[locale], `cv.${locale}.ts`),
+  ]),
 ) as Record<Locale, LocalCv>;
 
 /** The CV data that a language's formal pages show. */

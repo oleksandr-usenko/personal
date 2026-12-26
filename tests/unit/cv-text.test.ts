@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { wordLeaves } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import {
@@ -88,7 +88,10 @@ describe("a language's text for the CV data", () => {
   it('names the translations to read again when an English sentence changes', () => {
     const t = text();
     t.identity.headline.from = 'An older headline.';
-    expect(staleSources(cv, t)).toEqual([expect.stringMatching(/^identity\.headline: .*An older headline\./)]);
+    expect(staleSources(cv, t)).toEqual([
+      `identity.headline: made from "An older headline."; the English is now "${cv.identity.headline}". ` +
+        'Read the translation again, then copy the new English into `from`.',
+    ]);
     expect(textProblems(cv, t)).toEqual([]); // a stale source fails this test, not the build (spec §5)
   });
 
@@ -123,6 +126,21 @@ describe("a language's text for the CV data", () => {
 });
 
 describe('cvFor', () => {
+  it("stops the build on a text that doesn't fit the data, naming the language's file", async () => {
+    const text = structuredClone(CV_TEXTS.es);
+    delete text.experience.cleveroad;
+    vi.resetModules();
+    vi.doMock('../../src/data/cv.es', () => ({ cvEs: text }));
+    try {
+      await expect(import('../../src/data/cv-text')).rejects.toThrow(
+        "cv.es.ts doesn't fit cv.ts:\nexperience.cleveroad: missing",
+      );
+    } finally {
+      vi.doUnmock('../../src/data/cv.es');
+      vi.resetModules();
+    }
+  });
+
   it('never hands a page what no formal page shows', () => {
     for (const project of cvFor('en').projects) {
       expect(project).not.toHaveProperty('outcome');
