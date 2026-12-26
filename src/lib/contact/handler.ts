@@ -55,7 +55,10 @@ async function readFields(request: Request): Promise<Record<string, string>> {
   }
 }
 
-/** A header value must stay on one line, or a name like "Eve\r\nBcc: …" would add headers. */
+/**
+ * What a visitor writes stays on one line in a header, or a name like "Eve\r\nBcc: …" would add headers, and in the
+ * email's first lines, or it would add a "Language:" line of its own.
+ */
 function oneLine(value: string): string {
   return value.replace(/[\r\n]/g, ' ');
 }
@@ -96,7 +99,9 @@ export async function handleContact(request: Request, clientIp: string, deps: Co
       to: deps.to,
       replyTo: email,
       subject: oneLine(`Site contact (${label}): ${name}`),
-      text: `Name: ${name}\nEmail: ${email}\nTopic: ${label}\n${FORM_LINE[form]}${LANGUAGE_LINE[locale]}\n${message}`,
+      text:
+        `Name: ${oneLine(name)}\nEmail: ${email}\nTopic: ${label}\n` +
+        `${FORM_LINE[form]}${LANGUAGE_LINE[locale]}\n${message}`,
     });
   } catch (error) {
     deps.log(`Contact message not sent: ${error instanceof Error ? error.message : String(error)}`);

@@ -378,30 +378,30 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
   }
 
   const pages = [
-    { path: info.home, english: '/', links: cv.projects.length + 2 },
-    ...(info.ownCv ? [{ path: info.cv, english: '/cv', links: cv.projects.filter((p) => p.showOnCv).length }] : []),
+    { path: info.home, englishPath: '/', links: cv.projects.length + 2 },
+    ...(info.ownCv ? [{ path: info.cv, englishPath: '/cv', links: cv.projects.filter((p) => p.showOnCv).length }] : []),
   ];
-  for (const { path, english, links } of pages) {
+  for (const { path, englishPath, links } of pages) {
     test.describe(`${path}, all of it`, () => {
       test('says nothing in English', async ({ page }) => {
         await page.goto(path);
         expect(await englishLeftOn(page, locale)).toEqual([]);
         // What finds nothing here has to find the English where there is some. No page holds any in a script alone.
-        const { layout, meta, hero, skills, contact } = wordsFor('en');
-        await page.addScriptTag({ type: 'text/plain', content: `button.textContent = '${contact.sending}';` });
-        expect(await englishLeftOn(page, locale), 'an inline script').toEqual([contact.sending]);
-        await page.goto(english);
-        const { title, description } = english === '/' ? meta.home : meta.cv;
+        const { layout, meta, hero, skills, contact: english } = wordsFor('en');
+        await page.addScriptTag({ type: 'text/plain', content: `button.textContent = '${english.sending}';` });
+        expect(await englishLeftOn(page, locale), 'an inline script').toEqual([english.sending]);
+        await page.goto(englishPath);
+        const { title, description } = englishPath === '/' ? meta.home : meta.cv;
         const found = await englishLeftOn(page, locale);
         expect(found).toEqual(
           expect.arrayContaining([cvFor('en').identity.headline, layout.skipLink, title, description, hero.write]),
         );
         expect(found, 'a single word').toContain(skills.education);
-        if (english === '/') {
+        if (englishPath === '/') {
           expect(found, 'an accessible name').toContain(hero.skillsLabel);
           expect(found, "a picture's description").toContain(hero.portraitAlt(cv.identity.name));
           expect(found, 'a short label').toContain('Practices');
-          expect(found, "a data attribute, which only the form's script reads").toContain(contact.errors.generic);
+          expect(found, "a data attribute, which only the form's script reads").toContain(english.errors.generic);
         }
       });
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { importsOf } from '../../scripts/js-budget';
 import { wordLeaves } from '../../scripts/translation-rows';
 import { cvFor } from '../../src/data/cv-text';
 import { wordsFor } from '../../src/data/words';
@@ -23,7 +24,9 @@ const says = (text: string) =>
 
 describe("the form's script carries no language", () => {
   it('imports nothing, where words could come from', () => {
-    expect(source.split('\n').filter((line) => line.startsWith('import'))).toEqual([]);
+    expect(importsOf(source)).toEqual([]);
+    // One whose path isn't written out, too.
+    expect(source).not.toMatch(/\bimport\s*\(/);
   });
 
   it("holds none of the form's words", () => {

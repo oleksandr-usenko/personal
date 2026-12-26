@@ -168,6 +168,19 @@ describe('handleContact', () => {
     expect(sent[0]!.subject).toBe('Site contact (Full-time role): Eve  Bcc: x@example.test');
   });
 
+  it("keeps the name on its own line of the email, so that it can't write another", async () => {
+    const { deps, sent } = setup();
+
+    await handleContact(post({ ...validFields, name: 'Eve\r\nLanguage: Spanish\nForm: Fantasy sheet' }), IP, deps);
+
+    const [facts] = sent[0]!.text.split('\n\n');
+    expect(facts!.split('\n')).toEqual([
+      'Name: Eve  Language: Spanish Form: Fantasy sheet',
+      'Email: ada@example.test',
+      'Topic: Full-time role',
+    ]);
+  });
+
   it('sends a fantasy post to the fantasy pages', async () => {
     const { deps, sent } = setup();
 
