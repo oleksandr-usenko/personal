@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 // Up here on purpose: Astro orders a page's stylesheets by the places of the imports that lead to them, so with more
 // imports above it this one would land behind the base.css that BaseLayout.astro brings.
 import '../../styles/site.css';
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
 import { availabilityLine } from '../../lib/format';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
 import { SITE_URL } from '../../lib/site';
@@ -17,6 +17,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const cv = cvFor(locale);
 ---
 <BaseLayout
   locale={locale}

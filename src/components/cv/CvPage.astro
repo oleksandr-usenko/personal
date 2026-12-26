@@ -2,12 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ExternalLink from '../ExternalLink.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
-import { cv } from '../../data/cv';
 import { wordsFor } from '../../data/words';
 import { availabilityShort, formatPeriod, openToText, statusText } from '../../lib/format';
 import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 import '../../styles/cv.css';
 import '../../styles/cv-print.css';
+// Below the styles on purpose: BaseLayout.astro says why.
+import { cvFor } from '../../data/cv-text';
 
 /** The CV page, which also prints to the PDF, in the language its page file names. */
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const cv = cvFor(locale);
 const info = LOCALE_INFO[locale];
 const { meta, hero, cv: words } = wordsFor(locale);
 const { identity } = cv;

@@ -1,7 +1,7 @@
 ---
 import ExternalLink from '../ExternalLink.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
 
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const { email, links } = cv.identity;
+const { name, email, links } = cvFor(locale).identity;
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer container">
@@ -20,5 +20,5 @@ const year = new Date().getFullYear();
     <li><ExternalLink locale={locale} href={links.github}>GitHub</ExternalLink></li>
     <li><a href={LOCALE_INFO[locale].cv}>{wordsFor(locale).header.cv}</a></li>
   </ul>
-  <p>© {year} {cv.identity.name}</p>
+  <p>© {year} {name}</p>
 </footer>

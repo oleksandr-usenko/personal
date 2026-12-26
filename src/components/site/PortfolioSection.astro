@@ -4,7 +4,7 @@ import ActeamoCover from './covers/ActeamoCover.astro';
 import ApunterraCover from './covers/ApunterraCover.astro';
 import LessonbergCover from './covers/LessonbergCover.astro';
 import TwindCover from './covers/TwindCover.astro';
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import type { Locale } from '../../lib/locales';
 
@@ -13,6 +13,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const cv = cvFor(locale);
 const words = wordsFor(locale).portfolio;
 
 /**
@@ -29,7 +30,7 @@ const COVERS: Record<string, typeof ApunterraCover> = {
 const tiles = cv.projects.map((project) => {
   const Cover = COVERS[project.id];
   if (!Cover) throw new Error(`The project ${project.id} has no cover in PortfolioSection.astro`);
-  return { ...project, Cover, isWork: cv.experience.some((job) => project.role.endsWith(`, ${job.company}`)) };
+  return { ...project, Cover };
 });
 ---
 <section id="portfolio" class="section container" aria-labelledby="portfolio-title">
@@ -56,7 +57,7 @@ const tiles = cv.projects.map((project) => {
                 <dt>{words.product}</dt>
                 <dd>{project.product}</dd>
               </div>
-              {!project.isWork && (
+              {!project.work && (
                 <div>
                   <dt>{words.built}</dt>
                   <dd>{project.built}</dd>

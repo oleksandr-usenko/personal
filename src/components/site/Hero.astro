@@ -1,7 +1,7 @@
 ---
 import Portrait from './Portrait.astro';
 import SkillTags from './SkillTags.astro';
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import { availabilityLine } from '../../lib/format';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const cv = cvFor(locale);
 const info = LOCALE_INFO[locale];
 const words = wordsFor(locale).hero;
 const { identity } = cv;

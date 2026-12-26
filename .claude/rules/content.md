@@ -18,6 +18,7 @@ paths:
 - A project with `showOnCv: false` shows on the home page only; its `cvBullets` stay empty.
 - A project is named after its product and links to the product's site, work products too: Twind and Acteamo, not "the rewrites" or "the module" (`cv-data.test.ts`). Only a side project has a `status`, saying where it stands; a work product has none.
 - A work project's `built` and every project's `outcome` stay in the data, though no page shows them.
+- The formal pages read the data as `cvFor(locale)` (`cv-text.ts`), in their language and without what none of them shows: outcomes, milestones and a work project's `built`. The fantasy pages read `cv` itself.
 - On `/` and `/cv`, numbers live in the bullet or project text they belong to: no strip of proof numbers. Fantasy mode restates none of them (site spec §4).
 - Each project has its `milestones`: ordered facts, each done or not, worded only from what the data already says, never a new claim, and never repeating Apunterra's `status`, which changes on its own (`cv-data.test.ts` checks their order and which are done). Lessonberg gets no traction milestone. Fantasy mode shows them as raid bosses (site spec §7.4).
 - Oleksandr's own CV, kept outside this repo, carries the same facts: when one changes here, say that his CV needs the same change.

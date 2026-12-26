@@ -1,5 +1,5 @@
 ---
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import { formatPeriod } from '../../lib/format';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const cv = cvFor(locale);
 const words = wordsFor(locale).experience;
 
 // The home page is the condensed view (site spec §5); /cv lists every bullet. Four, so the build-time cut is on it.

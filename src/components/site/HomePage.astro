@@ -7,12 +7,13 @@ import PortfolioSection from './PortfolioSection.astro';
 import ExperienceSection from './ExperienceSection.astro';
 import SkillsSection from './SkillsSection.astro';
 import ContactSection from './ContactSection.astro';
-import { cv } from '../../data/cv';
 import { wordsFor } from '../../data/words';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
 import { personJsonLd } from '../../lib/site';
 // site.css and the switch's styles. Those bring the golden haze's, which opts the page in to the view transition.
 import '../../styles/home.css';
+// Below the styles on purpose: BaseLayout.astro says why.
+import { cvFor } from '../../data/cv-text';
 
 /** The home page, in the language its page file names. */
 interface Props {
@@ -28,7 +29,7 @@ const { title, description } = wordsFor(locale).meta.home;
   path={LOCALE_INFO[locale].home}
   title={title}
   description={description}
-  jsonLd={personJsonLd(cv)}
+  jsonLd={personJsonLd(cvFor(locale))}
   modeSwitch
 >
   <ModeReveal slot="head" />

@@ -10,7 +10,7 @@ const LANGUAGE_CODES: Record<string, string> = {
 };
 
 /** schema.org Person for the home page. Deliberately carries no email or phone. */
-export function personJsonLd(cv: Cv): object {
+export function personJsonLd(cv: Pick<Cv, 'identity' | 'languages' | 'skillTags'>): object {
   const { identity } = cv;
   return {
     '@context': 'https://schema.org',

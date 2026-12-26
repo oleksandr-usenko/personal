@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
-import { cv } from '../../data/cv';
 import { wordsFor } from '../../data/words';
 import { CONTACT_FORMS } from '../../lib/contact/forms';
 import { contactErrorMessage } from '../../lib/contact/messages';
 import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 import '../../styles/site.css';
+// Below the styles on purpose: BaseLayout.astro says why.
+import { cvFor } from '../../data/cv-text';
 
 /**
  * Where a plain post of the site's form lands when its message wasn't sent, in the language the page file names. It
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const { email } = cvFor(locale).identity;
 const { meta, result } = wordsFor(locale);
 const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
 ---
@@ -30,7 +32,7 @@ const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
 >
   <section class="result-page container">
     <h1>{CONTACT_FORMS.site.notSentTitle}</h1>
-    <p>{message} <ObfuscatedEmail locale={locale} email={cv.identity.email} /></p>
+    <p>{message} <ObfuscatedEmail locale={locale} email={email} /></p>
     <p><a href={sectionHref(locale, 'contact')}>{result.backToForm}</a></p>
   </section>
 </BaseLayout>

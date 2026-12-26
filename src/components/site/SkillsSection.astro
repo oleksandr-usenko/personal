@@ -1,5 +1,5 @@
 ---
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import type { Locale } from '../../lib/locales';
 
@@ -7,7 +7,9 @@ interface Props {
   locale: Locale;
 }
 
-const words = wordsFor(Astro.props.locale).skills;
+const { locale } = Astro.props;
+const cv = cvFor(locale);
+const words = wordsFor(locale).skills;
 ---
 <section id="skills" class="section container" aria-labelledby="skills-title">
   <h2 id="skills-title">{words.title}</h2>

@@ -2,7 +2,7 @@
 import ContactFields from '../ContactFields.astro';
 import ContactScript from '../ContactScript.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import { sentMessage } from '../../lib/contact/forms';
 import type { Locale } from '../../lib/locales';
@@ -12,9 +12,10 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const { email } = cvFor(locale).identity;
 const words = wordsFor(locale).contact;
 
-const [emailUser, emailDomain] = cv.identity.email.split('@');
+const [emailUser, emailDomain] = email.split('@');
 ---
 <section id="contact" class="section container" aria-labelledby="contact-title">
   <h2 id="contact-title">{words.title}</h2>
@@ -38,7 +39,7 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
     </div>
     <aside class="contact-direct" aria-label={words.emailLabel}>
       <p>{words.direct}</p>
-      <ObfuscatedEmail locale={locale} email={cv.identity.email} class="contact-email" />
+      <ObfuscatedEmail locale={locale} email={email} class="contact-email" />
     </aside>
   </div>
 </section>
