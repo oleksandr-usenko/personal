@@ -146,6 +146,13 @@ a:hover {
   color: var(--cv-paper);
 }
 
+/* On enlarged text (base.css) its sides give way, so that its longest word stays whole. */
+@media (max-width: 18rem) {
+  .cv-button {
+    padding-inline: 0.85rem;
+  }
+}
+
 /* Name, headline and facts */
 .cv-top {
   display: grid;
