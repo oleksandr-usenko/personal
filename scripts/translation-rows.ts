@@ -2,7 +2,7 @@
  * What the reader's sheet holds (`translation-sheet.ts`), as rows: every line of a language's text beside its English
  * one, made from the data so that it can't miss a line (translations spec §5). The unit tests read them too.
  */
-import { localizeCv, shownCv, sourcedOf, type CvText, type LocalCv, type TranslatedLocale } from '../src/data/cv-text';
+import { localizeCv, shownCv, sourcedOf, type CvText, type TranslatedLocale } from '../src/data/cv-text';
 import { cvSchema, openToSchema, type Cv, type OpenTo } from '../src/data/schema';
 import { wordsFor, type PageWords } from '../src/data/words';
 import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '../src/lib/locales';
@@ -10,6 +10,13 @@ import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '../src/lib/locales';
 export interface WordLeaf {
   path: string;
   value: string;
+}
+
+/** What the functions of a words file take from the CV data. A formal page's CV has all of it. */
+export interface WordFacts {
+  identity: { name: string; location: { city: string; timezone: string } };
+  experience: { id: string; start: string; end: string }[];
+  projects: { id: string; name: string }[];
 }
 
 export interface SheetRow {
@@ -89,7 +96,7 @@ const OPEN_TO_SETS = openToSchema.options
   .filter((set) => set.length > 0);
 
 /** What each function of a words file answers to every input the data can give it, each beside the input's name. */
-function answers({ format, hero, portfolio }: PageWords, cv: LocalCv): Record<string, [input: string, answer: string][]> {
+function answers({ format, hero, portfolio }: PageWords, cv: WordFacts): Record<string, [input: string, answer: string][]> {
   const { name, location } = cv.identity;
   const open = OPEN_TO_SETS.map((openTo) => ({ openTo, input: openTo.join(' + ') }));
   const availability = STATUSES.flatMap((status) =>
@@ -118,7 +125,7 @@ function answers({ format, hero, portfolio }: PageWords, cv: LocalCv): Record<st
  * Every string of a words file by its path, and every answer of its functions: "format.period(ctaima)". They come in the
  * order of the English file, whatever the order in this one, so two languages' leaves stand side by side.
  */
-export function wordLeaves(words: PageWords, cv: LocalCv): WordLeaf[] {
+export function wordLeaves(words: PageWords, cv: WordFacts): WordLeaf[] {
   const answered = answers(words, cv);
   const walk = (value: unknown, english: unknown, path: string): WordLeaf[] => {
     if (typeof value === 'string') return [{ path, value }];

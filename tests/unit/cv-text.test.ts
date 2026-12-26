@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { wordLeaves } from '../../scripts/translation-rows';
+import { wordLeaves, type WordFacts } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import {
   CV_TEXTS,
@@ -185,6 +185,12 @@ const SAME: Record<TranslatedLocale, { sentences: string[]; words: string[] }> =
     words: ['header.portfolio', 'header.cv', 'portfolio.title', 'cv.navLabel', 'cv.sections.portfolio', 'cv.stack'],
   },
 };
+/** Stands in for the data wherever a page word takes a fact, so that a new project or another city changes no word. */
+const ANY_FACTS: WordFacts = {
+  identity: { name: 'NAME', location: { city: 'CITY', timezone: 'TIME ZONE' } },
+  experience: [{ id: 'a job', start: '2001-01', end: '2002-02' }],
+  projects: [{ id: 'a project', name: 'PROJECT' }],
+};
 /** A number with an ordinary space before its unit, where a line could break between the two. */
 const LOOSE_UNIT = /\d (?:%|(?:s|MB|kB)\b)/;
 
@@ -200,13 +206,15 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
 
   it('was made from the English the site has now', () => expect(staleSources(cv, translation)).toEqual([]));
 
-  // A page's words carry no `from`: the file holds the English each was translated from. When this fails, read the
-  // translation of the lines that differ again, change it where it has to, and only then run this test with -u.
+  // A page's words carry no `from`: the file holds the English each was translated from.
   it('was made from the English page words the site has now', async () => {
-    // The periods are the data's dates, not words.
-    const words = leaves.filter(({ path }) => !path.startsWith('format.period('));
-    const made = Object.fromEntries(words.map(({ path, english }) => [path, english]));
-    await expect(`${JSON.stringify(made, null, 2)}\n`).toMatchFileSnapshot(`snapshots/english-of-words.${locale}.json`);
+    const words = wordLeaves(wordsFor('en'), ANY_FACTS);
+    const made = Object.fromEntries(words.map(({ path, value }) => [path, value]));
+    const whatToDo =
+      `The English page words have changed. For each line that differs, read the translation in words.${locale}.ts again ` +
+      'and change it where it has to; only then run this test with -u';
+    const file = `snapshots/english-of-words.${locale}.json`;
+    await expect(`${JSON.stringify(made, null, 2)}\n`, whatToDo).toMatchFileSnapshot(file);
   });
 
   it('states the same numbers as the English, in every sentence, label and word', () => {
