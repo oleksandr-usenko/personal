@@ -58,10 +58,10 @@ async function readFields(request: Request): Promise<Record<string, string>> {
 /**
  * What a visitor writes stays on one line in a header, or a name like "Eve\r\nBcc: …" would add headers, and in the
  * email's first lines, or it would add a "Language:" line of its own. Unicode's own line breaks count too, since a mail
- * client may show them as such: next line, line separator and paragraph separator.
+ * client may show them as such: vertical tab, form feed, next line, line separator and paragraph separator.
  */
 function oneLine(value: string): string {
-  return value.replace(/[\r\n\u0085\u2028\u2029]/g, ' ');
+  return value.replace(/[\r\n\v\f\u0085\u2028\u2029]/g, ' ');
 }
 
 /**

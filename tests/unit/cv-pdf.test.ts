@@ -15,11 +15,16 @@ describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
   const { cv: words, links } = wordsFor(locale);
   let pdf: Pdf;
   let text: string;
+  let addresses: (string | undefined)[];
 
   beforeAll(async () => {
     expect(existsSync(path), `public/${file} isn't there: run pnpm build && pnpm assets`).toBe(true);
     pdf = await getDocumentProxy(new Uint8Array(readFileSync(path)));
     text = (await extractText(pdf, { mergePages: true })).text.replace(/\s+/g, ' ');
+    const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, at) => pdf.getPage(at + 1)));
+    const annotations = (await Promise.all(pages.map((page) => page.getAnnotations()))).flat();
+    // An address the reader finds wrong is only in `unsafeUrl`.
+    addresses = annotations.filter(({ subtype }) => subtype === 'Link').map(({ url, unsafeUrl }) => url ?? unsafeUrl);
   });
 
   it('has one or two pages', () => {
@@ -63,10 +68,13 @@ describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
   });
 
   // `pnpm check:assets` compares only the text, so it wouldn't see a link that leads elsewhere.
-  it("links the website to its language's home page", async () => {
-    const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, at) => pdf.getPage(at + 1)));
-    const links = (await Promise.all(pages.map((page) => page.getAnnotations()))).flat().map(({ url }) => url);
-    expect(links.filter((url) => url?.startsWith(SITE_URL))).toEqual([canonicalUrl(LOCALE_INFO[locale].home)]);
+  it("links the website to its language's home page", () => {
+    expect(addresses.filter((url) => url?.startsWith(SITE_URL))).toEqual([canonicalUrl(LOCALE_INFO[locale].home)]);
+  });
+
+  // A link by path would lead to the address the script renders at, which exists nowhere else.
+  it('links only to https and mailto addresses', () => {
+    expect(addresses.filter((url) => !/^(?:https|mailto):/.test(url ?? ''))).toEqual([]);
   });
 
   it('sets all its text in Hanken Grotesk, not a fallback font', () => {

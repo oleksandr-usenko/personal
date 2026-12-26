@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hreflangsOf, siteLinksOf } from '../../scripts/page-links';
+import { formTargetsOf, hreflangsOf, siteLinksOf } from '../../scripts/page-links';
 
 const PAGE = `<!doctype html>
 <html lang="es">
@@ -7,7 +7,8 @@ const PAGE = `<!doctype html>
     <link rel="canonical" href="https://oleksandr-usenko.com/es">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="alternate" hreflang="en" href="https://oleksandr-usenko.com/">
-    <link href='https://oleksandr-usenko.com/es' hreflang='es' rel='alternate'>
+    <link href='https://oleksandr-usenko.com/es' hreflang='es' rel='nofollow
+      Alternate'>
     <link rel="alternate" hreflang="x-default" href="https://oleksandr-usenko.com/">
     <script>const link = '<a href="/from-a-script">';</script>
   </head>
@@ -30,25 +31,50 @@ const PAGE = `<!doctype html>
     <a href="mailto:someone@example.com">someone@example.com</a>
     <a href="#main">This page</a>
     <a>No link</a>
+    <form method="post" action="/api/contact?lang=es"><a href="/es/cv">CV</a></form>
+    <form action="https://example.com/search"></form>
+    <form><button>Nowhere named</button></form>
   </body>
 </html>`;
 
 describe('siteLinksOf', () => {
   it("reads each link to the site, by path or by the site's address, with the switch it stands in", () => {
-    expect(siteLinksOf(PAGE)).toEqual([
-      { href: '/es#contact' },
-      { href: '/', nav: 'lang-switch' },
-      { href: '/es', nav: 'lang-switch' },
-      { href: '/es/cv?a=1&b=2&c=3' },
-      { href: '/es', nav: 'mode-switch' },
-      { href: '/fantasy', nav: 'mode-switch' },
-      { href: 'https://oleksandr-usenko.com/cv' },
-      { href: 'https://oleksandr-usenko.com' },
+    expect(siteLinksOf(PAGE, '/es')).toEqual([
+      { href: '/es#contact', path: '/es' },
+      { href: '/', path: '/', nav: 'lang-switch' },
+      { href: '/es', path: '/es', nav: 'lang-switch' },
+      { href: '/es/cv?a=1&b=2&c=3', path: '/es/cv' },
+      { href: '/es', path: '/es', nav: 'mode-switch' },
+      { href: '/fantasy', path: '/fantasy', nav: 'mode-switch' },
+      { href: 'https://oleksandr-usenko.com/cv', path: '/cv' },
+      { href: 'https://oleksandr-usenko.com', path: '/' },
+      { href: '/es/cv', path: '/es/cv' },
     ]);
   });
 
+  it.each([
+    ['a path', '/uk', '/es', '/uk'],
+    ['a relative link', 'uk', '/es', '/uk'],
+    ['a relative link with a dot', './uk', '/es', '/uk'],
+    ["a relative link beside a page that isn't at the top", 'uk', '/es/cv', '/es/uk'],
+    ['a relative link that goes up', '../cv', '/es/cv', '/cv'],
+    ["the site's address", 'https://oleksandr-usenko.com/uk', '/es', '/uk'],
+    ['the same without a protocol', '//oleksandr-usenko.com/uk', '/es', '/uk'],
+    ['the same without encryption', 'http://oleksandr-usenko.com/uk', '/es', '/uk'],
+    ['the same with "www."', 'https://www.oleksandr-usenko.com/uk', '/es', '/uk'],
+    ['the same with both, in capitals', 'HTTP://WWW.Oleksandr-Usenko.com/uk', '/es', '/uk'],
+  ])('reads %s', (_, href, page, path) => {
+    expect(siteLinksOf(`<a href="${href}">A link</a>`, page)).toEqual([{ href, path }]);
+  });
+
   it('finds none on a page without one', () => {
-    expect(siteLinksOf('<p>No links</p>')).toEqual([]);
+    expect(siteLinksOf('<p>No links</p>', '/')).toEqual([]);
+  });
+});
+
+describe('formTargetsOf', () => {
+  it('reads where each form that names an address of the site posts to', () => {
+    expect(formTargetsOf(PAGE, '/es')).toEqual([{ href: '/api/contact?lang=es', path: '/api/contact' }]);
   });
 });
 

@@ -172,6 +172,8 @@ describe('handleContact', () => {
   it.each([
     ['U+0085', '\u0085'],
     ['U+2028', '\u2028'],
+    ['U+000B', '\u000B'],
+    ['U+000C', '\u000C'],
     ['U+2029', '\u2029'],
   ])('counts %s as a line break, in the subject and in the name', async (_, lineBreak) => {
     const { deps, sent } = setup();

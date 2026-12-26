@@ -26,10 +26,11 @@
  * - Canonical: each of those pages names its own canonical URL.
  * - Alternates: each home page names every language's home page in its head, itself included, and English's as the
  *   `x-default`; the CV pages do the same. No other page names any, and no link anywhere names a language off the list.
- * - Links: every link to the site, on every built page, leads to a built file or to a route rendered on demand, so none
- *   leads to a language that has no pages yet.
+ * - Links: every link to the site and every address a form posts to, on every built page, leads to a built file or to a
+ *   route rendered on demand, so none leads to a language that has no pages yet.
  * - Language: every page at or under another language's home says so in `<html lang>` and `og:locale`, and links only to
- *   that language's pages, outside the language switch and the Formal | Fantasy switch (translations spec §4).
+ *   that language's pages, outside the language switch and the Formal | Fantasy switch (translations spec §4). The CV its
+ *   readers get counts as one of them, also when it is the English one, outside that home.
  * - View transition opt-in: of all the built pages, exactly the home pages and those at or under `/fantasy` carry
  *   `@view-transition` in their styles, inline or in a stylesheet they link (site spec §7.1).
  * - No switch styles on the CV: a CV page's styles never mention `.mode-switch`.
@@ -60,7 +61,7 @@ import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { CV_PAGES, HOME_PAGES, INDEXED_PAGES } from './build-pages';
 import { DOCUMENT_LIMIT_BYTES, documentBytes, FONT_LIMIT_BYTES, fontPreloadsOf } from './first-paint';
 import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
-import { attributeOf, hreflangsOf, siteLinksOf } from './page-links';
+import { attributeOf, formTargetsOf, hreflangsOf, siteLinksOf } from './page-links';
 import { colorMixesOf, stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
 import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
@@ -79,7 +80,7 @@ const STYLESHEET_LIMITS: Record<string, number> = {
 const FANTASY_STYLESHEET_LIMIT = 1;
 /** The pages whose HTML has to fit a first response: near the line, with no room in ADR 3's forced case for a round trip. */
 const FIRST_RESPONSE_PAGES = [...HOME_PAGES, '/fantasy', '/fantasy/mounts'];
-/** The routes rendered on demand, which a page may lead to and the static build doesn't hold. */
+/** The routes rendered on demand, which a page may lead to or a form post to, and the static build doesn't hold. */
 const ON_DEMAND_ROUTES = [
   '/api/contact',
   ...LOCALES.map((locale) => LOCALE_INFO[locale].contactError),
@@ -212,13 +213,11 @@ function checkAlternates(): void {
   }
 }
 
-/** The path a link to the site leads to, without its query and its hash. */
-const pathOf = (href: string) => new URL(href, SITE_URL).pathname;
-
 function checkLinks(): void {
   for (const page of builtPages()) {
-    for (const href of new Set(siteLinksOf(readBuilt(page)).map((link) => link.href))) {
-      const path = pathOf(href);
+    const html = readBuilt(page);
+    const targets = [...siteLinksOf(html, page), ...formTargetsOf(html, page)];
+    for (const [href, path] of new Map(targets.map((target) => [target.href, target.path]))) {
       if (staticFileFor(path) || ON_DEMAND_ROUTES.includes(path)) continue;
       failures.push(`Links: ${page} leads to ${href}, which is neither in the build nor rendered on demand.`);
     }
@@ -238,8 +237,7 @@ function checkPageLanguage(): void {
       const meta = /<meta\b[^>]*\sproperty\s*=\s*["']og:locale["'][^>]*>/i.exec(html)?.[0] ?? '';
       const named = attributeOf(meta, 'content');
       if (named !== ogLocale) failures.push(`Language: ${page} has og:locale ${named ?? 'none'}, expected ${ogLocale}.`);
-      for (const { href, nav } of siteLinksOf(html)) {
-        const path = pathOf(href);
+      for (const { href, path, nav } of siteLinksOf(html, page)) {
         // A file isn't a page, and a CV borrowed from English isn't under the home.
         if (nav || extname(path) !== '' || path.startsWith('/_astro/') || inside(path) || path === cv) continue;
         failures.push(`Language: ${page} leads to ${href}, out of its language.`);
@@ -369,9 +367,9 @@ function checkWayBack(): void {
   const html = readBuilt(FANTASY_ROOT);
   const source = scriptsOf(html).inline.find((body) => body.includes('sessionStorage'));
   if (source === undefined) throw new Error(`${FANTASY_ROOT} has no inline script that reads the tab's storage`);
-  const built = siteLinksOf(html);
+  const built = siteLinksOf(html, FANTASY_ROOT);
   // It runs as soon as the browser reaches it, when no link after it is on the page yet.
-  const reached = siteLinksOf(html.slice(0, html.indexOf(source))).length;
+  const reached = siteLinksOf(html.slice(0, html.indexOf(source)), FANTASY_ROOT).length;
   const english = LOCALE_INFO[DEFAULT_LOCALE];
   const expectLinks = (noted: string | null, { home, cv }: { home: string; cv: string }) => {
     const links = built.map(({ href, nav }) => ({ href, within: nav ? `.${nav}` : '' }));

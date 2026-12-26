@@ -32,7 +32,7 @@ test.describe('home page head and basics', () => {
     });
   }
 
-  for (const path of ['/contact/sent', '/fantasy', '/no-such-page']) {
+  for (const path of ['/contact/sent', '/contact/error', '/fantasy', '/fantasy/error', '/no-such-page']) {
     test(`${path} names its language and no other page`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
