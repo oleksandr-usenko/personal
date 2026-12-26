@@ -12,15 +12,13 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-// The intro and the privacy note go in with set:html: an expression would write their apostrophes as "&#39;". They are
-// this site's own words, never a visitor's, so nothing in them needs escaping.
 const words = wordsFor(locale).contact;
 
 const [emailUser, emailDomain] = cv.identity.email.split('@');
 ---
 <section id="contact" class="section container" aria-labelledby="contact-title">
   <h2 id="contact-title">{words.title}</h2>
-  <p class="section-intro" set:html={words.intro} />
+  <p class="section-intro">{words.intro}</p>
   <div class="contact-layout">
     <div class="contact-main">
       <form class="contact-form" method="post" action="/api/contact" data-contact-form>
@@ -36,7 +34,7 @@ const [emailUser, emailDomain] = cv.identity.email.split('@');
         data-email-domain={emailDomain}
       >
       </p>
-      <p class="privacy-note" set:html={words.privacy} />
+      <p class="privacy-note">{words.privacy}</p>
     </div>
     <aside class="contact-direct" aria-label={words.emailLabel}>
       <p>{words.direct}</p>
