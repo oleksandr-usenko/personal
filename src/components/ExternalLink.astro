@@ -1,12 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import { wordsFor } from '../data/words';
+import type { Locale } from '../lib/locales';
 
 /**
  * A link to another site. It opens in a new tab, tells a screen reader so, and gives that site no handle on this
  * page (`noopener noreferrer`).
  */
-type Props = Omit<HTMLAttributes<'a'>, 'target' | 'rel'> & { href: string };
+type Props = Omit<HTMLAttributes<'a'>, 'target' | 'rel'> & { href: string; locale: Locale };
 
-const { href, ...attributes } = Astro.props;
+const { href, locale, ...attributes } = Astro.props;
 ---
-<a href={href} target="_blank" rel="noopener noreferrer" {...attributes}><slot /><span class="visually-hidden new-tab-note"> (opens in a new tab)</span></a>
+<a href={href} target="_blank" rel="noopener noreferrer" {...attributes}><slot /><span class="visually-hidden new-tab-note"> {wordsFor(locale).links.newTab}</span></a>

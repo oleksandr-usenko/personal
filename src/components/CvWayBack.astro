@@ -1,0 +1,10 @@
+---
+import { borrowedCvHomes, cvBackScript } from '../lib/way-back';
+
+/**
+ * Leads the English CV back to the home page of a language without a CV of its own, when the visitor came from there
+ * (translations spec §4). While every language has one, it renders nothing.
+ */
+const homes = borrowedCvHomes();
+---
+{homes.length > 0 && <script is:inline set:html={cvBackScript(homes)} />}

@@ -1,9 +1,12 @@
 import { type CDPSession, expect, type Locator, type Page, test } from '@playwright/test';
-import { barOf, middle, wordsOf } from '../helpers/bar';
+import { wordsFor } from '../../src/data/words';
+import { LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
+import { arrival, pageErrors, revealed, settled } from '../helpers/arrival';
+import { BAR_FROM, barOf, codeName, middle, wordsOf } from '../helpers/bar';
 import { type Box, inside, overlaps } from '../helpers/boxes';
-import { twoFrames } from '../helpers/frames';
+import { resize } from '../helpers/window';
 
-// How `/` and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
+// How a home page and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
 // two tabs, nothing otherwise. The arriving page decides, and marks what it decided on <html> as `data-arrival`.
 // `pagereveal` fires after the page's script has run and sometimes after `load`, so every check of it waits.
 
@@ -86,25 +89,9 @@ const optsIn = (page: Page) =>
     return [...document.styleSheets].some((sheet) => has(sheet.cssRules));
   });
 
-const arrival = (page: Page) => page.locator('html');
-
-const modeSwitch = (page: Page) => page.getByRole('navigation', { name: 'Site mode' });
-
-/** Waits until the page has been revealed: one that hasn't may start no transition when it is left. */
-const revealed = (page: Page) => expect(arrival(page)).toHaveAttribute('data-arrival', /./);
-
-/** Collects the errors nothing on the page handles, from now on. */
-function pageErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  return errors;
-}
-
-/** Waits until an unhandled rejection of this arrival would have been reported: a little after the page has loaded. */
-async function settled(page: Page): Promise<void> {
-  await page.waitForLoadState('load');
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)));
-}
+/** The switch on a page in `locale`; the sheet is in English. */
+const modeSwitch = (page: Page, locale: Locale = 'en') =>
+  page.getByRole('navigation', { name: wordsFor(locale).header.modeLabel });
 
 /**
  * Has DevTools tell when the page at `path`, the next one the visitor goes to, has painted for the first time: without
@@ -126,24 +113,23 @@ async function paintsAt(devtools: CDPSession, path: string): Promise<{ painted: 
 }
 
 /**
- * The boxes of the switch and its two links on the page at `path`, at each of `widths`: the switch's height is fixed, so
- * its box alone wouldn't show a link that moved. On the way, the switch stands inside the bar's frame, as far from its
- * top as from its right side, and clear of the bar's other links.
+ * The boxes of the switch and its two links on the page at `path`, in `locale`, at each of `widths`: the switch's height
+ * is fixed, so its box alone wouldn't show a link that moved. On the way, the switch stands inside the bar's frame, as
+ * far from its top as from its right side, and clear of the bar's other links.
  */
-async function switchBoxes(page: Page, path: string, widths: number[]): Promise<Box[][]> {
+async function switchBoxes(page: Page, path: string, locale: Locale, widths: number[]): Promise<Box[][]> {
   await page.goto(path);
   // A late font would move it.
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  const parts = [modeSwitch(page), ...(await modeSwitch(page).getByRole('link').all())];
+  const modes = modeSwitch(page, locale);
+  const parts = [modes, ...(await modes.getByRole('link').all())];
   expect(parts.length, `the switch and its links on ${path}`).toBe(3);
   const others = await barOf(page).locator('a:not(.mode-switch a)').all();
   expect(others.length).toBeGreaterThan(0);
 
   const boxes: Box[][] = [];
   for (const width of widths) {
-    await page.setViewportSize({ width, height: 800 });
-    // Until its next frame, Chromium may still size what is in vw by the old window.
-    await twoFrames(page);
+    await resize(page, width);
     const [place, ...links] = await Promise.all(parts.map(async (part) => (await part.boundingBox())!));
     boxes.push([place!, ...links]);
 
@@ -152,32 +138,39 @@ async function switchBoxes(page: Page, path: string, widths: number[]): Promise<
     const [above, beside] = [place!.y - frame.y, frame.x + frame.width - place!.x - place!.width];
     expect(Math.abs(above - beside), `its two insets on ${path} at ${width}px`).toBeLessThanOrEqual(0.5);
     for (const link of others) {
-      const clear = !overlaps(place!, (await link.boundingBox())!);
+      const box = await link.boundingBox();
+      // One of the language codes steps aside in some windows.
+      if (box === null) continue;
+      const clear = !overlaps(place!, box);
       expect(clear, `the switch clear of "${await link.textContent()}" on ${path} at ${width}px`).toBe(true);
     }
   }
   return boxes;
 }
 
-/** Neither the switch nor a link in it stands anywhere else on the home page than on the sheet, at any of `widths`. */
+/** Neither the switch nor a link in it stands anywhere else on a home page than on the sheet, at any of `widths`. */
 async function expectHeldStill(page: Page, widths: number[]): Promise<void> {
-  const inFantasy = await switchBoxes(page, '/fantasy', widths);
-  const inFormal = await switchBoxes(page, '/', widths);
-  for (const [at, width] of widths.entries()) {
-    for (const [part, box] of inFormal[at]!.entries()) {
-      for (const side of ['x', 'y', 'width', 'height'] as const) {
-        const moved = Math.abs(box[side] - inFantasy[at]![part]![side]);
-        expect(moved, `${['the switch', 'Formal', 'Fantasy'][part]}: ${side} at ${width}px`).toBeLessThanOrEqual(0.5);
+  const inFantasy = await switchBoxes(page, '/fantasy', 'en', widths);
+  for (const locale of LOCALES) {
+    const { home } = LOCALE_INFO[locale];
+    const inFormal = await switchBoxes(page, home, locale, widths);
+    for (const [at, width] of widths.entries()) {
+      for (const [part, box] of inFormal[at]!.entries()) {
+        for (const side of ['x', 'y', 'width', 'height'] as const) {
+          const moved = Math.abs(box[side] - inFantasy[at]![part]![side]);
+          const what = `${['the switch', 'Formal', 'Fantasy'][part]} on ${home}: ${side} at ${width}px`;
+          expect(moved, what).toBeLessThanOrEqual(0.5);
+        }
       }
     }
   }
 }
 
-/** Opens the home page and presses the switch's "Fantasy". */
-async function switchToFantasy(page: Page): Promise<void> {
-  await page.goto('/');
+/** Opens the home page in `locale` and presses the switch's "Fantasy". */
+async function switchToFantasy(page: Page, locale: Locale = 'en'): Promise<void> {
+  await page.goto(LOCALE_INFO[locale].home);
   await revealed(page);
-  await modeSwitch(page).getByRole('link', { name: 'Fantasy', exact: true }).click();
+  await modeSwitch(page, locale).getByRole('link', { name: 'Fantasy', exact: true }).click();
   await expect(page).toHaveURL('/fantasy');
 }
 
@@ -230,13 +223,15 @@ test.describe('arriving on a fantasy page', () => {
 });
 
 test.describe('switching modes', () => {
-  test('plays the golden haze into fantasy', async ({ page }) => {
-    await recordTransitions(page);
-    await switchToFantasy(page);
-    await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-fantasy');
-    await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 550, delay: 0 });
-    await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 650, delay: 300 });
-  });
+  for (const locale of LOCALES) {
+    test(`plays the golden haze into fantasy, from ${LOCALE_INFO[locale].home}`, async ({ page }) => {
+      await recordTransitions(page);
+      await switchToFantasy(page, locale);
+      await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-fantasy');
+      await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 550, delay: 0 });
+      await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 650, delay: 300 });
+    });
+  }
 
   test('holds the haze until the sheet has painted', async ({ page }) => {
     // Without its 600 ms limit, only the paint can end the hold.
@@ -315,16 +310,19 @@ test.describe('switching modes', () => {
     await neverHeld('under reduced motion', '/fantasy', 'none');
   });
 
-  test('fades back to formal', async ({ page }) => {
-    await recordTransitions(page);
-    await switchToFantasy(page);
-    await revealed(page);
-    await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).click();
-    await expect(page).toHaveURL('/');
-    await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-formal');
-    await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 450, delay: 0 });
-    await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 450, delay: 0 });
-  });
+  for (const locale of LOCALES) {
+    const { home } = LOCALE_INFO[locale];
+    test(`fades back to formal, to ${home}`, async ({ page }) => {
+      await recordTransitions(page);
+      await switchToFantasy(page, locale);
+      await revealed(page);
+      await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).click();
+      await expect(page).toHaveURL(home);
+      await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-formal');
+      await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 450, delay: 0 });
+      await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 450, delay: 0 });
+    });
+  }
 
   test('plays on Back, in the direction travelled', async ({ page }) => {
     await switchToFantasy(page);
@@ -337,7 +335,8 @@ test.describe('switching modes', () => {
   test('holds the switch still between the modes', async ({ page }) => {
     // Each breakpoint of either bar from both sides, phones, a tablet, the width from which the home page's padding
     // follows its content, and wide windows.
-    await expectHeldStill(page, [320, 360, 390, 599, 600, 639, 640, 768, 899, 900, 1024, 1240, 1280, 1890]);
+    const breakpoints = [...Object.values(BAR_FROM), 600, 900].flatMap((from) => [from - 1, from]);
+    await expectHeldStill(page, [320, 360, 390, 768, 1024, 1240, 1280, 1890, ...breakpoints].sort((a, b) => a - b));
   });
 
   test('holds the switch still beside a scrollbar that takes room', async ({ playwright, baseURL }) => {
@@ -355,18 +354,21 @@ test.describe('switching modes', () => {
   });
 
   test("sets every word in the bar on the frame's middle", async ({ page }) => {
-    /** The middles of the words in `links` and of the switch, on the open page at one width. */
-    const middlesAt = async (width: number, links: Locator) => {
-      await page.setViewportSize({ width, height: 800 });
-      await twoFrames(page);
+    /** The middles of the words in `links` and of the switch, on the open page, in `locale`, at one width. */
+    const middlesAt = async (width: number, locale: Locale, links: Locator) => {
+      await resize(page, width);
       const words = (await wordsOf(links)).map(({ text, box }) => ({ part: text, at: middle(box) }));
-      return [...words, { part: 'the switch', at: middle((await modeSwitch(page).boundingBox())!) }];
+      return [...words, { part: 'the switch', at: middle((await modeSwitch(page, locale).boundingBox())!) }];
     };
-    for (const [path, widths] of [['/fantasy/mounts', [900, 1280, 1890]], ['/', [640, 1280, 1890]]] as const) {
+    for (const [path, locale, widths] of [
+      ['/fantasy/mounts', 'en', [900, 1280, 1890]],
+      ['/', 'en', [BAR_FROM.oneLine, 1280, 1890]],
+      ['/es', 'es', [BAR_FROM.oneLine, 1280, 1890]],
+    ] as const) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready.then(() => true));
       for (const width of widths) {
-        const middles = await middlesAt(width, barOf(page).getByRole('link'));
+        const middles = await middlesAt(width, locale, barOf(page).getByRole('link'));
         expect(middles.length).toBeGreaterThan(5);
         const frame = middle((await barOf(page).boundingBox())!);
         for (const { part, at } of middles) {
@@ -375,11 +377,16 @@ test.describe('switching modes', () => {
       }
     }
 
-    // On a phone the CV link and the switch share the home page's first line.
-    const [cv, ...modes] = await middlesAt(390, page.locator('.site-cv-link, .site-header .mode-switch a'));
-    expect(modes.map(({ part }) => part)).toEqual(['Formal', 'Fantasy', 'the switch']);
-    for (const { part, at } of modes) {
-      expect(Math.abs(at - cv!.at), `${part} beside "${cv!.part}" at 390px`).toBeLessThanOrEqual(0.5);
+    // On a phone the language codes, the CV link and the switch share the home page's first line.
+    for (const [path, locale] of [['/', 'en'], ['/es', 'es']] as const) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      const firstLine = page.locator('.lang-switch a, .site-cv-link, .site-header .mode-switch a');
+      const middles = await middlesAt(390, locale, firstLine);
+      expect(middles.map(({ part }) => part)).toEqual(['EN', 'ES', 'CV', 'Formal', 'Fantasy', 'the switch']);
+      for (const { part, at } of middles) {
+        expect(Math.abs(at - middles.at(-1)!.at), `${part} on ${path} at 390px`).toBeLessThanOrEqual(0.5);
+      }
     }
   });
 
@@ -451,6 +458,7 @@ test.describe('switching modes', () => {
     for (const [from, bar, link, to] of [
       ['/', 'Site mode', 'Fantasy', '/fantasy'],
       ['/fantasy', 'Character sheet', 'Raids', '/fantasy/raids'],
+      ['/', 'Language', codeName('en', 'es'), '/es'],
     ] as const) {
       test(`animates nothing without JavaScript, from ${from} to ${to}`, async ({ page }) => {
         const played: string[] = [];

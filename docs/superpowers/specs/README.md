@@ -5,3 +5,4 @@ One spec per piece of work, named by the day it was written. Code comments and t
 | Cited as | File | What it covers |
 | --- | --- | --- |
 | site spec | [2026-12-16-personal-site-design.md](2026-12-16-personal-site-design.md) | The whole site: the main site, `/cv` and its PDF, contact, launch, and the fantasy sheet (phase 2) |
+| translations spec | [2026-12-25-translations-design.md](2026-12-25-translations-design.md) | The site in Spanish and Ukrainian: which pages, the language switch, the text, the contact form, speed and search |

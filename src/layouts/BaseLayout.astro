@@ -4,19 +4,25 @@ import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import { SITE_URL, canonicalUrl } from '../lib/site';
 import '../styles/base.css';
+import { wordsFor } from '../data/words';
+import { alternates, LOCALE_INFO, type Locale, type TranslatedPage } from '../lib/locales';
 
 /**
- * Head, SEO and page frame. Only the shared base.css comes from here: theme CSS is imported by the page itself
- * (home.css, site.css or cv.css) or by its layout, because Astro bundles CSS by import graph and the CV must not carry
- * the site's styles. A `bare` page (the social image's render target) gets the head and nothing around its content.
- * Three named slots let a layout on top of this one add to the page: `head` ends the head, `header` sits between the
- * skip link and `main`, and `footer` ends the body. Only the main site gets the site's own header and footer, and the
- * header carries the Formal | Fantasy switch only on a page that passes `modeSwitch`.
+ * Head, SEO and page frame. Only the shared base.css comes from here: theme CSS is imported by the page, or the component
+ * that is its body (home.css, site.css or cv.css), or by its layout, because Astro bundles CSS by import graph and the
+ * CV must not carry the site's styles. A `bare` page (the social image's render target) gets the head and nothing around
+ * its content. Three named slots let a layout on top of this one add to the page: `head` ends the head, `header` sits
+ * between the skip link and `main`, and `footer` ends the body. Only the main site gets the site's own header and
+ * footer, and the header carries the Formal | Fantasy switch only on a page that passes `modeSwitch`.
  */
 interface Props {
+  locale: Locale;
   title: string;
   description: string;
   path: string;
+  /** Which page this is, when it exists in several languages: the head then names each, this one included. */
+  alternates?: TranslatedPage;
+  /** The social image; without one, the language's own. */
   ogImage?: string;
   noindex?: boolean;
   jsonLd?: object;
@@ -26,36 +32,42 @@ interface Props {
 }
 
 const {
+  locale,
   title,
   description,
   path,
-  ogImage = '/og/home.png',
+  alternates: translatedPage,
+  ogImage = LOCALE_INFO[locale].ogImage,
   noindex = false,
   jsonLd,
   theme,
   bare = false,
   modeSwitch = false,
 } = Astro.props;
+const words = wordsFor(locale);
 const framed = theme === 'site' && !bare;
 // A meta tag can't read a CSS token, so each theme's base color is repeated here.
 const THEME_COLORS = { site: '#22253a', cv: '#ffffff', fantasy: '#1b1e33' } as const;
 const canonical = canonicalUrl(path);
+const languages = translatedPage ? alternates(translatedPage) : [];
 const ogImageUrl = new URL(ogImage, SITE_URL).href;
 // Keep "</script>" sequences in data from closing the tag.
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 ---
 <!doctype html>
-<html lang="en">
+<html lang={LOCALE_INFO[locale].lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {languages.map((language) => <link rel="alternate" hreflang={language.hreflang} href={canonicalUrl(language.path)} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content={THEME_COLORS[theme]} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={LOCALE_INFO[locale].ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -71,13 +83,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <slot name="head" />
   </head>
   <body class={`theme-${theme}`}>
-    {!bare && <a class="skip-link" href="#main">Skip to content</a>}
+    {!bare && <a class="skip-link" href="#main">{words.layout.skipLink}</a>}
     <slot name="header" />
-    {framed && <SiteHeader modeSwitch={modeSwitch} />}
+    {framed && <SiteHeader locale={locale} modeSwitch={modeSwitch} />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    {framed && <SiteFooter />}
+    {framed && <SiteFooter locale={locale} />}
     <slot name="footer" />
   </body>
 </html>

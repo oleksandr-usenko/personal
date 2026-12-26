@@ -7,38 +7,49 @@ import { arrivalFor, cameFrom, revealScript } from '../../src/lib/mode-switch';
 // Which animation an arriving page plays (site spec §7.1): the haze between the modes, a quick crossfade between two
 // tabs, nothing otherwise, and nothing when the page can't be sure where the visitor came from.
 const TABS = FANTASY_TABS.map((tab) => tab.path);
+const HOMES = ['/', '/es'];
 const ORIGIN = 'https://oleksandr-usenko.com';
 
 describe('arrivalFor', () => {
   it('labels a change of mode', () => {
-    expect(arrivalFor('/fantasy', '/', TABS)).toBe('into-fantasy');
-    expect(arrivalFor('/fantasy/raids', '/', TABS)).toBe('into-fantasy');
-    expect(arrivalFor('/', '/fantasy', TABS)).toBe('into-formal');
-    expect(arrivalFor('/', '/fantasy/raids', TABS)).toBe('into-formal');
-    expect(arrivalFor('/', '/fantasy/sent', TABS)).toBe('into-formal');
+    expect(arrivalFor('/fantasy', '/', TABS, HOMES)).toBe('into-fantasy');
+    expect(arrivalFor('/fantasy/raids', '/', TABS, HOMES)).toBe('into-fantasy');
+    expect(arrivalFor('/', '/fantasy', TABS, HOMES)).toBe('into-formal');
+    expect(arrivalFor('/', '/fantasy/raids', TABS, HOMES)).toBe('into-formal');
+    expect(arrivalFor('/', '/fantasy/sent', TABS, HOMES)).toBe('into-formal');
+  });
+
+  it("labels it from and to every language's home page", () => {
+    expect(arrivalFor('/fantasy', '/es', TABS, HOMES)).toBe('into-fantasy');
+    expect(arrivalFor('/es', '/fantasy/raids', TABS, HOMES)).toBe('into-formal');
+  });
+
+  it('plays nothing between two home pages', () => {
+    expect(arrivalFor('/es', '/', TABS, HOMES)).toBeNull();
+    expect(arrivalFor('/', '/es', TABS, HOMES)).toBeNull();
   });
 
   it('crossfades only between two tab pages', () => {
-    expect(arrivalFor('/fantasy/raids', '/fantasy', TABS)).toBe('fantasy-tab');
-    expect(arrivalFor('/fantasy/sent', '/fantasy', TABS)).toBeNull();
-    expect(arrivalFor('/fantasy', '/fantasy/sent', TABS)).toBeNull();
-    expect(arrivalFor('/fantasy/error', '/fantasy/raids', TABS)).toBeNull();
+    expect(arrivalFor('/fantasy/raids', '/fantasy', TABS, HOMES)).toBe('fantasy-tab');
+    expect(arrivalFor('/fantasy/sent', '/fantasy', TABS, HOMES)).toBeNull();
+    expect(arrivalFor('/fantasy', '/fantasy/sent', TABS, HOMES)).toBeNull();
+    expect(arrivalFor('/fantasy/error', '/fantasy/raids', TABS, HOMES)).toBeNull();
   });
 
-  it('plays the haze only between the home page and fantasy mode', () => {
+  it('plays the haze only between a home page and fantasy mode', () => {
     // No other formal page opts in to the transition, so there is nothing to play there.
-    for (const formal of ['/cv', '/contact/sent', '/no-such-page']) {
-      expect(arrivalFor(formal, '/fantasy', TABS), `/fantasy to ${formal}`).toBeNull();
-      expect(arrivalFor('/fantasy', formal, TABS), `${formal} to /fantasy`).toBeNull();
+    for (const formal of ['/cv', '/es/cv', '/contact/sent', '/es/contact/sent', '/no-such-page']) {
+      expect(arrivalFor(formal, '/fantasy', TABS, HOMES), `/fantasy to ${formal}`).toBeNull();
+      expect(arrivalFor('/fantasy', formal, TABS, HOMES), `${formal} to /fantasy`).toBeNull();
     }
   });
 
   it('plays nothing between formal pages or from nowhere', () => {
-    expect(arrivalFor('/', '/cv', TABS)).toBeNull();
+    expect(arrivalFor('/', '/cv', TABS, HOMES)).toBeNull();
     // Another page that only starts with the same letters isn't fantasy mode.
-    expect(arrivalFor('/', '/fantasyland', TABS)).toBeNull();
-    expect(arrivalFor('/', null, TABS)).toBeNull();
-    expect(arrivalFor('/fantasy', null, TABS)).toBeNull();
+    expect(arrivalFor('/', '/fantasyland', TABS, HOMES)).toBeNull();
+    expect(arrivalFor('/', null, TABS, HOMES)).toBeNull();
+    expect(arrivalFor('/fantasy', null, TABS, HOMES)).toBeNull();
   });
 });
 
@@ -71,15 +82,15 @@ describe('cameFrom', () => {
   });
 });
 
-/** The home page's copy of the script, and a fantasy page's, which holds the haze on a first arrival. */
-const HOME = revealScript(TABS);
-const FANTASY = revealScript(TABS, { hold: true });
+/** A home page's copy of the script, and a fantasy page's, which holds the haze on a first arrival. */
+const HOME = revealScript(TABS, HOMES);
+const FANTASY = revealScript(TABS, HOMES, { hold: true });
 const from = (path: string): Partial<RevealSetup> => ({ navigation: { activation: { from: { url: ORIGIN + path } } } });
 const revealOf = (source: string) => (pathname: string, setup: Partial<RevealSetup>) =>
   runReveal(source, { pathname, origin: ORIGIN, referrer: '', ...setup });
 
 describe.each([
-  { copy: "the home page's copy", source: HOME },
+  { copy: "a home page's copy", source: HOME },
   { copy: "a fantasy page's copy", source: FANTASY },
 ])('revealScript, $copy', ({ source }) => {
   const reveal = revealOf(source);
@@ -96,6 +107,10 @@ describe.each([
     });
     expect(reveal('/', from('/cv')).fire(true)).toEqual(skippedOnce);
     expect(reveal('/fantasy/sent', from('/fantasy')).fire(true)).toEqual(skippedOnce);
+    // Both home pages opt in to the transition, so between the two there is one to skip.
+    expect(reveal('/es', from('/')).fire(true)).toEqual(skippedOnce);
+    expect(reveal('/', from('/es')).fire(true)).toEqual(skippedOnce);
+    expect(reveal('/es', from('/fantasy')).fire(true).arrival).toBe('into-formal');
 
     // No transition to label or skip: a direct visit, reduced motion, or an old page that doesn't opt in.
     expect(reveal('/fantasy', from('/')).fire(false)).toEqual({ types: [], skipped: 0, readyCaught: 0, arrival: 'none' });
@@ -106,6 +121,16 @@ describe.each([
     expect(formal.fire(true)).toEqual(skippedOnce);
   });
 
+  it('plays nothing between two home pages when only the referrer tells', () => {
+    for (const [here, before] of [
+      ['/es', '/'],
+      ['/', '/es'],
+    ] as const) {
+      const page = reveal(here, { referrer: ORIGIN + before, navigationType: 'navigate' });
+      expect(page.fire(true), `${before} to ${here}`).toEqual({ types: [], skipped: 1, readyCaught: 1, arrival: 'none' });
+    }
+  });
+
   it('ships a script that skips, on leaving, what the next page would not play', () => {
     const to = (path: string) => ({ entry: { url: ORIGIN + path } });
     const skippedOnce = { skipped: 1, readyCaught: 1 };
@@ -114,12 +139,19 @@ describe.each([
     const formal = reveal('/', {});
     expect(formal.leave(true, to('/cv'))).toEqual(skippedOnce);
     expect(formal.leave(true, to('/contact/sent'))).toEqual(skippedOnce);
+    expect(formal.leave(true, to('/es'))).toEqual(skippedOnce);
     expect(formal.leave(true, to('/fantasy#guild-invite'))).toEqual(untouched);
+
+    const spanish = reveal('/es', {});
+    expect(spanish.leave(true, to('/'))).toEqual(skippedOnce);
+    expect(spanish.leave(true, to('/es/cv'))).toEqual(skippedOnce);
+    expect(spanish.leave(true, to('/fantasy'))).toEqual(untouched);
 
     const sheet = reveal('/fantasy', {});
     expect(sheet.leave(true, to('/cv'))).toEqual(skippedOnce);
     expect(sheet.leave(true, to('/fantasy/sent'))).toEqual(skippedOnce);
     expect(sheet.leave(true, to('/'))).toEqual(untouched);
+    expect(sheet.leave(true, to('/es'))).toEqual(untouched);
     expect(sheet.leave(true, to('/fantasy/raids'))).toEqual(untouched);
 
     // Where the visitor goes is unknown: the next page decides alone, as in a browser whose event doesn't say.
@@ -138,7 +170,7 @@ describe('revealScript', () => {
   const fresh = { navigationType: 'navigate' };
 
   it('holds the haze on a first arrival into fantasy, until the sheet has painted', () => {
-    for (const told of [from('/'), { referrer: `${ORIGIN}/` }]) {
+    for (const told of [from('/'), from('/es'), { referrer: `${ORIGIN}/` }]) {
       const sheet = reveal('/fantasy', { ...fresh, ...told });
       expect(sheet.held()).toBe(false);
       expect(sheet.fire(true).arrival).toBe('into-fantasy');
@@ -183,10 +215,10 @@ describe('revealScript', () => {
     expect(sheet.fire(true).arrival).toBe('into-fantasy');
     expect(sheet.held(), 'the same document revealed again').toBe(false);
 
-    // The home page's own copy, on the arrival it plays.
+    // A home page's own copy, on the arrival it plays.
     const formal = revealOf(HOME)('/', { ...fresh, ...from('/fantasy') });
     expect(formal.fire(true).arrival).toBe('into-formal');
-    expect(formal.held(), "into formal, by the home page's copy").toBe(false);
+    expect(formal.held(), "into formal, by a home page's copy").toBe(false);
   });
 
   it('ships a script that can sit inline', () => {
@@ -195,8 +227,8 @@ describe('revealScript', () => {
       expect(source).toContain('typeof navigation');
     }
     // Caps of this project's own, not the spec's budgets (§10), so that neither copy grows unnoticed. They differ because
-    // only a fantasy page holds the haze. The home page never does, and its HTML has to fit a first response (ADR 3), so
-    // its copy ships without that code.
+    // only a fantasy page holds the haze. A home page never does, and its HTML has to fit a first response (ADR 3), so its
+    // copy ships without that code.
     expect(Buffer.byteLength(HOME)).toBeLessThan(2000);
     expect(HOME).not.toContain('PerformanceObserver');
     expect(Buffer.byteLength(FANTASY)).toBeLessThan(2500);

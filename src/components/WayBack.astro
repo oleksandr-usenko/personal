@@ -1,0 +1,9 @@
+---
+import { wayBackRoutes, wayBackScript } from '../lib/way-back';
+
+/**
+ * Leads the character sheet's links back to the pages of the language the visitor came from (translations spec §4). It
+ * belongs after the last of those links, inline: they are right before they can be pressed.
+ */
+---
+<script is:inline set:html={wayBackScript(wayBackRoutes())} />

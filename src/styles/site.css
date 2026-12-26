@@ -90,8 +90,12 @@ a:hover {
   padding-block: clamp(4rem, 12vw, 7rem);
 }
 
+/*
+ * The 22vw keeps the longest word of every language's title whole on enlarged text: today "enviado.", 3.26 em wide. At
+ * the usual size it is never the smaller.
+ */
 .result-page h1 {
-  font-size: min(23vw, clamp(2.4rem, 6vw, 3.25rem));
+  font-size: min(22vw, clamp(2.4rem, 6vw, 3.25rem));
   color: var(--color-heading);
 }
 
@@ -108,8 +112,12 @@ a:hover {
   scroll-margin-top: 1rem;
 }
 
+/*
+ * The 15.5vw keeps the longest section heading of every language whole on enlarged text: today "Habilidades", 4.69 em
+ * wide. At the usual size it is never the smaller.
+ */
 .section > h2 {
-  font-size: min(17vw, clamp(2rem, 4.5vw, 2.75rem));
+  font-size: min(15.5vw, clamp(2rem, 4.5vw, 2.75rem));
   color: var(--color-heading);
 }
 

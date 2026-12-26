@@ -1,5 +1,6 @@
 ---
 import { FANTASY_TABS } from '../lib/fantasy/tabs';
+import { HOME_PATHS } from '../lib/locales';
 import { revealScript } from '../lib/mode-switch';
 
 /**
@@ -12,5 +13,6 @@ interface Props {
 }
 
 const { hold } = Astro.props;
+const tabPaths = FANTASY_TABS.map((tab) => tab.path);
 ---
-<script is:inline set:html={revealScript(FANTASY_TABS.map((tab) => tab.path), { hold })} />
+<script is:inline set:html={revealScript(tabPaths, HOME_PATHS, { hold })} />

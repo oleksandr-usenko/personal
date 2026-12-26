@@ -2,10 +2,13 @@
 import BaseLayout from './BaseLayout.astro';
 import ModeReveal from '../components/ModeReveal.astro';
 import ModeSwitch from '../components/ModeSwitch.astro';
+import WayBack from '../components/WayBack.astro';
 import CharacterHeader from '../components/fantasy/CharacterHeader.astro';
 import FantasyFooter from '../components/fantasy/FantasyFooter.astro';
 import GuildInvite from '../components/fantasy/GuildInvite.astro';
+import { wordsFor } from '../data/words';
 import { FANTASY_TABS, type TabId } from '../lib/fantasy/tabs';
+import { LOCALE_INFO } from '../lib/locales';
 import '../styles/fantasy.css';
 import '../styles/haze.css';
 
@@ -24,7 +27,7 @@ interface Props {
 
 const { title, description, path, tab } = Astro.props;
 ---
-<BaseLayout theme="fantasy" noindex ogImage="/og/fantasy.png" title={title} description={description} path={path}>
+<BaseLayout locale="en" theme="fantasy" noindex ogImage="/og/fantasy.png" title={title} description={description} path={path}>
   <ModeReveal slot="head" hold />
   <header class="fantasy-bar" slot="header">
     <nav class="fantasy-tabs" aria-label="Character sheet">
@@ -40,10 +43,11 @@ const { title, description, path, tab } = Astro.props;
         }
       </ul>
     </nav>
-    <ModeSwitch current="fantasy" />
+    <ModeSwitch current="fantasy" label={wordsFor('en').header.modeLabel} home={LOCALE_INFO.en.home} />
   </header>
   {tab && <CharacterHeader />}
   <slot />
   {tab && <GuildInvite />}
   <FantasyFooter slot="footer" />
+  <WayBack slot="footer" />
 </BaseLayout>

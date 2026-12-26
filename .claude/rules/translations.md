@@ -1,0 +1,50 @@
+---
+paths:
+  - "src/lib/{locales,way-back}.ts"
+  - "src/data/words*.ts"
+  - "src/data/cv*.ts"
+  - "src/components/{site,cv}/**"
+  - "src/components/*.astro"
+  - "src/styles/{site-switch,cv}.css"
+  - "src/pages/{index,cv,404}.astro"
+  - "src/pages/es/**"
+  - "src/pages/contact/**"
+  - "src/pages/og/home*.astro"
+  - "src/layouts/*.astro"
+  - "scripts/{build-pages,cv-pdfs,page-links,social-images,translation-*}.ts"
+  - "tests/unit/{locales,no-literal-words,way-back}.test.ts"
+  - "tests/unit/{cv-text,translation-rows,build-pages,generated-files,page-links}.test.ts"
+  - "tests/unit/snapshots/**"
+  - "tests/e2e/{translated-pages,translation-sheet,language-switch,seo,way-back}.spec.ts"
+  - "tests/helpers/bar.ts"
+---
+
+# The site in other languages: the text files, the language switch, the way back and the checks
+
+- `src/lib/locales.ts` lists the languages and each one's addresses, codes and file names. A part that every language renders takes its links from there (`LOCALE_INFO`, `sectionHref`) and never spells one out. English is first on the list and the default.
+- The words a page uses, what only a screen reader says included, live in `words.<lang>.ts`, one file per language, all of the type `PageWords` in `words.ts`: a missing or extra word fails the type check. A component every language renders holds no words of its own: every component but the fantasy ones and the covers is on the list of `no-literal-words.test.ts`, or among its exceptions with the reason. What is said about Oleksandr is in the CV data, not here.
+- A page's words are plain text and go in as expressions, never with `set:html`: a "<" or an "&" in a translation must not become markup. The same test refuses it. The one exception is the JSON-LD in `BaseLayout.astro`, which is data in a script and not a word.
+- What the CV data says in another language is that language's `cv.<lang>.ts`, a `CvText` (`cv-text.ts`), listed in `CV_TEXTS`. Roles and projects go by their id, bullets by their order, and each sentence stands beside the English one it was made from, word for word (`from`).
+- The short labels are the skill tags, the skill groups' labels and items, the degree, the institution, the spoken languages and their levels, the city and the country. Each is translated (`labels`) or named, by its English, among those that stay (`kept`). All other text is a sentence. Names, the technologies of a stack, links, dates and the time zone are facts and stay.
+- A missing, empty, extra or doubled sentence or label fails the build (`textProblems`, when the module loads): English never stands in for a translation. An English sentence that changed after its translation was made fails a test, not the build (`staleSources`, `cv-text.test.ts`): read the translation again, change it where it has to, then copy the new English into its `from`. A page's words carry no `from`: the English each language's were made from is in `tests/unit/snapshots/english-of-words.<lang>.json`, and a changed English word fails the same test. Read those translations again, then run it with `-u`.
+- A new language is an entry in `locales.ts`, its two text files, a folder of pages that only name it, as `src/pages/es/`, the page its social image is drawn from, as `src/pages/og/home-es.astro`, its PDF and image, committed, and its line where a test writes the list out (`generated-files.test.ts`, `locales.test.ts`, `seo.spec.ts`). The rest follows from the list: `build-pages.ts`, `cv-pdfs.ts` and `social-images.ts` hand its pages and files to the build's checks, `translated-pages.spec.ts` and the per-language part of `cv-text.test.ts` run for it, and the type check asks for its line in that test's tables and for the one the contact email names it in. Two more lists name the pages: Lighthouse's, which a unit test holds to `build-pages.ts`, and the enlarged-text test's, which nothing checks.
+- The rules for the English copy hold in every language, and `cv-text.test.ts` holds each to them: the same numbers as in English, no phone number, no traction claim for Lessonberg, a work project's title the one held and no higher, only characters the fonts can draw. English stays only where that test's list says so, and `translated-pages.spec.ts` looks for the rest on the page itself: its head, its hidden words, its data attributes and its inline scripts too.
+- Between a number and "%", "s", "MB" or "kB" stands a no-break space, so that no line ends between the two. The text files write it as `\u00A0`, because the character itself looks like any other space and gets lost (`cv-text.test.ts`).
+- The Spanish sentences are one version for the home page, the CV and the PDF, written tight, because the PDF has at most two pages and its type doesn't get smaller (translations spec §9). A change to one of them means `pnpm build && pnpm assets` and a look at the PDF's page count.
+- No translated line gives Oleksandr's gender away until they name the forms to use: it is worded around. Spanish is Spain's and says "tú".
+- A language's text is drafted whole, as a table beside the English. A second AI model, which didn't write it, reads it before the release, and a fluent speaker reads the sheet after it (translations spec §5).
+- The language codes (`LanguageSwitch.astro`, translations spec §3) stand in a home page's bar, before the CV link, and in a CV page's top bar, which doesn't print. Nowhere else: the contact result pages, the 404 page and the fantasy pages have none. A code appears only where its page exists, so on a CV page only a language with `ownCv` has one.
+- Each code is a plain link to the same page in that language, in a `nav` named in the page's language. It is in Latin letters, and the language's full name follows it visually hidden, in the page's own language too, so that no page needs another alphabet's font. It carries `hreflang`, and the current one `aria-current="true"` and an underline, so that color isn't its only mark. It is at least 24 px each way.
+- A home page's bar has four stages, at the same widths in every language, so that it keeps its shape when the language changes. From 768 px it is one line. Below that, the codes and the CV link share the first line with the Formal | Fantasy switch, and the section links take the next. Below 375 px the current language's code steps aside (`display: none`). Below 342 px, and so on enlarged text, all the codes take a line of their own between the two. They are media queries in `site-switch.css`, in rem, because no ancestor of that switch may be a container.
+- Each of those widths is the narrowest at which the longest language fits (738, 365 and 333 px) and about 3% more, since Linux draws letters wider than Windows; the first has room for a scrollbar as well. Another code, or a longer word in the bar, means measuring again and changing `BAR_FROM` (`bar.ts`), which `language-switch.spec.ts` holds the page to. Two rules make room for the longer section names of every language but English: a smaller gap, and from 352 to 374 px a smaller size.
+- "Formal" and "Fantasy" are the same two English words on every page (translations spec §4). On a page in another language their links carry `lang="en"`, so that a screen reader says them in English.
+- The way back from the sheet (`way-back.ts`, translations spec §4): a home page notes its address in `sessionStorage` (`NoteHome.astro`), and again when Back brings it up from the browser's cache. After the sheet's last link, `WayBack.astro` reads the note and points "Formal" at that page and each CV link at its language's CV. Any script can write there, so only an address on the fixed list becomes a link. Nothing is stored beyond the tab, and there is no cookie. Without JavaScript or storage the links stay English.
+- `/cv` leads back to `/` and holds no script for it. Once a language borrows the English CV (`ownCv: false`), `CvWayBack.astro` writes one by itself.
+- Every link on a translated page, by the site's full address too, leads to a page of its language, but for the two switches' (translations spec §4). The alternates, `og:locale` and the sitemap are in the rules for the layout's head, the build checks in the CV's.
+- What a page decides, it decides from the English data, never from translated words: `work`, which tells a job's project from a side project, is worked out from the English role.
+- `pnpm exec tsx scripts/translation-sheet.ts <locale>` writes the sheet for a language's reader to `.tmp/translations/<locale>.html`, outside git: every line beside its English, a field for a change, a button to copy them. Its rows come from the data (`translation-rows.ts`), so none is missed: a new function in the words files stops it until its inputs are there.
+- A part that shows words takes `locale` as a required prop and hands it on to the parts it renders. It has no default: a part left without one would speak English on another language's page, unnoticed. What exists in English only, the fantasy pages and the 404 page, passes `"en"`.
+- A page file only names its language: it renders one shared component (`CvPage.astro` for `/cv`), which is the whole page, its layout, styles, address and title included. Only what Astro reads in the page file itself stays there, such as `prerender = false` on the contact error page.
+- A sentence built from parts (a period, the availability line, "Portrait of …") is a function in the words file, written whole in each language, never put together from translated words: word order and endings differ (translations spec §5).
+- Two things in the contact form stay out of reach: the browser's own hint about a wrong field, and the host's English error page (translations spec §6).
+- Until Ukrainian's release nothing links to `/uk`, names it or lists it, and no page shows "UA" (translations spec §2). A test may name it only as a value the code must refuse. `pnpm check:build` is what keeps a page from naming a language without pages, by a link or an `hreflang` (`page-links.ts`).

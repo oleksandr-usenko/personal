@@ -1,3 +1,4 @@
+import type { LocalCv } from '../data/cv-text';
 import type { Cv } from '../data/schema';
 
 export const SITE_URL = 'https://oleksandr-usenko.com';
@@ -9,9 +10,12 @@ const LANGUAGE_CODES: Record<string, string> = {
   Russian: 'ru',
 };
 
-/** schema.org Person for the home page. Deliberately carries no email or phone. */
-export function personJsonLd(cv: Cv): object {
-  const { identity } = cv;
+/**
+ * schema.org Person for a home page, in its language: the role and the skills as `local` words them. The spoken languages
+ * are codes, looked up by the names `english` has for them. Deliberately carries no email or phone.
+ */
+export function personJsonLd(local: LocalCv, english: Cv): object {
+  const { identity } = local;
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -24,8 +28,8 @@ export function personJsonLd(cv: Cv): object {
       addressCountry: identity.location.countryCode,
     },
     sameAs: [identity.links.linkedin, identity.links.github],
-    knowsLanguage: cv.languages.map((l) => LANGUAGE_CODES[l.name] ?? l.name),
-    knowsAbout: cv.skillTags.filter((t) => t.tier !== 'working').map((t) => t.name),
+    knowsLanguage: english.languages.map((l) => LANGUAGE_CODES[l.name] ?? l.name),
+    knowsAbout: local.skillTags.filter((t) => t.tier !== 'working').map((t) => t.name),
   };
 }
 

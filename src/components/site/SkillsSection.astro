@@ -1,8 +1,18 @@
 ---
-import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
+import { wordsFor } from '../../data/words';
+import type { Locale } from '../../lib/locales';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const cv = cvFor(locale);
+const words = wordsFor(locale).skills;
 ---
 <section id="skills" class="section container" aria-labelledby="skills-title">
-  <h2 id="skills-title">Skills</h2>
+  <h2 id="skills-title">{words.title}</h2>
   <dl class="skill-groups">
     {
       cv.skillGroups.map((group) => (
@@ -15,7 +25,7 @@ import { cv } from '../../data/cv';
   </dl>
   <div class="skills-extra">
     <div>
-      <h3>Spoken languages</h3>
+      <h3>{words.spoken}</h3>
       <ul class="spoken">
         {
           cv.languages.map((language) => (
@@ -27,7 +37,7 @@ import { cv } from '../../data/cv';
       </ul>
     </div>
     <div>
-      <h3>Education</h3>
+      <h3>{words.education}</h3>
       {
         cv.education.map((entry) => (
           <p>

@@ -1,21 +1,32 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { CV_PDFS } from '../../scripts/cv-pdfs';
+import { wordsFor } from '../../src/data/words';
+import { LOCALE_INFO } from '../../src/lib/locales';
+import { canonicalUrl, SITE_URL } from '../../src/lib/site';
 import { PHONE_PATTERN } from '../helpers/phone';
 
-// The committed PDF, as a recruiter downloads it. `pnpm check:assets` separately proves it matches the current /cv.
-const PDF_PATH = new URL('../../public/oleksandr-usenko-cv.pdf', import.meta.url);
-
 type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
-let pdf: Pdf;
-let text: string;
 
-beforeAll(async () => {
-  pdf = await getDocumentProxy(new Uint8Array(readFileSync(PDF_PATH)));
-  text = (await extractText(pdf, { mergePages: true })).text.replace(/\s+/g, ' ');
-});
+// The committed PDFs, as a recruiter downloads them. `pnpm check:assets` separately proves that each matches its page.
+describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
+  const path = new URL(`../../public/${file}`, import.meta.url);
+  const { cv: words, links } = wordsFor(locale);
+  let pdf: Pdf;
+  let text: string;
+  let addresses: (string | undefined)[];
 
-describe('the CV PDF', () => {
+  beforeAll(async () => {
+    expect(existsSync(path), `public/${file} isn't there: run pnpm build && pnpm assets`).toBe(true);
+    pdf = await getDocumentProxy(new Uint8Array(readFileSync(path)));
+    text = (await extractText(pdf, { mergePages: true })).text.replace(/\s+/g, ' ');
+    const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, at) => pdf.getPage(at + 1)));
+    const annotations = (await Promise.all(pages.map((page) => page.getAnnotations()))).flat();
+    // An address the reader finds wrong is only in `unsafeUrl`.
+    addresses = annotations.filter(({ subtype }) => subtype === 'Link').map(({ url, unsafeUrl }) => url ?? unsafeUrl);
+  });
+
   it('has one or two pages', () => {
     expect([1, 2]).toContain(pdf.numPages);
   });
@@ -27,19 +38,19 @@ describe('the CV PDF', () => {
   });
 
   it('reads in order: name, summary, experience newest first, portfolio, skills, education, languages', () => {
-    // Each search starts after the previous match: the first skill group is also called "Languages".
+    // Each search starts after the previous match: in English the first skill group is also called "Languages".
     const order = [
       'Oleksandr Usenko',
-      'Summary',
+      words.sections.summary,
       'CTAIMA',
       'Datacave',
       'Cleveroad',
       'Computools',
-      'Portfolio',
+      words.sections.portfolio,
       'Apunterra',
-      'Skills',
-      'Education',
-      'Languages',
+      words.sections.skills,
+      words.sections.education,
+      words.sections.languages,
     ];
     let from = 0;
     const missing: string[] = [];
@@ -56,10 +67,20 @@ describe('the CV PDF', () => {
     expect(text).toContain('oleksandr-usenko.com');
   });
 
+  // `pnpm check:assets` compares only the text, so it wouldn't see a link that leads elsewhere.
+  it("links the website to its language's home page", () => {
+    expect(addresses.filter((url) => url?.startsWith(SITE_URL))).toEqual([canonicalUrl(LOCALE_INFO[locale].home)]);
+  });
+
+  // A link by path would lead to the address the script renders at, which exists nowhere else.
+  it('links only to https and mailto addresses', () => {
+    expect(addresses.filter((url) => !/^(?:https|mailto):/.test(url ?? ''))).toEqual([]);
+  });
+
   it('sets all its text in Hanken Grotesk, not a fallback font', () => {
     // A font that failed to load would leave the PDF in Arial, and possibly still on two pages. So would one character
     // outside the font's latin subset (an arrow, say): the browser draws it in the fallback, here or on CI's runner.
-    const fonts = [...readFileSync(PDF_PATH).toString('latin1').matchAll(/\/BaseFont\s*\/[A-Z]{6}\+([\w-]+)/g)].map(
+    const fonts = [...readFileSync(path).toString('latin1').matchAll(/\/BaseFont\s*\/[A-Z]{6}\+([\w-]+)/g)].map(
       (match) => match[1],
     );
     expect(fonts).toEqual(expect.arrayContaining(['HankenGrotesk-Regular', 'HankenGrotesk-Bold']));
@@ -67,7 +88,7 @@ describe('the CV PDF', () => {
   });
 
   it("carries no screen-reader note, which a printed page doesn't need", () => {
-    expect(text).not.toContain('opens in a new tab');
+    expect(text).not.toContain(links.newTab);
   });
 
   it('has no phone number', () => {

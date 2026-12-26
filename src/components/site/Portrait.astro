@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { wordsFor } from '../../data/words';
+import type { Locale } from '../../lib/locales';
 
 /**
  * The portrait in a gold ring: src/assets/portrait.jpg, a small crop with its file details stripped (portrait.test.ts).
@@ -8,8 +10,9 @@ import type { ImageMetadata } from 'astro';
  */
 interface Props {
   name: string;
+  locale: Locale;
 }
-const { name } = Astro.props;
+const { name, locale } = Astro.props;
 
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/portrait.jpg', { eager: true });
 const photo = Object.values(photos)[0]?.default;
@@ -23,7 +26,7 @@ const initials = name
     photo ? (
       <Image
         src={photo}
-        alt={`Portrait of ${name}`}
+        alt={wordsFor(locale).hero.portraitAlt(name)}
         widths={[170, 340]}
         sizes="170px"
         width={170}

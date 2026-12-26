@@ -2,14 +2,14 @@
 import FantasyLayout from '../../layouts/FantasyLayout.astro';
 import ObfuscatedEmail from '../../components/ObfuscatedEmail.astro';
 import { cv } from '../../data/cv';
-import { CONTACT_FORMS } from '../../lib/contact/forms';
+import { notSentTitle } from '../../lib/contact/forms';
 import { contactErrorMessage } from '../../lib/contact/messages';
 
 // Rendered on demand: the message depends on the reason in the address (site spec §8). The bar and the footer, without
 // the character header or the panel; the link leads back to the form.
 export const prerender = false;
 
-const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
+const message = contactErrorMessage(Astro.url.searchParams.get('reason'), 'en');
 ---
 <FantasyLayout
   path="/fantasy/error"
@@ -17,8 +17,8 @@ const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
   description="Your invite to Oleksandr Usenko wasn't sent."
 >
   <section class="result-page container">
-    <h1>{CONTACT_FORMS.fantasy.notSentTitle}</h1>
-    <p>{message} <ObfuscatedEmail email={cv.identity.email} /></p>
+    <h1>{notSentTitle('fantasy', 'en')}</h1>
+    <p>{message} <ObfuscatedEmail locale="en" email={cv.identity.email} /></p>
     <p><a href="/fantasy#guild-invite">Back to the form</a></p>
   </section>
 </FantasyLayout>

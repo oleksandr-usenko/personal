@@ -1,6 +1,6 @@
 /**
- * What a first paint waits for, for `check-build.ts`: the documents of `/`, `/fantasy` and `/fantasy/mounts`, and the
- * fonts `/` preloads, by size. ADR 3 has the measurements both limits come from.
+ * What a first paint waits for, for `check-build.ts`: the documents of every home page, `/fantasy` and `/fantasy/mounts`,
+ * and the fonts a home page preloads, by size. ADR 3 has the measurements both limits come from.
  */
 import { brotliCompressSync, constants } from 'node:zlib';
 
@@ -12,9 +12,9 @@ import { brotliCompressSync, constants } from 'node:zlib';
 export const DOCUMENT_LIMIT_BYTES = 14_200;
 
 /**
- * The most a font `/` preloads may weigh. The display font is the last to arrive of the six files the page asks for
- * right after its HTML. Up to 21 900 bytes, 305 of them LHCI's headers, it needs no round trip more than the budget has
- * room for in ADR 3's forced case.
+ * The most a font that a home page preloads may weigh. The display font is the last to arrive of the six files the page
+ * asks for right after its HTML. Up to 21 900 bytes, 305 of them LHCI's headers, it needs no round trip more than the
+ * budget has room for in ADR 3's forced case.
  */
 export const FONT_LIMIT_BYTES = 21_595;
 

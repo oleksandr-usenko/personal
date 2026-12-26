@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HazeWarmUp from '../HazeWarmUp.astro';
+import ModeReveal from '../ModeReveal.astro';
+import NoteHome from '../NoteHome.astro';
+import Hero from './Hero.astro';
+import PortfolioSection from './PortfolioSection.astro';
+import ExperienceSection from './ExperienceSection.astro';
+import SkillsSection from './SkillsSection.astro';
+import ContactSection from './ContactSection.astro';
+import { wordsFor } from '../../data/words';
+import { LOCALE_INFO, type Locale } from '../../lib/locales';
+import { personJsonLd } from '../../lib/site';
+// site.css and the switch's styles. Those bring the golden haze's, which opts the page in to the view transition.
+import '../../styles/home.css';
+import { cv } from '../../data/cv';
+import { cvFor } from '../../data/cv-text';
+
+/** The home page, in the language its page file names. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { home } = LOCALE_INFO[locale];
+const { title, description } = wordsFor(locale).meta.home;
+---
+<BaseLayout
+  locale={locale}
+  theme="site"
+  path={home}
+  alternates="home"
+  title={title}
+  description={description}
+  jsonLd={personJsonLd(cvFor(locale), cv)}
+  modeSwitch
+>
+  <ModeReveal slot="head" />
+  <NoteHome slot="head" home={home} />
+  <Hero locale={locale} />
+  <PortfolioSection locale={locale} />
+  <ExperienceSection locale={locale} />
+  <SkillsSection locale={locale} />
+  <ContactSection locale={locale} />
+  <HazeWarmUp slot="footer" />
+</BaseLayout>

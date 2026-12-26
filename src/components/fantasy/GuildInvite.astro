@@ -5,7 +5,7 @@ import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import GuildInviteScript from './GuildInviteScript.astro';
 import { cv } from '../../data/cv';
 import { fantasy } from '../../data/fantasy';
-import { sentMessage } from '../../lib/contact/forms';
+import { contactAction, statusWords } from '../../lib/contact/forms';
 
 /**
  * The Guild invite panel (site spec §7.1, §8): the site's contact form in the sheet's look, at the foot of every tab and
@@ -24,15 +24,15 @@ const { title, intro } = fantasy.invite;
   <p class="invite-intro">{intro}</p>
   <div class="invite-layout">
     <div class="invite-main">
-      <form class="contact-form" method="post" action="/api/contact?form=fantasy" data-contact-form>
-        <ContactFields submitLabel="Send invite" />
+      <form class="contact-form" method="post" action={contactAction('fantasy', 'en')} data-contact-form>
+        <ContactFields locale="en" submitLabel="Send invite" />
       </form>
       <p
         class="contact-status"
         role="status"
         aria-live="polite"
         data-contact-status
-        data-sent-message={sentMessage('fantasy')}
+        {...statusWords('fantasy', 'en')}
         data-email-user={emailUser}
         data-email-domain={emailDomain}
       >
@@ -43,7 +43,7 @@ const { title, intro } = fantasy.invite;
     </div>
     <aside class="invite-direct" aria-label="Email">
       <p>Or email me directly:</p>
-      <ObfuscatedEmail email={cv.identity.email} class="invite-email" />
+      <ObfuscatedEmail locale="en" email={cv.identity.email} class="invite-email" />
     </aside>
   </div>
 </section>

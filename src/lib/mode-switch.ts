@@ -36,14 +36,20 @@ export function cameFrom(facts: NavigationFacts): string | null {
 }
 
 /**
- * What plays on arriving at the path `here` from the path `from`, or null for nothing. The haze plays between the home
- * page and any fantasy page: no other formal page opts in to the transition.
+ * What plays on arriving at the path `here` from the path `from`, or null for nothing. The haze plays between a home
+ * page, in any language, and any fantasy page. Two home pages opt in to the transition as well, and between them nothing
+ * plays; no other formal page opts in.
  */
-export function arrivalFor(here: string, from: string | null, tabPaths: readonly string[]): Arrival | null {
+export function arrivalFor(
+  here: string,
+  from: string | null,
+  tabPaths: readonly string[],
+  homePaths: readonly string[],
+): Arrival | null {
   if (from === null) return null;
   const isFantasy = (path: string) => /^\/fantasy(\/|$)/.test(path);
-  if (from === '/' && isFantasy(here)) return 'into-fantasy';
-  if (here === '/' && isFantasy(from)) return 'into-formal';
+  if (homePaths.includes(from) && isFantasy(here)) return 'into-fantasy';
+  if (homePaths.includes(here) && isFantasy(from)) return 'into-formal';
   return tabPaths.includes(here) && tabPaths.includes(from) ? 'fantasy-tab' : null;
 }
 
@@ -79,14 +85,19 @@ const HOLD = `addEventListener('pagereveal', () => {
  * script to do it, and there the browser's own abort is logged as a page error. When the event doesn't say where the
  * visitor goes, the next page decides alone.
  *
- * With `hold` it is a fantasy page's copy. The home page's never holds, and ships without that code: its HTML has to fit
- * a first response (ADR 3).
+ * With `hold` it is a fantasy page's copy. A home page's never holds, and ships without that code: its HTML has to fit a
+ * first response (ADR 3).
  */
-export function revealScript(tabPaths: readonly string[], { hold = false } = {}): string {
+export function revealScript(
+  tabPaths: readonly string[],
+  homePaths: readonly string[],
+  { hold = false } = {},
+): string {
   return `{
 const cameFrom = (${cameFrom});
 const arrivalFor = (${arrivalFor});
 const tabPaths = ${JSON.stringify(tabPaths)};
+const homePaths = ${JSON.stringify(homePaths)};
 const skip = (transition) => {
   transition.skipTransition();
   transition.ready.catch(() => {});
@@ -101,14 +112,15 @@ addEventListener('pagereveal', ({ viewTransition }) => {
     firstReveal: first,
   });
   first = false;
-  const arrival = viewTransition && arrivalFor(location.pathname, from, tabPaths);
+  const arrival = viewTransition && arrivalFor(location.pathname, from, tabPaths, homePaths);
   if (arrival) viewTransition.types.add(arrival);
   else if (viewTransition) skip(viewTransition);
   document.documentElement.dataset.arrival = arrival || 'none';
 });
 addEventListener('pageswap', ({ viewTransition, activation }) => {
   const next = activation?.entry?.url;
-  if (viewTransition && next && !arrivalFor(new URL(next).pathname, location.pathname, tabPaths)) skip(viewTransition);
+  if (!viewTransition || !next) return;
+  if (!arrivalFor(new URL(next).pathname, location.pathname, tabPaths, homePaths)) skip(viewTransition);
 });
 ${hold ? HOLD : ''}}`;
 }

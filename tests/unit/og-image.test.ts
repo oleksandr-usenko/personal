@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { comparableText } from '../../scripts/pdf-text';
 import { pngText } from '../../scripts/png-text';
 import { cv } from '../../src/data/cv';
+import { cvFor } from '../../src/data/cv-text';
 import { fantasy } from '../../src/data/fantasy';
 import { availabilityLine } from '../../src/lib/format';
 import { guildTag } from '../../src/lib/fantasy/sheet';
+import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { SITE_URL } from '../../src/lib/site';
 
 // The committed social images, as link previews show them. `pnpm assets` writes each card's text into its PNG, so a
@@ -22,10 +24,12 @@ const host = new URL(SITE_URL).host;
 const MAX_IMAGE_BYTES = 300_000;
 
 describe('the social image', () => {
-  it('shows the current name, headline and availability', () => {
-    const text = cardText('og/home.png');
-    expect(text, 'public/og/home.png carries no text: run pnpm build && pnpm assets').toBeDefined();
-    const expected = [cv.identity.name, cv.identity.headline, availabilityLine(cv), host].join(' ');
+  it.each(LOCALES)('shows the current name, headline and availability in "%s"', (locale) => {
+    const file = LOCALE_INFO[locale].ogImage.slice(1);
+    const text = cardText(file);
+    expect(text, `public/${file} carries no text: run pnpm build && pnpm assets`).toBeDefined();
+    const { identity } = cvFor(locale);
+    const expected = [identity.name, identity.headline, availabilityLine(cvFor(locale), locale), host].join(' ');
     expect(comparableText(text!)).toBe(comparableText(expected));
   });
 

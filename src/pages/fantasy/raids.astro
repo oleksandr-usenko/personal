@@ -30,7 +30,7 @@ const list = raids(cv, fantasy);
                 <h3 class="raid-name" id={`${raid.id}-title`}>
                   {raid.name}
                 </h3>
-                <ExternalLink class="raid-site" href={raid.url}>
+                <ExternalLink locale="en" class="raid-site" href={raid.url}>
                   {new URL(raid.url).hostname}
                 </ExternalLink>
               </div>

@@ -103,7 +103,7 @@ test.describe('home sections', () => {
   test('lists experience newest first with periods', async ({ page }) => {
     await expect(page.locator('#experience h3')).toHaveText(['CTAIMA', 'Datacave AG', 'Cleveroad', 'Computools']);
     for (const role of cv.experience) {
-      await expect(page.locator('#experience')).toContainText(formatPeriod(role.start, role.end));
+      await expect(page.locator('#experience')).toContainText(formatPeriod(role.start, role.end, 'en'));
     }
     await expect(page.locator('#experience')).toContainText('Oct 2025 – Oct 2026');
   });

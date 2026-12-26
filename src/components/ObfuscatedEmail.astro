@@ -1,16 +1,20 @@
 ---
+import { wordsFor } from '../data/words';
+import type { Locale } from '../lib/locales';
+
 /**
  * An email address that isn't in the HTML as plain text. Without JavaScript it reads "user [at] domain";
  * the script turns it into a mailto link.
  */
 interface Props {
   email: string;
+  locale: Locale;
   class?: string;
 }
-const { email, class: className } = Astro.props;
+const { email, locale, class: className } = Astro.props;
 const [user, domain] = email.split('@');
 ---
-<a class={className} data-user={user} data-domain={domain}>{user} [at] {domain}</a>
+<a class={className} data-user={user} data-domain={domain}>{user} {wordsFor(locale).links.emailAt} {domain}</a>
 <script>
   import '../scripts/email-link';
 </script>

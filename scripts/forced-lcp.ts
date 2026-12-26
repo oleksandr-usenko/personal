@@ -3,7 +3,8 @@
  * the first. It happens at random, so a passing `pnpm lhci` may not have met it; here every sample does.
  * Run after `pnpm build`, with nothing else busy on the machine: `pnpm lcp:forced [--samples <n>] [<page>...]`, five
  * samples of each page `pnpm lhci` covers by default. A page is its path; its first slash may be left out, since Git
- * Bash on Windows rewrites an argument that starts with one.
+ * Bash on Windows rewrites an argument that starts with one. A page Lighthouse asks for with a slash at its end is asked
+ * for that way here too (`es` is `/es/`): without it, the server's redirect would be in the figure (ADR 3).
  * Each sample is one Lighthouse run, as LHCI starts it, on a server like LHCI's; then the trace it recorded is changed
  * (`lcp-trace.ts`) and audited again. A tool for people, not a check: it fails only when it can't measure.
  */
@@ -35,12 +36,18 @@ const PAGES = new Map<string, object>([
   ...fantasy.ci.collect.url.map((url): [string, object] => [new URL(url).pathname, fantasy.ci.collect.settings]),
 ]);
 
+/** A page as Lighthouse asks for it, when it is one of its pages. */
+function asListed(page: string): string {
+  const bare = (path: string) => path.replace(/^\/|\/$/g, '');
+  return [...PAGES.keys()].find((listed) => bare(listed) === bare(page)) ?? `/${bare(page)}`;
+}
+
 function options(): { samples: number; pages: string[] } {
   const args = process.argv.slice(2);
   const at = args.indexOf('--samples');
   const samples = at < 0 ? 5 : Number(args.splice(at, 2)[1]);
   if (!Number.isInteger(samples) || samples < 1) throw new Error('--samples needs a whole number, 1 or more');
-  const pages = args.length > 0 ? args.map((page) => `/${page.replace(/^\//, '')}`) : [...PAGES.keys()];
+  const pages = args.length > 0 ? args.map(asListed) : [...PAGES.keys()];
   for (const page of pages) if (!staticFileFor(page)) throw new Error(`${page} is not in the build`);
   return { samples, pages };
 }

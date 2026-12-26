@@ -1,9 +1,8 @@
-import { GENERIC_ERROR, contactErrorMessage } from '../lib/contact/messages';
-
 /**
  * Sends the contact form in place. Without this script the form still works: a plain POST, then a result page. The
- * endpoint's JSON contract is `handler.ts`'s. The success line is the form's own, rendered into its status element
- * (`data-sent-message`), so this script carries no form's copy.
+ * endpoint's JSON contract is `handler.ts`'s. This is one script for both forms and every language, so it holds no words
+ * and imports nothing that has any: the page renders each line it shows into the status element (`statusWords`,
+ * `forms.ts`), and the endpoint words what is wrong with a field.
  */
 
 type FieldName = 'name' | 'email' | 'topic' | 'message';
@@ -83,6 +82,13 @@ function showFieldErrors(form: HTMLFormElement, fields: Partial<Record<FieldName
   return marked;
 }
 
+/** The line for a failure, of those the status element holds; one the endpoint didn't name gets the generic line. */
+function errorLine({ dataset }: HTMLElement, error: string | undefined): string {
+  if (error === 'rate_limited') return dataset.errorRateLimited ?? '';
+  if (error === 'send_failed') return dataset.errorSendFailed ?? '';
+  return dataset.errorGeneric ?? '';
+}
+
 /** An error line followed by the email address as a link, so there is always another way to write. */
 function showError(status: HTMLElement, message: string): void {
   const { emailUser, emailDomain } = status.dataset;
@@ -111,7 +117,7 @@ export function enhanceContactForm(form: HTMLFormElement, status: HTMLElement): 
     // Disabling the button drops its focus to the page; remember it, to give it back if the visitor must retry.
     const hadFocus = document.activeElement === button;
     button.disabled = true;
-    button.textContent = 'Sending…';
+    button.textContent = status.dataset.sending ?? label;
     clearFieldErrors(form);
     status.replaceChildren();
 
@@ -131,8 +137,7 @@ export function enhanceContactForm(form: HTMLFormElement, status: HTMLElement): 
       return;
     }
     if (answer?.error === 'invalid' && answer.fields && showFieldErrors(form, answer.fields) > 0) return;
-    const known = answer?.error === 'rate_limited' || answer?.error === 'send_failed';
-    showError(status, known ? contactErrorMessage(answer.error) : GENERIC_ERROR);
+    showError(status, errorLine(status, answer?.error));
   });
 }
 
