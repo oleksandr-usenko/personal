@@ -45,7 +45,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
 
-      - name: Build checks, and the committed PDF and social image match the site
+      - name: Build checks, and the committed PDFs and social images match the site
         run: pnpm check:build && pnpm assets --out .tmp/assets && pnpm check:assets
 
       - name: Lighthouse budgets

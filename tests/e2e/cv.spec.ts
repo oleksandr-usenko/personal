@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { cv } from '../../src/data/cv';
-import { formatPeriod } from '../../src/lib/format';
+import { cvFor } from '../../src/data/cv-text';
+import { availabilityLine, formatPeriod } from '../../src/lib/format';
+import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 
 const SECTIONS = ['Summary', 'Experience', 'Portfolio', 'Skills', 'Education', 'Languages'];
@@ -95,17 +97,38 @@ test.describe('CV page', () => {
   });
 });
 
-test.describe('social image page', () => {
-  test('shows the name, headline and availability at 1200×630, out of search', async ({ page }) => {
-    await page.setViewportSize({ width: 1200, height: 630 });
-    await page.goto('/og/home');
-    await expect(page.getByText('Oleksandr Usenko', { exact: true })).toBeVisible();
-    await expect(page.getByText(cv.identity.headline)).toBeVisible();
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    const size = await page.evaluate(() => ({
-      width: document.documentElement.scrollWidth,
-      height: document.documentElement.scrollHeight,
-    }));
-    expect(size).toEqual({ width: 1200, height: 630 });
+for (const locale of LOCALES) {
+  test.describe(`social image page in "${locale}"`, () => {
+    const localCv = cvFor(locale);
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 1200, height: 630 });
+      await page.goto(LOCALE_INFO[locale].ogPage);
+    });
+
+    test('shows the name, headline and availability at 1200×630, out of search', async ({ page }) => {
+      await expect(page.getByText('Oleksandr Usenko', { exact: true })).toBeVisible();
+      await expect(page.getByText(localCv.identity.headline, { exact: true })).toBeVisible();
+      await expect(page.getByText(availabilityLine(localCv, locale), { exact: true })).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      const size = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight,
+      }));
+      expect(size).toEqual({ width: 1200, height: 630 });
+    });
+
+    test('cuts none of its words', async ({ page }) => {
+      // The card hides what doesn't fit it, and its lines are centred from top to bottom: a headline too long for it
+      // would push the name out at the top and the availability line onto the site's address, without any error.
+      await page.evaluate(() => document.fonts.ready);
+      const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+      const name = await box('.og-name');
+      const availability = await box('.og-availability');
+      const site = await box('.og-site');
+      const padding = 72;
+      expect(name.y, "the name's top").toBeGreaterThanOrEqual(padding);
+      expect(availability.y + availability.height, "the availability line's bottom").toBeLessThan(site.y);
+    });
   });
-});
+}

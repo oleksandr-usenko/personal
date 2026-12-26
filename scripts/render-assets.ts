@@ -1,7 +1,7 @@
 /**
- * Renders the files the site serves but can't build itself (site spec §6, §10): the CV PDF, printed from /cv, and the
- * social images in `SOCIAL_IMAGES` (`social-images.ts`), each a screenshot of its page with the card's text kept inside
- * the PNG (`png-text.ts`).
+ * Renders the files the site serves but can't build itself (site spec §6, §10): the CV PDFs in `CV_PDFS`
+ * (`cv-pdfs.ts`), each printed from its page, and the social images in `SOCIAL_IMAGES` (`social-images.ts`), each a
+ * screenshot of its page with the card's text kept inside the PNG (`png-text.ts`).
  * Run after `pnpm build`: `pnpm assets [--out <dir>]`, `public` by default.
  * The built site is served to the browser from disk through request interception, so no server process runs.
  * A failed request, a web font that doesn't load or text drawn in another font stops the render (`render-guard.ts`).
@@ -9,6 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
+import { CV_PDFS } from './cv-pdfs';
 import { withPngText } from './png-text';
 import { openToRender } from './render-guard';
 import { SOCIAL_IMAGES } from './social-images';
@@ -67,13 +68,15 @@ async function main(): Promise<void> {
 
   const browser = await chromium.launch();
   try {
-    const cvPage = await browser.newPage();
-    await serveBuild(cvPage);
-    await cvPage.emulateMedia({ media: 'print' });
-    await openToRender(cvPage, `${ORIGIN}/cv`);
-    const pdf = join(out, 'oleksandr-usenko-cv.pdf');
-    await cvPage.pdf({ path: pdf, format: 'A4', preferCSSPageSize: true, printBackground: true, tagged: true });
-    console.log(`Wrote ${pdf}`);
+    for (const { page, file } of CV_PDFS) {
+      const cvPage = await browser.newPage();
+      await serveBuild(cvPage);
+      await cvPage.emulateMedia({ media: 'print' });
+      await openToRender(cvPage, `${ORIGIN}${page}`);
+      const pdf = join(out, file);
+      await cvPage.pdf({ path: pdf, format: 'A4', preferCSSPageSize: true, printBackground: true, tagged: true });
+      console.log(`Wrote ${pdf}`);
+    }
 
     for (const { page, file } of SOCIAL_IMAGES) {
       const ogPage = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });

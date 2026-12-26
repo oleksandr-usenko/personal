@@ -290,6 +290,18 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
     }
   });
 
+  test.describe(`the social image's page in "${locale}"`, () => {
+    test('says nothing in English', async ({ page }) => {
+      await page.goto(info.ogPage);
+      expect(await englishLeftOn(page, locale)).toEqual([]);
+      // The English card, where the words this looks for are.
+      await page.goto(LOCALE_INFO.en.ogPage);
+      const english = cvFor('en');
+      const found = await englishLeftOn(page, locale);
+      expect(found).toEqual(expect.arrayContaining([english.identity.headline, availabilityLine(english, 'en')]));
+    });
+  });
+
   if (info.ownCv) {
     test.describe(`the CV page in "${locale}"`, () => {
       test.beforeEach(async ({ page }) => {
