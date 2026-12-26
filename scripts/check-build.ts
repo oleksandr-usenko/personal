@@ -27,11 +27,12 @@
  * - View transition opt-in: of all the built pages, exactly the home pages and those at or under `/fantasy` carry
  *   `@view-transition` in their styles, inline or in a stylesheet they link (site spec §7.1).
  * - No switch styles on the CV: a CV page's styles never mention `.mode-switch`.
- * - Reveal script: the scripts `/` and `/fantasy` ship for `pagereveal`, run as built (`reveal-harness.ts`), each play
- *   the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go by. A
- *   visitor leaving for the CV gets no transition, so the CV page logs no error for one it can't handle.
- *   `/fantasy`'s copy holds the haze on a first arrival and lets go once the sheet has painted; `/`'s never holds, and
- *   ships none of the code for it (no `PerformanceObserver`).
+ * - Reveal script: the scripts each home page and `/fantasy` ship for `pagereveal`, run as built (`reveal-harness.ts`),
+ *   each play the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go
+ *   by. Between two home pages, which both opt in, the transition is skipped. A visitor leaving for the CV gets no
+ *   transition, so the CV page logs no error for one it can't handle. `/fantasy`'s copy holds the haze on a first arrival
+ *   and lets go once the sheet has painted; a home page's never holds, and ships none of the code for it (no
+ *   `PerformanceObserver`).
  * - Warm-up: in a home page's styles, the haze's sample (`HazeWarmUp.astro`, the `hw-` rules) holds as many
  *   `color-mix()` as its source, each with a variable in it. Vite's minifier works out a mix of plain colors in advance,
  *   and the browser then draws an ordinary color with another program than the sheet needs.
@@ -246,8 +247,10 @@ function checkNoSwitchOnCv(): void {
 
 /** The copies of the reveal script a visitor gets: bundling must not have left one calling something it doesn't ship. */
 function checkRevealScript(): void {
-  checkRevealOn(FANTASY_ROOT, '/', 'into-fantasy');
-  checkRevealOn('/', FANTASY_ROOT, 'into-formal');
+  for (const home of HOME_PAGES) {
+    checkRevealOn(FANTASY_ROOT, home, 'into-fantasy');
+    checkRevealOn(home, FANTASY_ROOT, 'into-formal');
+  }
 }
 
 function checkRevealOn(page: string, from: string, arrival: Arrival): void {
@@ -261,10 +264,11 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   const played = { types: [arrival], skipped: 0, readyCaught: 0, arrival };
   const skipped = { types: [], skipped: 1, readyCaught: 1, arrival: 'none' };
 
-  const url = `${SITE_URL}${from}`;
-  const told = runReveal(source, { ...setup, navigation: { activation: { from: { url } } } });
+  const arriveFrom = (path: string) =>
+    runReveal(source, { ...setup, navigation: { activation: { from: { url: `${SITE_URL}${path}` } } } });
+  const told = arriveFrom(from);
   expectReveal(`from ${from} by the Navigation API`, told.fire(true), played);
-  const guessing = runReveal(source, { ...setup, referrer: url, navigationType: 'navigate' });
+  const guessing = runReveal(source, { ...setup, referrer: `${SITE_URL}${from}`, navigationType: 'navigate' });
   expectReveal(`from ${from} by the referrer`, guessing.fire(true), played);
   const holds = page === FANTASY_ROOT;
   expectReveal(`the haze held on a first arrival from ${from}`, guessing.held(), holds);
@@ -278,6 +282,11 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   const leaveFor = (path: string) => told.leave(true, { entry: { url: `${SITE_URL}${path}` } });
   expectReveal('leaving for /cv', leaveFor('/cv'), { skipped: 1, readyCaught: 1 });
   expectReveal(`leaving for ${from}`, leaveFor(from), { skipped: 0, readyCaught: 0 });
+  if (page === FANTASY_ROOT) return;
+  for (const other of HOME_PAGES.filter((home) => home !== page)) {
+    expectReveal(`from ${other}`, arriveFrom(other).fire(true), skipped);
+    expectReveal(`leaving for ${other}`, leaveFor(other), { skipped: 1, readyCaught: 1 });
+  }
 }
 
 function checkWarmUp(): void {

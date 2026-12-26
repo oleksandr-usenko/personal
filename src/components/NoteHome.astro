@@ -1,0 +1,16 @@
+---
+import { noteAgainScript, noteHomeScript } from '../lib/way-back';
+
+/**
+ * Notes, in the tab's storage, which home page this is, so that the character sheet can lead back to it (translations
+ * spec §4). It belongs in the head, inline: the note is made before a link can be pressed, and again when Back brings
+ * the page up from the browser's cache.
+ */
+interface Props {
+  /** The home page's address. */
+  home: string;
+}
+
+const { home } = Astro.props;
+---
+<script is:inline set:html={`${noteHomeScript(home)}\n${noteAgainScript(home)}`} />

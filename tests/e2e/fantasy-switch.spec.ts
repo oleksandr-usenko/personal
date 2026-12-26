@@ -6,7 +6,7 @@ import { BAR_FROM, barOf, codeName, middle, wordsOf } from '../helpers/bar';
 import { type Box, inside, overlaps } from '../helpers/boxes';
 import { resize } from '../helpers/window';
 
-// How `/` and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
+// How a home page and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
 // two tabs, nothing otherwise. The arriving page decides, and marks what it decided on <html> as `data-arrival`.
 // `pagereveal` fires after the page's script has run and sometimes after `load`, so every check of it waits.
 
@@ -166,11 +166,11 @@ async function expectHeldStill(page: Page, widths: number[]): Promise<void> {
   }
 }
 
-/** Opens the home page and presses the switch's "Fantasy". */
-async function switchToFantasy(page: Page): Promise<void> {
-  await page.goto('/');
+/** Opens the home page in `locale` and presses the switch's "Fantasy". */
+async function switchToFantasy(page: Page, locale: Locale = 'en'): Promise<void> {
+  await page.goto(LOCALE_INFO[locale].home);
   await revealed(page);
-  await modeSwitch(page).getByRole('link', { name: 'Fantasy', exact: true }).click();
+  await modeSwitch(page, locale).getByRole('link', { name: 'Fantasy', exact: true }).click();
   await expect(page).toHaveURL('/fantasy');
 }
 
@@ -223,13 +223,15 @@ test.describe('arriving on a fantasy page', () => {
 });
 
 test.describe('switching modes', () => {
-  test('plays the golden haze into fantasy', async ({ page }) => {
-    await recordTransitions(page);
-    await switchToFantasy(page);
-    await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-fantasy');
-    await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 550, delay: 0 });
-    await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 650, delay: 300 });
-  });
+  for (const locale of LOCALES) {
+    test(`plays the golden haze into fantasy, from ${LOCALE_INFO[locale].home}`, async ({ page }) => {
+      await recordTransitions(page);
+      await switchToFantasy(page, locale);
+      await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-fantasy');
+      await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 550, delay: 0 });
+      await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 650, delay: 300 });
+    });
+  }
 
   test('holds the haze until the sheet has painted', async ({ page }) => {
     // Without its 600 ms limit, only the paint can end the hold.
@@ -308,16 +310,19 @@ test.describe('switching modes', () => {
     await neverHeld('under reduced motion', '/fantasy', 'none');
   });
 
-  test('fades back to formal', async ({ page }) => {
-    await recordTransitions(page);
-    await switchToFantasy(page);
-    await revealed(page);
-    await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).click();
-    await expect(page).toHaveURL('/');
-    await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-formal');
-    await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 450, delay: 0 });
-    await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 450, delay: 0 });
-  });
+  for (const locale of LOCALES) {
+    const { home } = LOCALE_INFO[locale];
+    test(`fades back to formal, to ${home}`, async ({ page }) => {
+      await recordTransitions(page);
+      await switchToFantasy(page, locale);
+      await revealed(page);
+      await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).click();
+      await expect(page).toHaveURL(home);
+      await expect(arrival(page)).toHaveAttribute('data-arrival', 'into-formal');
+      await expect.poll(() => timingOf(page, '::view-transition-old(root)')).toEqual({ duration: 450, delay: 0 });
+      await expect.poll(() => timingOf(page, '::view-transition-new(root)')).toEqual({ duration: 450, delay: 0 });
+    });
+  }
 
   test('plays on Back, in the direction travelled', async ({ page }) => {
     await switchToFantasy(page);

@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CvWayBack from '../CvWayBack.astro';
 import ExternalLink from '../ExternalLink.astro';
 import LanguageSwitch from '../LanguageSwitch.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { wordsFor } from '../../data/words';
 import { availabilityShort, formatPeriod, openToText, statusText } from '../../lib/format';
-import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
+import { DEFAULT_LOCALE, LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 import '../../styles/cv.css';
 import '../../styles/cv-print.css';
 import { cvFor } from '../../data/cv-text';
@@ -175,4 +176,5 @@ const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
       </ul>
     </section>
   </div>
+  {locale === DEFAULT_LOCALE && <CvWayBack slot="footer" />}
 </BaseLayout>

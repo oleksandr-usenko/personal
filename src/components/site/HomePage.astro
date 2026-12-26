@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HazeWarmUp from '../HazeWarmUp.astro';
 import ModeReveal from '../ModeReveal.astro';
+import NoteHome from '../NoteHome.astro';
 import Hero from './Hero.astro';
 import PortfolioSection from './PortfolioSection.astro';
 import ExperienceSection from './ExperienceSection.astro';
@@ -21,18 +22,20 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const { home } = LOCALE_INFO[locale];
 const { title, description } = wordsFor(locale).meta.home;
 ---
 <BaseLayout
   locale={locale}
   theme="site"
-  path={LOCALE_INFO[locale].home}
+  path={home}
   title={title}
   description={description}
   jsonLd={personJsonLd(cvFor(locale), cv)}
   modeSwitch
 >
   <ModeReveal slot="head" />
+  <NoteHome slot="head" home={home} />
   <Hero locale={locale} />
   <PortfolioSection locale={locale} />
   <ExperienceSection locale={locale} />

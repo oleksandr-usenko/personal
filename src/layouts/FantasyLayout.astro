@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import ModeReveal from '../components/ModeReveal.astro';
 import ModeSwitch from '../components/ModeSwitch.astro';
+import WayBack from '../components/WayBack.astro';
 import CharacterHeader from '../components/fantasy/CharacterHeader.astro';
 import FantasyFooter from '../components/fantasy/FantasyFooter.astro';
 import GuildInvite from '../components/fantasy/GuildInvite.astro';
@@ -48,4 +49,5 @@ const { title, description, path, tab } = Astro.props;
   <slot />
   {tab && <GuildInvite />}
   <FantasyFooter slot="footer" />
+  <WayBack slot="footer" />
 </BaseLayout>

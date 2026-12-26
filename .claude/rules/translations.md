@@ -1,11 +1,10 @@
 ---
 paths:
-  - "src/lib/locales.ts"
+  - "src/lib/{locales,way-back}.ts"
   - "src/data/words*.ts"
   - "src/data/cv*.ts"
   - "src/components/{site,cv}/**"
   - "src/components/*.astro"
-  - "src/components/LanguageSwitch.astro"
   - "src/styles/{site-switch,cv}.css"
   - "src/pages/{index,cv,404}.astro"
   - "src/pages/es/**"
@@ -13,10 +12,10 @@ paths:
   - "src/pages/og/home*.astro"
   - "src/layouts/BaseLayout.astro"
   - "scripts/{build-pages,cv-pdfs,social-images,translation-*}.ts"
-  - "tests/unit/{locales,no-literal-words}.test.ts"
+  - "tests/unit/{locales,no-literal-words,way-back}.test.ts"
   - "tests/unit/{cv-text,translation-rows,build-pages}.test.ts"
   - "tests/unit/snapshots/**"
-  - "tests/e2e/{translated-pages,language-switch}.spec.ts"
+  - "tests/e2e/{translated-pages,language-switch,way-back}.spec.ts"
   - "tests/helpers/bar.ts"
 ---
 
@@ -39,6 +38,8 @@ paths:
 - A home page's bar has four stages, at the same widths in every language, so that it keeps its shape when the language changes. From 760 px it is one line. Below that, the codes and the CV link share the first line with the Formal | Fantasy switch, and the section links take the next. Below 375 px the current language's code steps aside (`display: none`). Below 342 px, and so on enlarged text, all the codes take a line of their own between the two. They are media queries in `site-switch.css`, in rem, because no ancestor of that switch may be a container.
 - Each of those widths is the narrowest at which the longest language fits (738, 365 and 333 px) and about 3% more, since Linux draws letters wider than Windows. Another code, or a longer word in the bar, means measuring again and changing `BAR_FROM` (`bar.ts`), which `language-switch.spec.ts` holds the page to. Two rules for every language but English make the section links' gap (on one line) or their size (352 to 374 px) smaller, so that longer words fit where the English ones do.
 - "Formal" and "Fantasy" are the same two English words on every page (translations spec §4). On a page in another language their links carry `lang="en"`, so that a screen reader says them in English.
+- The way back from the sheet (`way-back.ts`, translations spec §4): a home page notes its address in `sessionStorage` (`NoteHome.astro`), and again when Back brings it up from the browser's cache. After the sheet's last link, `WayBack.astro` reads the note and points "Formal" at that page and each CV link at its language's CV. Any script can write there, so only an address on the fixed list becomes a link. Nothing is stored beyond the tab, and no cookie. Without JavaScript or storage the links stay English.
+- `/cv` leads back to `/` and holds no script for it. Once a language borrows the English CV (`ownCv: false`), `CvWayBack.astro` writes one by itself, for that language's readers.
 - What a page decides, it decides from the English data, never from translated words: `work`, which tells a job's project from a side project, is worked out from the English role.
 - `pnpm exec tsx scripts/translation-sheet.ts <locale>` writes the sheet for a language's reader, every line beside its English with room for a change, to `.tmp/translations/<locale>.html`, outside git. Its rows are made from the data (`translation-rows.ts`), so it can't miss a line: a new function in the words files stops it until it has its inputs there.
 - A part that shows words takes `locale` as a required prop and hands it on to the parts it renders. It has no default, because a part left without one would speak English on another language's page and nothing would notice. What exists in English only, the fantasy pages and the 404 page, passes `"en"`.

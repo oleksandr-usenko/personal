@@ -36,9 +36,12 @@ const TRANSLATED = [
 /** The shared parts that aren't on that list, and why. */
 const EXCEPTIONS: Record<string, string> = {
   [`${COMPONENTS}ContactScript.astro`]: 'loads the form script and renders nothing',
+  [`${COMPONENTS}CvWayBack.astro`]: 'is a script at the end of the page and renders nothing',
   [`${COMPONENTS}HazeWarmUp.astro`]: 'draws shapes without a word, hidden from a screen reader',
   [`${COMPONENTS}ModeReveal.astro`]: 'is a script in the head and renders nothing',
   [`${COMPONENTS}ModeSwitch.astro`]: 'says "Formal" and "Fantasy" in every language (spec §4); its name is a prop',
+  [`${COMPONENTS}NoteHome.astro`]: 'is a script in the head and renders nothing',
+  [`${COMPONENTS}WayBack.astro`]: 'is a script at the end of the page and renders nothing',
 };
 
 /** The one value that goes in as markup: the JSON-LD of BaseLayout.astro, which is data in a script and not a word. */
