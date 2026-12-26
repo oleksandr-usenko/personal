@@ -76,7 +76,7 @@ Oleksandr chose it from three sketches on 2026-12-25: short codes in the header'
 
 **Grammatical gender.** Both languages mark it, in job titles and in the past tense. The copy uses the forms Oleksandr names. Until they are named, a draft words around them and lists each place that needs one.
 
-**Who vouches for it.** Oleksandr reads the Ukrainian. A fluent Spanish speaker reads all the Spanish before it goes live, on a sheet with the English and the Spanish side by side, made from the data so that it can't miss a line. Without that reading, Spanish isn't released.
+**Who vouches for it.** Oleksandr reads the Ukrainian. A fluent Spanish speaker reads all the Spanish on a sheet with the English and the Spanish side by side, made from the data so that it can't miss a line. That reading follows the release and doesn't hold it (Oleksandr's decision, 2026-12-26); what it finds is fixed afterwards. Before the release, the text gets a language check from a reviewer who didn't write it.
 
 ## 6. The contact form
 
