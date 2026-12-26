@@ -2,8 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/site.css';
 import { wordsFor } from '../../data/words';
-import { CONTACT_FORMS } from '../../lib/contact/forms';
-import { SENT_DETAIL } from '../../lib/contact/messages';
+import { sentTitle } from '../../lib/contact/forms';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
 
 /** Where a plain post of the site's form lands once its message is sent, in the language the page file names. */
@@ -13,7 +12,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const info = LOCALE_INFO[locale];
-const { meta, result } = wordsFor(locale);
+const { meta, contact, result } = wordsFor(locale);
 ---
 <BaseLayout
   locale={locale}
@@ -24,8 +23,8 @@ const { meta, result } = wordsFor(locale);
   noindex
 >
   <section class="result-page container">
-    <h1>{CONTACT_FORMS.site.sentTitle}</h1>
-    <p>{SENT_DETAIL}</p>
+    <h1>{sentTitle('site', locale)}</h1>
+    <p>{contact.sentDetail}</p>
     <p><a href={info.home}>{result.backHome}</a></p>
   </section>
 </BaseLayout>

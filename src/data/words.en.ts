@@ -103,6 +103,24 @@ export const wordsEn: PageWords = {
       message: 'Message',
       honeypot: 'Leave this field empty',
     },
+    sending: 'Sending…',
+    sentTitle: 'Message sent.',
+    sentDetail: "I'll reply within a day or two.",
+    notSentTitle: 'Message not sent.',
+    errors: {
+      generic: "Something went wrong and your message wasn't sent. Please email me directly.",
+      rate_limited: 'Too many messages from your connection in a short time. Wait ten minutes, or email me directly.',
+      send_failed: "The mail service didn't accept your message. Please email me directly.",
+      invalid:
+        "Some of what you entered wasn't accepted, so your message wasn't sent. Go back to check your name, email and message, or email me directly.",
+    },
+    invalid: {
+      name: 'Enter your name.',
+      email: 'Enter an email address I can reply to.',
+      topic: 'Choose what this is about.',
+      messageShort: 'Write a few words about what you need (at least 10 characters).',
+      messageLong: 'Keep the message under 5,000 characters, or email me directly.',
+    },
   },
   result: { backHome: 'Back to the home page', backToForm: 'Back to the form' },
   cv: {

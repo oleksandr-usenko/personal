@@ -22,9 +22,10 @@ function translatedEnglish(locale: TranslatedLocale): string[] {
 }
 
 /**
- * The English texts a translated page still says, to a reader, a screen reader or a search engine; none on a page that is
- * whole. Capitals count, since some lines differ in nothing else. A single word counts only where it is all there is:
- * "Email" may be part of a name. The covers' drawings aren't read: their words stay in English (translations spec §1).
+ * The English texts a translated page still says, to a reader, a screen reader or a search engine, or holds for a script
+ * to say; none on a page that is whole. Capitals count, since some lines differ in nothing else. A single word counts
+ * only where it is all there is: "Email" may be part of a name. The covers' drawings aren't read: their words stay in
+ * English (translations spec §1).
  */
 export async function englishLeftOn(page: Page, locale: TranslatedLocale): Promise<string[]> {
   const { shown, parts } = await page.evaluate(() => {
@@ -44,6 +45,14 @@ export async function englishLeftOn(page: Page, locale: TranslatedLocale): Promi
     }
     for (const element of [...document.querySelectorAll('[aria-label], [alt], [title], [placeholder]')].filter(read)) {
       for (const name of ['aria-label', 'alt', 'title', 'placeholder']) parts.push(element.getAttribute(name) ?? '');
+    }
+    // What the page hands its scripts, and what they and the structured data hold: each quoted text is one of its own.
+    for (const element of [...document.querySelectorAll<HTMLElement>('*')].filter(read)) {
+      parts.push(...Object.values(element.dataset).map((value) => value ?? ''));
+    }
+    for (const script of document.querySelectorAll('script:not([src])')) {
+      const code = script.textContent!;
+      parts.push(code, ...[...code.matchAll(/(["'`])(.*?)\1/g)].map((match) => match[2]!));
     }
     // The text nodes also hold what this screen hides and a printed page shows.
     const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -115,6 +115,24 @@ export const wordsEs: PageWords = {
       message: 'Mensaje',
       honeypot: 'Deja este campo vacío',
     },
+    sending: 'Enviando…',
+    sentTitle: 'Mensaje enviado.',
+    sentDetail: 'Te respondo en uno o dos días.',
+    notSentTitle: 'Mensaje no enviado.',
+    errors: {
+      generic: 'Algo ha fallado y tu mensaje no se ha enviado. Escríbeme por correo, por favor.',
+      rate_limited: 'Demasiados mensajes desde tu conexión en poco tiempo. Espera diez minutos o escríbeme por correo.',
+      send_failed: 'El servicio de correo no ha aceptado tu mensaje. Escríbeme por correo, por favor.',
+      invalid:
+        'Algún dato no es válido y tu mensaje no se ha enviado. Vuelve atrás para revisar tu nombre, tu correo y tu mensaje, o escríbeme por correo.',
+    },
+    invalid: {
+      name: 'Escribe tu nombre.',
+      email: 'Indica un correo electrónico al que pueda responderte.',
+      topic: 'Elige de qué se trata.',
+      messageShort: 'Cuéntame brevemente qué necesitas (al menos 10 caracteres).',
+      messageLong: 'El mensaje debe tener menos de 5000 caracteres. Si es más largo, escríbeme por correo.',
+    },
   },
   result: { backHome: 'Volver a la página principal', backToForm: 'Volver al formulario' },
   cv: {

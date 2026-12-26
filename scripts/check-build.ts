@@ -9,10 +9,10 @@
  * - Fantasy noindex: every one of those pages carries a robots meta with `noindex`.
  * - No script files on the main site: every home page and CV page keeps its scripts inline. A script file loads before
  *   the first paint, and pushes LCP over its budget whenever Lighthouse's estimate counts it (ADR 3).
- * - Linked stylesheets: each home page and CV page, the 404 page, `/contact/sent` and each fantasy page link no more of
- *   them than their limit, which is what they link today. Astro writes a stylesheet into the page only while it is under
- *   4 096 bytes; one that outgrows that becomes a file that loads before the first paint, and took `/` over its LCP
- *   budget in ADR 3's forced case while every other check here passed.
+ * - Linked stylesheets: each home page and CV page, the 404 page, each language's `/contact/sent` and each fantasy page
+ *   link no more of them than their limit, which is what they link today. Astro writes a stylesheet into the page only
+ *   while it is under 4 096 bytes; one that outgrows that becomes a file that loads before the first paint, and took `/`
+ *   over its LCP budget in ADR 3's forced case while every other check here passed.
  * - Home styles: a home page's HTML holds neither the golden haze's styles (`@view-transition`) nor `site.css`
  *   (`--color-base:`). They reach it in the stylesheet it links, `home.css`: the HTML has to fit a first response (the
  *   next check), and Astro would write either file into it if the page imported that file by itself. The linked
@@ -38,12 +38,13 @@
  * - Career line: a home page's styles keep each `animation-timeline` as a declaration of its own. Vite's minifier folds
  *   one into the `animation` shorthand, where browsers reject it, and the line in Experience no longer fills on scroll.
  *   The end-to-end tests can't see that: the dev server doesn't minify.
- * The pages rendered on demand, `/contact/error` and `/fantasy/error`, aren't in the static build, so nothing here sees
- * them; the end-to-end tests do, but on the dev server, which bundles styles differently.
+ * The pages rendered on demand, `/fantasy/error` and each language's `/contact/error`, aren't in the static build, so
+ * nothing here sees them; the end-to-end tests do, but on the dev server, which bundles styles differently.
  * Exits 1, naming each failed check.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { sep } from 'node:path';
+import { LOCALE_INFO, LOCALES } from '../src/lib/locales';
 import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { CV_PAGES, HOME_PAGES, INDEXED_PAGES } from './build-pages';
@@ -61,7 +62,7 @@ const FANTASY_ROOT = '/fantasy';
 const STYLESHEET_LIMITS: Record<string, number> = {
   ...Object.fromEntries(INDEXED_PAGES.map((page) => [page, 1])),
   '/404': 0,
-  '/contact/sent': 0,
+  ...Object.fromEntries(LOCALES.map((locale) => [LOCALE_INFO[locale].contactSent, 0])),
 };
 const FANTASY_STYLESHEET_LIMIT = 1;
 /** The pages whose HTML has to fit a first response: near the line, with no room in ADR 3's forced case for a round trip. */

@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { drawnInOtherFonts } from '../../scripts/render-guard';
 import { cvFor } from '../../src/data/cv-text';
 import { wordsFor } from '../../src/data/words';
+import { contactAction, sentMessage } from '../../src/lib/contact/forms';
 import { availabilityLine, formatPeriod, openToText, statusText, tierLabel } from '../../src/lib/format';
 import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { SITE_URL } from '../../src/lib/site';
@@ -18,6 +19,21 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
   const cv = cvFor(locale);
   const info = LOCALE_INFO[locale];
   const { identity } = cv;
+  const { contact } = words;
+  /** The address of this language's form, which a test that stubs the endpoint's answer matches whole. */
+  const endpoint = `**${contactAction('site', locale)}`;
+
+  const contactForm = (page: Page) => page.locator('#contact form');
+  const status = (page: Page) => page.locator('#contact [role="status"]');
+  const submit = (page: Page) => contactForm(page).getByRole('button', { name: contact.submit, exact: true });
+
+  async function fillValid(page: Page): Promise<void> {
+    const form = contactForm(page);
+    await form.getByLabel(contact.fields.name, { exact: true }).fill('Ada Lovelace');
+    await form.getByLabel(contact.fields.email, { exact: true }).fill('ada@example.test');
+    await form.getByLabel(contact.fields.topics['b2b-contract'], { exact: true }).check();
+    await form.getByLabel(contact.fields.message, { exact: true }).fill('We have a senior frontend role for you.');
+  }
 
   test.describe(`the home page in "${locale}"`, () => {
     test.beforeEach(async ({ page }) => {
@@ -131,6 +147,147 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
     });
   });
 
+  test.describe(`the contact form in "${locale}"`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(info.home);
+    });
+
+    test('is sent in place, in its language', async ({ page }) => {
+      await expect(contactForm(page)).toHaveAttribute('action', contactAction('site', locale));
+      const before = page.url();
+      const request = page.waitForRequest(endpoint);
+      await fillValid(page);
+      await submit(page).click();
+      expect((await request).method()).toBe('POST');
+      await expect(status(page)).toHaveText(sentMessage('site', locale));
+      await expect(contactForm(page)).toBeHidden();
+      expect(page.url()).toBe(before);
+    });
+
+    test('says that it is sending, until the answer comes', async ({ page }) => {
+      const looked = Promise.withResolvers<void>();
+      await page.route(endpoint, async (route) => {
+        await looked.promise;
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+      });
+      await fillValid(page);
+      await submit(page).click();
+      // Soft, so that the answer is let go and the test ends either way.
+      const sending = contactForm(page).getByRole('button', { name: contact.sending, exact: true });
+      await expect.soft(sending).toBeDisabled();
+      looked.resolve();
+      await expect(status(page)).toHaveText(sentMessage('site', locale));
+    });
+
+    test('says what went wrong in its language, with the email address', async ({ page }) => {
+      let answer = { status: 429, contentType: 'application/json', body: '{"ok":false,"error":"rate_limited"}' };
+      await page.route(endpoint, (route) => route.fulfill(answer));
+      await fillValid(page);
+      const mail = status(page).locator(`a[href="mailto:${identity.email}"]`);
+
+      await submit(page).click();
+      await expect(status(page)).toHaveText(`${contact.errors.rate_limited} ${identity.email}`);
+      await expect(mail).toBeVisible();
+
+      answer = { status: 502, contentType: 'application/json', body: '{"ok":false,"error":"send_failed"}' };
+      await submit(page).click();
+      await expect(status(page)).toHaveText(`${contact.errors.send_failed} ${identity.email}`);
+
+      answer = { status: 500, contentType: 'text/html', body: '<html>boom</html>' };
+      await submit(page).click();
+      await expect(status(page)).toHaveText(`${contact.errors.generic} ${identity.email}`);
+      await expect(mail).toBeVisible();
+    });
+
+    test('is told by the endpoint what was wrong with each field, in its language', async ({ page }) => {
+      const answer = await page.request.post(contactAction('site', locale), {
+        headers: { accept: 'application/json' },
+        form: { name: '', email: 'x', topic: 'full-time', message: 'short', website: '' },
+      });
+      expect(answer.status()).toBe(422);
+      const { name, email, messageShort } = contact.invalid;
+      expect(await answer.json()).toEqual({
+        ok: false,
+        error: 'invalid',
+        fields: { name, email, message: messageShort },
+      });
+    });
+  });
+
+  test.describe(`the contact form in "${locale}", without JavaScript`, () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('lands on a page of its language', async ({ page }) => {
+      await page.goto(info.home);
+      await fillValid(page);
+      await submit(page).click();
+      await expect(page).toHaveURL(info.contactSent);
+      await expect(page.locator('html')).toHaveAttribute('lang', info.lang);
+      await expect(page.locator('h1')).toHaveText(contact.sentTitle);
+      const main = page.getByRole('main');
+      await expect(main.getByText(contact.sentDetail, { exact: true })).toBeVisible();
+      await expect(main.getByRole('link', { name: words.result.backHome, exact: true })).toHaveAttribute('href', info.home);
+    });
+  });
+
+  test.describe(`the contact result pages in "${locale}"`, () => {
+    test('say why a message was not sent, and lead back to the form', async ({ page }) => {
+      const main = page.getByRole('main');
+      for (const [reason, line] of [
+        ['rate_limited', contact.errors.rate_limited],
+        ['send_failed', contact.errors.send_failed],
+        ['invalid', contact.errors.invalid],
+        ['nonsense', contact.errors.generic],
+      ] as const) {
+        await page.goto(`${info.contactError}?reason=${reason}`);
+        await expect(page.locator('html')).toHaveAttribute('lang', info.lang);
+        await expect(page).toHaveTitle(words.meta.notSent.title);
+        await expect(page.locator('h1')).toHaveText(contact.notSentTitle);
+        await expect(main.getByText(line), reason).toBeVisible();
+        await expect(main.locator(`a[href="mailto:${identity.email}"]`)).toBeVisible();
+        const back = main.getByRole('link', { name: words.result.backToForm, exact: true });
+        await expect(back).toHaveAttribute('href', `${info.home}#contact`);
+      }
+    });
+
+    for (const path of [info.contactSent, `${info.contactError}?reason=invalid`]) {
+      test(`${path} stays out of search, under the plain header`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+        const header = page.locator('header');
+        await expect(header.locator('nav a')).toHaveText([
+          words.header.portfolio,
+          words.header.experience,
+          words.header.skills,
+          words.header.contact,
+        ]);
+        const hrefs = await header.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+        const sections = ['portfolio', 'experience', 'skills', 'contact'].map((id) => `${info.home}#${id}`);
+        expect(hrefs).toEqual([...sections, info.cv]);
+        await expect(page.locator('.mode-switch')).toHaveCount(0);
+      });
+
+      test(`${path} says nothing in English`, async ({ page }) => {
+        await page.goto(path);
+        expect(await englishLeftOn(page, locale)).toEqual([]);
+        // The same page in English, where the words this looks for are.
+        await page.goto(path.replace(info.home, ''));
+        const { meta, contact: english } = wordsFor('en');
+        const [title, heading] =
+          path === info.contactSent
+            ? [meta.sent.title, english.sentTitle]
+            : [meta.notSent.title, english.notSentTitle];
+        expect(await englishLeftOn(page, locale)).toEqual(expect.arrayContaining([title, heading]));
+      });
+
+      test(`${path} has no accessibility violations`, async ({ page }) => {
+        await page.goto(path);
+        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+        expect(results.violations).toEqual([]);
+      });
+    }
+  });
+
   if (info.ownCv) {
     test.describe(`the CV page in "${locale}"`, () => {
       test.beforeEach(async ({ page }) => {
@@ -215,16 +372,21 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
       test('says nothing in English', async ({ page }) => {
         await page.goto(path);
         expect(await englishLeftOn(page, locale)).toEqual([]);
-        // What finds nothing here has to find the English where there is some.
+        // What finds nothing here has to find the English where there is some. No page holds any in a script alone.
+        const { layout, meta, hero, skills, contact } = wordsFor('en');
+        await page.addScriptTag({ type: 'text/plain', content: `button.textContent = '${contact.sending}';` });
+        expect(await englishLeftOn(page, locale), 'an inline script').toEqual([contact.sending]);
         await page.goto(english);
-        const { layout, meta, hero, skills } = wordsFor('en');
         const { title, description } = english === '/' ? meta.home : meta.cv;
         const found = await englishLeftOn(page, locale);
         expect(found).toEqual(
           expect.arrayContaining([cvFor('en').identity.headline, layout.skipLink, title, description, hero.write]),
         );
         expect(found, 'a single word').toContain(skills.education);
-        if (english === '/') expect(found, 'an accessible name').toContain(hero.skillsLabel);
+        if (english === '/') {
+          expect(found, 'an accessible name').toContain(hero.skillsLabel);
+          expect(found, "a data attribute, which only the form's script reads").toContain(contact.errors.generic);
+        }
       });
 
       test('is drawn in its own fonts', async ({ page }) => {

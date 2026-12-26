@@ -61,6 +61,22 @@ export interface PageWords {
       message: string;
       honeypot: string;
     };
+    /** The button while a message is on its way. */
+    sending: string;
+    /** "Message sent.", then when to expect a reply: the success line in place, and the page a plain post lands on. */
+    sentTitle: string;
+    sentDetail: string;
+    notSentTitle: string;
+    /** Why a message wasn't sent. The email address, as a link, follows each. */
+    errors: {
+      generic: string;
+      rate_limited: string;
+      send_failed: string;
+      /** Only a visitor without JavaScript sees this one: with it, each field shows its own message. */
+      invalid: string;
+    };
+    /** What the endpoint says about each field it rejects (`validate.ts`). */
+    invalid: { name: string; email: string; topic: string; messageShort: string; messageLong: string };
   };
   /** The links on the pages that a plain post of the contact form lands on. */
   result: { backHome: string; backToForm: string };

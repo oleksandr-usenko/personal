@@ -90,8 +90,12 @@ a:hover {
   padding-block: clamp(4rem, 12vw, 7rem);
 }
 
+/*
+ * The 22vw keeps the longest word of every language's title whole on enlarged text: today "enviado.", 3.26 em wide. At
+ * the usual size it is never the smaller.
+ */
 .result-page h1 {
-  font-size: min(23vw, clamp(2.4rem, 6vw, 3.25rem));
+  font-size: min(22vw, clamp(2.4rem, 6vw, 3.25rem));
   color: var(--color-heading);
 }
 

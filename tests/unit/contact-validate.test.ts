@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { wordsFor } from '../../src/data/words';
 import { TOPIC_LABELS, validateContact } from '../../src/lib/contact/validate';
+
+const messages = wordsFor('en').contact.invalid;
 
 const valid = {
   name: '  Ada Lovelace ',
@@ -10,7 +13,7 @@ const valid = {
 
 describe('validateContact', () => {
   it('returns trimmed data for valid input', () => {
-    expect(validateContact(valid)).toEqual({
+    expect(validateContact(valid, messages)).toEqual({
       ok: true,
       data: {
         name: 'Ada Lovelace',
@@ -49,11 +52,23 @@ describe('validateContact', () => {
     ],
   ])('rejects %s with its exact error', (_case, override, errors) => {
     expect(longEmail.length).toBeGreaterThan(254);
-    expect(validateContact({ ...valid, ...override })).toEqual({ ok: false, errors });
+    expect(validateContact({ ...valid, ...override }, messages)).toEqual({ ok: false, errors });
+  });
+
+  it('speaks the language it is given', () => {
+    const { name, email, topic, messageShort, messageLong } = wordsFor('es').contact.invalid;
+    expect(validateContact({}, wordsFor('es').contact.invalid)).toEqual({
+      ok: false,
+      errors: { name, email, topic, message: messageShort },
+    });
+    expect(validateContact({ ...valid, message: 'x'.repeat(5001) }, wordsFor('es').contact.invalid)).toEqual({
+      ok: false,
+      errors: { message: messageLong },
+    });
   });
 
   it('reports every missing field', () => {
-    expect(validateContact({})).toEqual({
+    expect(validateContact({}, messages)).toEqual({
       ok: false,
       errors: {
         name: 'Enter your name.',
@@ -65,11 +80,12 @@ describe('validateContact', () => {
   });
 
   it('accepts Cyrillic names and emoji', () => {
-    const result = validateContact({ ...valid, name: 'Олександр', message: "Привіт 👋 let's talk about a role" });
+    const cyrillic = { ...valid, name: 'Олександр', message: "Привіт 👋 let's talk about a role" };
+    const result = validateContact(cyrillic, messages);
     expect(result).toMatchObject({ ok: true, data: { name: 'Олександр', message: "Привіт 👋 let's talk about a role" } });
 
-    expect(validateContact({ ...valid, message: '👋'.repeat(5000) }).ok).toBe(true);
-    expect(validateContact({ ...valid, message: '👋'.repeat(5001) })).toEqual({
+    expect(validateContact({ ...valid, message: '👋'.repeat(5000) }, messages).ok).toBe(true);
+    expect(validateContact({ ...valid, message: '👋'.repeat(5001) }, messages)).toEqual({
       ok: false,
       errors: { message: 'Keep the message under 5,000 characters, or email me directly.' },
     });

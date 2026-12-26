@@ -4,7 +4,7 @@ import ContactScript from '../ContactScript.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { cvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
-import { sentMessage } from '../../lib/contact/forms';
+import { contactAction, statusWords } from '../../lib/contact/forms';
 import type { Locale } from '../../lib/locales';
 
 interface Props {
@@ -22,7 +22,7 @@ const [emailUser, emailDomain] = email.split('@');
   <p class="section-intro">{words.intro}</p>
   <div class="contact-layout">
     <div class="contact-main">
-      <form class="contact-form" method="post" action="/api/contact" data-contact-form>
+      <form class="contact-form" method="post" action={contactAction('site', locale)} data-contact-form>
         <ContactFields locale={locale} submitLabel={words.submit} />
       </form>
       <p
@@ -30,7 +30,7 @@ const [emailUser, emailDomain] = email.split('@');
         role="status"
         aria-live="polite"
         data-contact-status
-        data-sent-message={sentMessage('site')}
+        {...statusWords('site', locale)}
         data-email-user={emailUser}
         data-email-domain={emailDomain}
       >

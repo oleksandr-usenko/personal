@@ -19,6 +19,8 @@ const PAGES = [
   '/es/cv',
   '/contact/sent',
   '/contact/error?reason=invalid',
+  '/es/contact/sent',
+  '/es/contact/error?reason=invalid',
   '/no-such-page',
   ...FANTASY_TABS.map(({ path }) => path),
   '/fantasy/sent',

@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
 import { wordsFor } from '../../data/words';
-import { CONTACT_FORMS } from '../../lib/contact/forms';
+import { notSentTitle } from '../../lib/contact/forms';
 import { contactErrorMessage } from '../../lib/contact/messages';
 import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 import '../../styles/site.css';
@@ -19,7 +19,7 @@ interface Props {
 const { locale } = Astro.props;
 const { email } = cvFor(locale).identity;
 const { meta, result } = wordsFor(locale);
-const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
+const message = contactErrorMessage(Astro.url.searchParams.get('reason'), locale);
 ---
 <BaseLayout
   locale={locale}
@@ -30,7 +30,7 @@ const message = contactErrorMessage(Astro.url.searchParams.get('reason'));
   noindex
 >
   <section class="result-page container">
-    <h1>{CONTACT_FORMS.site.notSentTitle}</h1>
+    <h1>{notSentTitle('site', locale)}</h1>
     <p>{message} <ObfuscatedEmail locale={locale} email={email} /></p>
     <p><a href={sectionHref(locale, 'contact')}>{result.backToForm}</a></p>
   </section>
