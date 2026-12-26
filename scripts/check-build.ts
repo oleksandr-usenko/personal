@@ -35,10 +35,13 @@
  * - No switch styles on the CV: a CV page's styles never mention `.mode-switch`.
  * - Reveal script: the scripts each home page and `/fantasy` ship for `pagereveal`, run as built (`reveal-harness.ts`),
  *   each play the haze for a visitor from the other, and nothing for a page revealed again with only its referrer to go
- *   by. Between two home pages, which both opt in, the transition is skipped. A visitor leaving for the CV gets no
- *   transition, so the CV page logs no error for one it can't handle. `/fantasy`'s copy holds the haze on a first arrival
- *   and lets go once the sheet has painted; a home page's never holds, and ships none of the code for it (no
- *   `PerformanceObserver`).
+ *   by. Between two home pages, which both opt in, the transition is skipped, also when only the referrer tells. A
+ *   visitor leaving for the CV gets no transition, so the CV page logs no error for one it can't handle. `/fantasy`'s
+ *   copy holds the haze on a first arrival and lets go once the sheet has painted; a home page's never holds, and ships
+ *   none of the code for it (no `PerformanceObserver`).
+ * - Way back: the script `/fantasy` ships for it (`way-back.ts`), run as built (`way-back-harness.ts`) on the page's own
+ *   links, of which it finds those before it. With another language's home page noted, "Formal" leads there and every
+ *   link to `/cv` to that language's CV; with nothing noted, or a word that is no address on the list, each stays.
  * - Warm-up: in a home page's styles, the haze's sample (`HazeWarmUp.astro`, the `hw-` rules) holds as many
  *   `color-mix()` as its source, each with a variable in it. Vite's minifier works out a mix of plain colors in advance,
  *   and the browser then draws an ordinary color with another program than the sheet needs.
@@ -61,6 +64,7 @@ import { attributeOf, hreflangsOf, siteLinksOf } from './page-links';
 import { colorMixesOf, stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
 import { requireBuild, STATIC_DIR, staticFileFor } from './static-files';
+import { runInTab } from './way-back-harness';
 
 const JS_BUDGET_BYTES = 10_240;
 const FANTASY_OWN_JS_GZIP_BYTES = 30_720;
@@ -334,9 +338,11 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
 
   const arriveFrom = (path: string) =>
     runReveal(source, { ...setup, navigation: { activation: { from: { url: `${SITE_URL}${path}` } } } });
+  const referredFrom = (path: string) =>
+    runReveal(source, { ...setup, referrer: `${SITE_URL}${path}`, navigationType: 'navigate' });
   const told = arriveFrom(from);
   expectReveal(`from ${from} by the Navigation API`, told.fire(true), played);
-  const guessing = runReveal(source, { ...setup, referrer: `${SITE_URL}${from}`, navigationType: 'navigate' });
+  const guessing = referredFrom(from);
   expectReveal(`from ${from} by the referrer`, guessing.fire(true), played);
   const holds = page === FANTASY_ROOT;
   expectReveal(`the haze held on a first arrival from ${from}`, guessing.held(), holds);
@@ -353,8 +359,37 @@ function checkRevealOn(page: string, from: string, arrival: Arrival): void {
   if (page === FANTASY_ROOT) return;
   for (const other of HOME_PAGES.filter((home) => home !== page)) {
     expectReveal(`from ${other}`, arriveFrom(other).fire(true), skipped);
+    expectReveal(`from ${other} by the referrer`, referredFrom(other).fire(true), skipped);
     expectReveal(`leaving for ${other}`, leaveFor(other), { skipped: 1, readyCaught: 1 });
   }
+}
+
+/** The copy of the sheet's script a visitor gets, on the sheet's own links: it finds them by how the page is written. */
+function checkWayBack(): void {
+  const html = readBuilt(FANTASY_ROOT);
+  const source = scriptsOf(html).inline.find((body) => body.includes('sessionStorage'));
+  if (source === undefined) throw new Error(`${FANTASY_ROOT} has no inline script that reads the tab's storage`);
+  const built = siteLinksOf(html);
+  // It runs as soon as the browser reaches it, when no link after it is on the page yet.
+  const reached = siteLinksOf(html.slice(0, html.indexOf(source))).length;
+  const english = LOCALE_INFO[DEFAULT_LOCALE];
+  const expectLinks = (noted: string | null, { home, cv }: { home: string; cv: string }) => {
+    const links = built.map(({ href, nav }) => ({ href, within: nav ? `.${nav}` : '' }));
+    runInTab(source, { noted }, links.slice(0, reached));
+    const expected = built.map(({ href, nav }) =>
+      href === english.home && nav === 'mode-switch' ? home : href === english.cv ? cv : href,
+    );
+    for (const wanted of [home, cv]) {
+      if (!expected.includes(wanted)) failures.push(`Way back: ${FANTASY_ROOT} has no link that could lead to ${wanted}.`);
+    }
+    for (const [at, { href }] of links.entries()) {
+      if (href === expected[at]) continue;
+      const link = `its link to ${built[at]!.href} leads to ${href}, expected ${expected[at]}`;
+      failures.push(`Way back: ${FANTASY_ROOT} with ${JSON.stringify(noted)} noted: ${link}.`);
+    }
+  };
+  for (const locale of LOCALES) expectLinks(LOCALE_INFO[locale].home, LOCALE_INFO[locale]);
+  for (const noted of [null, 'toString']) expectLinks(noted, english);
 }
 
 function checkWarmUp(): void {
@@ -398,6 +433,7 @@ for (const check of [
   checkTransitionOptIn,
   checkNoSwitchOnCv,
   checkRevealScript,
+  checkWayBack,
   checkWarmUp,
   checkCareerLine,
 ]) {
@@ -417,5 +453,5 @@ console.log(
     "the home pages' styles out of their HTML, their fonts, the first response of the home pages, the sheet and the mounts " +
     "tab, sitemap, canonical URLs, each page's languages, links that lead somewhere, translated pages that stay in " +
     'their language, the view transition only on the home and fantasy pages, no switch styles on the CV, ' +
-    "the reveal script and its hold, the haze's warm-up, the career line.",
+    "the reveal script and its hold, the sheet's way back, the haze's warm-up, the career line.",
 );

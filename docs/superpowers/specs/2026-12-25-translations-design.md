@@ -122,4 +122,7 @@ It is printed from `/es/cv` as the English one is from `/cv`, and holds to the s
 
 **Calls made while writing this,** each open to change: who the readers are (§1); the addresses, and the same English words in them (§2); Spanish first (§2); English for the fantasy pages, the 404 page and the covers' words (§1); no redirect (§1); the way back to the visitor's language (§4); which code steps aside on a narrow phone (§3); "Formal | Fantasy" untranslated (§4); "tú" and "ви" (§5); the language line in the email (§6); one body font for all of `/uk` (§7).
 
+**Calls made while building it,** each open to change too:
+- A home page notes its address a second time whenever the browser shows it (`pageshow`). Back can bring a page up from the browser's cache, where no script runs anew. Without the second note, going from `/es` to `/`, back to `/es` and on to the sheet left `/` noted, and "Formal" opened the English page, against §4. It costs 82 bytes of script. A sheet that itself comes up from that cache keeps the links it was loaded with, so a jump of several steps through the history can lead to the earlier language.
+
 **Open:** the word forms (§5), who reads the Spanish (§5), and the Ukrainian body font (§7). None of them holds up the shared groundwork.

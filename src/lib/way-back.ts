@@ -43,7 +43,11 @@ export function noteAgainScript(home: string): string {
   return `addEventListener("pageshow",()=>{${noteHomeScript(home)}})`;
 }
 
-/** The sheet's script, for the end of the page: it points the links it finds there at the noted language's pages. */
+/**
+ * The sheet's script, for the end of the page: it points the links it finds there at the noted language's pages. It runs
+ * once, as the page loads. So a sheet that Back brings up from the browser's cache keeps the links it was loaded with:
+ * right going back step by step, and the earlier language's only after a jump of several steps past a change of language.
+ */
 export function wayBackScript(routes: Record<string, string>): string {
   return `{
 ${READ_NOTE}

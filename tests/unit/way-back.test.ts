@@ -1,5 +1,5 @@
-import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { runInTab, type Tab } from '../../scripts/way-back-harness';
 import {
   borrowedCvHomes,
   cvBackScript,
@@ -31,70 +31,20 @@ describe('wayBack', () => {
   });
 });
 
-/** A tab's storage, as a page's script gets it. */
-interface Tab {
-  /** What it holds; null for nothing noted yet. */
-  noted?: string | null;
-  /** How it fails: when the script asks for `sessionStorage` itself, or for what is in it. */
-  throws?: 'storage' | 'item';
-}
-
-/** A link on the page the script runs on. */
-interface Link {
-  href: string;
-  /** The element around it, or the link's own class, that a selector can ask for. */
-  within: string;
-}
-
-/**
- * Runs `source` in a fresh context that holds only what the script may use of a browser: the tab's storage, and a
- * document that finds `links` by their address and by what they stand in. Gives what the storage holds afterwards, and
- * once the page has been shown, as after loading or when the browser brings it back from its cache.
- */
-function run(source: string, { noted = null, throws }: Tab, links: Link[] = []): { ran: string | null; shown: string | null } {
-  const blocked = () => {
-    throw new Error('The storage is blocked');
-  };
-  let stored = noted;
-  const storage = {
-    getItem: (key: string) => (throws ? blocked() : key === 'home' ? stored : null),
-    setItem: (key: string, value: string) => {
-      if (throws) blocked();
-      if (key === 'home') stored = value;
-    },
-  };
-  const querySelectorAll = (selector: string) => {
-    const [, within, href] = /^(\.[\w-]+)?\s?(?:a(?:\[href="([^"]+)"\])?)?$/.exec(selector)!;
-    return links.filter((link) => (!within || link.within === within) && (!href || link.href === href));
-  };
-  const onShow: (() => void)[] = [];
-  const context = createContext({
-    addEventListener: (type: string, listener: () => void) => {
-      if (type === 'pageshow') onShow.push(listener);
-    },
-    document: { querySelectorAll, querySelector: (selector: string) => querySelectorAll(selector)[0] ?? null },
-  });
-  Object.defineProperty(context, 'sessionStorage', { get: () => (throws === 'storage' ? blocked() : storage) });
-  runInContext(source, context);
-  const ran = stored;
-  for (const listener of onShow) listener();
-  return { ran, shown: stored };
-}
-
 describe('noteHomeScript', () => {
   it("notes the home page's address, and nothing where the storage is blocked", () => {
     expect(noteHomeScript('/es')).toBe('try{sessionStorage.setItem("home","/es")}catch{}');
-    expect(run(noteHomeScript('/es'), {}).ran).toBe('/es');
+    expect(runInTab(noteHomeScript('/es'), {}).ran).toBe('/es');
     // The last home page counts.
-    expect(run(noteHomeScript('/'), { noted: '/es' }).ran).toBe('/');
-    for (const throws of ['storage', 'item'] as const) expect(run(noteHomeScript('/es'), { throws }).ran).toBeNull();
+    expect(runInTab(noteHomeScript('/'), { noted: '/es' }).ran).toBe('/');
+    for (const throws of ['storage', 'item'] as const) expect(runInTab(noteHomeScript('/es'), { throws }).ran).toBeNull();
   });
 });
 
 describe('noteAgainScript', () => {
   it('notes the address whenever the page is shown, and not before', () => {
-    expect(run(noteAgainScript('/es'), { noted: '/' })).toEqual({ ran: '/', shown: '/es' });
-    for (const throws of ['storage', 'item'] as const) expect(run(noteAgainScript('/es'), { throws }).shown).toBeNull();
+    expect(runInTab(noteAgainScript('/es'), { noted: '/' })).toEqual({ ran: '/', shown: '/es' });
+    for (const throws of ['storage', 'item'] as const) expect(runInTab(noteAgainScript('/es'), { throws }).shown).toBeNull();
   });
 });
 
@@ -108,7 +58,7 @@ describe("the sheet's script", () => {
       { href: '/cv', within: 'main' },
       { href: '/', within: 'main' },
     ];
-    run(wayBackScript(wayBackRoutes()), tab, links);
+    runInTab(wayBackScript(wayBackRoutes()), tab, links);
     return links.map(({ href }) => href);
   }
   const ENGLISH = ['/', '/fantasy', '/cv', '/cv', '/'];
@@ -142,7 +92,7 @@ describe("the English CV's script", () => {
   /** Where the CV's back link leads once the script has run, in a tab like this one. */
   function backLink(tab: Tab): string {
     const back = { href: '/', within: '.cv-back' };
-    run(cvBackScript(['/xx']), tab, [back]);
+    runInTab(cvBackScript(['/xx']), tab, [back]);
     return back.href;
   }
 

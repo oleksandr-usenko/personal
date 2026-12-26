@@ -10,7 +10,7 @@ paths:
   - "src/pages/es/**"
   - "src/pages/contact/**"
   - "src/pages/og/home*.astro"
-  - "src/layouts/BaseLayout.astro"
+  - "src/layouts/*.astro"
   - "scripts/{build-pages,cv-pdfs,page-links,social-images,translation-*}.ts"
   - "tests/unit/{locales,no-literal-words,way-back}.test.ts"
   - "tests/unit/{cv-text,translation-rows,build-pages,generated-files,page-links}.test.ts"

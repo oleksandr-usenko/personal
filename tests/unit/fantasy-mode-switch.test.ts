@@ -121,6 +121,16 @@ describe.each([
     expect(formal.fire(true)).toEqual(skippedOnce);
   });
 
+  it('plays nothing between two home pages when only the referrer tells', () => {
+    for (const [here, before] of [
+      ['/es', '/'],
+      ['/', '/es'],
+    ] as const) {
+      const page = reveal(here, { referrer: ORIGIN + before, navigationType: 'navigate' });
+      expect(page.fire(true), `${before} to ${here}`).toEqual({ types: [], skipped: 1, readyCaught: 1, arrival: 'none' });
+    }
+  });
+
   it('ships a script that skips, on leaving, what the next page would not play', () => {
     const to = (path: string) => ({ entry: { url: ORIGIN + path } });
     const skippedOnce = { skipped: 1, readyCaught: 1 };
