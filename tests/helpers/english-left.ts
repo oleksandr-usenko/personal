@@ -1,0 +1,59 @@
+import type { Page } from '@playwright/test';
+import { wordLeaves } from '../../scripts/translation-rows';
+import { cv } from '../../src/data/cv';
+import { CV_TEXTS, cvFor, sourcedOf, type TranslatedLocale } from '../../src/data/cv-text';
+import { wordsFor } from '../../src/data/words';
+
+const oneSpaced = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/** Every English text that this language says otherwise: the CV data's sentences and short labels, the pages' words. */
+function translatedEnglish(locale: TranslatedLocale): string[] {
+  const text = CV_TEXTS[locale];
+  const own = wordLeaves(wordsFor(locale), cvFor(locale));
+  return [
+    ...sourcedOf(cv, text)
+      .filter(({ english, sourced }) => sourced.text !== english)
+      .map(({ english }) => english),
+    ...Object.keys(text.labels),
+    ...wordLeaves(wordsFor('en'), cvFor('en'))
+      .filter(({ value }, at) => value !== own[at]!.value)
+      .map(({ value }) => value),
+  ];
+}
+
+/**
+ * The English texts a translated page still says, to a reader, a screen reader or a search engine; none on a page that is
+ * whole. Capitals count, since some lines differ in nothing else. A single word counts only where it is all there is:
+ * "Email" may be part of a name. The covers' drawings aren't read: their words stay in English (translations spec §1).
+ */
+export async function englishLeftOn(page: Page, locale: TranslatedLocale): Promise<string[]> {
+  const { shown, parts } = await page.evaluate(() => {
+    const covers = [...document.querySelectorAll<HTMLElement>('.tile-cover')];
+    const read = (node: Node) => !covers.some((cover) => cover.contains(node));
+
+    // `innerText` joins what a reader sees as one text, past the tags inside it.
+    for (const cover of covers) cover.style.display = 'none';
+    const shown = document.body.innerText;
+    for (const cover of covers) cover.style.removeProperty('display');
+
+    const parts = [document.title];
+    for (const meta of document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="description"], meta[property="og:title"], meta[property="og:description"]',
+    )) {
+      parts.push(meta.content);
+    }
+    for (const element of [...document.querySelectorAll('[aria-label], [alt], [title], [placeholder]')].filter(read)) {
+      for (const name of ['aria-label', 'alt', 'title', 'placeholder']) parts.push(element.getAttribute(name) ?? '');
+    }
+    // The text nodes also hold what this screen hides and a printed page shows.
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      if (read(node) && !node.parentElement!.closest('script, style')) parts.push(node.textContent!);
+    }
+    return { shown, parts };
+  });
+  const whole = new Set(parts.map(oneSpaced));
+  const all = [shown, ...parts].map(oneSpaced).join('\n');
+  const english = [...new Set(translatedEnglish(locale).map(oneSpaced))];
+  return english.filter((text) => (text.includes(' ') ? all.includes(text) : whole.has(text)));
+}

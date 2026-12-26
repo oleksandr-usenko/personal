@@ -20,6 +20,7 @@ interface Props {
   title: string;
   description: string;
   path: string;
+  /** The social image; without one, the language's own. */
   ogImage?: string;
   noindex?: boolean;
   jsonLd?: object;
@@ -33,7 +34,7 @@ const {
   title,
   description,
   path,
-  ogImage = '/og/home.png',
+  ogImage = LOCALE_INFO[locale].ogImage,
   noindex = false,
   jsonLd,
   theme,

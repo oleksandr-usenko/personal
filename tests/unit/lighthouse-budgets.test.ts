@@ -2,12 +2,21 @@ import { describe, expect, it } from 'vitest';
 import main from '../../lighthouserc.json';
 import fantasy from '../../lighthouserc.fantasy.json';
 import pkg from '../../package.json';
+import { INDEXED_PAGES, lighthouseUrl } from '../../scripts/build-pages';
 
 const assertions: Record<string, [string, Record<string, unknown>]> = main.ci.assert.assertions as never;
 
 describe('the Lighthouse budgets', () => {
-  it('cover the home page and the CV, and the character sheet in a run of its own', () => {
-    expect(main.ci.collect.url).toEqual(['http://localhost/', 'http://localhost/cv']);
+  it('cover every home page and CV page, and the character sheet in a run of its own', () => {
+    expect(main.ci.collect.url).toEqual(INDEXED_PAGES.map(lighthouseUrl));
+    // /es/ has the slash because LHCI's server redirects /es to it, and Vercel doesn't. In ADR 3's forced case that
+    // redirect alone takes a home page over its LCP budget; a CV page, asked for as visitors do, has room for it.
+    expect(main.ci.collect.url).toEqual([
+      'http://localhost/',
+      'http://localhost/cv',
+      'http://localhost/es/',
+      'http://localhost/es/cv',
+    ]);
     // The two fantasy pages that hydrate React: the paper doll and the mounts.
     expect(fantasy.ci.collect.url).toEqual(['http://localhost/fantasy', 'http://localhost/fantasy/mounts']);
   });

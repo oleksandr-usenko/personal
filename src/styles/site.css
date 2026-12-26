@@ -108,8 +108,12 @@ a:hover {
   scroll-margin-top: 1rem;
 }
 
+/*
+ * The 15.5vw keeps the longest section heading of every language whole on enlarged text: today "Habilidades", 4.69 em
+ * wide. At the usual size it is never the smaller.
+ */
 .section > h2 {
-  font-size: min(17vw, clamp(2rem, 4.5vw, 2.75rem));
+  font-size: min(15.5vw, clamp(2rem, 4.5vw, 2.75rem));
   color: var(--color-heading);
 }
 

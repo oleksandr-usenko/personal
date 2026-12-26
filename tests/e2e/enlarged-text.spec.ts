@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fantasy } from '../../src/data/fantasy';
+import { wordsFor } from '../../src/data/words';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
 import { barOf } from '../helpers/bar';
 import { inside, overlaps } from '../helpers/boxes';
@@ -14,6 +15,8 @@ import { loadedCount } from '../helpers/pictures';
 const PAGES = [
   '/',
   '/cv',
+  '/es',
+  '/es/cv',
   '/contact/sent',
   '/contact/error?reason=invalid',
   '/no-such-page',
@@ -98,10 +101,10 @@ for (const path of PAGES) {
 test('hides the skip link whole, until it has focus, at twice the text size', async ({ page }) => {
   await setTextSize(page, 32);
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const path of ['/', '/cv', '/fantasy']) {
+  for (const [path, locale] of [['/', 'en'], ['/cv', 'en'], ['/es', 'es'], ['/fantasy', 'en']] as const) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
-    const skip = page.getByRole('link', { name: 'Skip to content' });
+    const skip = page.getByRole('link', { name: wordsFor(locale).layout.skipLink });
     // Its words take two lines there, so it is taller than one line would be.
     const hidden = (await skip.boundingBox())!;
     expect(hidden.y + hidden.height, `the foot of the link on ${path}`).toBeLessThanOrEqual(0);
@@ -173,14 +176,15 @@ for (const path of ['/', '/fantasy']) {
 
 // The home page's links ran under the switch before they took lines of their own. The sheet's never have: it is a guard.
 // The switch stands inside the bar's frame, which gives up most of its inset for it in the narrowest window.
-for (const path of ['/', '/fantasy']) {
+for (const [path, locale] of [['/', 'en'], ['/es', 'es'], ['/fantasy', 'en']] as const) {
   test(`keeps the switch on ${path} clear of the links around it at twice the text size`, async ({ page }) => {
     await setTextSize(page, 32);
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
+    const modes = page.getByRole('navigation', { name: wordsFor(locale).header.modeLabel });
     for (const width of [320, 390, 480, 575, 577, 768, 1280]) {
       await resize(page, width);
-      const box = (await page.getByRole('navigation', { name: 'Mode' }).boundingBox())!;
+      const box = (await modes.boundingBox())!;
       expect(inside(box, (await barOf(page).boundingBox())!), `inside the frame at ${width}px`).toBe(true);
       for (const link of await page.locator('header nav:not(.mode-switch) a, header > a').all()) {
         expect(overlaps(box, (await link.boundingBox())!), `${await link.textContent()} at ${width}px`).toBe(false);

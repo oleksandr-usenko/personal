@@ -31,7 +31,7 @@ const availabilityShort: PageWords['format']['availabilityShort'] = (status, ope
 
 /** The English pages' words. The strings the site spec fixes ("Write to me") are quoted from it, never reworded. */
 export const wordsEn: PageWords = {
-  languageNames: { en: 'English' },
+  languageNames: { en: 'English', es: 'Spanish' },
   format: {
     period: (start, end) => `${yearMonth(start)} – ${end === 'present' ? 'present' : yearMonth(end)}`,
     status: STATUS,

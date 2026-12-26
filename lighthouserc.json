@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": ".vercel/output/static",
-      "url": ["http://localhost/", "http://localhost/cv"],
+      "url": ["http://localhost/", "http://localhost/cv", "http://localhost/es/", "http://localhost/es/cv"],
       "numberOfRuns": 3
     },
     "assert": {

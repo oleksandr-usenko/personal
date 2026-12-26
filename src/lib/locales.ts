@@ -2,7 +2,7 @@
  * The site's languages and each one's addresses (translations spec §2). The parts that every language renders read them
  * from here. English comes first and is the default. No import from Astro, so scripts and tests can read it too.
  */
-export const LOCALES = ['en'] as const;
+export const LOCALES = ['en', 'es'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
@@ -41,6 +41,20 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     ogImage: '/og/home.png',
     contactSent: '/contact/sent',
     contactError: '/contact/error',
+  },
+  es: {
+    code: 'ES',
+    lang: 'es',
+    ogLocale: 'es_ES',
+    home: '/es',
+    cv: '/es/cv',
+    ownCv: true,
+    pdf: '/oleksandr-usenko-cv-es.pdf',
+    pdfName: 'Oleksandr_Usenko_CV_ES.pdf',
+    ogPage: '/og/home-es',
+    ogImage: '/og/home-es.png',
+    contactSent: '/es/contact/sent',
+    contactError: '/es/contact/error',
   },
 };
 

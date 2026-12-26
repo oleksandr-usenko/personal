@@ -1,7 +1,7 @@
 ---
 import ModeSwitch from '../ModeSwitch.astro';
 import { wordsFor } from '../../data/words';
-import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
+import { DEFAULT_LOCALE, LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 
 /**
  * The main site's header. With `modeSwitch` it is a framed bar with the Formal | Fantasy switch at its right end; only
@@ -16,6 +16,8 @@ interface Props {
 const { locale, modeSwitch = false } = Astro.props;
 const info = LOCALE_INFO[locale];
 const words = wordsFor(locale).header;
+// "Formal" and "Fantasy" are English words on every page: one in another language tells a screen reader so (WCAG 3.1.2).
+const modesLang = locale === DEFAULT_LOCALE ? undefined : DEFAULT_LOCALE;
 ---
 <header class={modeSwitch ? 'site-header has-switch' : 'site-header container'}>
   <nav aria-label={words.navLabel}>
@@ -27,5 +29,5 @@ const words = wordsFor(locale).header;
     </ul>
   </nav>
   <a class="site-cv-link" href={info.cv}>{words.cv}</a>
-  {modeSwitch && <ModeSwitch current="formal" label={words.modeLabel} home={info.home} />}
+  {modeSwitch && <ModeSwitch current="formal" label={words.modeLabel} home={info.home} wordsLang={modesLang} />}
 </header>

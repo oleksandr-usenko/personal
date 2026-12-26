@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOCALE, HOME_PATHS, isLocale, LOCALE_INFO, LOCALES, sectionHref } from '../../src/lib/locales';
 
 describe('the languages', () => {
-  it('lists English first, with the addresses the site has today', () => {
-    expect(LOCALES[0]).toBe('en');
+  it('lists English first, with the addresses it had before there were others', () => {
+    expect(LOCALES).toEqual(['en', 'es']);
     expect(DEFAULT_LOCALE).toBe('en');
-    expect(HOME_PATHS[0]).toBe('/');
+    expect(HOME_PATHS).toEqual(['/', '/es']);
     expect(LOCALE_INFO.en).toEqual({
       code: 'EN',
       lang: 'en',
@@ -22,6 +22,23 @@ describe('the languages', () => {
     });
   });
 
+  it('gives Spanish a CV of its own, and its addresses under /es', () => {
+    expect(LOCALE_INFO.es).toEqual({
+      code: 'ES',
+      lang: 'es',
+      ogLocale: 'es_ES',
+      home: '/es',
+      cv: '/es/cv',
+      ownCv: true,
+      pdf: '/oleksandr-usenko-cv-es.pdf',
+      pdfName: 'Oleksandr_Usenko_CV_ES.pdf',
+      ogPage: '/og/home-es',
+      ogImage: '/og/home-es.png',
+      contactSent: '/es/contact/sent',
+      contactError: '/es/contact/error',
+    });
+  });
+
   it('gives every language its own addresses, without a trailing slash', () => {
     expect(Object.keys(LOCALE_INFO)).toEqual([...LOCALES]);
     expect(new Set(HOME_PATHS).size).toBe(LOCALES.length);
@@ -34,9 +51,14 @@ describe('the languages', () => {
   });
 
   it('knows a language only by an own name on the list', () => {
-    for (const value of ['EN', 'toString', '__proto__', '', null, undefined, 'uk', 'ru']) expect(isLocale(value)).toBe(false);
-    expect(isLocale('en')).toBe(true);
+    for (const value of ['EN', 'ES', 'toString', '__proto__', '', null, undefined, 'uk', 'ru']) {
+      expect(isLocale(value)).toBe(false);
+    }
+    for (const value of LOCALES) expect(isLocale(value)).toBe(true);
   });
 
-  it('links to a section of a home page', () => expect(sectionHref('en', 'contact')).toBe('/#contact'));
+  it('links to a section of a home page', () => {
+    expect(sectionHref('en', 'contact')).toBe('/#contact');
+    expect(sectionHref('es', 'contact')).toBe('/es#contact');
+  });
 });

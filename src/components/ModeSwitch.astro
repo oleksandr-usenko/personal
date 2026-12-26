@@ -11,14 +11,20 @@ interface Props {
   label: string;
   /** The home page that "Formal" leads to. */
   home: string;
+  /** The language of the two words, on a page in another one. */
+  wordsLang?: string;
 }
 
-const { current, label, home } = Astro.props;
+const { current, label, home, wordsLang } = Astro.props;
 const MODES = [
   { id: 'formal', label: 'Formal', href: home },
   { id: 'fantasy', label: 'Fantasy', href: '/fantasy' },
 ] as const;
 ---
 <nav class="mode-switch" aria-label={label}>
-  {MODES.map((mode) => <a href={mode.href} aria-current={mode.id === current ? 'true' : undefined}>{mode.label}</a>)}
+  {
+    MODES.map((mode) => (
+      <a href={mode.href} lang={wordsLang} aria-current={mode.id === current ? 'true' : undefined}>{mode.label}</a>
+    ))
+  }
 </nav>

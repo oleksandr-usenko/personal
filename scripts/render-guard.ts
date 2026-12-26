@@ -39,7 +39,7 @@ async function describeText(devtools: CDPSession, node: DomNode, parent: DomNode
  * Every text on the page with a glyph from a font the page didn't load itself, and that font. The session stays open
  * and ends with the page: detaching it would also drop the media the page emulates, print for the CV.
  */
-async function drawnInOtherFonts(page: Page): Promise<string[]> {
+export async function drawnInOtherFonts(page: Page): Promise<string[]> {
   const devtools = await page.context().newCDPSession(page);
   await devtools.send('DOM.enable');
   await devtools.send('CSS.enable');

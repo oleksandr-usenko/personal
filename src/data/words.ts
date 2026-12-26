@@ -2,6 +2,7 @@ import type { ContactTopic } from '../lib/contact/validate';
 import type { Locale } from '../lib/locales';
 import type { Cv, OpenTo, Tier } from './schema';
 import { wordsEn } from './words.en';
+import { wordsEs } from './words.es';
 
 type Status = Cv['identity']['availability']['status'];
 
@@ -82,7 +83,7 @@ export interface PageWords {
   links: { newTab: string; emailAt: string };
 }
 
-const WORDS: Record<Locale, PageWords> = { en: wordsEn };
+const WORDS: Record<Locale, PageWords> = { en: wordsEn, es: wordsEs };
 
 /** The words of a language's pages. */
 export function wordsFor(locale: Locale): PageWords {

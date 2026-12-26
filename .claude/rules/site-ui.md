@@ -3,11 +3,9 @@ paths:
   - "src/components/site/**"
   - "src/components/*.astro"
   - "src/assets/portrait.jpg"
-  - "tests/unit/portrait.test.ts"
   - "src/styles/{bar,base,home,site,site-switch}.css"
   - "src/assets/fonts/**"
   - "astro.config.ts"
-  - "tests/unit/display-font.test.ts"
   - "src/scripts/{contact-form,covers,email-link}.ts"
   - "src/pages/index.astro"
   - "tests/e2e/home-*.spec.ts"
@@ -15,10 +13,9 @@ paths:
   - "src/pages/404.astro"
   - "tests/e2e/not-found.spec.ts"
   - "tests/e2e/enlarged-text.spec.ts"
-  - "tests/unit/contrast.test.ts"
   - "public/favicon.svg"
   - "src/assets/covers/**"
-  - "tests/unit/cover-art.test.ts"
+  - "tests/unit/{portrait,display-font,contrast,cover-art,style-order}.test.ts"
 ---
 
 # The main site's look, sections and accessibility
@@ -26,7 +23,7 @@ paths:
 - The look is direction C, "armor off" (site spec §5). Colors are the tokens in `site.css`'s `:root`: base, glow, surface, text, soft text, muted, heading, gold and its hover, line, the portrait's ring fill, error, the "available" green and the three skill-tier edges. Use a token; a new color becomes a token there first. The one exception is a cover's drawing: its colors, and the shadow under a cover, are written in `covers/` and `PortfolioSection.astro`, because they belong to the picture, not to the theme. Dark only. Cormorant Garamond sets the name and headings, Karla the body; they come through Astro's Fonts API, never a stylesheet link. The layout preloads every face the first screen is set in (Cormorant Garamond 600, Karla 400 and 600): a face that arrives after the first paint swaps in and moves the hero's buttons, a layout shift (`home-hero.spec.ts`).
 - Cormorant Garamond 600 is a file in the repo, `src/assets/fonts/cormorant-garamond-latin-600.woff2`: Fontsource's, without its glyph names and the numeric features nothing set in it uses (fractions, numerators, denominators, tabular and lining figures), so that `/` stays under its LCP budget in ADR 3's forced case. A style that needs one of them means making the file again with it, by the command in `astro.config.ts`. `pnpm check:build` keeps it under 21 595 bytes, and its license, `OFL.txt`, stays beside it (`display-font.test.ts`).
 - The line token borders fields and the secondary button, so it keeps 3:1 against base and surface (WCAG 1.4.11, `contrast.test.ts`). Text tokens keep 4.5:1.
-- A page imports its theme's CSS itself. The layout imports only `base.css`, the rules both themes share (box sizing, the skip link's position, visually hidden text, and the contact form's honeypot), so `/cv` never ships the main site's styles and the main site never ships the CV's. They load in either order, so no other stylesheet may set what a selector of `base.css` sets (`style-order.test.ts`).
+- A page imports its theme's CSS itself. The layout imports only `base.css`, the rules both themes share (box sizing, the skip link's position, visually hidden text, and the contact form's honeypot), so `/cv` never ships the main site's styles and the main site never ships the CV's. They load in either order, so no other stylesheet may set again, on the same selector, what `base.css` sets (`style-order.test.ts`).
 - The sections, in order: hero, portfolio, experience, skills, contact (site spec §5). Each is a component in `src/components/site/` rendering a `section` with an id; the header links to them as `/#id`, so the links work from every page.
 - The portfolio, `cv.projects` in the data, is big tiles without a box, two to a row and one on a phone: a 16:10 cover, then on the page itself the name, the role, a link to the product, what the product is, the stack. Only a side project's tile adds its status and what I built. A work project's story is Experience's to tell, never both (`home-sections.spec.ts`).
 - The home page is the condensed view: experience shows each role's first four bullets (`HOME_BULLETS` in `ExperienceSection.astro`) and links to `/cv`, which shows them all. The numbers of a work project's `outcome` have to be among those bullets.

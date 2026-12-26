@@ -155,11 +155,20 @@ describe('numbersOf', () => {
 // its line in each of these three.
 
 /** The sign a language writes before a decimal part. */
-const DECIMAL: Record<TranslatedLocale, '.' | ','> = {};
+const DECIMAL: Record<TranslatedLocale, '.' | ','> = { es: ',' };
 /** What would claim an audience for Lessonberg, as `cv-data.test.ts` has it for English. */
-const TRACTION: Record<TranslatedLocale, RegExp> = {};
+const TRACTION: Record<TranslatedLocale, RegExp> = {
+  es: /\busuari[oa]s?\b|\b(?:usad|utilizad)[oa]s? por\b|\blo usan\b|\bclientes?\b/i,
+};
 /** The paths of the sentences and of the page words that read as in English on purpose. */
-const SAME: Record<TranslatedLocale, { sentences: string[]; words: string[] }> = {};
+const SAME: Record<TranslatedLocale, { sentences: string[]; words: string[] }> = {
+  es: {
+    sentences: ['identity.role', 'experience.ctaima.title', 'experience.datacave.title', 'experience.cleveroad.title'],
+    words: ['header.portfolio', 'header.cv', 'portfolio.title', 'cv.navLabel', 'cv.sections.portfolio', 'cv.stack'],
+  },
+};
+/** A number with an ordinary space before its unit, where a line could break between the two. */
+const LOOSE_UNIT = /\d (?:%|(?:s|MB|kB)\b)/;
 
 describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (locale) => {
   const translation: CvText = CV_TEXTS[locale];
@@ -173,13 +182,25 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
 
   it('was made from the English the site has now', () => expect(staleSources(cv, translation)).toEqual([]));
 
-  it('states the same numbers as the English, sentence by sentence and word by word', () => {
+  it('states the same numbers as the English, in every sentence, label and word', () => {
     for (const { path, english, sourced } of sourcedOf(cv, translation)) {
       expect(numbersOf(sourced.text, DECIMAL[locale]), path).toEqual(numbersOf(english, '.'));
+    }
+    for (const [label, own] of Object.entries(translation.labels)) {
+      expect(numbersOf(own, DECIMAL[locale]), `labels.${label}`).toEqual(numbersOf(label, '.'));
     }
     for (const { path, english, value } of leaves) {
       expect(numbersOf(value, DECIMAL[locale]), path).toEqual(numbersOf(english, '.'));
     }
+  });
+
+  it('leaves no word empty', () => {
+    expect(leaves.filter(({ value }) => value.trim() === '').map(({ path }) => path)).toEqual([]);
+  });
+
+  it('keeps a number and its unit on one line, with a no-break space', () => {
+    const shown = [...stringsIn(local), ...leaves];
+    expect(shown.filter(({ value }) => LOOSE_UNIT.test(value)).map(({ path }) => path)).toEqual([]);
   });
 
   it('holds no phone number', () => expect(everything).not.toMatch(PHONE_PATTERN));
