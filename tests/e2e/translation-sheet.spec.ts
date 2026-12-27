@@ -9,7 +9,7 @@ import { wordsFor } from '../../src/data/words';
 // The sheet a translation's reader gets (translations spec §5): a file of its own, opened from the disk as they open it.
 
 const PATH = 'header.contact';
-const rows = sheetRows(cv, CV_TEXTS.es, wordsFor('en'), wordsFor('es'));
+const rows = sheetRows(cv, CV_TEXTS.es, wordsFor('en'), wordsFor('es'), true);
 const number = rows.findIndex(({ path }) => path === PATH) + 1;
 
 test.beforeEach(async ({ page }, testInfo) => {

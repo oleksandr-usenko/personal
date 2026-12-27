@@ -8,7 +8,8 @@ import { SITE_URL } from '../../lib/site';
 
 /**
  * The home page's social image, in the language its page file names. Not a page for people, so its title and description
- * stay in English: `pnpm assets` screenshots it at 1200×630 into public/og/, as the image link previews show.
+ * stay in English, but for the name. `pnpm assets` screenshots it at 1200×630 into public/og/, as the image link previews
+ * show.
  */
 interface Props {
   locale: Locale;
@@ -23,7 +24,7 @@ const cv = homeCvFor(locale);
   bare
   noindex
   path={LOCALE_INFO[locale].ogPage}
-  title="Oleksandr Usenko, social image"
+  title={`${cv.identity.name}, social image`}
   description="The picture shown when a link to the site is shared."
 >
   <div class="og-card">

@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type RevealSetup, runReveal } from '../../scripts/reveal-harness';
 import { FANTASY_TABS } from '../../src/lib/fantasy/tabs';
+import { HOME_PATHS as HOMES } from '../../src/lib/locales';
 import { arrivalFor, cameFrom, revealScript } from '../../src/lib/mode-switch';
 
 // Which animation an arriving page plays (site spec §7.1): the haze between the modes, a quick crossfade between two
 // tabs, nothing otherwise, and nothing when the page can't be sure where the visitor came from.
 const TABS = FANTASY_TABS.map((tab) => tab.path);
-const HOMES = ['/', '/es'];
 const ORIGIN = 'https://oleksandr-usenko.com';
 
 describe('arrivalFor', () => {
@@ -20,13 +20,16 @@ describe('arrivalFor', () => {
   });
 
   it("labels it from and to every language's home page", () => {
-    expect(arrivalFor('/fantasy', '/es', TABS, HOMES)).toBe('into-fantasy');
-    expect(arrivalFor('/es', '/fantasy/raids', TABS, HOMES)).toBe('into-formal');
+    for (const home of ['/', '/es', '/uk']) {
+      expect(arrivalFor('/fantasy', home, TABS, HOMES), home).toBe('into-fantasy');
+      expect(arrivalFor(home, '/fantasy/raids', TABS, HOMES), home).toBe('into-formal');
+    }
   });
 
   it('plays nothing between two home pages', () => {
     expect(arrivalFor('/es', '/', TABS, HOMES)).toBeNull();
     expect(arrivalFor('/', '/es', TABS, HOMES)).toBeNull();
+    expect(arrivalFor('/uk', '/es', TABS, HOMES)).toBeNull();
   });
 
   it('crossfades only between two tab pages', () => {
@@ -38,7 +41,7 @@ describe('arrivalFor', () => {
 
   it('plays the haze only between a home page and fantasy mode', () => {
     // No other formal page opts in to the transition, so there is nothing to play there.
-    for (const formal of ['/cv', '/es/cv', '/contact/sent', '/es/contact/sent', '/no-such-page']) {
+    for (const formal of ['/cv', '/es/cv', '/contact/sent', '/es/contact/sent', '/uk/contact/sent', '/no-such-page']) {
       expect(arrivalFor(formal, '/fantasy', TABS, HOMES), `/fantasy to ${formal}`).toBeNull();
       expect(arrivalFor('/fantasy', formal, TABS, HOMES), `${formal} to /fantasy`).toBeNull();
     }

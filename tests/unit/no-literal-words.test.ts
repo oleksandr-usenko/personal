@@ -53,7 +53,7 @@ const SET_HTML: Record<string, string[]> = { 'src/layouts/BaseLayout.astro': ['{
 const ALLOWED = [
   'LinkedIn',
   'GitHub',
-  'Oleksandr Usenko, social image',
+  ', social image',
   'The picture shown when a link to the site is shared.',
 ];
 

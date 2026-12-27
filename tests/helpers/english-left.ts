@@ -1,16 +1,9 @@
 import type { Page } from '@playwright/test';
 import { englishWordLeaves, wordLeaves } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
-import { CV_TEXTS, homeCvFor, localizeCv, sourcedOf, type HomeCvText, type TranslatedLocale } from '../../src/data/cv-text';
-import { wordsFor, type SiteWords } from '../../src/data/words';
-import { TEXT_RULES, wholeWord } from './text-rules';
-
-/** A language's text, and what it says in English on purpose (`TEXT_RULES`). One not on the site's list yet has it too. */
-export interface Translated {
-  text: HomeCvText;
-  words: SiteWords;
-  same: readonly string[];
-}
+import { CV_TEXTS, homeCvFor, sourcedOf, type TranslatedLocale } from '../../src/data/cv-text';
+import { wordsFor } from '../../src/data/words';
+import { rulesFor, wholeWord } from './text-rules';
 
 /** What a page says: the text a reader sees, as one, and every text of its own. */
 interface PageTexts {
@@ -18,20 +11,16 @@ interface PageTexts {
   parts: string[];
 }
 
-const listed = (locale: TranslatedLocale): Translated => ({
-  text: CV_TEXTS[locale],
-  words: wordsFor(locale),
-  same: TEXT_RULES[locale]!.same,
-});
-
 const oneSpaced = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /**
  * Every English text a page in this language can't show: the page words it says otherwise or not at all, and of the data
  * what it says otherwise and what no formal page shows.
  */
-function translatedEnglish({ text, words, same }: Translated): { ofPages: string[]; ofData: string[] } {
-  const own = new Map(wordLeaves(words, localizeCv(cv, text)).map(({ path, value }) => [path, value]));
+function translatedEnglish(locale: TranslatedLocale): { ofPages: string[]; ofData: string[] } {
+  const text = CV_TEXTS[locale];
+  const { same } = rulesFor(locale);
+  const own = new Map(wordLeaves(wordsFor(locale), homeCvFor(locale)).map(({ path, value }) => [path, value]));
   const english = englishWordLeaves(homeCvFor('en'));
   const stays = english.filter(({ path }) => same.includes(path)).map(({ value }) => value);
   return {
@@ -54,8 +43,8 @@ function translatedEnglish({ text, words, same }: Translated): { ofPages: string
  * counts wherever it stands whole, a single word of the data only where it is all there is: "Testing" may be part of a
  * name.
  */
-export function englishIn({ shown, parts }: PageTexts, language: TranslatedLocale | Translated): string[] {
-  const { ofPages, ofData } = translatedEnglish(typeof language === 'string' ? listed(language) : language);
+export function englishIn({ shown, parts }: PageTexts, locale: TranslatedLocale): string[] {
+  const { ofPages, ofData } = translatedEnglish(locale);
   const whole = new Set(parts.map(oneSpaced));
   const all = [shown, ...parts].map(oneSpaced).join('\n');
   const inside = (word: string) => wholeWord(word.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).test(all);
@@ -70,7 +59,7 @@ export function englishIn({ shown, parts }: PageTexts, language: TranslatedLocal
  * to say; none on a page that is whole. The covers' drawings aren't read: their words stay in English (translations spec
  * §1). Nor is the data's own name where the structured data gives it as `name`, as it does in every language (spec §8).
  */
-export async function englishLeftOn(page: Page, language: TranslatedLocale | Translated): Promise<string[]> {
+export async function englishLeftOn(page: Page, locale: TranslatedLocale): Promise<string[]> {
   const texts = await page.evaluate((ownName) => {
     const covers = [...document.querySelectorAll<HTMLElement>('.tile-cover')];
     const read = (node: Node) => !covers.some((cover) => cover.contains(node));
@@ -108,5 +97,5 @@ export async function englishLeftOn(page: Page, language: TranslatedLocale | Tra
     }
     return { shown, parts };
   }, cv.identity.name);
-  return englishIn(texts, language);
+  return englishIn(texts, locale);
 }

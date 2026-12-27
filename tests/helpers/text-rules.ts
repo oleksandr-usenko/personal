@@ -1,7 +1,4 @@
-/**
- * What a language's text is held to (translations spec §5). The languages go by a plain string, so that a text can be
- * checked before its language is on the site's list.
- */
+/** What a language's text is held to (translations spec §5). */
 export interface TextRules {
   /** The sign before a decimal part. */
   decimal: ',' | '.';
@@ -14,7 +11,8 @@ export interface TextRules {
   latinAllowed?: readonly string[];
 }
 
-export const TEXT_RULES: Record<string, TextRules> = {
+/** The languages go by a plain string: a new one has no rules until they are written here, and `rulesFor` says so. */
+const TEXT_RULES: Record<string, TextRules> = {
   es: {
     decimal: ',',
     spacedUnits: ['%', 's', 'MB', 'kB'],
@@ -45,6 +43,13 @@ export const TEXT_RULES: Record<string, TextRules> = {
     ],
   },
 };
+
+/** The rules of a language. One without any stops the test that asks, by its name. */
+export function rulesFor(language: string): TextRules {
+  const rules = Object.hasOwn(TEXT_RULES, language) ? TEXT_RULES[language] : undefined;
+  if (rules === undefined) throw new Error(`tests/helpers/text-rules.ts has no rules for "${language}"`);
+  return rules;
+}
 
 /**
  * Matches one of these words where it stands whole. `\b` would do in English only: it takes "ñ" and every Cyrillic letter

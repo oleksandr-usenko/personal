@@ -65,7 +65,7 @@ const CONTACT = 'Контакти';
 
 /** The Ukrainian pages' words. They say "ви" to the reader. */
 export const wordsUk: WordsFor<false> = {
-  languageNames: { en: 'англійська', es: 'іспанська' },
+  languageNames: { en: 'англійська', es: 'іспанська', uk: 'українська' },
   format: {
     period: (start, end) => `${yearMonth(start)} – ${end === 'present' ? 'дотепер' : yearMonth(end)}`,
     availabilityLine: (status, openTo, city, timezone) =>

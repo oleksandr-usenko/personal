@@ -21,3 +21,17 @@ const LATIN_WORD = String.raw`\p{Script=Latin}[\p{Script=Latin}\p{N}]*`;
 export function latinRuns(text: string): string[] {
   return text.match(new RegExp(`${LATIN_WORD}(?:[ -]${LATIN_WORD})*`, 'gu')) ?? [];
 }
+
+/** The Cyrillic capitals drawn like Latin ones. */
+const LOOK_ALIKES = 'АВЕЅІЈКМНОРСТУХ';
+
+/**
+ * What looks like a Latin name but is typed in Cyrillic letters: a letter that touches a digit ("В2В"), or an
+ * abbreviation all of whose letters have a Latin twin ("СЕТ").
+ */
+export function cyrillicLookAlikes(text: string): string[] {
+  const words = text.match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.filter(
+    (word) => /\p{Script=Cyrillic}\p{N}|\p{N}\p{Script=Cyrillic}/u.test(word) || new RegExp(`^[${LOOK_ALIKES}]{2,}$`, 'u').test(word),
+  );
+}

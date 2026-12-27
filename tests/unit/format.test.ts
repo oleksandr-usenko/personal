@@ -8,6 +8,7 @@ import {
   tierLabel,
 } from '../../src/lib/format';
 import { cv } from '../../src/data/cv';
+import { homeCvFor } from '../../src/data/cv-text';
 import { wordsFor } from '../../src/data/words';
 import { LOCALES } from '../../src/lib/locales';
 
@@ -40,9 +41,11 @@ describe('the availability parts', () => {
 
 // The descriptions are written whole, availability included, so a change of status doesn't reach them by itself.
 describe.each(LOCALES)('the home page\'s description in "%s"', (locale) => {
-  it('says the availability the data has', () => {
+  it('ends with the availability the data has, as its availability line begins', () => {
     const { description } = wordsFor(locale).meta.home;
-    expect(description, `meta.home.description in words.${locale}.ts`).toContain(statusText(cv, locale));
+    const last = description.split('. ').at(-1)!.replace(/\.$/, '');
+    const line = availabilityLine(homeCvFor(locale), locale);
+    expect(line.startsWith(last), `"${last}", in words.${locale}.ts, beside "${line}"`).toBe(true);
   });
 });
 

@@ -20,7 +20,11 @@ const STATUS: Record<ContactError, number> = { rate_limited: 429, invalid: 422, 
 const FORM_LINE: Record<ContactFormId, string> = { site: '', fantasy: 'Form: Fantasy sheet\n' };
 
 /** The line after that, so the reply can be in the form's language; the email itself is in English. */
-const LANGUAGE_LINE: Record<Locale, string> = { en: '', es: 'Language: Spanish\n' };
+const LANGUAGE_LINE: Record<Locale, string> = {
+  en: '',
+  es: 'Language: Spanish\n',
+  uk: 'Language: Ukrainian\n',
+};
 
 function redirect(location: string): Response {
   return new Response(null, { status: 303, headers: { location } });

@@ -90,7 +90,9 @@ describe('a word that a language lacks', () => {
     const { write, ...hero } = words.hero;
     expect(() => wordLeaves({ ...words, hero } as PageWords, cvFor('en'))).toThrow(/hero\.write/);
     const { cv: cvPage, ...noCvPage } = cvWordsFor('en');
-    expect(() => wordLeaves(noCvPage as PageWords, cvFor('en'))).toThrow(/cv/);
+    expect(() => wordLeaves(noCvPage as PageWords, cvFor('en'))).toThrow(
+      'cv is among the English words, and this language has none',
+    );
   });
 });
 
@@ -99,7 +101,7 @@ describe("the reader's sheet", () => {
   text.identity.role.text = 'The role, translated';
   text.kept = text.kept.filter((label) => label !== 'Mentoring');
   text.labels.Mentoring = 'The label, translated';
-  const rows = sheetRows(cv, text, words, { ...words, layout: { skipLink: 'The skip link, translated' } });
+  const rows = sheetRows(cv, text, words, { ...words, layout: { skipLink: 'The skip link, translated' } }, true);
 
   it('misses no line', () => {
     const expected = [
@@ -148,8 +150,17 @@ describe("the reader's sheet", () => {
     expect(without).toEqual(sourcedOf(cv, text).map(({ path }) => path));
   });
 
+  // The readers of a language without a CV of its own meet none of its lines on a CV.
+  it('names no CV among the places of a language that borrows the English one', () => {
+    for (const path of ['format.period(ctaima)', 'hero.write', 'links.newTab']) {
+      expect(wordPlace(path, true), path).toBe('home page, CV');
+      expect(wordPlace(path, false), path).toBe('home page');
+    }
+    expect(wordPlace('meta.home.title', false)).toBe('search results, link previews');
+  });
+
   it('refuses a word whose part of the words file has no place', () => {
-    expect(() => wordPlace('footer.madeWith')).toThrow(/footer\.madeWith/);
+    expect(() => wordPlace('footer.madeWith', true)).toThrow(/footer\.madeWith/);
   });
 
   const page = sheetPage(rows, 'es');
@@ -187,6 +198,17 @@ describe("the reader's sheet", () => {
     const told = /<noscript>([\s\S]*?)<\/noscript>/.exec(page)?.[1];
     expect(told).toMatch(/<p lang="es">.*\bordenador\b.*<\/p>/);
     expect(told).toMatch(/<p lang="en">.*\bcomputer\b.*<\/p>/);
+  });
+
+  // The Ukrainian sheet speaks English.
+  it('speaks once to a reader whose own words for it are the English ones', () => {
+    const page = sheetPage([{ path: 'x', english: 'A', translated: 'B' }], 'uk');
+    expect(page).toContain('<button type="button"><span lang="en">Copy my changes</span></button>');
+    expect(page.match(/<p lang="en">/g), 'where to open it').toHaveLength(1);
+    expect(page).toContain('<div class="intro">\n<div lang="en">');
+    expect(page).not.toMatch(/<(?:p|div|span) lang="uk">/);
+    expect(page).toContain('<th>Ukrainian</th>');
+    expect(page).toContain('<td lang="uk">B</td><td><textarea lang="uk"');
   });
 
   it('shows a line as it is written, not as markup', () => {

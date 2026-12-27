@@ -126,10 +126,12 @@ test('stores nothing beyond the tab', async ({ page, context }) => {
   expect(await context.cookies()).toEqual([]);
 });
 
-test('leaves the CV pages as they are', async ({ page }) => {
+test('leaves the CV pages to lead back to their own language', async ({ page }) => {
   const htmlOf = async (path: string) => (await page.request.get(path)).text();
   expect(await htmlOf('/es'), 'what a page with the note holds').toContain('sessionStorage');
-  for (const path of ['/cv', '/es/cv']) expect(await htmlOf(path), path).not.toContain('sessionStorage');
+  // The English one looks for a visitor from the Ukrainian pages (`ukrainian.spec.ts`). The Spanish one has no such.
+  expect(await htmlOf('/cv')).toContain('sessionStorage');
+  expect(await htmlOf('/es/cv')).not.toContain('sessionStorage');
 
   // Each CV leads back to its own language: who changes from the Spanish CV to the English one goes on in English.
   const back = page.locator('.cv-back');

@@ -1,9 +1,10 @@
 import { type CDPSession, expect, type Locator, type Page, test } from '@playwright/test';
 import { wordsFor } from '../../src/data/words';
-import { LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
+import { HOME_PATHS, LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
 import { arrival, pageErrors, revealed, settled } from '../helpers/arrival';
 import { BAR_FROM, barOf, codeName, middle, wordsOf } from '../helpers/bar';
 import { type Box, inside, overlaps } from '../helpers/boxes';
+import { fontsDrawing } from '../helpers/fonts';
 import { homeReady } from '../helpers/late';
 import { resize } from '../helpers/window';
 
@@ -340,6 +341,19 @@ test.describe('switching modes', () => {
     await expectHeldStill(page, [320, 360, 390, 768, 1024, 1240, 1280, 1890, ...breakpoints].sort((a, b) => a - b));
   });
 
+  // A page set in another font brings those letters of the sheet's (bar.css), or the words would change with the mode.
+  test('sets the two words in the same font in both modes', async ({ page }) => {
+    const fontsOn = async (path: string) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      return fontsDrawing(page, '.mode-switch a');
+    };
+    const onTheSheet = await fontsOn('/fantasy');
+    // The files call it both "Karla" and "Karla SemiBold", and which of the two is told may depend on the system.
+    expect(onTheSheet).toEqual([expect.stringMatching(/^Karla(?: SemiBold)?$/)]);
+    for (const home of HOME_PATHS) expect(await fontsOn(home), home).toEqual(onTheSheet);
+  });
+
   test('holds the switch still beside a scrollbar that takes room', async ({ playwright, baseURL }) => {
     // Playwright hides scrollbars. On Windows, by default, one takes some of the page's width, but none of its vw.
     const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
@@ -461,6 +475,7 @@ test.describe('switching modes', () => {
       ['/', 'Site mode', 'Fantasy', '/fantasy'],
       ['/fantasy', 'Character sheet', 'Raids', '/fantasy/raids'],
       ['/', 'Language', codeName('en', 'es'), '/es'],
+      ['/uk', wordsFor('uk').header.modeLabel, 'Fantasy', '/fantasy'],
     ] as const) {
       test(`animates nothing without JavaScript, from ${from} to ${to}`, async ({ page }) => {
         const played: string[] = [];
@@ -570,7 +585,7 @@ test.describe('the warm-up on the home page', () => {
 
 test('opts in on the home page and fantasy pages only', async ({ page }) => {
   const pages: [path: string, optsIn: boolean][] = [
-    ['/', true],
+    ...HOME_PATHS.map((home) => [home, true] as [string, boolean]),
     ['/fantasy', true],
     ['/fantasy/raids', true],
     ['/fantasy/sent', true],

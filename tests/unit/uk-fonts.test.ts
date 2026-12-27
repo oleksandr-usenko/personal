@@ -8,11 +8,12 @@ import { cv } from '../../src/data/cv';
 import { cvUk } from '../../src/data/cv.uk';
 import { wordsEn } from '../../src/data/words.en';
 import { wordsUk } from '../../src/data/words.uk';
+import { LOCALE_INFO } from '../../src/lib/locales';
 import { stringsIn } from '../helpers/strings-in';
 import { lineMetrics, missingFrom } from '../helpers/woff2';
 
-// The fonts of the Ukrainian pages, which no page loads yet. Each file is cut to the characters those pages can need, and
-// a character it lacks is drawn in another font, with no error anywhere. astro.config.ts says how each file is made.
+// The fonts of the Ukrainian pages. Each file is cut to the characters those pages can need, and a character it lacks is
+// drawn in another font, with no error anywhere. astro.config.ts says how each file is made.
 
 const FONTS = 'src/assets/fonts';
 const DISPLAY = `${FONTS}/cormorant-garamond-uk-600.woff2`;
@@ -32,9 +33,9 @@ const family = (cssVariable: string) => astroConfig.fonts?.find((font) => font.c
  */
 const SHOWN = [
   ...stringsIn(cv).map(({ value }) => value),
-  ...sheetRows(cv, cvUk, wordsEn, wordsUk).map(({ translated }) => translated),
+  ...sheetRows(cv, cvUk, wordsEn, wordsUk, false).map(({ translated }) => translated),
   ...Array.from({ length: 12 }, (_, at) => wordsUk.format.period(`2025-${String(at + 1).padStart(2, '0')}`, 'present')),
-  'EN ES UA',
+  ...Object.values(LOCALE_INFO).map(({ code }) => code),
 ].join('');
 
 const UKRAINIAN = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';

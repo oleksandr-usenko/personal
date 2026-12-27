@@ -3,19 +3,17 @@ import { expect, test, type Page } from '@playwright/test';
 import { drawnInOtherFonts } from '../../scripts/render-guard';
 import { cv as data } from '../../src/data/cv';
 import { cvFor, homeCvFor } from '../../src/data/cv-text';
-import { cvUk } from '../../src/data/cv.uk';
 import { cvWordsFor, wordsFor } from '../../src/data/words';
-import { wordsUk } from '../../src/data/words.uk';
 import { contactAction, sentMessage } from '../../src/lib/contact/forms';
 import { availabilityLine, formatPeriod, openToText, statusText, tierLabel } from '../../src/lib/format';
 import { LOCALE_INFO, LOCALES, ownsCv } from '../../src/lib/locales';
 import { SITE_URL } from '../../src/lib/site';
 import { alternatesOn } from '../helpers/alternates';
+import { cvName } from '../helpers/bar';
 import { englishLeftOn } from '../helpers/english-left';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { homeReady } from '../helpers/late';
 import { PHONE_PATTERN } from '../helpers/phone';
-import { TEXT_RULES } from '../helpers/text-rules';
 
 // Every language's pages but the English ones, which have specs of their own. Every word expected here comes from the
 // language's text files, so a new language is covered as soon as it is on the list (translations spec §5).
@@ -84,7 +82,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
       await expect(download).toHaveAttribute('href', info.pdf);
       await expect(download).toHaveAttribute('download', info.pdfName);
       for (const place of ['header', 'footer']) {
-        const link = page.locator(place).getByRole('link', { name: words.header.cv, exact: true });
+        const link = page.locator(place).getByRole('link', { name: cvName(locale) });
         await expect(link, `the CV link in the ${place}`).toHaveAttribute('href', info.cv);
       }
       await expect(page.getByRole('link', { name: words.experience.more, exact: true })).toHaveAttribute('href', info.cv);
@@ -427,7 +425,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
         expect(found, 'a single word').toContain(skills.education);
         if (englishPath === '/') {
           expect(found, 'an accessible name').toContain(hero.skillsLabel);
-          expect(found, "a picture's description").toContain(hero.portraitAlt(cv.identity.name));
+          expect(found, "a picture's description").toContain(hero.portraitAlt(homeCvFor('en').identity.name));
           expect(found, 'a short label').toContain('Practices');
           expect(found, "a data attribute, which only the form's script reads").toContain(english.errors.generic);
         }
@@ -474,14 +472,13 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
   }
 }
 
-// No language on the list writes the name in other letters, so this tries the Ukrainian text on pages of its own.
+// Only Ukrainian writes the name in other letters, so this tries its text on pages of its own.
 test.describe('what looks for English on a page', () => {
   const { name } = data.identity;
-  const alternateName = cvUk.labels[name]!;
-  const ukrainian = { text: cvUk, words: wordsUk, same: TEXT_RULES.uk!.same };
+  const alternateName = homeCvFor('uk').identity.name;
   const found = async (page: Page, body: string) => {
     await page.setContent(`<title>${alternateName}</title><h1>${alternateName}</h1>${body}`);
-    return englishLeftOn(page, ukrainian);
+    return englishLeftOn(page, 'uk');
   };
   const person = (facts: object) => `<script type="application/ld+json">${JSON.stringify(facts)}</script>`;
 

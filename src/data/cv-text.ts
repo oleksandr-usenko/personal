@@ -1,6 +1,7 @@
 import { CV_LOCALES, LOCALES, ownsCv, type CvLocale, type Locale, type LOCALE_INFO } from '../lib/locales';
 import { cv } from './cv';
 import { cvEs } from './cv.es';
+import { cvUk } from './cv.uk';
 import type { Cv } from './schema';
 
 /**
@@ -78,7 +79,10 @@ export type HomeCv = Omit<LocalCv, 'identity' | 'projects'> & {
 export type TranslatedLocale = Exclude<Locale, 'en'>;
 
 /** Each language's text, from its `cv.<lang>.ts`. */
-export const CV_TEXTS: { [L in TranslatedLocale]: CvTextFor<(typeof LOCALE_INFO)[L]['ownCv']> } = { es: cvEs };
+export const CV_TEXTS: { [L in TranslatedLocale]: CvTextFor<(typeof LOCALE_INFO)[L]['ownCv']> } = {
+  es: cvEs,
+  uk: cvUk,
+};
 
 /** Whether a project is a job's: its English role names the company, "Senior frontend developer, CTAIMA". */
 function isWork(cv: Cv, project: Project): boolean {

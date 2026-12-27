@@ -6,7 +6,7 @@ paths:
   - "src/assets/fonts/**"
   - "src/styles/bar.css"
   - "tests/e2e/seo.spec.ts"
-  - "tests/helpers/{alternates,woff2}.ts"
+  - "tests/helpers/{alternates,fonts,woff2}.ts"
   - "tests/unit/{site,json-ld,uk-fonts}.test.ts"
 ---
 
@@ -24,7 +24,7 @@ paths:
 - The `theme-color` meta repeats each theme's base color as a literal (the main site's base, the CV's white, the fantasy sheet's base): a meta tag can't read a CSS token.
 - The skip link is the first thing Tab reaches, and it moves focus to `main#main`.
 - `BaseLayout.astro` takes a `head` slot (the end of the head), a `header` slot (between the skip link and `main`) and a `footer` slot (the end of the body), which the fantasy layout fills. Only the main site's theme gets the site's own header and footer.
-- The fonts are families in `astro.config.ts`, and a page loads those its layout names. The main site in English and Spanish is set in `--font-display` (Cormorant Garamond 600) and `--font-body` (Karla). The Ukrainian pages have files of their own, `--font-display-uk` (Cormorant Garamond 600 with its Cyrillic letters) and `--font-body-uk` (Fixel Text 400, 500 and 600, since Karla has no Cyrillic), so no other page's fonts change (translations spec §7). Each is one file a face with both alphabets, cut to a list of characters: one that is missing is drawn in another font, silently, so `uk-fonts.test.ts` holds every file to all that the text can show, to what a visitor may type, and to the size a preloaded font may have.
+- The fonts are families in `astro.config.ts`, and a page loads those its layout names. The main site in English and Spanish is set in `--font-display` (Cormorant Garamond 600) and `--font-body` (Karla). A language says which it needs (`fonts` in `LOCALE_INFO`). The Ukrainian pages, `cyrillic`, get files of their own in place of the two, `--font-display-uk` (Cormorant Garamond 600 with its Cyrillic letters) and `--font-body-uk` (Fixel Text 400, 500 and 600, since Karla has no Cyrillic), so no other page's fonts change (translations spec §7); the layout points the stylesheets' two names at them on `<html>`, so no stylesheet knows of it. Each is one file a face with both alphabets, cut to a list of characters: one that is missing is drawn in another font, silently, so `uk-fonts.test.ts` holds every file to all that the text can show, to what a visitor may type, and to the size a preloaded font may have.
 - `--font-switch` is ten letters of Karla 600, for the words "Formal" and "Fantasy" on a page whose body font isn't Karla. `bar.css` asks for it before the body font. Another word there means cutting the file again; the same test says so.
 - A font file in `src/assets/fonts/` has its source, the source's SHA-256 and the commands that made it in a note above its family in `astro.config.ts`, and its license beside it. Change the file by those commands, and the note with them.
 - The Ukrainian families and `--font-switch` stay below `--font-body` in that list. Astro measures the fallback font of a name once, by the first family of that name, and preloads a file that two families name for the first of them only: placed above, a second Karla changes the English home page.

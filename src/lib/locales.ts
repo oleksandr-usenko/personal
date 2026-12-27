@@ -2,7 +2,7 @@
  * The site's languages and each one's addresses (translations spec §2). The parts that every language renders read them
  * from here. English comes first and is the default. No import from Astro, so scripts and tests can read it too.
  */
-export const LOCALES = ['en', 'es'] as const;
+export const LOCALES = ['en', 'es', 'uk'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
@@ -25,6 +25,8 @@ export interface LocaleInfo {
   ogImage: string;
   contactSent: string;
   contactError: string;
+  /** The alphabet its pages are set in, by which the layout picks their fonts (§7). */
+  fonts: 'latin' | 'cyrillic';
 }
 
 /** Each value as it is written, so that a type can tell a language with a CV of its own from one that borrows. */
@@ -42,6 +44,7 @@ export const LOCALE_INFO = {
     ogImage: '/og/home.png',
     contactSent: '/contact/sent',
     contactError: '/contact/error',
+    fonts: 'latin',
   },
   es: {
     code: 'ES',
@@ -56,6 +59,22 @@ export const LOCALE_INFO = {
     ogImage: '/og/home-es.png',
     contactSent: '/es/contact/sent',
     contactError: '/es/contact/error',
+    fonts: 'latin',
+  },
+  uk: {
+    code: 'UA',
+    lang: 'uk',
+    ogLocale: 'uk_UA',
+    home: '/uk',
+    cv: '/cv',
+    ownCv: false,
+    pdf: '/oleksandr-usenko-cv.pdf',
+    pdfName: 'Oleksandr_Usenko_CV.pdf',
+    ogPage: '/og/home-uk',
+    ogImage: '/og/home-uk.png',
+    contactSent: '/uk/contact/sent',
+    contactError: '/uk/contact/error',
+    fonts: 'cyrillic',
   },
 } as const satisfies Record<Locale, LocaleInfo>;
 

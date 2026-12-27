@@ -2,8 +2,10 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { cv } from '../../src/data/cv';
 import { wordsFor } from '../../src/data/words';
+import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { barOf, expectOutlinesInside, wordsOf } from '../helpers/bar';
 import { inside } from '../helpers/boxes';
+import { webFontsOf } from '../helpers/fonts';
 import { expectCurrentLinkFilled, expectFrameLine } from '../helpers/forced-colors';
 import { twoFrames } from '../helpers/frames';
 
@@ -29,26 +31,7 @@ test.describe('home hero', () => {
 
   test('preloads every font its first screen is set in', async ({ page }) => {
     // A font that arrives after the first paint swaps in and moves the hero's buttons: a layout shift.
-    const preloaded = await page.evaluate(() => {
-      const hrefs = [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].map(
-        (link) => new URL(link.href).pathname,
-      );
-      const faces: string[] = [];
-      for (const sheet of [...document.styleSheets]) {
-        for (const rule of [...sheet.cssRules]) {
-          if (!(rule instanceof CSSFontFaceRule)) continue;
-          const src = rule.style.getPropertyValue('src');
-          if (!hrefs.some((href) => src.includes(href))) continue;
-          // Astro names each face "<family>-<hash>".
-          const family = rule.style
-            .getPropertyValue('font-family')
-            .replace(/["']/g, '')
-            .replace(/-[0-9a-f]{8,}$/, '');
-          faces.push(`${family} ${rule.style.getPropertyValue('font-weight')}`);
-        }
-      }
-      return faces.sort();
-    });
+    const preloaded = (await webFontsOf(page)).filter(({ preloaded }) => preloaded).map(({ face }) => face);
     expect(preloaded).toEqual(['Cormorant Garamond 600', 'Karla 400', 'Karla 600']);
   });
 
@@ -115,7 +98,8 @@ test.describe('home hero', () => {
   });
 
   test("keeps a focused link's outline inside the frame", async ({ page }) => {
-    for (const [path, locale] of [['/', 'en'], ['/es', 'es']] as const) {
+    for (const locale of LOCALES) {
+      const path = LOCALE_INFO[locale].home;
       await page.goto(path);
       const { skipLink } = wordsFor(locale).layout;
       for (const width of [1280, 390]) {

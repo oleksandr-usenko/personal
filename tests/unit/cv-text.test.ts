@@ -1,25 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
-import { englishWordLeaves, wordLeaves } from '../../scripts/translation-rows';
+import { sheetRows } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import {
   CV_TEXTS,
   cvFor,
+  homeCvFor,
   localizeCv,
   sourcedOf,
   staleSources,
   textProblems,
-  type CvText,
+  type HomeCv,
+  type HomeCvText,
 } from '../../src/data/cv-text';
 import { wordsFor } from '../../src/data/words';
-import { LOCALES, ownsCv } from '../../src/lib/locales';
+import { LOCALE_INFO, LOCALES, ownsCv } from '../../src/lib/locales';
 import { englishIn } from '../helpers/english-left';
 import { englishOfWords } from '../helpers/english-of-words';
-import { latinRuns, outsideLatin } from '../helpers/latin';
+import { cyrillicLookAlikes, latinRuns, outsideLatin } from '../helpers/latin';
 import { looseUnit, numbersOf } from '../helpers/numbers';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { standInText } from '../helpers/stand-in-text';
 import { stringsIn } from '../helpers/strings-in';
-import { TEXT_RULES, TRACTION } from '../helpers/text-rules';
+import { rulesFor, TRACTION } from '../helpers/text-rules';
 
 const text = () => structuredClone(standInText(cv));
 
@@ -165,7 +167,7 @@ describe('numbersOf', () => {
 });
 
 describe('looseUnit', () => {
-  const found = (language: string, text: string) => looseUnit(TEXT_RULES[language]!).test(text);
+  const found = (language: string, text: string) => looseUnit(rulesFor(language)).test(text);
 
   it('finds a number that a line could part from its unit', () => {
     for (const text of ['un 94 %', 'un 94%', 'de 43 s a 2,6 s', '43s', '1,3 MB,', '9 kB']) {
@@ -197,6 +199,22 @@ describe('latinRuns', () => {
   });
 });
 
+describe('cyrillicLookAlikes', () => {
+  it('finds a Latin name typed in the Cyrillic letters that look like it', () => {
+    expect(cyrillicLookAlikes('В2В-контракт, з Валенсії (СЕТ)')).toEqual(['В2В', 'СЕТ']);
+    // The same in Latin letters, a unit after its space, and abbreviations with a letter that has no Latin twin.
+    expect(cyrillicLookAlikes('B2B-контракт (CET), 1,3\u00A0МБ, у ЄС, ШІ. В основі')).toEqual([]);
+  });
+});
+
+describe('the rules of a language', () => {
+  it('stop a language that has none, by its name', () => {
+    for (const language of ['de', 'toString']) {
+      expect(() => rulesFor(language)).toThrow(`text-rules.ts has no rules for "${language}"`);
+    }
+  });
+});
+
 describe('what looks for English on a page', () => {
   const found = (line: string) => englishIn({ shown: line, parts: [line] }, 'es');
 
@@ -215,12 +233,12 @@ describe('what looks for English on a page', () => {
 // `text-rules.ts`: without them this file doesn't load.
 
 describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (locale) => {
-  const translation: CvText = CV_TEXTS[locale];
-  const { decimal, same } = TEXT_RULES[locale]!;
-  const local = cvFor(locale);
-  const english = new Map(englishWordLeaves(cvFor('en')).map(({ path, value }) => [path, value]));
-  const leaves = wordLeaves(wordsFor(locale), local).map((leaf) => ({ ...leaf, english: english.get(leaf.path)! }));
-  const everything = [JSON.stringify(translation), ...leaves.map(({ value }) => value)].join('\n');
+  const translation: HomeCvText = CV_TEXTS[locale];
+  const rules = rulesFor(locale);
+  /** The data as this language's pages show it: its CV page too, where it has one. */
+  const local: HomeCv = ownsCv(locale) ? cvFor(locale) : homeCvFor(locale);
+  /** Every sentence, short label and word of its pages beside the English, the functions' answers included. */
+  const rows = sheetRows(cv, translation, wordsFor('en'), wordsFor(locale), ownsCv(locale));
 
   it('is complete, with nothing extra', () => expect(textProblems(cv, translation, ownsCv(locale))).toEqual([]));
 
@@ -236,31 +254,30 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
   });
 
   it('states the same numbers as the English, in every sentence, label and word', () => {
-    for (const { path, english, sourced } of sourcedOf(cv, translation)) {
-      expect(numbersOf(sourced.text, decimal), path).toEqual(numbersOf(english, '.'));
-    }
-    for (const [label, own] of Object.entries(translation.labels)) {
-      expect(numbersOf(own, decimal), `labels.${label}`).toEqual(numbersOf(label, '.'));
-    }
-    for (const { path, english, value } of leaves) {
-      expect(numbersOf(value, decimal), path).toEqual(numbersOf(english, '.'));
+    for (const { path, english, translated } of rows) {
+      expect(numbersOf(translated, rules.decimal), path).toEqual(numbersOf(english, '.'));
     }
   });
 
   it('leaves no word empty', () => {
-    expect(leaves.filter(({ value }) => value.trim() === '').map(({ path }) => path)).toEqual([]);
+    expect(rows.filter(({ translated }) => translated.trim() === '').map(({ path }) => path)).toEqual([]);
   });
 
   it('keeps a number and its unit on one line, with a no-break space', () => {
-    const shown = [...stringsIn(local), ...leaves];
-    const loose = looseUnit(TEXT_RULES[locale]!);
+    const shown = [...stringsIn(local), ...rows.map(({ path, translated }) => ({ path, value: translated }))];
+    const loose = looseUnit(rules);
     expect(shown.filter(({ value }) => loose.test(value)).map(({ path }) => path)).toEqual([]);
   });
 
-  it('holds no phone number', () => expect(everything).not.toMatch(PHONE_PATTERN));
+  it('holds no phone number', () => {
+    const everything = [JSON.stringify(translation), ...rows.map(({ translated }) => translated)].join('\n');
+    expect(everything).not.toMatch(PHONE_PATTERN);
+  });
 
   it('makes no traction claim for Lessonberg', () => {
     expect(JSON.stringify(translation.projects.lessonberg)).not.toMatch(TRACTION[locale]!);
+    // Acteamo's text says how many companies use it, so there the pattern has something to find.
+    expect(translation.projects.acteamo!.product.text).toMatch(TRACTION[locale]!);
   });
 
   it('gives a work project the title held at that company, and no higher', () => {
@@ -274,11 +291,13 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
     expect(new Set(local.projects.filter((p) => !p.work).map((p) => p.role)).size).toBe(1);
   });
 
-  it('uses only characters the fonts can draw', () => expect(outsideLatin(everything)).toEqual([]));
+  // A language with font files of its own has a test that reads those files (`uk-fonts.test.ts`).
+  it.runIf(LOCALE_INFO[locale].fonts === 'latin')('uses only characters the fonts can draw', () => {
+    expect(outsideLatin(rows.map(({ translated }) => translated).join(''))).toEqual([]);
+  });
 
   it('keeps English only where the list says so', () => {
-    const sentences = sourcedOf(cv, translation).filter(({ english, sourced }) => sourced.text === english);
-    const words = leaves.filter(({ english, value }) => value === english);
-    expect([...sentences, ...words].map(({ path }) => path)).toEqual(same);
+    const same = rows.filter(({ english, translated, kept }) => !kept && translated === english);
+    expect(same.map(({ path }) => path)).toEqual(rules.same);
   });
 });

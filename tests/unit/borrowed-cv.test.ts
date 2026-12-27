@@ -15,13 +15,14 @@ import {
 } from '../../src/data/cv-text';
 import type { Cv } from '../../src/data/schema';
 import { englishCvNote, wordsFor, type PageWords, type SiteWords, type WordsFor } from '../../src/data/words';
+import { wordsUk } from '../../src/data/words.uk';
 import { cvLink, LOCALE_INFO, LOCALES, ownsCv, type Locale } from '../../src/lib/locales';
 import { standInText } from '../helpers/stand-in-text';
 import { stringsIn } from '../helpers/strings-in';
 import { wordAt } from '../helpers/word-at';
 
 // A language that borrows the English CV (`ownCv: false`, translations spec §2) holds what its own pages show and nothing
-// of a CV page. No language does yet, so these are stand-ins.
+// of a CV page. Ukrainian does, and `cv-text.test.ts` checks its text; most of these are stand-ins, which a test can break.
 
 // The types, which `pnpm check` reads: each line below a `@ts-expect-error` has to be an error.
 const site = {} as SiteWords;
@@ -202,6 +203,7 @@ describe('the words of a listed language', () => {
 });
 
 describe("a page's links to the CV", () => {
+  // A made-up language: Ukrainian's own entry repeats the English addresses, so it can't show which ones are read.
   const xx = 'xx' as Locale;
   // Addresses of its own, which no link may lead to: a language that borrows the CV has no page and no PDF there.
   const own = { home: '/xx', cv: '/xx/cv', pdf: '/xx.pdf', pdfName: 'XX.pdf' };
@@ -211,11 +213,12 @@ describe("a page's links to the CV", () => {
     expect(cvLink('en')).toEqual({ href: '/cv', pdf: LOCALE_INFO.en.pdf, pdfName: LOCALE_INFO.en.pdfName });
     expect(cvLink('es')).toEqual({ href: '/es/cv', pdf: LOCALE_INFO.es.pdf, pdfName: LOCALE_INFO.es.pdfName });
     expect(ownsCv(xx, infos)).toBe(false);
-    expect(cvLink(xx, infos)).toEqual({ ...cvLink('en'), hreflang: 'en' });
+    for (const link of [cvLink(xx, infos), cvLink('uk')]) expect(link).toEqual({ ...cvLink('en'), hreflang: 'en' });
   });
 
   it("carry the language's note where the CV is in English", () => {
     expect(englishCvNote(xx, { xx: { ...wordsFor('en'), englishCv: { note: ', in English' } } })).toBe(', in English');
+    expect(englishCvNote('uk')).toBe(wordsUk.englishCv.note);
   });
 
   it('carry no note where the CV is in the language of the page', () => {

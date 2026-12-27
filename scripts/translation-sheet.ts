@@ -9,6 +9,7 @@ import { dirname } from 'node:path';
 import { cv } from '../src/data/cv';
 import { CV_TEXTS, type HomeCvText, type TranslatedLocale } from '../src/data/cv-text';
 import { wordsFor } from '../src/data/words';
+import { ownsCv } from '../src/lib/locales';
 import { sheetPage, sheetRows } from './translation-rows';
 
 const [asked = ''] = process.argv.slice(2);
@@ -20,7 +21,7 @@ if (!Object.hasOwn(CV_TEXTS, asked)) {
 const locale = asked as TranslatedLocale;
 const text: HomeCvText = CV_TEXTS[locale];
 
-const rows = sheetRows(cv, text, wordsFor('en'), wordsFor(locale));
+const rows = sheetRows(cv, text, wordsFor('en'), wordsFor(locale), ownsCv(locale));
 const file = `.tmp/translations/${locale}.html`;
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, sheetPage(rows, locale));

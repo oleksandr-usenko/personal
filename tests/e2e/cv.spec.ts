@@ -113,7 +113,7 @@ for (const locale of LOCALES) {
     });
 
     test('shows the name, headline and availability at 1200×630, out of search', async ({ page }) => {
-      await expect(page.getByText('Oleksandr Usenko', { exact: true })).toBeVisible();
+      await expect(page.getByText(localCv.identity.name, { exact: true })).toBeVisible();
       await expect(page.getByText(localCv.identity.headline, { exact: true })).toBeVisible();
       await expect(page.getByText(availabilityLine(localCv, locale), { exact: true })).toBeVisible();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

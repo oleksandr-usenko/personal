@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { wordsFor } from '../../src/data/words';
 import { CV_LOCALES, LOCALE_INFO, LOCALES, ownsCv, type Locale, type TranslatedPage } from '../../src/lib/locales';
 import { arrival, pageErrors, revealed, settled } from '../helpers/arrival';
-import { BAR_FROM, barOf, codeName, middle } from '../helpers/bar';
+import { BAR_FROM, barOf, codeName, cvName, middle } from '../helpers/bar';
 import { type Box, overlaps } from '../helpers/boxes';
 import { resize, setTextSize } from '../helpers/window';
 
@@ -153,15 +153,6 @@ test.describe('the language switch', () => {
     });
   }
 
-  test('names no language without a page', async ({ page }) => {
-    for (const { path } of PAGES) {
-      await page.goto(path);
-      await expect(page.locator('.lang-switch'), path).toHaveCount(1);
-      await expect(page.locator('.lang-switch'), path).not.toContainText('UA');
-      await expect(page.locator('a[href^="/uk"]'), path).toHaveCount(0);
-    }
-  });
-
   test('stands only where the spec puts it', async ({ page }) => {
     const results = LOCALES.flatMap((locale) => {
       const { contactSent, contactError, ogPage } = LOCALE_INFO[locale];
@@ -290,14 +281,14 @@ test.describe('the language switch', () => {
       test(`comes in the keyboard's order on ${home} at ${width}px`, async ({ page }) => {
         await open(page, home);
         await resize(page, width);
-        const words = wordsFor(locale).header;
-        await page.locator('.site-nav').getByRole('link', { name: words.contact, exact: true }).focus();
+        const { contact } = wordsFor(locale).header;
+        await page.locator('.site-nav').getByRole('link', { name: contact, exact: true }).focus();
         const aside = STAGES[width] === 'others only' ? locale : undefined;
         for (const next of [
           ...LOCALES.filter((code) => code !== aside).map((code) =>
             page.locator(`.lang-switch a[hreflang="${LOCALE_INFO[code].lang}"]`),
           ),
-          page.getByRole('banner').getByRole('link', { name: words.cv, exact: true }),
+          page.getByRole('banner').getByRole('link', { name: cvName(locale) }),
           page.getByRole('link', { name: 'Formal', exact: true }),
         ]) {
           await page.keyboard.press('Tab');

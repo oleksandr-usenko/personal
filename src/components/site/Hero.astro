@@ -57,6 +57,11 @@ const { pdf, pdfName, hreflang } = cvLink(locale);
     color: var(--color-heading);
   }
 
+  /* "Олександр" is 4.4 em wide where "Oleksandr" is 4.15, so it needs 16vw. */
+  h1:lang(uk) {
+    font-size: clamp(min(2.6rem, 16vw), 7vw, 4.25rem);
+  }
+
   .hero-headline {
     max-width: 46ch;
     margin-top: 0.9rem;

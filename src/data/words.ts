@@ -3,6 +3,7 @@ import type { CvLocale, Locale, LOCALE_INFO } from '../lib/locales';
 import type { Cv, OpenTo, Tier } from './schema';
 import { wordsEn } from './words.en';
 import { wordsEs } from './words.es';
+import { wordsUk } from './words.uk';
 
 type Status = Cv['identity']['availability']['status'];
 
@@ -125,7 +126,11 @@ export interface BorrowedCvWords {
 /** The words a language has, by whether it has a CV of its own (`ownCv`). One line more, or one less, is a type error. */
 export type WordsFor<Own extends boolean> = Own extends true ? PageWords : SiteWords & BorrowedCvWords;
 
-export const WORDS: { [L in Locale]: WordsFor<(typeof LOCALE_INFO)[L]['ownCv']> } = { en: wordsEn, es: wordsEs };
+export const WORDS: { [L in Locale]: WordsFor<(typeof LOCALE_INFO)[L]['ownCv']> } = {
+  en: wordsEn,
+  es: wordsEs,
+  uk: wordsUk,
+};
 
 /** The words of a language's pages, without a CV page's: a part that every language renders can't reach for those. */
 export function wordsFor(locale: Locale): SiteWords {

@@ -53,16 +53,16 @@ describe('siteLinksOf', () => {
   });
 
   it.each([
-    ['a path', '/uk', '/es', '/uk'],
-    ['a relative link', 'uk', '/es', '/uk'],
-    ['a relative link with a dot', './uk', '/es', '/uk'],
-    ["a relative link beside a page that isn't at the top", 'uk', '/es/cv', '/es/uk'],
+    ['a path', '/de', '/es', '/de'],
+    ['a relative link', 'de', '/es', '/de'],
+    ['a relative link with a dot', './de', '/es', '/de'],
+    ["a relative link beside a page that isn't at the top", 'de', '/es/cv', '/es/de'],
     ['a relative link that goes up', '../cv', '/es/cv', '/cv'],
-    ["the site's address", 'https://oleksandr-usenko.com/uk', '/es', '/uk'],
-    ['the same without a protocol', '//oleksandr-usenko.com/uk', '/es', '/uk'],
-    ['the same without encryption', 'http://oleksandr-usenko.com/uk', '/es', '/uk'],
-    ['the same with "www."', 'https://www.oleksandr-usenko.com/uk', '/es', '/uk'],
-    ['the same with both, in capitals', 'HTTP://WWW.Oleksandr-Usenko.com/uk', '/es', '/uk'],
+    ["the site's address", 'https://oleksandr-usenko.com/de', '/es', '/de'],
+    ['the same without a protocol', '//oleksandr-usenko.com/de', '/es', '/de'],
+    ['the same without encryption', 'http://oleksandr-usenko.com/de', '/es', '/de'],
+    ['the same with "www."', 'https://www.oleksandr-usenko.com/de', '/es', '/de'],
+    ['the same with both, in capitals', 'HTTP://WWW.Oleksandr-Usenko.com/de', '/es', '/de'],
   ])('reads %s', (_, href, page, path) => {
     expect(siteLinksOf(`<a href="${href}">A link</a>`, page)).toEqual([{ href, path }]);
   });
