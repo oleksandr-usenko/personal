@@ -4,7 +4,7 @@
  */
 import { localizeCv, shownCv, sourcedOf, type HomeCvText, type TranslatedLocale } from '../src/data/cv-text';
 import { cvSchema, openToSchema, type Cv, type OpenTo } from '../src/data/schema';
-import { wordsFor, type PageWords, type SiteWords } from '../src/data/words';
+import { wordsFor, type BorrowedCvWords, type PageWords, type SiteWords } from '../src/data/words';
 import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '../src/lib/locales';
 
 export interface WordLeaf {
@@ -54,7 +54,7 @@ function labelPlaces({ identity, skillTags, skillGroups, education, languages }:
  * Where the pages use their own words, by the part of the words file: each part, and what in it is used elsewhere. The
  * type asks for every part, so a new one says where it is used.
  */
-const WORD_PLACES: Record<keyof PageWords, string> & Record<string, string> = {
+const WORD_PLACES: Record<keyof PageWords | keyof BorrowedCvWords, string> & Record<string, string> = {
   languageNames: 'home page, CV',
   format: 'home page, CV',
   'format.status': 'CV',
@@ -78,6 +78,7 @@ const WORD_PLACES: Record<keyof PageWords, string> & Record<string, string> = {
   result: 'the pages after the contact form',
   cv: 'CV',
   links: 'home page, CV',
+  englishCv: 'home page',
 };
 
 /** The place of the longest part of a word's path that has one: "hero.write", else "hero". */
@@ -91,9 +92,9 @@ export function wordPlace(path: string): string {
   throw new Error(`${path} is on the pages, and WORD_PLACES in translation-rows.ts doesn't say where`);
 }
 
-const STATUSES = cvSchema.shape.identity.shape.availability.shape.status.options;
+export const STATUSES = cvSchema.shape.identity.shape.availability.shape.status.options;
 /** Every set of what can be open: each alone, and together. */
-const OPEN_TO_SETS = openToSchema.options
+export const OPEN_TO_SETS = openToSchema.options
   .reduce<OpenTo[][]>((sets, one) => [...sets, ...sets.map((set) => [...set, one])], [[]])
   .filter((set) => set.length > 0);
 
@@ -130,10 +131,21 @@ function answers({ format, hero, portfolio }: SiteWords, cv: WordFacts): Record<
 }
 
 /**
- * Every string of a words file by its path, and every answer of its functions: "format.period(ctaima)". They come in the
- * order of the English file, whatever the order in this one, so two languages' leaves stand side by side.
+ * What only a CV page shows, by its place in a words file (`CvPageWords`): a language that borrows the English CV has none
+ * of it.
  */
-export function wordLeaves(words: SiteWords, cv: WordFacts): WordLeaf[] {
+const CV_PAGE_WORDS = ['format.status', 'format.openTo', 'format.availabilityShort', 'meta.cv', 'cv'];
+
+/** The English of the one thing that only such a language says. No English page does, so `words.en.ts` hasn't got it. */
+const ENGLISH_CV: BorrowedCvWords = { englishCv: { note: ', in English' } };
+
+/**
+ * Every string of a words file by its path, and every answer of its functions: "format.period(ctaima)". They come in the
+ * order of the English file, whatever the order in this one, and what a language says of the English CV comes last. A
+ * word that the language should have and lacks stops it.
+ */
+export function wordLeaves(words: SiteWords & Partial<BorrowedCvWords>, cv: WordFacts): WordLeaf[] {
+  const { englishCv, ...site } = words;
   const answered = answers(words, cv);
   const walk = (value: unknown, english: unknown, path: string): WordLeaf[] => {
     if (typeof value === 'string') return [{ path, value }];
@@ -142,16 +154,25 @@ export function wordLeaves(words: SiteWords, cv: WordFacts): WordLeaf[] {
       if (!list) throw new Error(`${path} is a function that translation-rows.ts has no inputs for`);
       return list.map(([input, answer]) => ({ path: `${path}(${input})`, value: answer }));
     }
+    if (value === undefined) {
+      if (englishCv && CV_PAGE_WORDS.includes(path)) return [];
+      throw new Error(`${path} is among the English words, and this language has none`);
+    }
     return Object.entries(english as object).flatMap(([key, item]) =>
       walk((value as Record<string, unknown>)[key], item, path === '' ? key : `${path}.${key}`),
     );
   };
-  return walk(words, wordsFor('en'), '');
+  return [...walk(site, wordsFor('en'), ''), ...(englishCv ? walk({ englishCv }, ENGLISH_CV, '') : [])];
 }
 
-/** The sheet's rows: every sentence for the CV data, every short label, every word of the pages. */
+/** The English beside any language's words: all of the English file, and what a language says of the English CV. */
+export function englishWordLeaves(cv: WordFacts, english: SiteWords = wordsFor('en')): WordLeaf[] {
+  return wordLeaves({ ...english, ...ENGLISH_CV }, cv);
+}
+
+/** The sheet's rows: every sentence for the CV data, every short label, every word of the language's pages. */
 export function sheetRows(cv: Cv, text: HomeCvText, english: SiteWords, other: SiteWords): SheetRow[] {
-  const translated = wordLeaves(other, localizeCv(cv, text));
+  const englishWords = new Map(englishWordLeaves(shownCv(cv), english).map(({ path, value }) => [path, value]));
   return [
     ...sourcedOf(cv, text).map(({ path, english, sourced }) => ({ path, english, translated: sourced.text })),
     ...Object.entries(text.labels).map(([label, own]) => ({
@@ -167,10 +188,10 @@ export function sheetRows(cv: Cv, text: HomeCvText, english: SiteWords, other: S
       where: labelPlaces(cv, label),
       kept: true,
     })),
-    ...wordLeaves(english, shownCv(cv)).map(({ path, value }, at) => ({
+    ...wordLeaves(other, localizeCv(cv, text)).map(({ path, value }) => ({
       path,
-      english: value,
-      translated: translated[at]!.value,
+      english: englishWords.get(path)!,
+      translated: value,
       where: wordPlace(path),
     })),
   ];

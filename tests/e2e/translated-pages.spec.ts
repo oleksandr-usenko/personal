@@ -1,8 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { drawnInOtherFonts } from '../../scripts/render-guard';
+import { cv as data } from '../../src/data/cv';
 import { cvFor, homeCvFor } from '../../src/data/cv-text';
+import { cvUk } from '../../src/data/cv.uk';
 import { cvWordsFor, wordsFor } from '../../src/data/words';
+import { wordsUk } from '../../src/data/words.uk';
 import { contactAction, sentMessage } from '../../src/lib/contact/forms';
 import { availabilityLine, formatPeriod, openToText, statusText, tierLabel } from '../../src/lib/format';
 import { LOCALE_INFO, LOCALES, ownsCv } from '../../src/lib/locales';
@@ -12,6 +15,7 @@ import { englishLeftOn } from '../helpers/english-left';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
 import { homeReady } from '../helpers/late';
 import { PHONE_PATTERN } from '../helpers/phone';
+import { TEXT_RULES } from '../helpers/text-rules';
 
 // Every language's pages but the English ones, which have specs of their own. Every word expected here comes from the
 // language's text files, so a new language is covered as soon as it is on the list (translations spec §5).
@@ -469,3 +473,27 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
     });
   }
 }
+
+// No language on the list writes the name in other letters, so this tries the Ukrainian text on pages of its own.
+test.describe('what looks for English on a page', () => {
+  const { name } = data.identity;
+  const alternateName = cvUk.labels[name]!;
+  const ukrainian = { text: cvUk, words: wordsUk, same: TEXT_RULES.uk!.same };
+  const found = async (page: Page, body: string) => {
+    await page.setContent(`<title>${alternateName}</title><h1>${alternateName}</h1>${body}`);
+    return englishLeftOn(page, ukrainian);
+  };
+  const person = (facts: object) => `<script type="application/ld+json">${JSON.stringify(facts)}</script>`;
+
+  test("takes the data's name for the structured data's own", async ({ page }) => {
+    expect(await found(page, person({ '@type': 'Person', name, alternateName }))).toEqual([]);
+  });
+
+  test('finds it everywhere else, and any other English in the structured data', async ({ page }) => {
+    expect(await found(page, person({ name, alternateName: name })), 'another value of it').toEqual([name]);
+    expect(await found(page, person({ name, knowsAbout: ['Practices'] })), 'a label').toEqual(['Practices']);
+    expect(await found(page, person({ name: 'Practices' })), 'a name that is not the data\'s').toEqual(['Practices']);
+    expect(await found(page, `<script type="text/plain">{"name":"${name}"}</script>`), 'another script').toEqual([name]);
+    expect(await found(page, `${person({ name })}<p>${name}</p>`), 'the page').toEqual([name]);
+  });
+});

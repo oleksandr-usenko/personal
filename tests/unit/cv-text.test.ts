@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { wordLeaves, type WordFacts } from '../../scripts/translation-rows';
+import { englishWordLeaves, wordLeaves } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import {
   CV_TEXTS,
@@ -9,15 +9,17 @@ import {
   staleSources,
   textProblems,
   type CvText,
-  type TranslatedLocale,
 } from '../../src/data/cv-text';
 import { wordsFor } from '../../src/data/words';
 import { LOCALES, ownsCv } from '../../src/lib/locales';
-import { outsideLatin } from '../helpers/latin';
-import { numbersOf } from '../helpers/numbers';
+import { englishIn } from '../helpers/english-left';
+import { englishOfWords } from '../helpers/english-of-words';
+import { latinRuns, outsideLatin } from '../helpers/latin';
+import { looseUnit, numbersOf } from '../helpers/numbers';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { standInText } from '../helpers/stand-in-text';
 import { stringsIn } from '../helpers/strings-in';
+import { TEXT_RULES, TRACTION } from '../helpers/text-rules';
 
 const text = () => structuredClone(standInText(cv));
 
@@ -162,37 +164,62 @@ describe('numbersOf', () => {
   });
 });
 
-// What holds in each language the site is translated into (spec §5). One more on the list makes the type check ask for
-// its line in each of these three.
+describe('looseUnit', () => {
+  const found = (language: string, text: string) => looseUnit(TEXT_RULES[language]!).test(text);
 
-/** The sign a language writes before a decimal part. */
-const DECIMAL: Record<TranslatedLocale, '.' | ','> = { es: ',' };
-/** What would claim an audience for Lessonberg, as `cv-data.test.ts` has it for English. */
-const TRACTION: Record<TranslatedLocale, RegExp> = {
-  es: /\busuari[oa]s?\b|\b(?:usad|utilizad)[oa]s? por\b|\blo usan\b|\bclientes?\b/i,
-};
-/** The paths of the sentences and of the page words that read as in English on purpose. */
-const SAME: Record<TranslatedLocale, { sentences: string[]; words: string[] }> = {
-  es: {
-    sentences: ['identity.role', 'experience.ctaima.title', 'experience.datacave.title', 'experience.cleveroad.title'],
-    words: ['header.portfolio', 'header.cv', 'portfolio.title', 'cv.navLabel', 'cv.sections.portfolio', 'cv.stack'],
-  },
-};
-/** Stands in for the data wherever a page word takes a fact, so that a new project or another city changes no word. */
-const ANY_FACTS: WordFacts = {
-  identity: { name: 'NAME', location: { city: 'CITY', timezone: 'TIME ZONE' } },
-  experience: [{ id: 'a job', start: '2001-01', end: '2002-02' }],
-  projects: [{ id: 'a project', name: 'PROJECT' }],
-};
-/** A number with an ordinary space before its unit, where a line could break between the two. */
-const LOOSE_UNIT = /\d (?:%|(?:s|MB|kB)\b)/;
+  it('finds a number that a line could part from its unit', () => {
+    for (const text of ['un 94 %', 'un 94%', 'de 43 s a 2,6 s', '43s', '1,3 MB,', '9 kB']) {
+      expect(found('es', text), text).toBe(true);
+    }
+    for (const text of ['un 94\u00A0%', 'de 43\u00A0s', '1,3\u00A0MB', 'en 8 semanas', 'B2B']) {
+      expect(found('es', text), text).toBe(false);
+    }
+  });
+
+  // Cyrillic letters, which `\b` takes for no letters at all.
+  it('goes by the units of the language, and finds a space where it writes none', () => {
+    for (const text of ['на 30 %', 'на 30\u00A0%', 'з 1,7 с до', 'з 1,7с', '0,9 МБ)', '9 кБ']) {
+      expect(found('uk', text), text).toBe(true);
+    }
+    for (const text of ['на 30%', 'з 1,7\u00A0с до', '0,9\u00A0МБ)', '3 сервіси', '8 модулях']) {
+      expect(found('uk', text), text).toBe(false);
+    }
+  });
+});
+
+describe('latinRuns', () => {
+  it('reads words in Latin letters that stand together as one', () => {
+    expect(latinRuns('B2B-платформа на React Native і Vue 3, 1,3 МБ (CI/CD)')).toEqual(['B2B', 'React Native', 'Vue', 'CI', 'CD']);
+    expect(latinRuns('Spec-Driven Development, JS-чанк')).toEqual(['Spec-Driven Development', 'JS']);
+    // A Latin letter that looks like the Cyrillic one it stands for.
+    expect(latinRuns('1,1\u00A0c')).toEqual(['c']);
+    expect(latinRuns('1,1\u00A0с')).toEqual([]);
+  });
+});
+
+describe('what looks for English on a page', () => {
+  const found = (line: string) => englishIn({ shown: line, parts: [line] }, 'es');
+
+  it('finds one English word of the pages inside a longer line', () => {
+    expect(found('Mira la sección Skills de esta página')).toEqual(['Skills']);
+    expect(found('Mira la sección Skillset de esta página')).toEqual([]);
+    // The Spanish pages say "Portfolio" themselves.
+    expect(found('Mira la sección Portfolio de esta página')).toEqual([]);
+    // A short label may be part of a name, so a word of one counts only alone.
+    expect(found('React Testing Library, Performance API')).toEqual([]);
+    expect(found('Performance')).toEqual(['Performance']);
+  });
+});
+
+// What holds in each language the site is translated into (spec §5). One more on the list needs its rules in
+// `text-rules.ts`: without them this file doesn't load.
 
 describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (locale) => {
   const translation: CvText = CV_TEXTS[locale];
-  const same: { sentences: string[]; words: string[] } = SAME[locale];
+  const { decimal, same } = TEXT_RULES[locale]!;
   const local = cvFor(locale);
-  const englishLeaves = wordLeaves(wordsFor('en'), cvFor('en'));
-  const leaves = wordLeaves(wordsFor(locale), local).map((leaf, at) => ({ ...leaf, english: englishLeaves[at]!.value }));
+  const english = new Map(englishWordLeaves(cvFor('en')).map(({ path, value }) => [path, value]));
+  const leaves = wordLeaves(wordsFor(locale), local).map((leaf) => ({ ...leaf, english: english.get(leaf.path)! }));
   const everything = [JSON.stringify(translation), ...leaves.map(({ value }) => value)].join('\n');
 
   it('is complete, with nothing extra', () => expect(textProblems(cv, translation, ownsCv(locale))).toEqual([]));
@@ -201,24 +228,22 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
 
   // A page's words carry no `from`: the file holds the English each was translated from.
   it('was made from the English page words the site has now', async () => {
-    const words = wordLeaves(wordsFor('en'), ANY_FACTS);
-    const made = Object.fromEntries(words.map(({ path, value }) => [path, value]));
     const whatToDo =
       `The English page words have changed. For each line that differs, read the translation in words.${locale}.ts again ` +
       'and change it where it has to; only then run this test with -u';
     const file = `snapshots/english-of-words.${locale}.json`;
-    await expect(`${JSON.stringify(made, null, 2)}\n`, whatToDo).toMatchFileSnapshot(file);
+    await expect(englishOfWords(wordsFor(locale)), whatToDo).toMatchFileSnapshot(file);
   });
 
   it('states the same numbers as the English, in every sentence, label and word', () => {
     for (const { path, english, sourced } of sourcedOf(cv, translation)) {
-      expect(numbersOf(sourced.text, DECIMAL[locale]), path).toEqual(numbersOf(english, '.'));
+      expect(numbersOf(sourced.text, decimal), path).toEqual(numbersOf(english, '.'));
     }
     for (const [label, own] of Object.entries(translation.labels)) {
-      expect(numbersOf(own, DECIMAL[locale]), `labels.${label}`).toEqual(numbersOf(label, '.'));
+      expect(numbersOf(own, decimal), `labels.${label}`).toEqual(numbersOf(label, '.'));
     }
     for (const { path, english, value } of leaves) {
-      expect(numbersOf(value, DECIMAL[locale]), path).toEqual(numbersOf(english, '.'));
+      expect(numbersOf(value, decimal), path).toEqual(numbersOf(english, '.'));
     }
   });
 
@@ -228,13 +253,14 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
 
   it('keeps a number and its unit on one line, with a no-break space', () => {
     const shown = [...stringsIn(local), ...leaves];
-    expect(shown.filter(({ value }) => LOOSE_UNIT.test(value)).map(({ path }) => path)).toEqual([]);
+    const loose = looseUnit(TEXT_RULES[locale]!);
+    expect(shown.filter(({ value }) => loose.test(value)).map(({ path }) => path)).toEqual([]);
   });
 
   it('holds no phone number', () => expect(everything).not.toMatch(PHONE_PATTERN));
 
   it('makes no traction claim for Lessonberg', () => {
-    expect(JSON.stringify(translation.projects.lessonberg)).not.toMatch(TRACTION[locale]);
+    expect(JSON.stringify(translation.projects.lessonberg)).not.toMatch(TRACTION[locale]!);
   });
 
   it('gives a work project the title held at that company, and no higher', () => {
@@ -252,7 +278,7 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
 
   it('keeps English only where the list says so', () => {
     const sentences = sourcedOf(cv, translation).filter(({ english, sourced }) => sourced.text === english);
-    expect(sentences.map(({ path }) => path)).toEqual(same.sentences);
-    expect(leaves.filter(({ english, value }) => value === english).map(({ path }) => path)).toEqual(same.words);
+    const words = leaves.filter(({ english, value }) => value === english);
+    expect([...sentences, ...words].map(({ path }) => path)).toEqual(same);
   });
 });

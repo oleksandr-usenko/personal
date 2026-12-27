@@ -14,3 +14,10 @@ export function outsideLatin(text: string): string[] {
     (ch) => !LATIN.some(([from, to]) => ch.codePointAt(0)! >= from && ch.codePointAt(0)! <= to),
   );
 }
+
+const LATIN_WORD = String.raw`\p{Script=Latin}[\p{Script=Latin}\p{N}]*`;
+
+/** The words in Latin letters in a text, those that stand together as one: "B2B", "React Native", "Spec-Driven Development". */
+export function latinRuns(text: string): string[] {
+  return text.match(new RegExp(`${LATIN_WORD}(?:[ -]${LATIN_WORD})*`, 'gu')) ?? [];
+}
