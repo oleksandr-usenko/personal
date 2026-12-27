@@ -112,14 +112,15 @@ export default defineConfig({
     // Each is cut with the tools the display font above names, from the FONT its own note describes:
     //   pyftsubset FONT --unicodes=CHARACTERS --layout-features='kern,mark,mkmk,liga,calt,ccmp,locl' --no-glyph-names \
     //     --notdef-outline --no-hinting --name-IDs='*' --flavor=woff2 --output-file=FILE
-    // with these CHARACTERS, a line of Russian typed into the form included:
+    // with these CHARACTERS. The four letters that Russian has and Ukrainian hasn't are there so that a name or a message
+    // typed with them into the form is drawn in the page's font.
     //   20-7E,A0,A9,AB,B0,B7,BB,D7,E1,E7,E9,ED,F1,F3,FA,FC,2BC,401,404,406,407,410-44F,451,454,456,457,490,491,2013,2014,
     //   2018,2019,201C-201E,2022,2026,20AC,2116,2212
     //
     // Cormorant Garamond with its Cyrillic letters. The source is the variable font, version 4.001, in Google Fonts'
     // repository (github.com/google/fonts, ofl/cormorantgaramond/CormorantGaramond[wght].ttf), SHA-256
     // b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0. FONT is that at weight 600:
-    //   fonttools varLib.instancer SOURCE wght=600 --no-recalc-timestamp --output=FONT
+    //   fonttools varLib.instancer SOURCE wght=600 --update-name-table --no-recalc-timestamp --output=FONT
     {
       name: 'Cormorant Garamond',
       cssVariable: '--font-display-uk',
@@ -134,12 +135,27 @@ export default defineConfig({
     //   Regular   71151f5381f85c9af6bce53e3e532f26bba3c93ad6cb4de518c419cd15290ba2
     //   Medium    59b359d48b73c38233c10abc8d70b4dfed88a539d06facaccdf2d4d79a619ddd
     //   SemiBold  26ba2f02b2242d458847934e0ebeaa5c213fc1dfd575c95bef3f3ffec148978f
-    // They lack the no-break space and the letter apostrophe, U+02BC, so FONT is the source with those two drawn as the
-    // space and as "’", and with a line in which the capitals stand where Karla's do. This writes it, in Python:
+    // FONT is the source with four things changed. It lacks the no-break space and the letter apostrophe, U+02BC: they get
+    // the space's shape and that of "’". Its ligatures draw a few words as a trident or a logo, and "->" and its like as
+    // arrows, in place of what a visitor types into the form: those go, and the ones that join letters stay ("fi", "її").
+    // It says nothing of its license, which asks that each copy does. And its line becomes one in which the capitals stand
+    // where Karla's do. This writes it, in Python:
     //   import sys; from fontTools.ttLib import TTFont
     //   font = TTFont(sys.argv[1], recalcTimestamp=False); h, o = font['hhea'], font['OS/2']
     //   for table in font['cmap'].tables:
     //       if table.isUnicode(): table.cmap.update({0xA0: 'space', 0x2BC: 'quoteright'})
+    //   signs = {'uni2646', 'uniE01A', 'arrowleft', 'arrowup', 'arrowright', 'arrowdown'}  # the trident, the logo, arrows
+    //   for lookup in font['GSUB'].table.LookupList.Lookup:
+    //       for part in lookup.SubTable if lookup.LookupType == 4 else []:
+    //           kept = {first: [one for one in all if one.LigGlyph not in signs] for first, all in part.ligatures.items()}
+    //           part.ligatures = {first: ligatures for first, ligatures in kept.items() if ligatures}
+    //   notes = {
+    //       0: 'Copyright (c) 2023 MacPaw Way Ltd., (https://macpaw.com)',
+    //       13: 'This Font Software is licensed under the SIL Open Font License, Version 1.1. '
+    //           'This license is available with a FAQ at: https://openfontlicense.org',
+    //       14: 'https://openfontlicense.org',
+    //   }
+    //   for number, text in notes.items(): font['name'].setName(text, number, 3, 1, 0x409)
     //   h.ascent = o.sTypoAscender = o.usWinAscent = 913
     //   h.descent = o.sTypoDescender = -177
     //   o.usWinDescent = 177

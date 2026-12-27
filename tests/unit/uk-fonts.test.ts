@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import astroConfig from '../../astro.config';
@@ -10,7 +10,7 @@ import { wordsEn } from '../../src/data/words.en';
 import { wordsUk } from '../../src/data/words.uk';
 import { LOCALE_INFO } from '../../src/lib/locales';
 import { stringsIn } from '../helpers/strings-in';
-import { lineMetrics, missingFrom } from '../helpers/woff2';
+import { lineMetrics, missingFrom, namesIn, weightOf } from '../helpers/woff2';
 
 // The fonts of the Ukrainian pages. Each file is cut to the characters those pages can need, and a character it lacks is
 // drawn in another font, with no error anywhere. astro.config.ts says how each file is made.
@@ -39,7 +39,10 @@ const SHOWN = [
 ].join('');
 
 const UKRAINIAN = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
-/** What a visitor may type into the form, a line in Russian included, and what a next version of the text may need. */
+/**
+ * What a next version of the text may need, and what a visitor may type into the form: the four letters that Russian has
+ * and Ukrainian hasn't are there so that a name or a message with them is drawn in the page's font.
+ */
 const TYPED = `${UKRAINIAN}${UKRAINIAN.toLowerCase()}ЁЪЫЭёъыэ’ʼ«»№\u00a0—`;
 
 describe('what reads a font for these tests', () => {
@@ -101,9 +104,18 @@ describe('the families in astro.config.ts', () => {
     expect(family('--font-switch')).toMatchObject(local([{ weight: 600, file: SWITCH }]));
   });
 
+  it('give each file the weight it was drawn in', () => {
+    const files = astroConfig.fonts!.flatMap(({ provider, options }) =>
+      provider.name === 'local' ? (options as { variants: { src: string[]; weight: number }[] }).variants : [],
+    );
+    expect(files.length).toBeGreaterThanOrEqual(6);
+    for (const { src, weight } of files) expect(weightOf(inRepo(src[0]!)), src[0]).toBe(weight);
+  });
+
   // Astro keeps some things for the first family that has them, so one of these before the other pages' would change them.
   it("come after the other pages' display and body fonts", () => {
     const order = astroConfig.fonts!.map(({ cssVariable }) => cssVariable);
+    expect(order).toEqual(expect.arrayContaining(['--font-display', '--font-body']));
     for (const own of ['--font-display-uk', '--font-body-uk', '--font-switch']) {
       for (const shared of ['--font-display', '--font-body']) {
         expect(order.indexOf(own), `${own} after ${shared}`).toBeGreaterThan(order.indexOf(shared));
@@ -113,6 +125,19 @@ describe('the families in astro.config.ts', () => {
 });
 
 describe("the fonts' licenses", () => {
+  // The site serves a font file by itself, and the license asks that each copy carry the notice and the license.
+  it.each(readdirSync(inRepo(FONTS)).filter((name) => name.endsWith('.woff2')))('%s names its own', (font) => {
+    const names = namesIn(inRepo(`${FONTS}/${font}`));
+    expect(names.get(0)).toMatch(/^Copyright /);
+    expect(names.get(14)).toMatch(/^https:\/\/(openfontlicense\.org|scripts\.sil\.org\/OFL)$/);
+  });
+
+  it.each(BODY)("Fixel's notice is its license file's, at weight $weight", ({ file }) => {
+    const names = namesIn(inRepo(file));
+    expect(names.get(0)).toBe(read(`${FONTS}/fixel-text-OFL.txt`).split('\n')[0]);
+    expect(names.get(13)).toContain('licensed under the SIL Open Font License, Version 1.1');
+  });
+
   it.each([
     ['OFL.txt', 'Cormorant Project Authors'],
     ['fixel-text-OFL.txt', 'Copyright (c) 2023 MacPaw'],

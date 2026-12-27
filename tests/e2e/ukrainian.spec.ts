@@ -5,7 +5,7 @@ import { statusWords } from '../../src/lib/contact/forms';
 import { LOCALE_INFO } from '../../src/lib/locales';
 import { pageErrors, revealed, settled } from '../helpers/arrival';
 import { cvName } from '../helpers/bar';
-import { fontsDrawing, webFontsOf } from '../helpers/fonts';
+import { fontsDrawing, shapesTyped, webFontsOf } from '../helpers/fonts';
 import { latinRuns } from '../helpers/latin';
 import { homeReady } from '../helpers/late';
 import { rulesFor } from '../helpers/text-rules';
@@ -138,6 +138,34 @@ test.describe('the Ukrainian pages', () => {
       await page.evaluate(() => document.fonts.ready.then(() => true));
       expect(await drawnInOtherFonts(page)).toEqual([]);
     });
+  }
+});
+
+// Fixel as its makers ship it draws a few words as a trident or a logo, and "->" as an arrow. A visitor would see a drawing
+// in the form in place of what they typed.
+test('the form shows the letters a visitor types, never a drawing in their place', async ({ page }) => {
+  const DRAWN = [
+    ...['->', '<-', '/|\\', '\\|/', 'Trident', 'trident', 'TRIDENT', 'Tryzub', 'tryzub', 'TRYZUB', 'ТРИЗУБ'],
+    ...['UkraineSign', 'ukrainesign', 'MacPawlogo', 'macpawlogo', 'MACPAWLOGO', 'MPawlogo', 'MPlogo'],
+  ];
+  await page.goto(home);
+  await homeReady(page);
+  const message = page.locator('#contact textarea');
+  for (const weight of [400, 500, 600]) {
+    await message.evaluate((field, value) => (field.style.fontWeight = String(value)), weight);
+    const shapes = async (text: string) => {
+      await message.fill(text);
+      return shapesTyped(page);
+    };
+    // Letters that touch are drawn as one still. No fallback font joins "її", so this waits for the page's own as well.
+    await expect.poll(() => shapes('її'), `"її" at weight ${weight}`).toBe(1);
+    for (const joined of ['fi', 'fl', 'ff']) expect(await shapes(joined), `"${joined}" at weight ${weight}`).toBe(1);
+    const wrong: string[] = [];
+    for (const text of DRAWN) {
+      const count = await shapes(text);
+      if (count !== text.length) wrong.push(`"${text}" in ${count}`);
+    }
+    expect(wrong, `at weight ${weight}`).toEqual([]);
   }
 });
 

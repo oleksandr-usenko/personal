@@ -9,6 +9,7 @@ import { brotliDecompressSync } from 'node:zlib';
 const CMAP = 0;
 const HEAD = 1;
 const HHEA = 2;
+const NAME = 5;
 const OS2 = 6;
 const GLYF = 10;
 const LOCA = 11;
@@ -75,6 +76,26 @@ function glyphs(file: string): (point: number) => boolean {
 export function missingFrom(file: string, text: string): string[] {
   const has = glyphs(file);
   return [...new Set(text)].filter((character) => !has(character.codePointAt(0)!));
+}
+
+/** The weight a font says it has, 100 to 900. */
+export function weightOf(file: string): number {
+  return tablesOf(file)(OS2).readUInt16BE(4);
+}
+
+/** What a font says of itself, by the number each piece has in the format: 0 its copyright notice, 14 its license's address. */
+export function namesIn(file: string): Map<number, string> {
+  const table = tablesOf(file)(NAME);
+  const texts = table.readUInt16BE(4);
+  const names = new Map<number, string>();
+  for (let at = 6; at < 6 + table.readUInt16BE(2) * 12; at += 12) {
+    const [platform, , , id, length, offset] = Array.from({ length: 6 }, (_, field) => table.readUInt16BE(at + field * 2));
+    // The Windows entries, two bytes a letter with the high one first.
+    if (platform !== 3) continue;
+    const text = Buffer.from(table.subarray(texts + offset!, texts + offset! + length!)).swap16();
+    names.set(id!, text.toString('utf16le'));
+  }
+  return names;
 }
 
 /** The height of a font's line as each of its three tables gives it: which one counts depends on the system. */

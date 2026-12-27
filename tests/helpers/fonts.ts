@@ -23,6 +23,27 @@ export async function webFontsOf(page: Page): Promise<{ face: string; preloaded:
   return fonts.sort((one, two) => one.face.localeCompare(two.face));
 }
 
+/** How many shapes the browser draws what is typed in the page's one textarea with: a ligature is one. */
+export async function shapesTyped(page: Page): Promise<number> {
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send('DOM.enable');
+  await devtools.send('CSS.enable');
+  // The browser keeps the typed text in a shadow tree of its own.
+  const { root } = await devtools.send('DOM.getDocument', { depth: -1, pierce: true });
+  const under = (node: typeof root): (typeof root)[] => [
+    node,
+    ...[...(node.children ?? []), ...(node.shadowRoots ?? [])].flatMap(under),
+  ];
+  const field = under(root).find(({ localName }) => localName === 'textarea')!;
+  let shapes = 0;
+  for (const { nodeId } of under(field).filter(({ nodeType }) => nodeType === 3)) {
+    const { fonts } = await devtools.send('CSS.getPlatformFontsForNode', { nodeId });
+    for (const { glyphCount } of fonts) shapes += glyphCount;
+  }
+  await devtools.detach();
+  return shapes;
+}
+
 /** The names of the fonts that draw the text in the elements `selector` finds, each once. */
 export async function fontsDrawing(page: Page, selector: string): Promise<string[]> {
   const devtools = await page.context().newCDPSession(page);
