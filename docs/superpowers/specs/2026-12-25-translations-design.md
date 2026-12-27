@@ -89,7 +89,7 @@ Oleksandr chose it from three sketches on 2026-12-25: short codes in the header'
 
 ## 7. Speed, and the Ukrainian fonts
 
-The home page is about 70 ms under its LCP budget in the slowest case (ADR 3), and about 1 000 bytes of compressed HTML under the line past which a page costs one more round trip, 150 ms. Longer sentences use that room up: Spanish takes a third of it, and Ukrainian, whose letters take two bytes each, comes by a rough estimate to some 1 500 bytes over the line. So each language is tried before its page is built.
+The home page is about 70 ms under its LCP budget in the slowest case (ADR 3). On 2026-12-25, before its larger scripts left the HTML, it was about 1 000 bytes of compressed HTML under the line past which a page costs one more round trip, 150 ms. Longer sentences use that room up: Spanish takes a third of it, and Ukrainian, whose letters take two bytes each, comes by a rough estimate to some 1 500 bytes over the line. So each language is tried before its page is built.
 
 - `/es` and `/es/cv`, and later `/uk`, join Lighthouse with today's budgets, and `pnpm check:build` holds each to what it holds its English page to.
 - **The trial.** A throwaway page with real text runs through `pnpm lcp:forced`, and must stay under 1 500 ms. If it doesn't, the HTML gets lighter first: the larger scripts written into it move to files that wait for the first paint, as the Guild invite panel's scripts do. No words are cut for speed, and the budget isn't lowered. If nothing is enough, Oleksandr gets the figures and decides.
