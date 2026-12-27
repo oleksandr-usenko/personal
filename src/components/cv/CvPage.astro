@@ -4,22 +4,22 @@ import CvWayBack from '../CvWayBack.astro';
 import ExternalLink from '../ExternalLink.astro';
 import LanguageSwitch from '../LanguageSwitch.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
-import { wordsFor } from '../../data/words';
+import { cvWordsFor } from '../../data/words';
 import { availabilityShort, formatPeriod, openToText, statusText } from '../../lib/format';
-import { DEFAULT_LOCALE, LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
+import { DEFAULT_LOCALE, LOCALE_INFO, sectionHref, type CvLocale } from '../../lib/locales';
 import '../../styles/cv.css';
 import '../../styles/cv-print.css';
 import { cvFor } from '../../data/cv-text';
 
-/** The CV page, which also prints to the PDF, in the language its page file names. */
+/** The CV page, which also prints to the PDF, in the language its page file names: one that has a CV of its own. */
 interface Props {
-  locale: Locale;
+  locale: CvLocale;
 }
 
 const { locale } = Astro.props;
 const cv = cvFor(locale);
 const info = LOCALE_INFO[locale];
-const { meta, hero, cv: words } = wordsFor(locale);
+const { meta, hero, cv: words } = cvWordsFor(locale);
 const { identity } = cv;
 const [firstName, ...lastNames] = identity.name.split(' ');
 const cvProjects = cv.projects.filter((project) => project.showOnCv);

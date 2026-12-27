@@ -4,7 +4,7 @@ import ActeamoCover from './covers/ActeamoCover.astro';
 import ApunterraCover from './covers/ApunterraCover.astro';
 import LessonbergCover from './covers/LessonbergCover.astro';
 import TwindCover from './covers/TwindCover.astro';
-import { cvFor } from '../../data/cv-text';
+import { homeCvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import type { Locale } from '../../lib/locales';
 
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const cv = cvFor(locale);
+const cv = homeCvFor(locale);
 const words = wordsFor(locale).portfolio;
 
 /**

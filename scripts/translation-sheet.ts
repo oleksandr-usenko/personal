@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { cv } from '../src/data/cv';
-import { CV_TEXTS, type CvText, type TranslatedLocale } from '../src/data/cv-text';
+import { CV_TEXTS, type HomeCvText, type TranslatedLocale } from '../src/data/cv-text';
 import { wordsFor } from '../src/data/words';
 import { sheetPage, sheetRows } from './translation-rows';
 
@@ -18,7 +18,7 @@ if (!Object.hasOwn(CV_TEXTS, asked)) {
   process.exit(1);
 }
 const locale = asked as TranslatedLocale;
-const text: CvText = CV_TEXTS[locale];
+const text: HomeCvText = CV_TEXTS[locale];
 
 const rows = sheetRows(cv, text, wordsFor('en'), wordsFor(locale));
 const file = `.tmp/translations/${locale}.html`;

@@ -3,15 +3,13 @@
  * Lighthouse's addresses (`lighthouse-budgets.test.ts`). They come from the languages' own list, so a new language's
  * pages are held to the same limits without another line here.
  */
-import { HOME_PATHS, LOCALE_INFO, LOCALES } from '../src/lib/locales';
+import { CV_LOCALES, HOME_PATHS, LOCALE_INFO, LOCALES } from '../src/lib/locales';
 
 /** Every language's home page. */
 export const HOME_PAGES = HOME_PATHS;
 
 /** The CV page of each language that has a CV of its own; the others lead to the English one. */
-export const CV_PAGES: readonly string[] = LOCALES.filter((locale) => LOCALE_INFO[locale].ownCv).map(
-  (locale) => LOCALE_INFO[locale].cv,
-);
+export const CV_PAGES: readonly string[] = CV_LOCALES.map((locale) => LOCALE_INFO[locale].cv);
 
 /** All of them, language by language: exactly what the sitemap lists. */
 export const INDEXED_PAGES: readonly string[] = LOCALES.flatMap((locale) => {

@@ -2,9 +2,9 @@
  * What the reader's sheet holds (`translation-sheet.ts`), as rows: every line of a language's text beside its English
  * one, made from the data so that it can't miss a line (translations spec §5). The unit tests read them too.
  */
-import { localizeCv, shownCv, sourcedOf, type CvText, type TranslatedLocale } from '../src/data/cv-text';
+import { localizeCv, shownCv, sourcedOf, type HomeCvText, type TranslatedLocale } from '../src/data/cv-text';
 import { cvSchema, openToSchema, type Cv, type OpenTo } from '../src/data/schema';
-import { wordsFor, type PageWords } from '../src/data/words';
+import { wordsFor, type PageWords, type SiteWords } from '../src/data/words';
 import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '../src/lib/locales';
 
 export interface WordLeaf {
@@ -31,9 +31,11 @@ export interface SheetRow {
 
 /** Where a short label is used, by the lists of the data it is on. The CV is its page and its PDF. */
 function labelPlaces({ identity, skillTags, skillGroups, education, languages }: Cv, label: string): string {
-  const { city, country } = identity.location;
+  const { name, location } = identity;
+  const { city, country } = location;
   const tag = skillTags.find(({ name }) => name === label);
   const inBoth = [
+    name,
     city,
     ...skillGroups.flatMap((group) => [group.label, ...group.items]),
     ...education.flatMap(({ degree, institution }) => [degree, institution]),
@@ -43,7 +45,7 @@ function labelPlaces({ identity, skillTags, skillGroups, education, languages }:
     ...(tag || inBoth ? ['home page'] : []),
     ...(inBoth || label === country ? ['CV'] : []),
     // What the home page tells search engines (`personJsonLd`).
-    ...(label === city || (tag && tag.tier !== 'working') ? ['search results'] : []),
+    ...(label === name || label === city || (tag && tag.tier !== 'working') ? ['search results'] : []),
   ];
   return places.join(', ');
 }
@@ -95,8 +97,12 @@ const OPEN_TO_SETS = openToSchema.options
   .reduce<OpenTo[][]>((sets, one) => [...sets, ...sets.map((set) => [...set, one])], [[]])
   .filter((set) => set.length > 0);
 
-/** What each function of a words file answers to every input the data can give it, each beside the input's name. */
-function answers({ format, hero, portfolio }: PageWords, cv: WordFacts): Record<string, [input: string, answer: string][]> {
+/**
+ * What each function of a words file answers to every input the data can give it, each beside the input's name. Two of
+ * them are a CV page's, which only a language with a CV of its own has.
+ */
+function answers({ format, hero, portfolio }: SiteWords, cv: WordFacts): Record<string, [input: string, answer: string][]> {
+  const { openTo: openToText, availabilityShort }: Partial<PageWords['format']> = format;
   const { name, location } = cv.identity;
   const open = OPEN_TO_SETS.map((openTo) => ({ openTo, input: openTo.join(' + ') }));
   const availability = STATUSES.flatMap((status) =>
@@ -107,11 +113,13 @@ function answers({ format, hero, portfolio }: PageWords, cv: WordFacts): Record<
       ...cv.experience.map(({ id, start, end }): [string, string] => [id, format.period(start, end)]),
       ['an open end', format.period(cv.experience[0]!.start, 'present')],
     ],
-    'format.openTo': open.map(({ openTo, input }) => [input, format.openTo(openTo)]),
-    'format.availabilityShort': availability.map(({ status, openTo, input }) => [
-      input,
-      format.availabilityShort(status, openTo),
-    ]),
+    ...(openToText && { 'format.openTo': open.map(({ openTo, input }) => [input, openToText(openTo)]) }),
+    ...(availabilityShort && {
+      'format.availabilityShort': availability.map(({ status, openTo, input }) => [
+        input,
+        availabilityShort(status, openTo),
+      ]),
+    }),
     'format.availabilityLine': availability.map(({ status, openTo, input }) => [
       input,
       format.availabilityLine(status, openTo, location.city, location.timezone),
@@ -125,7 +133,7 @@ function answers({ format, hero, portfolio }: PageWords, cv: WordFacts): Record<
  * Every string of a words file by its path, and every answer of its functions: "format.period(ctaima)". They come in the
  * order of the English file, whatever the order in this one, so two languages' leaves stand side by side.
  */
-export function wordLeaves(words: PageWords, cv: WordFacts): WordLeaf[] {
+export function wordLeaves(words: SiteWords, cv: WordFacts): WordLeaf[] {
   const answered = answers(words, cv);
   const walk = (value: unknown, english: unknown, path: string): WordLeaf[] => {
     if (typeof value === 'string') return [{ path, value }];
@@ -142,7 +150,7 @@ export function wordLeaves(words: PageWords, cv: WordFacts): WordLeaf[] {
 }
 
 /** The sheet's rows: every sentence for the CV data, every short label, every word of the pages. */
-export function sheetRows(cv: Cv, text: CvText, english: PageWords, other: PageWords): SheetRow[] {
+export function sheetRows(cv: Cv, text: HomeCvText, english: SiteWords, other: SiteWords): SheetRow[] {
   const translated = wordLeaves(other, localizeCv(cv, text));
   return [
     ...sourcedOf(cv, text).map(({ path, english, sourced }) => ({ path, english, translated: sourced.text })),

@@ -1,11 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { drawnInOtherFonts } from '../../scripts/render-guard';
-import { cvFor } from '../../src/data/cv-text';
-import { wordsFor } from '../../src/data/words';
+import { cvFor, homeCvFor } from '../../src/data/cv-text';
+import { cvWordsFor, wordsFor } from '../../src/data/words';
 import { contactAction, sentMessage } from '../../src/lib/contact/forms';
 import { availabilityLine, formatPeriod, openToText, statusText, tierLabel } from '../../src/lib/format';
-import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
+import { LOCALE_INFO, LOCALES, ownsCv } from '../../src/lib/locales';
 import { SITE_URL } from '../../src/lib/site';
 import { alternatesOn } from '../helpers/alternates';
 import { englishLeftOn } from '../helpers/english-left';
@@ -18,7 +18,7 @@ import { PHONE_PATTERN } from '../helpers/phone';
 
 for (const locale of LOCALES.filter((other) => other !== 'en')) {
   const words = wordsFor(locale);
-  const cv = cvFor(locale);
+  const cv = homeCvFor(locale);
   const info = LOCALE_INFO[locale];
   const { identity } = cv;
   const { contact } = words;
@@ -307,8 +307,12 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
     });
   });
 
-  if (info.ownCv) {
+  if (ownsCv(locale)) {
     test.describe(`the CV page in "${locale}"`, () => {
+      const words = cvWordsFor(locale);
+      const cv = cvFor(locale);
+      const { identity } = cv;
+
       test.beforeEach(async ({ page }) => {
         await page.goto(info.cv);
       });
@@ -390,7 +394,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
 
   const pages = [
     { path: info.home, englishPath: '/', links: cv.projects.length + 2 },
-    ...(info.ownCv ? [{ path: info.cv, englishPath: '/cv', links: cv.projects.filter((p) => p.showOnCv).length }] : []),
+    ...(ownsCv(locale) ? [{ path: info.cv, englishPath: '/cv', links: cv.projects.filter((p) => p.showOnCv).length }] : []),
   ];
   for (const { path, englishPath, links } of pages) {
     test.describe(`${path}, all of it`, () => {
@@ -407,7 +411,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
         await page.goto(path);
         expect(await englishLeftOn(page, locale)).toEqual([]);
         // What finds nothing here has to find the English where there is some. No page holds any in a script alone.
-        const { layout, meta, hero, skills, contact: english } = wordsFor('en');
+        const { layout, meta, hero, skills, contact: english } = cvWordsFor('en');
         await page.addScriptTag({ type: 'text/plain', content: `button.textContent = '${english.sending}';` });
         expect(await englishLeftOn(page, locale), 'an inline script').toEqual([english.sending]);
         await page.goto(englishPath);

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CV_PDFS } from '../../scripts/cv-pdfs';
-import { wordsFor } from '../../src/data/words';
+import { cvWordsFor } from '../../src/data/words';
 import { LOCALE_INFO } from '../../src/lib/locales';
 import { canonicalUrl, SITE_URL } from '../../src/lib/site';
 import { PHONE_PATTERN } from '../helpers/phone';
@@ -12,7 +12,7 @@ type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
 // The committed PDFs, as a recruiter downloads them. `pnpm check:assets` separately proves that each matches its page.
 describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
   const path = new URL(`../../public/${file}`, import.meta.url);
-  const { cv: words, links } = wordsFor(locale);
+  const { cv: words, links } = cvWordsFor(locale);
   let pdf: Pdf;
   let text: string;
   let addresses: (string | undefined)[];

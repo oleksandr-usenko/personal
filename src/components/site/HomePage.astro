@@ -17,7 +17,7 @@ import { personJsonLd } from '../../lib/site';
 // site.css and the switch's styles. Those bring the golden haze's, which opts the page in to the view transition.
 import '../../styles/home.css';
 import { cv } from '../../data/cv';
-import { cvFor } from '../../data/cv-text';
+import { homeCvFor } from '../../data/cv-text';
 
 /** The home page, in the language its page file names. */
 interface Props {
@@ -35,7 +35,7 @@ const { title, description } = wordsFor(locale).meta.home;
   alternates="home"
   title={title}
   description={description}
-  jsonLd={personJsonLd(cvFor(locale), cv)}
+  jsonLd={personJsonLd(homeCvFor(locale), cv)}
   modeSwitch
 >
   <ModeReveal slot="head" />

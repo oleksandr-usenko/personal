@@ -12,37 +12,30 @@ import {
   type TranslatedLocale,
 } from '../../src/data/cv-text';
 import { wordsFor } from '../../src/data/words';
-import { LOCALES } from '../../src/lib/locales';
+import { LOCALES, ownsCv } from '../../src/lib/locales';
 import { outsideLatin } from '../helpers/latin';
 import { numbersOf } from '../helpers/numbers';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { standInText } from '../helpers/stand-in-text';
+import { stringsIn } from '../helpers/strings-in';
 
 const text = () => structuredClone(standInText(cv));
-
-/** Every string inside a value, by its path: "experience[0].title". */
-function stringsIn(value: unknown, path = ''): { path: string; value: string }[] {
-  if (typeof value === 'string') return [{ path, value }];
-  if (Array.isArray(value)) return value.flatMap((item, at) => stringsIn(item, `${path}[${at}]`));
-  if (typeof value !== 'object' || value === null) return [];
-  return Object.entries(value).flatMap(([key, item]) => stringsIn(item, path ? `${path}.${key}` : key));
-}
 
 describe("a language's text for the CV data", () => {
   it('accepts a complete translation and shows it', () => {
     const t = text();
     t.experience.ctaima!.bullets[0]!.text = 'X';
-    expect(textProblems(cv, t)).toEqual([]);
+    expect(textProblems(cv, t, true)).toEqual([]);
     expect(localizeCv(cv, t).experience[0]!.bullets[0]).toBe('X');
   });
 
   it('refuses a missing or an extra sentence, naming it', () => {
     const missing = text();
     missing.experience.ctaima!.bullets.pop();
-    expect(textProblems(cv, missing)).toEqual([expect.stringContaining('experience.ctaima.bullets')]);
+    expect(textProblems(cv, missing, true)).toEqual([expect.stringContaining('experience.ctaima.bullets')]);
     const extra = text();
     extra.projects.ghost = extra.projects.twind!;
-    expect(textProblems(cv, extra)).toEqual([expect.stringContaining('projects.ghost')]);
+    expect(textProblems(cv, extra, true)).toEqual([expect.stringContaining('projects.ghost')]);
     const noRole = text();
     delete noRole.experience.cleveroad;
     expect(() => localizeCv(cv, noRole)).toThrow(/experience\.cleveroad/);
@@ -51,38 +44,38 @@ describe("a language's text for the CV data", () => {
   it('refuses an empty sentence or label, which would leave a hole on the page', () => {
     const sentence = text();
     sentence.projects.lessonberg!.cvBullets[0]!.text = ' ';
-    expect(textProblems(cv, sentence)).toEqual([expect.stringContaining('projects.lessonberg.cvBullets[0]')]);
+    expect(textProblems(cv, sentence, true)).toEqual([expect.stringContaining('projects.lessonberg.cvBullets[0]')]);
     const label = text();
     label.kept = label.kept.filter((name) => name !== 'Mentoring');
     label.labels.Mentoring = '';
-    expect(textProblems(cv, label)).toEqual([expect.stringContaining('labels.Mentoring')]);
+    expect(textProblems(cv, label, true)).toEqual([expect.stringContaining('labels.Mentoring')]);
   });
 
   it('wants `built` and `status` exactly where the home page shows them', () => {
     const work = text();
     work.projects.twind!.built = { from: 'x', text: 'y' };
-    expect(textProblems(cv, work)).toEqual([expect.stringContaining('projects.twind.built')]);
+    expect(textProblems(cv, work, true)).toEqual([expect.stringContaining('projects.twind.built')]);
     const side = text();
     delete side.projects.apunterra!.built;
-    expect(textProblems(cv, side)).toEqual([expect.stringContaining('projects.apunterra.built')]);
+    expect(textProblems(cv, side, true)).toEqual([expect.stringContaining('projects.apunterra.built')]);
     const workStatus = text();
     workStatus.projects.acteamo!.status = { from: 'x', text: 'y' };
-    expect(textProblems(cv, workStatus)).toEqual([expect.stringContaining('projects.acteamo.status')]);
+    expect(textProblems(cv, workStatus, true)).toEqual([expect.stringContaining('projects.acteamo.status')]);
     const noStatus = text();
     delete noStatus.projects.lessonberg!.status;
-    expect(textProblems(cv, noStatus)).toEqual([expect.stringContaining('projects.lessonberg.status')]);
+    expect(textProblems(cv, noStatus, true)).toEqual([expect.stringContaining('projects.lessonberg.status')]);
   });
 
   it('wants every short label translated or kept, never both, and none that the data lacks', () => {
     const none = text();
     none.kept = none.kept.filter((label) => label !== 'Mentoring');
-    expect(textProblems(cv, none)).toEqual([expect.stringContaining('Mentoring')]);
+    expect(textProblems(cv, none, true)).toEqual([expect.stringContaining('Mentoring')]);
     const both = text();
     both.labels.Mentoring = 'X';
-    expect(textProblems(cv, both)).toEqual([expect.stringContaining('Mentoring')]);
+    expect(textProblems(cv, both, true)).toEqual([expect.stringContaining('Mentoring')]);
     const stray = text();
     stray.labels['No such label'] = 'X';
-    expect(textProblems(cv, stray)).toEqual([expect.stringContaining('No such label')]);
+    expect(textProblems(cv, stray, true)).toEqual([expect.stringContaining('No such label')]);
   });
 
   it('names the translations to read again when an English sentence changes', () => {
@@ -92,7 +85,7 @@ describe("a language's text for the CV data", () => {
       `identity.headline: made from "An older headline."; the English is now "${cv.identity.headline}". ` +
         'Read the translation again, then copy the new English into `from`.',
     ]);
-    expect(textProblems(cv, t)).toEqual([]); // a stale source fails this test, not the build (spec §5)
+    expect(textProblems(cv, t, true)).toEqual([]); // a stale source fails this test, not the build (spec §5)
   });
 
   it('pairs every sentence it holds with the English one', () => {
@@ -113,7 +106,7 @@ describe("a language's text for the CV data", () => {
     const places = new Set(english.map(({ path }) => path.replace(/\[\d+\]/g, '[]')));
     expect([...places].sort()).toEqual(
       [
-        ...['name', 'stackLine', 'email', 'location.countryCode', 'location.timezone'].map((key) => `identity.${key}`),
+        ...['stackLine', 'email', 'location.countryCode', 'location.timezone'].map((key) => `identity.${key}`),
         ...['availability.status', 'availability.openTo[]'].map((key) => `identity.${key}`),
         ...['linkedin', 'github', 'website'].map((key) => `identity.links.${key}`),
         ...['id', 'company', 'companyNote', 'start', 'end', 'stack[]'].map((key) => `experience[].${key}`),
@@ -202,7 +195,7 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
   const leaves = wordLeaves(wordsFor(locale), local).map((leaf, at) => ({ ...leaf, english: englishLeaves[at]!.value }));
   const everything = [JSON.stringify(translation), ...leaves.map(({ value }) => value)].join('\n');
 
-  it('is complete, with nothing extra', () => expect(textProblems(cv, translation)).toEqual([]));
+  it('is complete, with nothing extra', () => expect(textProblems(cv, translation, ownsCv(locale))).toEqual([]));
 
   it('was made from the English the site has now', () => expect(staleSources(cv, translation)).toEqual([]));
 

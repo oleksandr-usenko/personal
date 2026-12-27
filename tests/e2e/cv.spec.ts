@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { cv } from '../../src/data/cv';
-import { cvFor } from '../../src/data/cv-text';
+import { homeCvFor } from '../../src/data/cv-text';
 import { availabilityLine, formatPeriod } from '../../src/lib/format';
 import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
@@ -105,7 +105,7 @@ test.describe('CV page', () => {
 
 for (const locale of LOCALES) {
   test.describe(`social image page in "${locale}"`, () => {
-    const localCv = cvFor(locale);
+    const localCv = homeCvFor(locale);
 
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width: 1200, height: 630 });

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   alternates,
+  CV_LOCALES,
   DEFAULT_LOCALE,
   HOME_PATHS,
   isLocale,
   LOCALE_INFO,
   LOCALES,
+  ownsCv,
   sectionHref,
 } from '../../src/lib/locales';
 
@@ -56,6 +58,11 @@ describe('the languages', () => {
       }
       expect(info.code).toMatch(/^[A-Z]{2}$/);
     }
+  });
+
+  it('knows which languages have a CV page of their own', () => {
+    expect(CV_LOCALES).toEqual(['en', 'es']);
+    for (const locale of LOCALES) expect(ownsCv(locale), locale).toBe(LOCALE_INFO[locale].ownCv);
   });
 
   it('knows a language only by an own name on the list', () => {

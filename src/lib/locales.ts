@@ -27,7 +27,8 @@ export interface LocaleInfo {
   contactError: string;
 }
 
-export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
+/** Each value as it is written, so that a type can tell a language with a CV of its own from one that borrows. */
+export const LOCALE_INFO = {
   en: {
     code: 'EN',
     lang: 'en',
@@ -56,7 +57,25 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     contactSent: '/es/contact/sent',
     contactError: '/es/contact/error',
   },
-};
+} as const satisfies Record<Locale, LocaleInfo>;
+
+/** The languages with a CV page of their own. */
+export type CvLocale = { [L in Locale]: (typeof LOCALE_INFO)[L]['ownCv'] extends true ? L : never }[Locale];
+
+export function ownsCv(locale: Locale): locale is CvLocale {
+  return LOCALE_INFO[locale].ownCv;
+}
+
+export const CV_LOCALES: readonly CvLocale[] = LOCALES.filter(ownsCv);
+
+/** Where a page's links to the CV lead: its language's own, or the English one, named as English. */
+export function cvLink(
+  locale: Locale,
+  infos: Record<string, LocaleInfo> = LOCALE_INFO,
+): { href: string; pdf: string; pdfName: string; hreflang?: 'en' } {
+  const { cv, pdf, pdfName, ownCv } = infos[locale]!;
+  return { href: cv, pdf, pdfName, ...(!ownCv && { hreflang: 'en' }) };
+}
 
 /** Every language's home page, in the order of `LOCALES`. */
 export const HOME_PATHS: readonly string[] = LOCALES.map((locale) => LOCALE_INFO[locale].home);
@@ -69,7 +88,7 @@ export type TranslatedPage = 'home' | 'cv';
  * names in its head, itself included (translations spec §8). Only a language with a CV of its own has a CV page.
  */
 export function alternates(page: TranslatedPage): { hreflang: string; path: string }[] {
-  const locales = LOCALES.filter((locale) => page === 'home' || LOCALE_INFO[locale].ownCv);
+  const locales = page === 'home' ? LOCALES : CV_LOCALES;
   return [
     ...locales.map((locale) => ({ hreflang: LOCALE_INFO[locale].lang, path: LOCALE_INFO[locale][page] })),
     { hreflang: 'x-default', path: LOCALE_INFO[DEFAULT_LOCALE][page] },

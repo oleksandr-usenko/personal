@@ -8,7 +8,7 @@ const same = (sentence: string): Sourced => ({ from: sentence, text: sentence })
  * tried on. It lists the sentences and the short labels itself, so it also tells when `cv-text.ts` forgets one.
  */
 export function standInText(cv: Cv): CvText {
-  const { role, headline, summary, workAuthorization, location } = cv.identity;
+  const { name, role, headline, summary, workAuthorization, location } = cv.identity;
   const isWork = (project: Cv['projects'][number]) =>
     cv.experience.some((job) => project.role.endsWith(`, ${job.company}`));
   return {
@@ -40,6 +40,7 @@ export function standInText(cv: Cv): CvText {
     labels: {},
     kept: [
       ...new Set([
+        name,
         location.city,
         location.country,
         ...cv.skillTags.map((tag) => tag.name),

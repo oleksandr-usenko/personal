@@ -104,6 +104,7 @@ describe("the reader's sheet", () => {
     expect(where('kept.Valencia'), "the availability line, the CV's facts, the data for search engines").toBe(
       'home page, CV, search results',
     );
+    expect(where('kept.Oleksandr Usenko')).toBe('home page, CV, search results');
     expect(where('kept.Spain')).toBe('CV');
     // A tag; a tag of the lowest tier, which search engines aren't told; a tag that is in a skill group too; only in one.
     expect(where('kept.AI-assisted development')).toBe('home page, search results');

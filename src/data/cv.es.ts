@@ -223,7 +223,7 @@ export const cvEs: CvText = {
     Native: 'Lengua materna',
   },
   kept: [
-    'Valencia',
+    'Oleksandr Usenko', 'Valencia',
     // Technologies.
     'React', 'React Native', 'TypeScript', 'JavaScript', 'HTML5', 'CSS', 'SCSS', 'Go', 'TanStack', 'Vue 3', 'Vue 2/3',
     'Nuxt', 'Pinia', 'Vuex', 'Angular', 'NgRx', 'Tailwind CSS', 'Figma', 'Vite', 'Webpack', 'pnpm', 'Vitest',

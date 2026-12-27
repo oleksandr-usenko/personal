@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { personJsonLd } from '../../src/lib/site';
 import { cv } from '../../src/data/cv';
-import { cvFor } from '../../src/data/cv-text';
+import { homeCvFor } from '../../src/data/cv-text';
 import { LOCALES } from '../../src/lib/locales';
 
 describe('personJsonLd', () => {
-  const ld = personJsonLd(cvFor('en'), cv) as Record<string, unknown>;
+  const ld = personJsonLd(homeCvFor('en'), cv) as Record<string, unknown>;
 
   it('describes the person', () => {
     expect(ld['@context']).toBe('https://schema.org');
@@ -22,7 +22,7 @@ describe('personJsonLd', () => {
   });
 
   it('names the role and the skills in the language of the page, and the spoken languages as codes', () => {
-    const local = cvFor('es');
+    const local = homeCvFor('es');
     const spanish = personJsonLd(local, cv) as Record<string, unknown>;
     // Everything else is the same fact in both languages.
     expect(spanish).toEqual({
@@ -34,8 +34,15 @@ describe('personJsonLd', () => {
     expect(spanish.knowsLanguage).toEqual(['en', 'es', 'uk', 'ru']);
   });
 
+  // Search engines know Oleksandr by the name in the data; a page that spells it otherwise says so beside it.
+  it('keeps the name, and adds the one a page writes in letters of its own', () => {
+    expect(personJsonLd(homeCvFor('es'), cv)).not.toHaveProperty('alternateName');
+    const local = { ...homeCvFor('en'), identity: { ...homeCvFor('en').identity, name: 'Имя' } };
+    expect(personJsonLd(local, cv)).toMatchObject({ name: cv.identity.name, alternateName: 'Имя' });
+  });
+
   it.each(LOCALES)('never exposes contact details, in "%s"', (locale) => {
-    const person = personJsonLd(cvFor(locale), cv);
+    const person = personJsonLd(homeCvFor(locale), cv);
     expect(person).not.toHaveProperty('email');
     expect(person).not.toHaveProperty('telephone');
   });

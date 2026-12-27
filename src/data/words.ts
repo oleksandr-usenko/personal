@@ -1,36 +1,35 @@
 import type { ContactTopic } from '../lib/contact/validate';
-import type { Locale } from '../lib/locales';
+import type { CvLocale, Locale, LOCALE_INFO } from '../lib/locales';
 import type { Cv, OpenTo, Tier } from './schema';
 import { wordsEn } from './words.en';
 import { wordsEs } from './words.es';
 
 type Status = Cv['identity']['availability']['status'];
 
+/** A page's title and description, as search results and link previews show them. */
+interface PageMeta {
+  title: string;
+  description: string;
+}
+
 /**
- * The words the pages themselves use, for every language: headings, buttons, labels, and what only a screen reader
- * says (translations spec §5). A language's file, `words.<lang>.ts`, holds all of them, so a missing one fails the type
- * check. What the site says about Oleksandr is in the CV data, not here.
+ * The words that every language's pages show: headings, buttons, labels, and what only a screen reader says (translations
+ * spec §5). What a CV page adds is in `CvPageWords`. A language's file, `words.<lang>.ts`, holds all of them, so a
+ * missing one fails the type check. What the site says about Oleksandr is in the CV data, not here.
  */
-export interface PageWords {
+export interface SiteWords {
   /** Each language's name, in this language: what a screen reader hears after a code ("ES, Spanish"). */
   languageNames: Record<Locale, string>;
   /** Sentences built from parts: written per language as functions, never assembled from translated words (spec §5). */
   format: {
     /** "Oct 2025 – Oct 2026", from "YYYY-MM" dates; an open end is "present". */
     period(start: string, end: string | 'present'): string;
-    /** "Available now" */
-    status: Record<Status, string>;
-    /** "Full-time roles and B2B contracts" */
-    openTo(openTo: readonly OpenTo[]): string;
-    /** "Available now for full-time roles and B2B contracts" */
-    availabilityShort(status: Status, openTo: readonly OpenTo[]): string;
     /** "Available now for full-time roles and B2B contracts, from Valencia (CET)" */
     availabilityLine(status: Status, openTo: readonly OpenTo[], city: string, timezone: string): string;
     /** "core skill" */
     tier: Record<Tier, string>;
   };
-  /** Each page's title and description, as search results and link previews show them. */
-  meta: Record<'home' | 'cv' | 'sent' | 'notSent', { title: string; description: string }>;
+  meta: Record<'home' | 'sent' | 'notSent', PageMeta>;
   layout: { skipLink: string };
   header: {
     navLabel: string;
@@ -80,6 +79,13 @@ export interface PageWords {
   };
   /** The links on the pages that a plain post of the contact form lands on. */
   result: { backHome: string; backToForm: string };
+  /** What `ExternalLink.astro` adds for a screen reader, and what stands for the "@" of an address without JavaScript. */
+  links: { newTab: string; emailAt: string };
+}
+
+/** The words that only a CV page shows, for a language that has one. */
+export interface CvPageWords {
+  meta: { cv: PageMeta };
   cv: {
     navLabel: string;
     back: string;
@@ -95,13 +101,43 @@ export interface PageWords {
     /** "Stack", before a colon and a list of technologies. */
     stack: string;
   };
-  /** What `ExternalLink.astro` adds for a screen reader, and what stands for the "@" of an address without JavaScript. */
-  links: { newTab: string; emailAt: string };
+  format: {
+    /** "Available now" */
+    status: Record<Status, string>;
+    /** "Full-time roles and B2B contracts" */
+    openTo(openTo: readonly OpenTo[]): string;
+    /** "Available now for full-time roles and B2B contracts" */
+    availabilityShort(status: Status, openTo: readonly OpenTo[]): string;
+  };
 }
 
-const WORDS: Record<Locale, PageWords> = { en: wordsEn, es: wordsEs };
+/** All the words of a language with a CV of its own. */
+export type PageWords = SiteWords & CvPageWords;
 
-/** The words of a language's pages. */
-export function wordsFor(locale: Locale): PageWords {
+/**
+ * What a language that borrows the English CV says about it: heard after "CV" on a link, ", in English" in its own words.
+ */
+export interface BorrowedCvWords {
+  englishCv: { note: string };
+}
+
+/** The words a language has, by whether it has a CV of its own (`ownCv`). One line more, or one less, is a type error. */
+export type WordsFor<Own extends boolean> = Own extends true ? PageWords : SiteWords & BorrowedCvWords;
+
+export const WORDS: { [L in Locale]: WordsFor<(typeof LOCALE_INFO)[L]['ownCv']> } = { en: wordsEn, es: wordsEs };
+
+/** The words of a language's pages, without a CV page's: a part that every language renders can't reach for those. */
+export function wordsFor(locale: Locale): SiteWords {
   return WORDS[locale];
+}
+
+/** The words of a CV page, and of the site around it. */
+export function cvWordsFor(locale: CvLocale): PageWords {
+  return WORDS[locale];
+}
+
+/** What a page's links to the CV add for a screen reader when it is the English one; undefined for a language's own. */
+export function englishCvNote(locale: Locale): string | undefined {
+  const words: SiteWords & Partial<BorrowedCvWords> = WORDS[locale];
+  return words.englishCv?.note;
 }

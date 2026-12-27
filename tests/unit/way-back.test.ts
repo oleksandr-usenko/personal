@@ -89,17 +89,34 @@ describe("the English CV's script", () => {
     ).toEqual(['/xx']);
   });
 
-  /** Where the CV's back link leads once the script has run, in a tab like this one. */
-  function backLink(tab: Tab): string {
-    const back = { href: '/', within: '.cv-back' };
-    runInTab(cvBackScript(['/xx']), tab, [back]);
-    return back.href;
-  }
+  const BACK = { href: '/', within: '.cv-back' };
+  const WRITE = { href: '/#contact', within: '.cv-button' };
+  const DOWNLOAD = { href: '/oleksandr-usenko-cv.pdf', within: '.cv-download' };
 
-  it('leads back to the home page of such a language, and of no other', () => {
-    expect(backLink({ noted: '/xx' })).toBe('/xx');
-    for (const noted of ['/es', '/xx/', ...NO_WAY]) expect(backLink({ noted }), String(noted)).toBe('/');
-    for (const throws of ['storage', 'item'] as const) expect(backLink({ noted: '/xx', throws }), throws).toBe('/');
+  /** Where the links of a CV's bar lead once the script has run, in a tab like this one. */
+  function barLinks(tab: Tab, bar = [BACK, DOWNLOAD, WRITE]): string[] {
+    const links = structuredClone(bar);
+    runInTab(cvBackScript(['/xx']), tab, links);
+    return links.map(({ href }) => href);
+  }
+  const ENGLISH = [BACK.href, DOWNLOAD.href, WRITE.href];
+
+  it('leads back to the home page of such a language, and to its contact form', () => {
+    expect(barLinks({ noted: '/xx' })).toEqual(['/xx', DOWNLOAD.href, '/xx#contact']);
+  });
+
+  it.each(['/es', '/xx/', '/xx#contact', ...NO_WAY])('leaves the English links when the tab holds %j', (noted) => {
+    expect(barLinks({ noted })).toEqual(ENGLISH);
+  });
+
+  it.each(['storage', 'item'] as const)('leaves them when the %s throws', (throws) => {
+    expect(barLinks({ noted: '/xx', throws })).toEqual(ENGLISH);
+  });
+
+  it('does without a link that the page lacks', () => {
+    expect(barLinks({ noted: '/xx' }, [WRITE])).toEqual(['/xx#contact']);
+    expect(barLinks({ noted: '/xx' }, [BACK])).toEqual(['/xx']);
+    expect(barLinks({ noted: '/xx' }, [])).toEqual([]);
   });
 });
 

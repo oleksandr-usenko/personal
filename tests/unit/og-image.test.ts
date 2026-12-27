@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { comparableText } from '../../scripts/pdf-text';
 import { pngText } from '../../scripts/png-text';
 import { cv } from '../../src/data/cv';
-import { cvFor } from '../../src/data/cv-text';
+import { homeCvFor } from '../../src/data/cv-text';
 import { fantasy } from '../../src/data/fantasy';
 import { availabilityLine } from '../../src/lib/format';
 import { guildTag } from '../../src/lib/fantasy/sheet';
@@ -28,8 +28,8 @@ describe('the social image', () => {
     const file = LOCALE_INFO[locale].ogImage.slice(1);
     const text = cardText(file);
     expect(text, `public/${file} carries no text: run pnpm build && pnpm assets`).toBeDefined();
-    const { identity } = cvFor(locale);
-    const expected = [identity.name, identity.headline, availabilityLine(cvFor(locale), locale), host].join(' ');
+    const { identity } = homeCvFor(locale);
+    const expected = [identity.name, identity.headline, availabilityLine(homeCvFor(locale), locale), host].join(' ');
     expect(comparableText(text!)).toBe(comparableText(expected));
   });
 

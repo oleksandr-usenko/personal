@@ -54,7 +54,7 @@ Oleksandr chose it from three sketches on 2026-12-25: short codes in the header'
 - The Formal | Fantasy switch keeps its two English words in every language. It has to be the same size on both sides to hold still while the mode changes, and the sheet is in English.
 - The golden haze plays between any home page and the sheet, both ways. Between two home pages nothing plays.
 - **From the sheet,** "Formal" leads to the home page the visitor came from, and the CV link to that language's CV. A home page notes its address in `sessionStorage`, and the sheet reads it there.
-- **From a CV page,** `/es/cv` always leads back to `/es`. `/cv` leads to `/uk` when that is the address noted, since Ukrainian readers get the English CV, and otherwise to `/`. So a visitor who changes from the Spanish CV to the English one goes on in English.
+- **From a CV page,** `/es/cv` always leads back to `/es`. `/cv` leads to `/uk` when that is the address noted, since Ukrainian readers get the English CV, and otherwise to `/`; "Write to me" there goes with it, to the contact form of the same home page. So a visitor who changes from the Spanish CV to the English one goes on in English.
 - Without JavaScript or storage these links lead to the English pages. Only an address on the fixed list of home pages counts. Nothing is stored beyond the tab, and there is no cookie.
 - Every other link inside a translated page stays in its language.
 
@@ -62,10 +62,10 @@ Oleksandr chose it from three sketches on 2026-12-25: short codes in the header'
 
 **Where it lives.** Every fact stays once, in `src/data/cv.ts`: names, companies, products, technologies, links, dates and what is open. Each language adds one file with its sentences for that data, matched by id (a role's bullets by their order), and one with the words the pages themselves use: headings, buttons, form labels, messages, titles, descriptions and what only a screen reader says. The English page words move into such a file too. The pages are the same components for every language.
 
-**Short labels are text too:** skill tags, skill groups, practices, the degree, spoken languages and their levels, places, the work authorization. Each one is either translated or on a list of those that stay as they are, such as "TypeScript" or "Code Review" where the trade says it in English. So nothing stays English by accident.
+**Short labels are text too:** the name, skill tags, skill groups, practices, the degree, spoken languages and their levels, places, the work authorization. Each one is either translated or on a list of those that stay as they are, such as "TypeScript" or "Code Review" where the trade says it in English. So nothing stays English by accident.
 
 **What the build and the tests hold**
-- A missing or extra sentence fails the type check or the build. English is never shown in place of a missing translation.
+- A missing or extra sentence fails the type check or the build. English is never shown in place of a missing translation. A language whose readers get the English CV holds only what its own pages show, so there a line of the CV page's is an extra one.
 - Each translation records which English sentence it was made from. When that sentence changes, a test fails and names the translations to look at again.
 - Each translated sentence states the same numbers as its English one ("1.3 MB" is "1,3 MB" in Spanish). Numbers inside sentences are repeated by nature, so a test compares them.
 - The rules for English copy hold in each language: no phone number, no traction claim for Lessonberg, no title above the one held, no more than the CV says.
@@ -104,7 +104,7 @@ The home page is about 70 ms under its LCP budget in the slowest case (ADR 3), a
 - Pages that exist in several languages name each other, and themselves, with `hreflang`; English is also the `x-default`. The Ukrainian home page is part of the home pages' set, and `/cv` and `/es/cv` are a set of two.
 - The sitemap lists every home page and CV page, and nothing else.
 - Each home page has a social image with its own headline and availability line.
-- The structured data about Oleksandr is on every home page, with the role in the page's language and the spoken languages as codes, never as translated names.
+- The structured data about Oleksandr is on every home page, with the role in the page's language and the spoken languages as codes, never as translated names. The name in it is the one the data has; a page that writes it in other letters adds its own as the `alternateName`.
 
 ## 9. The Spanish PDF
 

@@ -1,7 +1,7 @@
 ---
 import ContactFields from '../ContactFields.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
-import { cvFor } from '../../data/cv-text';
+import { homeCvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import { contactAction, statusWords } from '../../lib/contact/forms';
 import type { Locale } from '../../lib/locales';
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const { email } = cvFor(locale).identity;
+const { email } = homeCvFor(locale).identity;
 const words = wordsFor(locale).contact;
 
 const [emailUser, emailDomain] = email.split('@');
