@@ -133,15 +133,15 @@
 }
 
 /*
- * Narrower, the bar changes in three steps (translations spec §3), the same in every language, so it keeps its shape
+ * Narrower, the bar changes in four steps (translations spec §3), the same in every language, so it keeps its shape
  * when the language changes. Each width is the one at which the longest words still fit, measured in every language, and
  * about 3% more, since Linux draws letters wider. The first is wider by a scrollbar too, which a media query counts and
  * the bar doesn't get. One more code means measuring again (language-switch.spec.ts).
  *
- * Below 48rem the bar takes two lines: the codes and the CV link sit across from the switch, and the sections' links
- * spread over a line of their own.
+ * Below 51rem (816 px) the bar takes two lines: the codes and the CV link sit across from the switch, and the sections'
+ * links spread over a line of their own.
  */
-@media (max-width: 47.9375rem) {
+@media (max-width: 50.9375rem) {
   .site-header.has-switch {
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -164,16 +164,31 @@
   }
 }
 
-/* Below 23.4375rem (375 px) the current language's code steps aside, which leaves what a visitor can press. */
-@media (max-width: 23.375rem) {
+/* Below 25.625rem (410 px) the codes and the CV link stand closer together, so that a common phone shows every code. */
+@media (max-width: 25.5625rem) {
+  .site-header.has-switch {
+    column-gap: 0.5rem;
+  }
+
+  .has-switch .lang-switch {
+    gap: 0.125rem;
+  }
+
+  .has-switch .site-cv-link {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* Below 24rem (384 px) the current language's code steps aside, which leaves what a visitor can press. */
+@media (max-width: 23.9375rem) {
   .has-switch .lang-switch a[aria-current='true'] {
     display: none;
   }
 }
 
 /*
- * There the other languages' longer words fit their line only a little smaller, and closer together where a system draws
- * them wider. Below 22rem they wrap even so.
+ * From 22rem to 23.375rem the other languages' longer words fit their line only a little smaller, and closer together
+ * where a system draws them wider. Below 22rem they wrap even so.
  */
 @media (min-width: 22rem) and (max-width: 23.375rem) {
   html:not(:lang(en)) .has-switch .site-nav {
@@ -182,8 +197,8 @@
   }
 }
 
-/* Below 21.375rem, and so on enlarged text, all the codes take a line of their own, above the sections' links. */
-@media (max-width: 21.3125rem) {
+/* Below 22.5rem (360 px), and so on enlarged text, all the codes take a line of their own, above the sections' links. */
+@media (max-width: 22.4375rem) {
   .has-switch .lang-switch {
     order: 1;
     flex-basis: 100%;

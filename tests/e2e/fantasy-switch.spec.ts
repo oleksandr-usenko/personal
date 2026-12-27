@@ -363,8 +363,7 @@ test.describe('switching modes', () => {
     };
     for (const [path, locale, widths] of [
       ['/fantasy/mounts', 'en', [900, 1280, 1890]],
-      ['/', 'en', [BAR_FROM.oneLine, 1280, 1890]],
-      ['/es', 'es', [BAR_FROM.oneLine, 1280, 1890]],
+      ...LOCALES.map((locale) => [LOCALE_INFO[locale].home, locale, [BAR_FROM.oneLine, 1280, 1890]] as const),
     ] as const) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -379,12 +378,14 @@ test.describe('switching modes', () => {
     }
 
     // On a phone the language codes, the CV link and the switch share the home page's first line.
-    for (const [path, locale] of [['/', 'en'], ['/es', 'es']] as const) {
+    const codes = LOCALES.map((locale) => LOCALE_INFO[locale].code);
+    for (const locale of LOCALES) {
+      const path = LOCALE_INFO[locale].home;
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready.then(() => true));
       const firstLine = page.locator('.lang-switch a, .site-cv-link, .site-header .mode-switch a');
       const middles = await middlesAt(390, locale, firstLine);
-      expect(middles.map(({ part }) => part)).toEqual(['EN', 'ES', 'CV', 'Formal', 'Fantasy', 'the switch']);
+      expect(middles.map(({ part }) => part)).toEqual([...codes, 'CV', 'Formal', 'Fantasy', 'the switch']);
       for (const { part, at } of middles) {
         expect(Math.abs(at - middles.at(-1)!.at), `${part} on ${path} at 390px`).toBeLessThanOrEqual(0.5);
       }
