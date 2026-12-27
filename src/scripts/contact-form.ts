@@ -103,6 +103,7 @@ function showError(status: HTMLElement, message: string): void {
   status.replaceChildren(`${message} `, link);
 }
 
+/** Has the form send in place from here on, which `data-enhanced` on it says. */
 export function enhanceContactForm(form: HTMLFormElement, status: HTMLElement): void {
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   if (!button) return;
@@ -139,6 +140,7 @@ export function enhanceContactForm(form: HTMLFormElement, status: HTMLElement): 
     if (answer?.error === 'invalid' && answer.fields && showFieldErrors(form, answer.fields) > 0) return;
     showError(status, errorLine(status, answer?.error));
   });
+  form.dataset.enhanced = '';
 }
 
 const form = document.querySelector<HTMLFormElement>('form[data-contact-form]');

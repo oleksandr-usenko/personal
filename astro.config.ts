@@ -32,6 +32,10 @@ export default defineConfig({
     }),
   ],
   devToolbar: { enabled: false },
+  // The home pages hold these two scripts back until their first paint (LateScripts.astro, ADR 3). Astro would write them
+  // into the page, being small: they would wait in the template all the same, but weigh in the HTML, which has to fit a
+  // first response. `undefined` leaves every other file to Vite's own limit.
+  vite: { build: { assetsInlineLimit: (file: string) => (/(?:ContactScript|HomeScripts)\.astro/.test(file) ? false : undefined) } },
   env: {
     // Without it only the public settings are checked at build, and a missing key fails every contact post.
     validateSecrets: true,

@@ -4,6 +4,7 @@ import { LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
 import { arrival, pageErrors, revealed, settled } from '../helpers/arrival';
 import { BAR_FROM, barOf, codeName, middle, wordsOf } from '../helpers/bar';
 import { type Box, inside, overlaps } from '../helpers/boxes';
+import { homeReady } from '../helpers/late';
 import { resize } from '../helpers/window';
 
 // How a home page and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
@@ -492,10 +493,14 @@ test.describe('the warm-up on the home page', () => {
   const whole = (page: Page) => page.locator('body > .hw-sample');
   const fantasy = (page: Page) => modeSwitch(page).getByRole('link', { name: 'Fantasy', exact: true });
 
-  /** Opens the home page with its frames stopped, so that the sample stays until the test lets them pass. */
+  /**
+   * Opens the home page with its frames stopped, so that the sample stays until the test lets them pass. The warm-up's
+   * script loads after the first paint, by the clock that stops them, so it has to be there first.
+   */
   async function openStopped(page: Page): Promise<void> {
     await page.clock.install({ time: 0 });
     await page.goto('/');
+    await homeReady(page);
     await page.clock.pauseAt(60_000);
   }
   /** Lets one frame pass: the page's clock draws one every 16 ms. */

@@ -24,9 +24,9 @@ function run(scene: HTMLElement, rate: number): void {
 
 /**
  * Lets the mouse and the keyboard play the cover of every tile under `root`, for as long as they are on its link, which
- * lies over the cover.
+ * lies over the cover. Then `data-enhanced` on `root` says so.
  */
-export function activateCovers(root: ParentNode = document): void {
+export function activateCovers(root: HTMLElement): void {
   for (const tile of root.querySelectorAll('.tile')) {
     const scene = tile.querySelector<HTMLElement>('.scene');
     const link = tile.querySelector<HTMLAnchorElement>('.tile-link');
@@ -55,6 +55,8 @@ export function activateCovers(root: ParentNode = document): void {
       if (document.activeElement !== link) reach('keyboard', false);
     });
   }
+  root.dataset.enhanced = '';
 }
 
-activateCovers();
+const portfolio = document.querySelector<HTMLElement>('#portfolio');
+if (portfolio) activateCovers(portfolio);

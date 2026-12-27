@@ -7,8 +7,12 @@
  *   but the framework runtime, which is what its islands' renderer loads) is at most 30 720 bytes gzipped, and all of
  *   it at most 102 400.
  * - Fantasy noindex: every one of those pages carries a robots meta with `noindex`.
- * - No script files on the main site: every home page and CV page keeps its scripts inline. A script file loads before
- *   the first paint, and pushes LCP over its budget whenever Lighthouse's estimate counts it (ADR 3).
+ * - Script files: no page of the main site (the home and CV pages, the 404 page, each language's `/contact/sent`) names
+ *   one outside its late template. There a file loads before the first paint, and pushes LCP over its budget whenever
+ *   Lighthouse's estimate counts it (ADR 3).
+ * - Late scripts: a home page's late template (`LateScripts.astro`) holds exactly two scripts, both files in the build.
+ *   Written into the template they would wait too, but weigh in the HTML, which has to fit a first response. No other
+ *   page of the main site has the template.
  * - Linked stylesheets: each home page and CV page, the 404 page, each language's `/contact/sent` and each fantasy page
  *   link no more of them than their limit, which is what they link today. Astro writes a stylesheet into the page only
  *   while it is under 4 096 bytes; one that outgrows that becomes a file that loads before the first paint, and took `/`
@@ -20,7 +24,8 @@
  * - First response: the HTML of every home page, `/fantasy` and `/fantasy/mounts`, each compressed as LHCI's server
  *   sends it (`first-paint.ts`), is at most 14 200 bytes, so with its headers it fits what Lighthouse's model delivers
  *   in a first response. One byte past that is 150 ms (ADR 3).
- * - Fonts: no font a home page preloads is over 21 595 bytes. The display font arrives last of what the first paint
+ * - Fonts: a home page preloads three, one for each face its first screen is set in: one that comes after the first
+ *   paint swaps in and moves the hero. None is over 21 595 bytes. The display font arrives last of what the first paint
  *   waits for, and a larger one takes the page over its LCP budget in ADR 3's forced case.
  * - Sitemap: it lists exactly the home pages and the CV pages.
  * - Canonical: each of those pages names its own canonical URL.
@@ -60,7 +65,7 @@ import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { CV_PAGES, HOME_PAGES, INDEXED_PAGES } from './build-pages';
 import { DOCUMENT_LIMIT_BYTES, documentBytes, FONT_LIMIT_BYTES, fontPreloadsOf } from './first-paint';
-import { gzipBytes, importsOf, reachable, resolveImport, scriptsOf } from './js-budget';
+import { earlyScriptFiles, gzipBytes, importsOf, lateScripts, reachable, resolveImport, scriptsOf } from './js-budget';
 import { attributeOf, formTargetsOf, hreflangsOf, siteLinksOf } from './page-links';
 import { colorMixesOf, stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
@@ -71,11 +76,14 @@ const JS_BUDGET_BYTES = 10_240;
 const FANTASY_OWN_JS_GZIP_BYTES = 30_720;
 const FANTASY_TOTAL_JS_GZIP_BYTES = 102_400;
 const FANTASY_ROOT = '/fantasy';
+const SENT_PAGES = LOCALES.map((locale) => LOCALE_INFO[locale].contactSent);
+/** The built pages of the main site, but the ones that are only screenshotted. */
+const MAIN_SITE_PAGES = [...INDEXED_PAGES, '/404', ...SENT_PAGES];
 /** How many stylesheets a page may link: as many as it does today. */
 const STYLESHEET_LIMITS: Record<string, number> = {
   ...Object.fromEntries(INDEXED_PAGES.map((page) => [page, 1])),
   '/404': 0,
-  ...Object.fromEntries(LOCALES.map((locale) => [LOCALE_INFO[locale].contactSent, 0])),
+  ...Object.fromEntries(SENT_PAGES.map((page) => [page, 0])),
 };
 const FANTASY_STYLESHEET_LIMIT = 1;
 /** The pages whose HTML has to fit a first response: near the line, with no room in ADR 3's forced case for a round trip. */
@@ -86,6 +94,10 @@ const ON_DEMAND_ROUTES = [
   ...LOCALES.map((locale) => LOCALE_INFO[locale].contactError),
   `${FANTASY_ROOT}/error`,
 ];
+/** What a home page's late template holds: the contact form's script, and the covers' with the haze's warm-up. */
+const HOME_LATE_SCRIPTS = 2;
+/** The fonts a home page preloads: Cormorant Garamond 600, Karla 400 and 600. */
+const HOME_FONTS = 3;
 /** What a home page's linked stylesheet carries and its HTML may not, each by a text only that file has. */
 const LINKED_ON_HOME = { 'haze.css': '@view-transition', 'site.css': '--color-base:' };
 
@@ -123,11 +135,28 @@ function checkJsBudget(): void {
   }
 }
 
-/** The main site's scripts are all inline: a file would load before the first paint and could count toward LCP. */
-function checkNoScriptFiles(): void {
-  for (const page of INDEXED_PAGES) {
-    const files = [...pageScripts(page).files.keys()];
-    if (files.length > 0) failures.push(`Script files: ${page} loads ${files.join(', ')}, expected only inline scripts.`);
+function checkScriptFiles(): void {
+  for (const page of MAIN_SITE_PAGES) {
+    for (const file of earlyScriptFiles(readBuilt(page))) {
+      failures.push(`Script files: ${page} loads ${file} before the first paint.`);
+    }
+  }
+}
+
+function checkLateScripts(): void {
+  for (const page of MAIN_SITE_PAGES) {
+    const html = readBuilt(page);
+    const held = lateScripts(html);
+    if (HOME_PAGES.includes(page)) {
+      const files = held.filter(({ src }) => src !== undefined && staticFileFor(src));
+      if (held.length !== HOME_LATE_SCRIPTS || files.length !== HOME_LATE_SCRIPTS) {
+        failures.push(
+          `Late scripts: ${page} holds ${held.length} scripts in its template, expected ${HOME_LATE_SCRIPTS} files.`,
+        );
+      }
+    } else if (html.includes('late-scripts')) {
+      failures.push(`Late scripts: ${page} has the late template or its loader, expected neither.`);
+    }
   }
 }
 
@@ -284,7 +313,9 @@ function checkFirstResponse(): void {
 function checkFonts(): void {
   for (const page of HOME_PAGES) {
     const fonts = fontPreloadsOf(readBuilt(page));
-    if (fonts.length === 0) throw new Error(`${page} preloads no font`);
+    if (fonts.length !== HOME_FONTS) {
+      failures.push(`Fonts: ${page} preloads ${fonts.length} fonts, expected ${HOME_FONTS}.`);
+    }
     for (const font of fonts) {
       const file = staticFileFor(font);
       if (!file) throw new Error(`${font} is not in the build`);
@@ -416,7 +447,8 @@ function checkCareerLine(): void {
 requireBuild();
 for (const check of [
   checkJsBudget,
-  checkNoScriptFiles,
+  checkScriptFiles,
+  checkLateScripts,
   checkFantasyJsBudget,
   checkFantasyNoindex,
   checkLinkedStylesheets,
@@ -447,9 +479,10 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  'Build checks passed: JS budgets, no script files on the main site, noindex on fantasy pages, linked stylesheets, ' +
-    "the home pages' styles out of their HTML, their fonts, the first response of the home pages, the sheet and the mounts " +
-    "tab, sitemap, canonical URLs, each page's languages, links that lead somewhere, translated pages that stay in " +
-    'their language, the view transition only on the home and fantasy pages, no switch styles on the CV, ' +
-    "the reveal script and its hold, the sheet's way back, the haze's warm-up, the career line.",
+  "Build checks passed: JS budgets, no script file before the main site's first paint, the home pages' late scripts, " +
+    "noindex on fantasy pages, linked stylesheets, the home pages' styles out of their HTML, their fonts, the first " +
+    "response of the home pages, the sheet and the mounts tab, sitemap, canonical URLs, each page's languages, links " +
+    'that lead somewhere, translated pages that stay in their language, the view transition only on the home and ' +
+    "fantasy pages, no switch styles on the CV, the reveal script and its hold, the sheet's way back, the haze's " +
+    'warm-up, the career line.',
 );

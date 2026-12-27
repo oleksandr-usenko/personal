@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactScript from '../ContactScript.astro';
 import HazeWarmUp from '../HazeWarmUp.astro';
+import LateScripts from '../LateScripts.astro';
 import ModeReveal from '../ModeReveal.astro';
 import NoteHome from '../NoteHome.astro';
 import Hero from './Hero.astro';
@@ -8,6 +10,7 @@ import PortfolioSection from './PortfolioSection.astro';
 import ExperienceSection from './ExperienceSection.astro';
 import SkillsSection from './SkillsSection.astro';
 import ContactSection from './ContactSection.astro';
+import HomeScripts from './HomeScripts.astro';
 import { wordsFor } from '../../data/words';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
 import { personJsonLd } from '../../lib/site';
@@ -43,4 +46,8 @@ const { title, description } = wordsFor(locale).meta.home;
   <SkillsSection locale={locale} />
   <ContactSection locale={locale} />
   <HazeWarmUp slot="footer" />
+  <LateScripts slot="footer">
+    <ContactScript />
+    <HomeScripts />
+  </LateScripts>
 </BaseLayout>

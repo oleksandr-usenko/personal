@@ -1,5 +1,6 @@
 import { devices, expect, test, type Browser, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
 import { cv } from '../../src/data/cv';
+import { homeReady } from '../helpers/late';
 
 /**
  * What moves in each cover, by animation name. Written out: a selector that stops matching, a mistyped keyframe name or
@@ -27,10 +28,14 @@ const sceneOf = (page: Page, name: string) => tileOf(page, name).locator('.scene
 /** Puts the mouse on a cover. The tile's link lies over it, so Playwright must not wait for the cover itself. */
 const hover = (page: Page, name: string) => tileOf(page, name).locator('.tile-cover').hover({ force: true });
 
-/** Opens the home page with its timers stopped: the hover's pause runs on `page.clock`, never on real time. */
+/**
+ * Opens the home page with its timers stopped: the hover's pause runs on `page.clock`, never on real time. The covers'
+ * script loads by those timers too, so it has to be there first.
+ */
 async function openStopped(page: Page) {
   await page.clock.install({ time: 0 });
   await page.goto('/');
+  await homeReady(page);
   await page.clock.pauseAt(60_000);
 }
 

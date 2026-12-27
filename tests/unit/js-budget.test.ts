@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gzipBytes, importsOf, reachable, scriptsOf } from '../../scripts/js-budget';
+import { earlyScriptFiles, gzipBytes, importsOf, lateScripts, reachable, scriptsOf } from '../../scripts/js-budget';
 
 describe('importsOf', () => {
   it('finds static imports and re-exports as Vite writes them', () => {
@@ -34,6 +34,32 @@ describe('scriptsOf', () => {
       srcs: ['/_astro/a.js', '/_astro/Sheet.js', '/_astro/client.js'],
       renderers: ['/_astro/client.js'],
     });
+  });
+});
+
+describe('the scripts that wait for the first paint', () => {
+  // Beside them, a script file that doesn't wait and a template that has nothing to do with them, as on a home page.
+  const html = [
+    '<template id="haze-warm-up"><i class="slot"></i></template>',
+    '<script type="module" src="/_astro/a.js"></script>',
+    '<template id="late-scripts"><script type="module" src="/_astro/b.js"></script><script type="module">x()</script></template>',
+    '<script type="module">y()</script>',
+  ].join('');
+
+  it('are the ones in the late template, files and inline', () => {
+    expect(lateScripts(html)).toEqual([{ src: '/_astro/b.js' }, {}]);
+    expect(lateScripts('<p>no template</p>')).toEqual([]);
+  });
+
+  it('leave the script files that load before it', () => {
+    expect(earlyScriptFiles(html)).toEqual(['/_astro/a.js']);
+    expect(earlyScriptFiles('<script type="module">x()</script>')).toEqual([]);
+    // An inline script's import is a file too.
+    expect(earlyScriptFiles('<script type="module">import"/_astro/c.js";x()</script>')).toEqual(['/_astro/c.js']);
+  });
+
+  it('count toward the JavaScript budget like any other', () => {
+    expect(scriptsOf(html)).toEqual({ inline: ['x()', 'y()'], srcs: ['/_astro/a.js', '/_astro/b.js'], renderers: [] });
   });
 });
 

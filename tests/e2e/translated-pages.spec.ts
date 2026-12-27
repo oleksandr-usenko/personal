@@ -10,6 +10,7 @@ import { SITE_URL } from '../../src/lib/site';
 import { alternatesOn } from '../helpers/alternates';
 import { englishLeftOn } from '../helpers/english-left';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
+import { homeReady } from '../helpers/late';
 import { PHONE_PATTERN } from '../helpers/phone';
 
 // Every language's pages but the English ones, which have specs of their own. Every word expected here comes from the
@@ -153,6 +154,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
   test.describe(`the contact form in "${locale}"`, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(info.home);
+      await homeReady(page);
     });
 
     test('is sent in place, in its language', async ({ page }) => {

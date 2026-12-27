@@ -38,10 +38,12 @@ const EXCEPTIONS: Record<string, string> = {
   [`${COMPONENTS}ContactScript.astro`]: 'loads the form script and renders nothing',
   [`${COMPONENTS}CvWayBack.astro`]: 'is a script at the end of the page and renders nothing',
   [`${COMPONENTS}HazeWarmUp.astro`]: 'draws shapes without a word, hidden from a screen reader',
+  [`${COMPONENTS}LateScripts.astro`]: 'holds scripts until the first paint and renders nothing',
   [`${COMPONENTS}ModeReveal.astro`]: 'is a script in the head and renders nothing',
   [`${COMPONENTS}ModeSwitch.astro`]: 'says "Formal" and "Fantasy" in every language (spec §4); its name is a prop',
   [`${COMPONENTS}NoteHome.astro`]: 'is a script in the head and renders nothing',
   [`${COMPONENTS}WayBack.astro`]: 'is a script at the end of the page and renders nothing',
+  [`${SITE}HomeScripts.astro`]: 'loads two scripts and renders nothing',
 };
 
 /** The one value that goes in as markup: the JSON-LD of BaseLayout.astro, which is data in a script and not a word. */

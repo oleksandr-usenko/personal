@@ -6,7 +6,7 @@ paths:
   - "astro.config.ts"
   - ".env.example"
   - "src/components/site/Contact{Section,SentPage,ErrorPage}.astro"
-  - "src/components/{ContactFields,ContactScript}.astro"
+  - "src/components/{ContactFields,ContactScript,LateScripts}.astro"
   - "src/components/fantasy/GuildInvite.astro"
   - "src/scripts/contact-form.ts"
   - "src/pages/contact/**"
@@ -21,7 +21,7 @@ paths:
 # The contact form and its endpoint: validation, spam defence, Mailgun and settings
 
 - The form (`ContactSection.astro`) works without JavaScript: a plain POST, then its language's sent page (`/contact/sent`), or its error page (`/contact/error`), which renders on demand from its `reason`. `contact-form.ts` sends it in place: it posts the `FormData` asking for JSON, and disables the button ("Sending…") so a double click sends once. It marks each rejected field with `aria-invalid` and its message through `aria-describedby`, then focuses the first. A network failure, or any answer that isn't the JSON contract, shows the generic error and never what came back.
-- Both forms render `ContactFields.astro`, so the fields, their ids and the honeypot exist once. It has no styles and no script: each theme styles its classes, and each form names its button (`submitLabel`). Both also render `ContactScript.astro`, which holds the only script tag that imports `contact-form.ts`: a second one makes Astro ship it as files, which load before the first paint on `/` (ADR 3).
+- Both forms render `ContactFields.astro`, so the fields, their ids and the honeypot exist once. It has no styles and no script: each theme styles its classes, and each form names its button (`submitLabel`). Their script, `ContactScript.astro`, belongs to the page, not the form: a home page and the Guild invite panel each hold it back until the first paint (`LateScripts.astro`, ADR 3). Until it has come, or when it never does, the form is the plain POST; `data-enhanced` on the form says that it has taken over.
 - The fantasy form (`GuildInvite.astro`) renders the same fields, posts to the same function with `form=fantasy`, and its plain posts land on its own result pages, `/fantasy/sent` and `/fantasy/error`.
 - Every word of the site's form lives in the words files (`words.<lang>.ts`, under `contact`): the labels, "Sending…", the titles and the reply time, the error lines and what is wrong with a field. Only the fantasy form's own two titles are in `forms.ts`, in English. `forms.ts` gives each form its address, its result pages and its lines for a language, and only server code imports it. `messages.ts` picks the error line for a `reason`, which comes from the address and may be anything: one it doesn't know gets the generic line. The email address, as a link, follows every error line.
 - `contact-form.ts` is one script for both forms and every language, so it holds no words and imports nothing (`contact-script.test.ts`). The status element hands it the five lines it shows: `data-sent-message`, `data-sending`, `data-error-generic`, `data-error-rate-limited` and `data-error-send-failed`, which both forms spread from `statusWords` (`forms.ts`). What is wrong with a field it shows as the endpoint words it. A new line for the script goes there too, never into it.
