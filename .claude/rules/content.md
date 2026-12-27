@@ -2,7 +2,10 @@
 paths:
   - "src/data/**"
   - "src/lib/format.ts"
-  - "tests/unit/{cv-data,format}.test.ts"
+  - "scripts/translation-*.ts"
+  - "tests/unit/{cv-data,cv-text,format,translation-rows}.test.ts"
+  - "tests/unit/snapshots/**"
+  - "tests/e2e/{translated-pages,translation-sheet}.spec.ts"
 ---
 
 # The CV data, and what the site may claim
@@ -24,3 +27,16 @@ paths:
 - Oleksandr's own CV, kept outside this repo, carries the same facts: when one changes here, say that his CV needs the same change.
 - A change to the data changes /cv and the social images, the home page's and the character sheet's (its name, guild tag and realm come from the data): run `pnpm build && pnpm assets` and commit the new PDFs and images with it. `pnpm test` fails on a stale image, and CI's `pnpm check:assets` on any of them.
 - Dates are `YYYY-MM` strings, or `present` for a role's end. `formatPeriod` turns them into "Oct 2025 – Oct 2026", and `availabilityLine` builds the hero's availability sentence from `identity.availability` and the location, so a change of status is one field, and the same words in each language's home page description, which is written whole (`format.test.ts` fails until the two agree).
+
+## The data's text in other languages
+
+- What the CV data says in another language is that language's `cv.<lang>.ts`, a `CvText` (`cv-text.ts`), listed in `CV_TEXTS`. Roles and projects go by their id, bullets by their order, and each sentence stands beside the English one it was made from, word for word (`from`).
+- The short labels are the skill tags, the skill groups' labels and items, the degree, the institution, the spoken languages and their levels, the city and the country. Each is translated (`labels`) or named, by its English, among those that stay (`kept`). All other text is a sentence. Names, the technologies of a stack, links, dates and the time zone are facts and stay.
+- A missing, empty, extra or doubled sentence or label fails the build (`textProblems`, when the module loads): English never stands in for a translation. An English sentence that changed after its translation was made fails a test, not the build (`staleSources`, `cv-text.test.ts`): read the translation again, change it where it has to, then copy the new English into its `from`. A page's words carry no `from`: the English each language's were made from is in `tests/unit/snapshots/english-of-words.<lang>.json`, and a changed English word fails the same test. Read those translations again, then run it with `-u`.
+- The rules for the English copy hold in every language, and `cv-text.test.ts` holds each to them: the same numbers as in English, no phone number, no traction claim for Lessonberg, a work project's title the one held and no higher, only characters the fonts can draw. English stays only where that test's list says so, and `translated-pages.spec.ts` looks for the rest on the page itself: its head, its hidden words, its data attributes and its inline scripts too.
+- Between a number and "%", "s", "MB" or "kB" stands a no-break space, so that no line ends between the two. The text files write it as `\u00A0`, because the character itself looks like any other space and gets lost (`cv-text.test.ts`).
+- The Spanish sentences are one version for the home page, the CV and the PDF, written tight, because the PDF has at most two pages and its type doesn't get smaller (translations spec §9). A change to one of them means `pnpm build && pnpm assets` and a look at the PDF's page count.
+- No translated line gives Oleksandr's gender away until they name the forms to use: it is worded around. Spanish is Spain's and says "tú".
+- A language's text is drafted whole, as a table beside the English. A second AI model, which didn't write it, reads it before the release, and a fluent speaker reads the sheet after it (translations spec §5).
+- What a page decides, it decides from the English data, never from translated words: `work`, which tells a job's project from a side project, is worked out from the English role.
+- `pnpm exec tsx scripts/translation-sheet.ts <locale>` writes the sheet for a language's reader to `.tmp/translations/<locale>.html`, outside git: every line beside its English, a field for a change, a button to copy them. Its rows come from the data (`translation-rows.ts`), so none is missed: a new function in the words files stops it until its inputs are there.
