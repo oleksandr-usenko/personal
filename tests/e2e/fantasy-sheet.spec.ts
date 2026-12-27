@@ -78,13 +78,12 @@ test.describe('the paper doll', () => {
     await expect(sheet.getByRole('button', { name: KEYBOARD, exact: true })).toHaveCount(1);
   });
 
-  test('explains the name colors in words', async ({ page }) => {
-    const legend = page.getByTestId('rarity-legend');
-    await expect(legend).toHaveText(/^Name color shows rarity/);
-    for (const [rarity, label] of Object.entries(RARITY_LABELS)) {
-      await expect(legend).toContainText(label);
-      await expect(legend.locator(`.tone-${rarity}`)).toHaveText(label);
+  // Nothing explains the colors, so each item has to say its rarity: here to a screen reader, and in its tooltip to all.
+  test("names every item with its rarity, and has no legend for the colors", async ({ page }) => {
+    for (const { slot, name, rarity } of fantasy.gear) {
+      await expect(slotButton(page, slot)).toHaveAccessibleName(new RegExp(`^${name}, ${RARITY_LABELS[rarity]}, `));
     }
+    await expect(page.getByText(/shows rarity/)).toHaveCount(0);
   });
 
   test('opens a tooltip from the keyboard and closes it with Escape', async ({ page }) => {

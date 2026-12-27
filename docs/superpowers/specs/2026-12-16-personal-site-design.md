@@ -336,7 +336,7 @@ Calls made while planning and building phase 2 (from 2026-12-19), accepted by Ol
 - The pets' portraits are 128 px squares, served at 1x and 2x, each under 16 000 bytes with no metadata. Each sits on its slot, not in the tooltip (§7.4). Orpheus had a cat icon in the same ring until his photo arrived on 2026-12-24.
 - The mode switch is one shared, unstyled component. Each theme styles it at the same position and size (the main site's half arrives with the switch on `/`), so it holds still through the haze; the current mode carries `aria-current="true"` (§7.1).
 - Since 2026-12-25 the switch's place, its size and the measures of the frame around it come from one stylesheet that both themes import, so the two can't drift apart; a theme adds only colors. The frame is as wide as the sheet on both pages, so in a wide window the home page's is wider than its content, and its left padding keeps the section links on the content's edge. The switch is still placed against the page, not inside the frame, and every word in the bar has the same size, so all of them stand on the frame's middle (§3, §7.1).
-- A legend under "Equipment" says that name color shows rarity (§7.3).
+- Nothing on the page explains the rarity colors: each item says its rarity in words (§7.3). Until 2026-12-27 a legend under "Equipment" did; Oleksandr found it excessive.
 - The "Guild invite" form isn't a React island: the home form's script sends it, so that behavior and its tests exist once (§8).
 - A post whose address names a form that isn't on the list is treated as the main site's form, not refused, so a plain post lands on the main site's result pages (§8).
 - An email from the fantasy form carries one extra line, "Form: Fantasy sheet"; its subject reads like the home form's (§8).
