@@ -6,7 +6,6 @@ import GearList from '../../components/fantasy/GearList.astro';
 import ItemSheet from '../../components/fantasy/ItemSheet.tsx';
 import RaidProgress from '../../components/fantasy/RaidProgress.astro';
 import { fantasy } from '../../data/fantasy';
-import { RARITY_LABELS } from '../../data/fantasy-schema';
 import { iconPictures } from '../../lib/fantasy/pictures';
 import { gearItems } from '../../lib/fantasy/sheet';
 
@@ -17,7 +16,6 @@ const icons = await iconPictures(
   44,
 );
 const items = gearItems(fantasy, icons);
-const rarities = Object.entries(RARITY_LABELS);
 ---
 <FantasyLayout
   tab="character"
@@ -27,20 +25,7 @@ const rarities = Object.entries(RARITY_LABELS);
 >
   <div class="character-sheet container">
     <section class="panel equipment" aria-labelledby="equipment-title">
-      <div class="equipment-head">
-        <h2 class="panel-title" id="equipment-title">Equipment</h2>
-        <p class="rarity-legend" data-testid="rarity-legend">
-          Name color shows rarity:{' '}
-          {
-            rarities.map(([rarity, label], index) => (
-              <>
-                <span class={`tone-${rarity}`}>{label}</span>
-                {index < rarities.length - 1 ? ', ' : '.'}
-              </>
-            ))
-          }
-        </p>
-      </div>
+      <h2 class="panel-title" id="equipment-title">Equipment</h2>
       <ItemSheet client:afterpaint layout="doll" items={items}>
         <CharacterModel />
       </ItemSheet>

@@ -615,27 +615,9 @@ a:hover {
   );
 }
 
-/* The equipment panel: its title and the rarity legend, the paper doll, then every item as a list. */
-.equipment-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
+/* The equipment panel: its title, the paper doll, then every item as a list. */
+.equipment > .panel-title {
   margin-bottom: 1.25rem;
-}
-
-.equipment-head .panel-title {
-  margin-bottom: 0;
-}
-
-.rarity-legend {
-  color: var(--fz-muted);
-  font-size: 0.875rem;
-}
-
-.rarity-legend span {
-  font-weight: 600;
 }
 
 /*
