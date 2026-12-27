@@ -70,6 +70,11 @@ const { pdf, pdfName, hreflang } = cvLink(locale);
     color: var(--color-text-soft);
   }
 
+  /* Its last word would stand alone on a line from 768 px. Only here, so that no other language's lines move. */
+  .hero-headline:lang(uk) {
+    text-wrap: pretty;
+  }
+
   .hero-availability {
     display: flex;
     align-items: baseline;

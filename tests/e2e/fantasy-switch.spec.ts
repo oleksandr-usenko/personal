@@ -5,7 +5,7 @@ import { arrival, pageErrors, revealed, settled } from '../helpers/arrival';
 import { BAR_FROM, barOf, codeName, middle, wordsOf } from '../helpers/bar';
 import { type Box, inside, overlaps } from '../helpers/boxes';
 import { fontsDrawing } from '../helpers/fonts';
-import { homeReady } from '../helpers/late';
+import { homeReady, openBeforeCovers } from '../helpers/late';
 import { resize } from '../helpers/window';
 
 // How a home page and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
@@ -564,6 +564,31 @@ test.describe('the warm-up on the home page', () => {
     for (let n = 0; n < 3; n++) await frame(page);
     await expect(sample(page)).toHaveCount(0);
   });
+
+  // The script loads after the first paint (ADR 3), and by then a visitor can be on the switch.
+  for (const [who, reach] of [
+    ['the pointer', (page: Page) => fantasy(page).hover()],
+    [
+      'the keyboard',
+      async (page: Page) => {
+        await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).focus();
+        await page.keyboard.press('Tab');
+      },
+    ],
+  ] as const) {
+    test(`draws the sample once its script comes, for ${who} that is on the switch already`, async ({ page }) => {
+      await page.clock.install({ time: 0 });
+      const letCome = await openBeforeCovers(page, '/');
+      await page.clock.pauseAt(60_000);
+      await reach(page);
+      expect(await fantasy(page).evaluate((link) => link.matches(':hover, :focus'))).toBe(true);
+      await expect(sample(page)).toHaveCount(0);
+      await letCome();
+      await expect(whole(page)).toHaveCount(1);
+      for (let n = 0; n < 3; n++) await frame(page);
+      await expect(sample(page)).toHaveCount(0);
+    });
+  }
 
   // Nothing plays there, so there is nothing to get ready for.
   for (const [where, prepare] of [

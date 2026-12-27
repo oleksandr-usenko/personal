@@ -40,20 +40,27 @@ export function activateCovers(root: HTMLElement): void {
       run(scene, on ? 1 : BACK);
     };
     let waiting: ReturnType<typeof setTimeout> | undefined;
+    const mouseIsOn = () => {
+      waiting = setTimeout(reach, HOVER_DELAY, 'mouse', true);
+    };
+    const focusIsOn = () => reach('keyboard', link.matches(':focus-visible'));
     link.addEventListener('pointerenter', (event) => {
       // A tap opens the link, so a touch plays nothing.
-      if (event.pointerType !== 'touch') waiting = setTimeout(reach, HOVER_DELAY, 'mouse', true);
+      if (event.pointerType !== 'touch') mouseIsOn();
     });
     link.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'touch') return;
       clearTimeout(waiting);
       reach('mouse', false);
     });
-    link.addEventListener('focus', () => reach('keyboard', link.matches(':focus-visible')));
+    link.addEventListener('focus', focusIsOn);
     link.addEventListener('blur', () => {
       // Leaving the window blurs the link too, but it stays the active element and gets its focus back on return.
       if (document.activeElement !== link) reach('keyboard', false);
     });
+    // This script comes after the first paint (ADR 3), when the mouse or the keyboard can be on the link already.
+    if (link.matches(':hover')) mouseIsOn();
+    focusIsOn();
   }
   root.dataset.enhanced = '';
 }

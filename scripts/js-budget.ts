@@ -48,19 +48,23 @@ export function scriptsOf(html: string): { inline: string[]; srcs: string[]; ren
   return { inline, srcs, renderers };
 }
 
-/** The template that holds a page's scripts back until its first paint (`LateScripts.astro`). */
-const LATE_TEMPLATE = /<template\b[^>]*\sid\s*=\s*["']?late-scripts\b[^>]*>([\s\S]*?)<\/template>/i;
+/** The template that holds a page's scripts back until its first paint (`LateScripts.astro`), by its whole id. */
+const LATE_TEMPLATE = /<template\b[^>]*\sid\s*=\s*(["']?)late-scripts\1(?=[\s>])[^>]*>([\s\S]*?)<\/template>/gi;
 
-/** The scripts in a page's late template, in order: a file with its URL, an inline one without. */
-export function lateScripts(html: string): { src?: string }[] {
-  const held = LATE_TEMPLATE.exec(html)?.[1] ?? '';
-  return [...held.matchAll(/<script\b([^>]*)>/gi)].map(([, attributes = '']) => {
-    const src = srcOf(attributes);
-    return src ? { src } : {};
-  });
+/**
+ * The scripts in each of a page's late templates, in order: a file with its URL, an inline one without. A page has one
+ * such template at most, since its loader takes the first alone.
+ */
+export function lateTemplates(html: string): { src?: string }[][] {
+  return [...html.matchAll(LATE_TEMPLATE)].map(([, , held = '']) =>
+    [...held.matchAll(/<script\b([^>]*)>/gi)].map(([, attributes = '']) => {
+      const src = srcOf(attributes);
+      return src ? { src } : {};
+    }),
+  );
 }
 
-/** The script files a page names outside that template, in an inline script's import too, as it names them. */
+/** The script files a page names outside those templates, in an inline script's import too, as it names them. */
 export function earlyScriptFiles(html: string): string[] {
   const { inline, srcs } = scriptsOf(html.replace(LATE_TEMPLATE, ''));
   return [...srcs, ...inline.flatMap(importsOf)];

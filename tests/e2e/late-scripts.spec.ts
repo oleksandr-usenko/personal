@@ -3,11 +3,13 @@ import { cv } from '../../src/data/cv';
 import { wordsFor } from '../../src/data/words';
 import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { pageErrors } from '../helpers/arrival';
-import { HOLD_MS, homeReady, openHeld } from '../helpers/late';
+import { HOLD_MS, openBeforeCovers, openHeld } from '../helpers/late';
 
 // A home page's larger scripts, the contact form's and the covers' with the haze's warm-up, load after its first paint
 // (ADR 3, translations spec §7). Until they arrive, or when they never do, the form is a plain post and a tile a plain
-// link.
+// link. The tests show that the page asks for them only after that paint, what the form and a tile do without them, and
+// that one that fails doesn't stop the next. They can't show how the build ships them: the dev server gives every script an
+// address of its own. That a built home page holds exactly two late scripts, both files, only `pnpm check:build` sees.
 
 /** The home page's late scripts the browser has loaded, by file name, and when it asked for each. */
 const lateScriptsOf = (page: Page) =>
@@ -48,6 +50,9 @@ for (const locale of LOCALES) {
       });
       await page.goto(home);
       await expect.poll(() => aborted.length, 'the script was asked for').toBeGreaterThan(0);
+      // A script that fails leaves the next one to run.
+      await expect(page.locator('#portfolio')).toHaveAttribute('data-enhanced');
+      await expect(page.locator('#contact form')).not.toHaveAttribute('data-enhanced');
 
       const form = page.locator('#contact form');
       await form.getByLabel(contact.fields.name, { exact: true }).fill('Ada Lovelace');
@@ -68,15 +73,7 @@ for (const locale of LOCALES) {
         (route) => route.fulfill({ contentType: 'text/html', body: '<title>The product</title>' }),
       );
       const errors = pageErrors(page);
-      const looked = Promise.withResolvers<void>();
-      await page.route(/HomeScripts|\/covers\.ts/, async (route) => {
-        await looked.promise;
-        await route.continue();
-      });
-      const asked = page.waitForRequest(/HomeScripts|\/covers\.ts/);
-      // Not until the load: the script it waits for would hold it up.
-      await page.goto(home, { waitUntil: 'commit' });
-      await asked;
+      const letCome = await openBeforeCovers(page, home);
 
       const popup = page.waitForEvent('popup');
       // The tile's link lies over its cover, so Playwright must not wait for the cover itself.
@@ -85,8 +82,7 @@ for (const locale of LOCALES) {
       await expect(page.locator('#portfolio')).not.toHaveAttribute('data-enhanced');
       expect(errors).toEqual([]);
 
-      looked.resolve();
-      await homeReady(page);
+      await letCome();
       expect(errors).toEqual([]);
     });
   });

@@ -1,8 +1,9 @@
 /**
  * The character header's call to action (site spec §7.1, §8). It is a plain link to the Guild invite panel, so it works
  * without this script. With it, the call also moves focus to the name field and replays the panel's arrival highlight,
- * which fantasy.css plays only when motion is welcome. It never changes the topic, which is the visitor's to pick. The
- * script runs after the form's own, so `data-enhanced` on the panel says both have taken over.
+ * which fantasy.css plays only when motion is welcome. It never changes the topic, which is the visitor's to pick.
+ * `data-enhanced` on the panel says that this script has taken over, and nothing about the form's own: that one is a file
+ * by itself, which can fail alone, and marks the form.
  */
 
 export function enhanceInviteCalls(panel: HTMLElement, calls: Iterable<HTMLAnchorElement>): void {

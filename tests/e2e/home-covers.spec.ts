@@ -1,6 +1,6 @@
 import { devices, expect, test, type Browser, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
 import { cv } from '../../src/data/cv';
-import { homeReady } from '../helpers/late';
+import { homeReady, openBeforeCovers } from '../helpers/late';
 
 /**
  * What moves in each cover, by animation name. Written out: a selector that stops matching, a mistyped keyframe name or
@@ -322,6 +322,58 @@ test.describe('the covers in motion', () => {
       for (const target of [el, window]) target.dispatchEvent(new FocusEvent('blur'));
       for (const target of [window, el]) target.dispatchEvent(new FocusEvent('focus'));
     });
+    await page.clock.runFor(1_000);
+    expect(await takeRuns(page)).toEqual([]);
+  });
+});
+
+// The script loads after the first paint (ADR 3), and by then a visitor can be on a cover.
+test.describe('the covers a visitor reaches before their script comes', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  const linkOf = (page: Page, name: string) => tileOf(page, name).locator('.tile-link');
+  const each = (id: string, run: Run) => MOTION[id]!.map(() => run);
+  let letCome: () => Promise<void>;
+
+  test.beforeEach(async ({ page }) => {
+    await holdRuns(page);
+    await page.clock.install({ time: 0 });
+    letCome = await openBeforeCovers(page, '/');
+    await page.clock.pauseAt(60_000);
+  });
+
+  test('one the mouse is on plays after the usual pause, and runs back when the mouse leaves', async ({ page }) => {
+    await hover(page, 'Twind');
+    expect(await linkOf(page, 'Twind').evaluate((link) => link.matches(':hover'))).toBe(true);
+    await letCome();
+    await page.clock.runFor(HOVER_DELAY - 20);
+    expect(await takeRuns(page), 'a mouse passing over plays nothing').toEqual([]);
+    await page.clock.runFor(20);
+    expect(await takeRuns(page)).toEqual(each('twind', { from: 0, to: 0, rate: 1 }));
+    await moveTo(sceneOf(page, 'Twind'), 800);
+    await page.mouse.move(0, 0);
+    expect(await takeRuns(page)).toEqual(each('twind', { from: 800, to: 800, rate: -3 }));
+  });
+
+  test('one whose link the keyboard is on plays at once, and runs back when the keyboard goes on', async ({ page }) => {
+    await linkOf(page, 'Apunterra').focus();
+    await page.keyboard.press('Tab');
+    await expect(linkOf(page, 'Lessonberg')).toBeFocused();
+    await letCome();
+    expect(await takeRuns(page)).toEqual(each('lessonberg', { from: 0, to: 0, rate: 1 }));
+    await moveTo(sceneOf(page, 'Lessonberg'), 800);
+    await page.keyboard.press('Tab');
+    expect((await takeRuns(page)).filter((run) => run.rate < 0)).toEqual(each('lessonberg', { from: 800, to: 800, rate: -3 }));
+  });
+
+  test('one whose link a click left focused plays nothing', async ({ page }) => {
+    await linkOf(page, 'Twind').evaluate((link) => link.addEventListener('click', (event) => event.preventDefault()));
+    await hover(page, 'Twind');
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await expect(linkOf(page, 'Twind')).toBeFocused();
+    await letCome();
     await page.clock.runFor(1_000);
     expect(await takeRuns(page)).toEqual([]);
   });

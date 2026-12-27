@@ -28,6 +28,28 @@ export async function openHeld(page: Page, path: string): Promise<void> {
 }
 
 /**
+ * Opens a home page with one late file held back, the covers' script and the haze's warm-up, for a test of what a visitor
+ * does before it comes. It returns once the page has asked for the file, so after the first paint, with a function that
+ * lets the file come and waits until the page's scripts have taken over.
+ */
+export async function openBeforeCovers(page: Page, home: string): Promise<() => Promise<void>> {
+  const file = /HomeScripts|\/covers\.ts/;
+  const held = Promise.withResolvers<void>();
+  await page.route(file, async (route) => {
+    await held.promise;
+    await route.continue();
+  });
+  const asked = page.waitForRequest(file);
+  // Not until the load: the script it waits for would hold it up.
+  await page.goto(home, { waitUntil: 'commit' });
+  await asked;
+  return async () => {
+    held.resolve();
+    await homeReady(page);
+  };
+}
+
+/**
  * Waits until a home page's scripts have taken over: they load after the first paint, and until then the form is a plain
  * post, a tile a plain link, and the switch gets nothing ready for the haze. The form and the portfolio are each marked by
  * their own script. The haze's warm-up has no mark: it runs in one go with the covers' script, so theirs says it too.

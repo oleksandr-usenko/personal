@@ -45,6 +45,22 @@ test.describe('the Ukrainian pages', () => {
     await expect(page.getByRole('contentinfo').locator('p')).toHaveText(new RegExp(`^© \\d{4} ${NAME}$`));
   });
 
+  test("don't leave the headline's last word alone on a line of a wide window", async ({ page }) => {
+    await page.goto(home);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const onLastLine = await page.locator('.hero-headline').evaluate((headline) => {
+      const text = headline.firstChild as Text;
+      const tops = [...text.data.matchAll(/\S+/g)].map(({ index, 0: word }) => {
+        const range = document.createRange();
+        range.setStart(text, index);
+        range.setEnd(text, index + word.length);
+        return range.getBoundingClientRect().top;
+      });
+      return tops.filter((top) => top === tops.at(-1)).length;
+    });
+    expect(onLastLine).toBeGreaterThan(1);
+  });
+
   // Search engines know one person by one name; this page adds how it writes it.
   test('give search engines the name in both alphabets, and no other page does', async ({ page }) => {
     const personOn = async (path: string) => {

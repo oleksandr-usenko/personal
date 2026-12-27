@@ -12,7 +12,8 @@
  *   Lighthouse's estimate counts it (ADR 3).
  * - Late scripts: a home page's late template (`LateScripts.astro`) holds exactly two scripts, both files in the build.
  *   Written into the template they would wait too, but weigh in the HTML, which has to fit a first response. No other
- *   page of the main site has the template.
+ *   page of the main site has the template, and no page in the build has two: the loader takes the first alone, so the
+ *   scripts of a second would never run.
  * - Linked stylesheets: each home page and CV page, the 404 page, each language's `/contact/sent` and each fantasy page
  *   link no more of them than their limit, which is what they link today. Astro writes a stylesheet into the page only
  *   while it is under 4 096 bytes; one that outgrows that becomes a file that loads before the first paint, and took `/`
@@ -65,7 +66,7 @@ import type { Arrival } from '../src/lib/mode-switch';
 import { canonicalUrl, SITE_URL } from '../src/lib/site';
 import { CV_PAGES, HOME_PAGES, INDEXED_PAGES } from './build-pages';
 import { DOCUMENT_LIMIT_BYTES, documentBytes, FONT_LIMIT_BYTES, fontPreloadsOf } from './first-paint';
-import { earlyScriptFiles, gzipBytes, importsOf, lateScripts, reachable, resolveImport, scriptsOf } from './js-budget';
+import { earlyScriptFiles, gzipBytes, importsOf, lateTemplates, reachable, resolveImport, scriptsOf } from './js-budget';
 import { attributeOf, formTargetsOf, hreflangsOf, siteLinksOf } from './page-links';
 import { colorMixesOf, stylesOf } from './page-styles';
 import { runReveal } from './reveal-harness';
@@ -144,18 +145,22 @@ function checkScriptFiles(): void {
 }
 
 function checkLateScripts(): void {
+  for (const page of builtPages()) {
+    const { length } = lateTemplates(readBuilt(page));
+    if (length > 1) failures.push(`Late scripts: ${page} has ${length} late templates, and only the first one's scripts run.`);
+  }
   for (const page of MAIN_SITE_PAGES) {
-    const html = readBuilt(page);
-    const held = lateScripts(html);
+    const templates = lateTemplates(readBuilt(page));
     if (HOME_PAGES.includes(page)) {
+      const held = templates[0] ?? [];
       const files = held.filter(({ src }) => src !== undefined && staticFileFor(src));
       if (held.length !== HOME_LATE_SCRIPTS || files.length !== HOME_LATE_SCRIPTS) {
         failures.push(
           `Late scripts: ${page} holds ${held.length} scripts in its template, expected ${HOME_LATE_SCRIPTS} files.`,
         );
       }
-    } else if (html.includes('late-scripts')) {
-      failures.push(`Late scripts: ${page} has the late template or its loader, expected neither.`);
+    } else if (templates.length > 0) {
+      failures.push(`Late scripts: ${page} has the late template, expected none.`);
     }
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { earlyScriptFiles, gzipBytes, importsOf, lateScripts, reachable, scriptsOf } from '../../scripts/js-budget';
+import { earlyScriptFiles, gzipBytes, importsOf, lateTemplates, reachable, scriptsOf } from '../../scripts/js-budget';
 
 describe('importsOf', () => {
   it('finds static imports and re-exports as Vite writes them', () => {
@@ -47,8 +47,26 @@ describe('the scripts that wait for the first paint', () => {
   ].join('');
 
   it('are the ones in the late template, files and inline', () => {
-    expect(lateScripts(html)).toEqual([{ src: '/_astro/b.js' }, {}]);
-    expect(lateScripts('<p>no template</p>')).toEqual([]);
+    expect(lateTemplates(html)).toEqual([[{ src: '/_astro/b.js' }, {}]]);
+    expect(lateTemplates('<p>no template</p>')).toEqual([]);
+    for (const id of ["'late-scripts'", 'late-scripts']) {
+      expect(lateTemplates(`<template hidden id=${id}><script src="/_astro/b.js"></script></template>`), id).toHaveLength(1);
+    }
+  });
+
+  it('are never those of a template whose name only looks like it', () => {
+    for (const attributes of ['id="late-scripts-2"', 'id=late-scripts-2', 'id="my late-scripts"', 'data-id="late-scripts"']) {
+      const other = `<template ${attributes}><script type="module" src="/_astro/b.js"></script></template>`;
+      expect(lateTemplates(other), attributes).toEqual([]);
+      expect(earlyScriptFiles(other), attributes).toEqual(['/_astro/b.js']);
+    }
+  });
+
+  // The loader takes the first template alone: the scripts of a second one never run, so they don't load early either.
+  it('come with each template of a page that has two', () => {
+    const second = '<template id="late-scripts"><script type="module" src="/_astro/c.js"></script></template>';
+    expect(lateTemplates(html + second)).toEqual([[{ src: '/_astro/b.js' }, {}], [{ src: '/_astro/c.js' }]]);
+    expect(earlyScriptFiles(html + second)).toEqual(['/_astro/a.js']);
   });
 
   it('leave the script files that load before it', () => {
