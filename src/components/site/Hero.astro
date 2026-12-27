@@ -68,10 +68,7 @@ const { pdf, pdfName, hreflang } = cvLink(locale);
     font-size: clamp(1.1rem, 2.2vw, 1.3rem);
     line-height: 1.5;
     color: var(--color-text-soft);
-  }
-
-  /* Its last word would stand alone on a line from 768 px. Only here, so that no other language's lines move. */
-  .hero-headline:lang(uk) {
+    /* Leaves no word alone on the last line. */
     text-wrap: pretty;
   }
 

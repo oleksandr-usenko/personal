@@ -33,7 +33,7 @@ const family = (cssVariable: string) => astroConfig.fonts?.find((font) => font.c
  */
 const SHOWN = [
   ...stringsIn(cv).map(({ value }) => value),
-  ...sheetRows(cv, cvUk, wordsEn, wordsUk, false).map(({ translated }) => translated),
+  ...sheetRows(cv, cvUk, wordsEn, wordsUk, { ownCv: false }).map(({ translated }) => translated),
   ...Array.from({ length: 12 }, (_, at) => wordsUk.format.period(`2025-${String(at + 1).padStart(2, '0')}`, 'present')),
   ...Object.values(LOCALE_INFO).map(({ code }) => code),
 ].join('');

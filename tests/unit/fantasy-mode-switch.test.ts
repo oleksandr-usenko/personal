@@ -20,7 +20,7 @@ describe('arrivalFor', () => {
   });
 
   it("labels it from and to every language's home page", () => {
-    for (const home of ['/', '/es', '/uk']) {
+    for (const home of HOMES) {
       expect(arrivalFor('/fantasy', home, TABS, HOMES), home).toBe('into-fantasy');
       expect(arrivalFor(home, '/fantasy/raids', TABS, HOMES), home).toBe('into-formal');
     }

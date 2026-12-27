@@ -11,7 +11,7 @@ import { rulesFor } from '../helpers/text-rules';
 // `cv-text.test.ts` checks it for all that holds in every language.
 
 /** Every line of both files beside its English, the functions' answers included. */
-const rows = sheetRows(cv, cvUk, wordsEn, wordsUk, false);
+const rows = sheetRows(cv, cvUk, wordsEn, wordsUk, { ownCv: false });
 
 describe('the Ukrainian text', () => {
   it('writes the name in its own letters', () => {

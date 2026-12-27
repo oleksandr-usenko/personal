@@ -238,7 +238,7 @@ describe.each(LOCALES.filter((locale) => locale !== 'en'))('the text in "%s"', (
   /** The data as this language's pages show it: its CV page too, where it has one. */
   const local: HomeCv = ownsCv(locale) ? cvFor(locale) : homeCvFor(locale);
   /** Every sentence, short label and word of its pages beside the English, the functions' answers included. */
-  const rows = sheetRows(cv, translation, wordsFor('en'), wordsFor(locale), ownsCv(locale));
+  const rows = sheetRows(cv, translation, wordsFor('en'), wordsFor(locale), { ownCv: ownsCv(locale) });
 
   it('is complete, with nothing extra', () => expect(textProblems(cv, translation, ownsCv(locale))).toEqual([]));
 

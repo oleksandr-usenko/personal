@@ -21,7 +21,7 @@ if (!Object.hasOwn(CV_TEXTS, asked)) {
 const locale = asked as TranslatedLocale;
 const text: HomeCvText = CV_TEXTS[locale];
 
-const rows = sheetRows(cv, text, wordsFor('en'), wordsFor(locale), ownsCv(locale));
+const rows = sheetRows(cv, text, wordsFor('en'), wordsFor(locale), { ownCv: ownsCv(locale) });
 const file = `.tmp/translations/${locale}.html`;
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, sheetPage(rows, locale));

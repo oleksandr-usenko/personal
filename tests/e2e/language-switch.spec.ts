@@ -55,8 +55,9 @@ async function expectRoom(page: Page, where: string): Promise<void> {
 }
 
 /**
- * How many codes a window too narrow for the bar's one line shows, where, and how far apart two of them are, read from
- * the page. The gap is the style's: a code alone has no neighbor to measure it to.
+ * How many codes a window too narrow for the bar's one line shows, where, and its gaps in rem, all read from the page:
+ * between two codes, from them to the CV link, and inside that link, at its two ends. The gaps are the styles': a code
+ * alone has no neighbor to measure one to.
  */
 async function stageOf(page: Page): Promise<string> {
   const codes = await boxesOf(page.locator('.lang-switch a:visible'));
@@ -69,18 +70,25 @@ async function stageOf(page: Page): Promise<string> {
     : onOneLine(codes) && under(codes, [cv]) && under(sections, codes)
       ? 'on a line of their own'
       : 'elsewhere';
-  const gap = await page.locator('.lang-switch').evaluate((nav) => {
-    const px = (element: Element, property: 'columnGap' | 'fontSize') => parseFloat(getComputedStyle(element)[property]);
-    return px(nav, 'columnGap') / px(document.documentElement, 'fontSize');
+  const gaps = await page.evaluate(() => {
+    const styleOf = (part: string) => getComputedStyle(document.querySelector(part)!);
+    const { paddingLeft, paddingRight } = styleOf('.site-cv-link');
+    const rem = parseFloat(styleOf('html').fontSize);
+    return [styleOf('.lang-switch').columnGap, styleOf('.site-header').columnGap, paddingLeft, paddingRight].map(
+      (gap) => parseFloat(gap) / rem,
+    );
   });
-  return `${codes.length} ${place}, ${gap}rem apart`;
+  return `${codes.length} ${place}, gaps ${gaps.join(' ')}`;
 }
 
+const USUAL_GAPS = 'gaps 0.5 0.75 1 1';
+const SMALL_GAPS = 'gaps 0.125 0.5 0.75 0.75';
+
 const STAGE = {
-  all: `${LOCALES.length} beside the CV link, 0.5rem apart`,
-  'all, closer': `${LOCALES.length} beside the CV link, 0.125rem apart`,
-  'others only': `${LOCALES.length - 1} beside the CV link, 0.125rem apart`,
-  'own line': `${LOCALES.length} on a line of their own, 0.125rem apart`,
+  all: `${LOCALES.length} beside the CV link, ${USUAL_GAPS}`,
+  'all, closer': `${LOCALES.length} beside the CV link, ${SMALL_GAPS}`,
+  'others only': `${LOCALES.length - 1} beside the CV link, ${SMALL_GAPS}`,
+  'own line': `${LOCALES.length} on a line of their own, ${SMALL_GAPS}`,
 };
 
 /** The narrowest window, in px, whose section links take one line in every language: site-switch.css's 22rem. */

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { wordsFor } from '../../src/data/words';
 import { handleContact, type ContactDeps } from '../../src/lib/contact/handler';
 import type { OutgoingEmail } from '../../src/lib/contact/mailgun';
+import { LOCALES } from '../../src/lib/locales';
 
 const IP = '203.0.113.7';
 
@@ -46,6 +47,8 @@ function post(fields: Record<string, string>, accept?: string, query?: string) {
 
 const JSON_ACCEPT = 'application/json';
 const FANTASY = 'form=fantasy';
+/** Every language but English, whose form names none. */
+const TRANSLATED = LOCALES.filter((locale) => locale !== 'en');
 
 describe('handleContact', () => {
   it('form post success', async () => {
@@ -290,10 +293,9 @@ describe('handleContact', () => {
     );
   });
 
-  describe.each([
-    { locale: 'es', name: 'Spanish' },
-    { locale: 'uk', name: 'Ukrainian' },
-  ] as const)('the $name form', ({ locale, name }) => {
+  describe.each(
+    TRANSLATED.map((locale) => ({ locale, name: wordsFor('en').languageNames[locale] })),
+  )('the $name form', ({ locale, name }) => {
     const query = `lang=${locale}`;
 
     it('is answered on the pages of its language', async () => {
@@ -358,7 +360,7 @@ describe('handleContact', () => {
   });
 
   it('keeps the fantasy form in English whatever language it names', async () => {
-    for (const locale of ['es', 'uk']) {
+    for (const locale of TRANSLATED) {
       const { deps, sent } = setup();
 
       const response = await handleContact(post(validFields, undefined, `form=fantasy&lang=${locale}`), IP, deps);

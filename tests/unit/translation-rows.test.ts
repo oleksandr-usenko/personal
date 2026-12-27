@@ -101,7 +101,7 @@ describe("the reader's sheet", () => {
   text.identity.role.text = 'The role, translated';
   text.kept = text.kept.filter((label) => label !== 'Mentoring');
   text.labels.Mentoring = 'The label, translated';
-  const rows = sheetRows(cv, text, words, { ...words, layout: { skipLink: 'The skip link, translated' } }, true);
+  const rows = sheetRows(cv, text, words, { ...words, layout: { skipLink: 'The skip link, translated' } }, { ownCv: true });
 
   it('misses no line', () => {
     const expected = [
@@ -153,14 +153,14 @@ describe("the reader's sheet", () => {
   // The readers of a language without a CV of its own meet none of its lines on a CV.
   it('names no CV among the places of a language that borrows the English one', () => {
     for (const path of ['format.period(ctaima)', 'hero.write', 'links.newTab']) {
-      expect(wordPlace(path, true), path).toBe('home page, CV');
-      expect(wordPlace(path, false), path).toBe('home page');
+      expect(wordPlace(path, { ownCv: true }), path).toBe('home page, CV');
+      expect(wordPlace(path, { ownCv: false }), path).toBe('home page');
     }
-    expect(wordPlace('meta.home.title', false)).toBe('search results, link previews');
+    expect(wordPlace('meta.home.title', { ownCv: false })).toBe('search results, link previews');
   });
 
   it('refuses a word whose part of the words file has no place', () => {
-    expect(() => wordPlace('footer.madeWith', true)).toThrow(/footer\.madeWith/);
+    expect(() => wordPlace('footer.madeWith', { ownCv: true })).toThrow(/footer\.madeWith/);
   });
 
   const page = sheetPage(rows, 'es');

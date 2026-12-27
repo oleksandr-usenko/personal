@@ -88,6 +88,27 @@ for (const path of PAGES) {
   });
 }
 
+// The Ukrainian headings that have a size of their own. Linux draws letters wider than Windows does, and a run on one of
+// the two can't see the other's. The letters are made wider here, not the window narrower: a heading's size follows the
+// window's width, so both would shrink together.
+test('leaves 3% of room for the Ukrainian headings at twice the text size', async ({ page }) => {
+  await setTextSize(page, 32);
+  const { home, contactSent, contactError } = LOCALE_INFO.uk;
+  for (const path of [home, contactSent, `${contactError}?reason=invalid`]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await resize(page, 320);
+    const headings = page.locator('h1, h2');
+    await headings.evaluateAll((all) => {
+      for (const heading of all as HTMLElement[]) {
+        heading.style.fontSize = `${parseFloat(getComputedStyle(heading).fontSize) * 1.03}px`;
+      }
+    });
+    await expect(headings.first(), path).toHaveAttribute('style', /font-size/);
+    expect(await brokenWords(headings), path).toEqual([]);
+  }
+});
+
 test('hides the skip link whole, until it has focus, at twice the text size', async ({ page }) => {
   await setTextSize(page, 32);
   await page.setViewportSize({ width: 320, height: 800 });

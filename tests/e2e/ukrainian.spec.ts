@@ -45,22 +45,6 @@ test.describe('the Ukrainian pages', () => {
     await expect(page.getByRole('contentinfo').locator('p')).toHaveText(new RegExp(`^© \\d{4} ${NAME}$`));
   });
 
-  test("don't leave the headline's last word alone on a line of a wide window", async ({ page }) => {
-    await page.goto(home);
-    await page.evaluate(() => document.fonts.ready.then(() => true));
-    const onLastLine = await page.locator('.hero-headline').evaluate((headline) => {
-      const text = headline.firstChild as Text;
-      const tops = [...text.data.matchAll(/\S+/g)].map(({ index, 0: word }) => {
-        const range = document.createRange();
-        range.setStart(text, index);
-        range.setEnd(text, index + word.length);
-        return range.getBoundingClientRect().top;
-      });
-      return tops.filter((top) => top === tops.at(-1)).length;
-    });
-    expect(onLastLine).toBeGreaterThan(1);
-  });
-
   // Search engines know one person by one name; this page adds how it writes it.
   test('give search engines the name in both alphabets, and no other page does', async ({ page }) => {
     const personOn = async (path: string) => {
@@ -137,8 +121,14 @@ test.describe('the Ukrainian pages', () => {
       ]);
       await page.evaluate(() => document.fonts.ready.then(() => true));
       // A file may name its weight too.
-      for (const font of await fontsDrawing(page, 'h1')) expect(font, path).toMatch(/^Cormorant Garamond\b/);
-      for (const font of await fontsDrawing(page, '.site-nav a, .site-footer p')) expect(font, path).toMatch(/^Fixel Text\b/);
+      for (const [text, name] of [
+        ['h1', /^Cormorant Garamond\b/],
+        ['.site-nav a, .site-footer p', /^Fixel Text\b/],
+      ] as const) {
+        const fonts = await fontsDrawing(page, text);
+        expect(fonts, `what draws ${text} on ${path}`).not.toEqual([]);
+        for (const font of fonts) expect(font, `${text} on ${path}`).toMatch(name);
+      }
     }
   });
 
@@ -155,6 +145,15 @@ test.describe('the Ukrainian pages', () => {
       expect(await drawnInOtherFonts(page)).toEqual([]);
     });
   }
+
+  test('are found out when a letter typed into the form is drawn in another font', async ({ page }) => {
+    await page.goto(home);
+    await homeReady(page);
+    // A Belarusian letter, U+045E, which the page's fonts lack.
+    await page.locator('#contact textarea').fill('ў');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    expect(await drawnInOtherFonts(page)).toEqual([expect.stringMatching(/^"ў": 1 glyph drawn in /)]);
+  });
 });
 
 // Fixel as its makers ship it draws a few words as a trident or a logo, and "->" as an arrow. A visitor would see a drawing

@@ -29,14 +29,20 @@ export interface SheetRow {
   kept?: boolean;
 }
 
+/** Whose lines the sheet holds: a language with a CV of its own, or one that borrows the English CV. */
+interface CvOwner {
+  ownCv: boolean;
+}
+
 /**
- * The places as the sheet names them. The CV is its page and its PDF: a language that borrows the English one (`ownCv`) has
- * none of its lines there.
+ * The places a line is used in, as the sheet names them to its reader. "CV" is the CV page and its PDF: a language that
+ * borrows the English one has none of its lines there.
  */
-const said = (places: string[], ownCv: boolean) => places.filter((place) => ownCv || place !== 'CV').join(', ');
+const placesInWords = (places: readonly string[], { ownCv }: CvOwner) =>
+  places.filter((place) => ownCv || place !== 'CV').join(', ');
 
 /** Where a short label is used, by the lists of the data it is on. */
-function labelPlaces(cv: Cv, label: string, ownCv: boolean): string {
+function labelPlaces(cv: Cv, label: string, owner: CvOwner): string {
   const { identity, skillTags, skillGroups, education, languages } = cv;
   const { name, location } = identity;
   const { city, country } = location;
@@ -54,46 +60,47 @@ function labelPlaces(cv: Cv, label: string, ownCv: boolean): string {
     // What the home page tells search engines (`personJsonLd`).
     ...(label === name || label === city || (tag && tag.tier !== 'working') ? ['search results'] : []),
   ];
-  return said(places, ownCv);
+  return placesInWords(places, owner);
 }
 
 /**
  * Where the pages use their own words, by the part of the words file: each part, and what in it is used elsewhere. The
  * type asks for every part, so a new one says where it is used.
  */
-const WORD_PLACES: Record<keyof PageWords | keyof BorrowedCvWords, string> & Record<string, string> = {
-  languageNames: 'home page, CV',
-  format: 'home page, CV',
-  'format.status': 'CV',
-  'format.openTo': 'CV',
-  'format.availabilityShort': 'CV',
-  'format.availabilityLine': 'home page, link previews',
-  'format.tier': 'home page',
-  meta: 'search results, link previews',
-  'meta.sent': 'the page after a message is sent',
-  'meta.notSent': 'the page after a message fails',
-  layout: 'every page',
-  header: 'home page',
-  'header.languageLabel': 'home page, CV',
-  hero: 'home page',
-  'hero.write': 'home page, CV',
-  'hero.downloadCv': 'home page, CV',
-  portfolio: 'home page',
-  experience: 'home page',
-  skills: 'home page',
-  contact: 'contact form',
-  result: 'the pages after the contact form',
-  cv: 'CV',
-  links: 'home page, CV',
-  englishCv: 'home page',
+const WORD_PLACES: Record<keyof PageWords | keyof BorrowedCvWords, readonly string[]> &
+  Record<string, readonly string[]> = {
+  languageNames: ['home page', 'CV'],
+  format: ['home page', 'CV'],
+  'format.status': ['CV'],
+  'format.openTo': ['CV'],
+  'format.availabilityShort': ['CV'],
+  'format.availabilityLine': ['home page', 'link previews'],
+  'format.tier': ['home page'],
+  meta: ['search results', 'link previews'],
+  'meta.sent': ['the page after a message is sent'],
+  'meta.notSent': ['the page after a message fails'],
+  layout: ['every page'],
+  header: ['home page'],
+  'header.languageLabel': ['home page', 'CV'],
+  hero: ['home page'],
+  'hero.write': ['home page', 'CV'],
+  'hero.downloadCv': ['home page', 'CV'],
+  portfolio: ['home page'],
+  experience: ['home page'],
+  skills: ['home page'],
+  contact: ['contact form'],
+  result: ['the pages after the contact form'],
+  cv: ['CV'],
+  links: ['home page', 'CV'],
+  englishCv: ['home page'],
 };
 
 /** The place of the longest part of a word's path that has one: "hero.write", else "hero". */
-export function wordPlace(path: string, ownCv: boolean): string {
+export function wordPlace(path: string, owner: CvOwner): string {
   const parts = path.replace(/\(.*$/, '').split('.');
   for (; parts.length > 0; parts.pop()) {
     const part = parts.join('.');
-    if (Object.hasOwn(WORD_PLACES, part)) return said(WORD_PLACES[part]!.split(', '), ownCv);
+    if (Object.hasOwn(WORD_PLACES, part)) return placesInWords(WORD_PLACES[part]!, owner);
   }
   // The type check asks for a new part's place, and the script that writes the sheet runs without one.
   throw new Error(`${path} is on the pages, and WORD_PLACES in translation-rows.ts doesn't say where`);
@@ -177,11 +184,8 @@ export function englishWordLeaves(cv: WordFacts, english: SiteWords = wordsFor('
   return wordLeaves({ ...english, ...ENGLISH_CV }, cv);
 }
 
-/**
- * The sheet's rows: every sentence for the CV data, every short label, every word of the language's pages. `ownCv` says
- * whether the language has a CV of its own.
- */
-export function sheetRows(cv: Cv, text: HomeCvText, english: SiteWords, other: SiteWords, ownCv: boolean): SheetRow[] {
+/** The sheet's rows: every sentence for the CV data, every short label, every word of the language's pages. */
+export function sheetRows(cv: Cv, text: HomeCvText, english: SiteWords, other: SiteWords, owner: CvOwner): SheetRow[] {
   const englishWords = new Map(englishWordLeaves(shownCv(cv), english).map(({ path, value }) => [path, value]));
   return [
     ...sourcedOf(cv, text).map(({ path, english, sourced }) => ({ path, english, translated: sourced.text })),
@@ -189,20 +193,20 @@ export function sheetRows(cv: Cv, text: HomeCvText, english: SiteWords, other: S
       path: `labels.${label}`,
       english: label,
       translated: own,
-      where: labelPlaces(cv, label, ownCv),
+      where: labelPlaces(cv, label, owner),
     })),
     ...text.kept.map((label) => ({
       path: `kept.${label}`,
       english: label,
       translated: label,
-      where: labelPlaces(cv, label, ownCv),
+      where: labelPlaces(cv, label, owner),
       kept: true,
     })),
     ...wordLeaves(other, localizeCv(cv, text)).map(({ path, value }) => ({
       path,
       english: englishWords.get(path)!,
       translated: value,
-      where: wordPlace(path, ownCv),
+      where: wordPlace(path, owner),
     })),
   ];
 }
