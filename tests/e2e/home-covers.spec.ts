@@ -331,6 +331,19 @@ test.describe('the covers in motion', () => {
 test.describe('the covers a visitor reaches before their script comes', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
+  /**
+   * A test on a laptop with a mouse and a touch screen. Playwright's `hasTouch` takes the mouse away, and then no cover
+   * moves at all, so a browser of its own is told what there is: a coarse pointer and a fine one, the fine one first.
+   */
+  const testOnTouchLaptop = test.extend({
+    context: async ({ playwright, baseURL }, use) => {
+      const pointers = 'availablePointerTypes=6,primaryPointerType=4,availableHoverTypes=3,primaryHoverType=2';
+      const browser = await playwright.chromium.launch({ args: [`--blink-settings=${pointers}`] });
+      await use(await browser.newContext({ baseURL, reducedMotion: 'no-preference' }));
+      await browser.close();
+    },
+  });
+
   const linkOf = (page: Page, name: string) => tileOf(page, name).locator('.tile-link');
   const each = (id: string, run: Run) => MOTION[id]!.map(() => run);
   let letCome: () => Promise<void>;
@@ -353,6 +366,39 @@ test.describe('the covers a visitor reaches before their script comes', () => {
     await moveTo(sceneOf(page, 'Twind'), 800);
     await page.mouse.move(0, 0);
     expect(await takeRuns(page)).toEqual(each('twind', { from: 800, to: 800, rate: -3 }));
+  });
+
+  test('one the mouse leaves in time plays nothing, though its arrival was told as well', async ({ page }) => {
+    // The mouse can be on the link before the browser tells of it, and the script come in between: the pause starts anew.
+    await hover(page, 'Twind');
+    await letCome();
+    await linkOf(page, 'Twind').evaluate((el) => el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })));
+    await page.clock.runFor(HOVER_DELAY - 20);
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(1_000);
+    expect(await takeRuns(page)).toEqual([]);
+  });
+
+  testOnTouchLaptop('one a finger tapped plays nothing until a mouse comes to it', async ({ page }) => {
+    const link = linkOf(page, 'Twind');
+    await link.evaluate((el) => el.addEventListener('click', (event) => event.preventDefault()));
+    await link.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = (await link.boundingBox())!;
+    const finger = await page.context().newCDPSession(page);
+    const touchPoints = [{ x: x + width / 2, y: y + height / 2 }];
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(link).toBeFocused();
+    // The browser keeps a tapped link hovered, though no mouse is on it.
+    expect(await link.evaluate((el) => el.matches(':hover'))).toBe(true);
+    await letCome();
+    await page.clock.runFor(1_000);
+    expect(await takeRuns(page)).toEqual([]);
+
+    await page.mouse.move(0, 0);
+    await hover(page, 'Twind');
+    await page.clock.runFor(HOVER_DELAY);
+    expect(await takeRuns(page)).toEqual(each('twind', { from: 0, to: 0, rate: 1 }));
   });
 
   test('one whose link the keyboard is on plays at once, and runs back when the keyboard goes on', async ({ page }) => {

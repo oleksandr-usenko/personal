@@ -41,6 +41,7 @@ export function activateCovers(root: HTMLElement): void {
     };
     let waiting: ReturnType<typeof setTimeout> | undefined;
     const mouseIsOn = () => {
+      clearTimeout(waiting);
       waiting = setTimeout(reach, HOVER_DELAY, 'mouse', true);
     };
     const focusIsOn = () => reach('keyboard', link.matches(':focus-visible'));
@@ -58,8 +59,9 @@ export function activateCovers(root: HTMLElement): void {
       // Leaving the window blurs the link too, but it stays the active element and gets its focus back on return.
       if (document.activeElement !== link) reach('keyboard', false);
     });
-    // This script comes after the first paint (ADR 3), when the mouse or the keyboard can be on the link already.
-    if (link.matches(':hover')) mouseIsOn();
+    // This script comes after the first paint (ADR 3), when the mouse or the keyboard can be on the link already. Where
+    // there is a touch screen, `:hover` can be a finger's: a tapped link keeps it, and nothing would run the cover back.
+    if (link.matches(':hover') && !matchMedia('(any-pointer: coarse)').matches) mouseIsOn();
     focusIsOn();
   }
   root.dataset.enhanced = '';
