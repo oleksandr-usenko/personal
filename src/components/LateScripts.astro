@@ -1,0 +1,26 @@
+---
+/**
+ * Holds a page's scripts back until its first paint is on screen (ADR 3). The slot takes script components, not script
+ * tags: Astro leaves one written straight into a template unprocessed. In the template the browser neither fetches nor
+ * runs them; the loader puts them in the page after the paint, in their order. Whatever they enhance works without them
+ * until then, as it does without JavaScript.
+ *
+ * Every page that holds scripts back uses this one loader, once: a second script tag that imports `after-paint.ts` would
+ * turn both loaders into files, which load before the first paint.
+ */
+---
+<template id="late-scripts"><slot /></template>
+
+<script>
+  import { afterFirstPaint } from '../lib/fantasy/after-paint';
+
+  afterFirstPaint(window, () => {
+    const held = document.querySelector<HTMLTemplateElement>('#late-scripts');
+    for (const script of held?.content.querySelectorAll('script') ?? []) {
+      // A copy runs once it is in the page. Not async, so they run in the template's order.
+      const copy = document.importNode(script, true);
+      copy.async = false;
+      document.body.append(copy);
+    }
+  });
+</script>

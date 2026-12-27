@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { expectEmailBesideForm, SWEEP } from '../helpers/direct-email';
+import { homeReady } from '../helpers/late';
 
 const SUCCESS = "Message sent. I'll reply within a day or two.";
 const GENERIC = "Something went wrong and your message wasn't sent. Please email me directly.";
@@ -10,6 +11,12 @@ const EMAIL_ERROR = 'Enter an email address I can reply to.';
 const PRIVACY = "I use what you send only to reply to you. It reaches me by email and isn't stored anywhere else.";
 
 const contactForm = (page: Page) => page.locator('#contact form');
+
+/** Opens the home page and waits for the form's script, which loads after the first paint. */
+async function openEnhanced(page: Page) {
+  await page.goto('/');
+  await homeReady(page);
+}
 
 async function fillValid(page: Page) {
   const form = contactForm(page);
@@ -59,7 +66,7 @@ test.describe('contact section', () => {
   });
 
   test('JS submit', async ({ page }) => {
-    await page.goto('/');
+    await openEnhanced(page);
     const before = page.url();
     await fillValid(page);
     await contactForm(page).getByRole('button', { name: 'Send message' }).click();
@@ -77,7 +84,7 @@ test.describe('contact section', () => {
         body: JSON.stringify({ ok: false, error: 'invalid', fields: { email: EMAIL_ERROR } }),
       }),
     );
-    await page.goto('/');
+    await openEnhanced(page);
     await fillValid(page);
     await contactForm(page).getByRole('button', { name: 'Send message' }).click();
 
@@ -97,7 +104,7 @@ test.describe('contact section', () => {
       await looked.promise;
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
-    await page.goto('/');
+    await openEnhanced(page);
     await fillValid(page);
 
     await contactForm(page).getByRole('button', { name: 'Send message' }).dblclick();
@@ -113,7 +120,7 @@ test.describe('contact section', () => {
     await page.route('/api/contact', (route) =>
       route.fulfill({ status: 500, contentType: 'text/html', body: '<html>boom</html>' }),
     );
-    await page.goto('/');
+    await openEnhanced(page);
     await fillValid(page);
     const button = contactForm(page).getByRole('button', { name: 'Send message' });
     await button.focus();
@@ -133,7 +140,7 @@ test.describe('contact section', () => {
     await page.route('/api/contact', (route) =>
       route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify(answer) }),
     );
-    await page.goto('/');
+    await openEnhanced(page);
     await fillValid(page);
     const status = page.locator('#contact [role="status"]');
 

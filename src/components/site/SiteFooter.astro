@@ -1,16 +1,18 @@
 ---
 import ExternalLink from '../ExternalLink.astro';
 import ObfuscatedEmail from '../ObfuscatedEmail.astro';
-import { cvFor } from '../../data/cv-text';
-import { wordsFor } from '../../data/words';
-import { LOCALE_INFO, type Locale } from '../../lib/locales';
+import { homeCvFor } from '../../data/cv-text';
+import { englishCvNote, wordsFor } from '../../data/words';
+import { cvLink, type Locale } from '../../lib/locales';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const { name, email, links } = cvFor(locale).identity;
+const { name, email, links } = homeCvFor(locale).identity;
+const cvPage = cvLink(locale);
+const cvNote = englishCvNote(locale);
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer container">
@@ -18,7 +20,7 @@ const year = new Date().getFullYear();
     <li><ObfuscatedEmail locale={locale} email={email} /></li>
     <li><ExternalLink locale={locale} href={links.linkedin}>LinkedIn</ExternalLink></li>
     <li><ExternalLink locale={locale} href={links.github}>GitHub</ExternalLink></li>
-    <li><a href={LOCALE_INFO[locale].cv}>{wordsFor(locale).header.cv}</a></li>
+    <li><a href={cvPage.href} hreflang={cvPage.hreflang}>{wordsFor(locale).header.cv}{cvNote && <span class="visually-hidden">{cvNote}</span>}</a></li>
   </ul>
   <p>© {year} {name}</p>
 </footer>

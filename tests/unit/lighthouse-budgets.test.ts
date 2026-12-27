@@ -9,13 +9,14 @@ const assertions: Record<string, [string, Record<string, unknown>]> = main.ci.as
 describe('the Lighthouse budgets', () => {
   it('cover every home page and CV page, and the character sheet in a run of its own', () => {
     expect(main.ci.collect.url).toEqual(INDEXED_PAGES.map(lighthouseUrl));
-    // /es/ has the slash because LHCI's server redirects /es to it, and Vercel doesn't. In ADR 3's forced case that
-    // redirect alone takes a home page over its LCP budget; a CV page, asked for as visitors do, has room for it.
+    // /es/ and /uk/ have the slash because LHCI's server redirects /es to it, and Vercel doesn't. In ADR 3's forced
+    // case that redirect alone takes a home page over its LCP budget; a CV page, asked for as visitors do, has room for it.
     expect(main.ci.collect.url).toEqual([
       'http://localhost/',
       'http://localhost/cv',
       'http://localhost/es/',
       'http://localhost/es/cv',
+      'http://localhost/uk/',
     ]);
     // The two fantasy pages that hydrate React: the paper doll and the mounts.
     expect(fantasy.ci.collect.url).toEqual(['http://localhost/fantasy', 'http://localhost/fantasy/mounts']);

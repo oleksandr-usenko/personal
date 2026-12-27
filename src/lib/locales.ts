@@ -2,7 +2,7 @@
  * The site's languages and each one's addresses (translations spec §2). The parts that every language renders read them
  * from here. English comes first and is the default. No import from Astro, so scripts and tests can read it too.
  */
-export const LOCALES = ['en', 'es'] as const;
+export const LOCALES = ['en', 'es', 'uk'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
@@ -25,9 +25,12 @@ export interface LocaleInfo {
   ogImage: string;
   contactSent: string;
   contactError: string;
+  /** The alphabet its pages are set in, by which the layout picks their fonts (§7). */
+  fonts: 'latin' | 'cyrillic';
 }
 
-export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
+/** Each value as it is written, so that a type can tell a language with a CV of its own from one that borrows. */
+export const LOCALE_INFO = {
   en: {
     code: 'EN',
     lang: 'en',
@@ -41,6 +44,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     ogImage: '/og/home.png',
     contactSent: '/contact/sent',
     contactError: '/contact/error',
+    fonts: 'latin',
   },
   es: {
     code: 'ES',
@@ -55,8 +59,44 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     ogImage: '/og/home-es.png',
     contactSent: '/es/contact/sent',
     contactError: '/es/contact/error',
+    fonts: 'latin',
   },
-};
+  uk: {
+    code: 'UA',
+    lang: 'uk',
+    ogLocale: 'uk_UA',
+    home: '/uk',
+    cv: '/cv',
+    ownCv: false,
+    pdf: '/oleksandr-usenko-cv.pdf',
+    pdfName: 'Oleksandr_Usenko_CV.pdf',
+    ogPage: '/og/home-uk',
+    ogImage: '/og/home-uk.png',
+    contactSent: '/uk/contact/sent',
+    contactError: '/uk/contact/error',
+    fonts: 'cyrillic',
+  },
+} as const satisfies Record<Locale, LocaleInfo>;
+
+/** The languages with a CV page of their own. */
+export type CvLocale = { [L in Locale]: (typeof LOCALE_INFO)[L]['ownCv'] extends true ? L : never }[Locale];
+
+/** Whether a language has a CV page of its own. `infos` is for tests, here and in `cvLink`. */
+export function ownsCv(locale: Locale, infos: Record<string, LocaleInfo> = LOCALE_INFO): locale is CvLocale {
+  return infos[locale]!.ownCv;
+}
+
+export const CV_LOCALES: readonly CvLocale[] = LOCALES.filter((locale) => ownsCv(locale));
+
+/** Where a page's links to the CV lead: its language's own, or the English one, named as English. */
+export function cvLink(
+  locale: Locale,
+  infos: Record<string, LocaleInfo> = LOCALE_INFO,
+): { href: string; pdf: string; pdfName: string; hreflang?: 'en' } {
+  const own = ownsCv(locale, infos);
+  const { cv, pdf, pdfName } = infos[own ? locale : DEFAULT_LOCALE]!;
+  return { href: cv, pdf, pdfName, ...(!own && { hreflang: 'en' }) };
+}
 
 /** Every language's home page, in the order of `LOCALES`. */
 export const HOME_PATHS: readonly string[] = LOCALES.map((locale) => LOCALE_INFO[locale].home);
@@ -69,7 +109,7 @@ export type TranslatedPage = 'home' | 'cv';
  * names in its head, itself included (translations spec §8). Only a language with a CV of its own has a CV page.
  */
 export function alternates(page: TranslatedPage): { hreflang: string; path: string }[] {
-  const locales = LOCALES.filter((locale) => page === 'home' || LOCALE_INFO[locale].ownCv);
+  const locales = page === 'home' ? LOCALES : CV_LOCALES;
   return [
     ...locales.map((locale) => ({ hreflang: LOCALE_INFO[locale].lang, path: LOCALE_INFO[locale][page] })),
     { hreflang: 'x-default', path: LOCALE_INFO[DEFAULT_LOCALE][page] },

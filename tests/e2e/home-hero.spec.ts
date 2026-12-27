@@ -2,10 +2,13 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { cv } from '../../src/data/cv';
 import { wordsFor } from '../../src/data/words';
+import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
 import { barOf, expectOutlinesInside, wordsOf } from '../helpers/bar';
 import { inside } from '../helpers/boxes';
+import { webFontsOf } from '../helpers/fonts';
 import { expectCurrentLinkFilled, expectFrameLine } from '../helpers/forced-colors';
 import { twoFrames } from '../helpers/frames';
+import { resize } from '../helpers/window';
 
 test.describe('home hero', () => {
   test.beforeEach(async ({ page }) => {
@@ -29,26 +32,7 @@ test.describe('home hero', () => {
 
   test('preloads every font its first screen is set in', async ({ page }) => {
     // A font that arrives after the first paint swaps in and moves the hero's buttons: a layout shift.
-    const preloaded = await page.evaluate(() => {
-      const hrefs = [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].map(
-        (link) => new URL(link.href).pathname,
-      );
-      const faces: string[] = [];
-      for (const sheet of [...document.styleSheets]) {
-        for (const rule of [...sheet.cssRules]) {
-          if (!(rule instanceof CSSFontFaceRule)) continue;
-          const src = rule.style.getPropertyValue('src');
-          if (!hrefs.some((href) => src.includes(href))) continue;
-          // Astro names each face "<family>-<hash>".
-          const family = rule.style
-            .getPropertyValue('font-family')
-            .replace(/["']/g, '')
-            .replace(/-[0-9a-f]{8,}$/, '');
-          faces.push(`${family} ${rule.style.getPropertyValue('font-weight')}`);
-        }
-      }
-      return faces.sort();
-    });
+    const preloaded = (await webFontsOf(page)).filter(({ preloaded }) => preloaded).map(({ face }) => face);
     expect(preloaded).toEqual(['Cormorant Garamond 600', 'Karla 400', 'Karla 600']);
   });
 
@@ -91,6 +75,29 @@ test.describe('home hero', () => {
     await expect(fantasy).not.toHaveAttribute('aria-current');
   });
 
+  test("leaves no word alone on the headline's last line", async ({ page }) => {
+    for (const locale of LOCALES) {
+      const path = LOCALE_INFO[locale].home;
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      // Without `text-wrap: pretty` each page leaves a word alone at one or more of these, and / at 430 px only.
+      for (const width of [390, 430, 1280]) {
+        await resize(page, width);
+        const onLastLine = await page.locator('.hero-headline').evaluate((headline) => {
+          const text = headline.firstChild as Text;
+          const tops = [...text.data.matchAll(/\S+/g)].map(({ index, 0: word }) => {
+            const range = document.createRange();
+            range.setStart(text, index);
+            range.setEnd(text, index + word.length);
+            return range.getBoundingClientRect().top;
+          });
+          return tops.filter((top) => top === tops.at(-1)).length;
+        });
+        expect.soft(onLastLine, `words on the last line, ${path} at ${width}px`).toBeGreaterThan(1);
+      }
+    }
+  });
+
   test('fills the current mode in forced colors', async ({ page }) => {
     await expectCurrentLinkFilled(page.getByRole('navigation', { name: 'Site mode' }));
     await expectFrameLine(barOf(page));
@@ -115,7 +122,8 @@ test.describe('home hero', () => {
   });
 
   test("keeps a focused link's outline inside the frame", async ({ page }) => {
-    for (const [path, locale] of [['/', 'en'], ['/es', 'es']] as const) {
+    for (const locale of LOCALES) {
+      const path = LOCALE_INFO[locale].home;
       await page.goto(path);
       const { skipLink } = wordsFor(locale).layout;
       for (const width of [1280, 390]) {

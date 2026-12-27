@@ -8,6 +8,7 @@ import { inside, overlaps, type Box } from '../helpers/boxes';
 import { twoFrames } from '../helpers/frames';
 import { inviteReady } from '../helpers/invite';
 import { islandsReady } from '../helpers/islands';
+import { HOLD_MS, openHeld } from '../helpers/late';
 import { isIcon, loadedCount, pictureFacts } from '../helpers/pictures';
 import { besidePoint, settled } from '../helpers/tooltips';
 
@@ -991,29 +992,7 @@ test.describe('the paper doll without its island', () => {
 
 test.describe('the island’s loading', () => {
   // `client:afterpaint` (after-paint.ts): React loads at the first idle moment after the name has painted, never
-  // while a cold browser is still preparing that first frame (ADR 3). A render-blocking script that answers late holds
-  // the first frame back while the main thread idles, as a cold browser's shader compiles do.
-  const HOLD_MS = 1500;
-
-  /** Opens `path` with its first paint held back. */
-  async function openHeld(page: Page, path: string): Promise<void> {
-    await page.route('**/__hold-first-paint.js', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, HOLD_MS));
-      await route.fulfill({ contentType: 'text/javascript', body: '' });
-    });
-    await page.route(
-      (url) => url.pathname === path,
-      async (route) => {
-        const response = await route.fetch();
-        const html = await response.text();
-        expect(html).toContain('<head>');
-        const held = html.replace('<head>', '<head><script async blocking="render" src="/__hold-first-paint.js"></script>');
-        await route.fulfill({ status: response.status(), contentType: 'text/html', body: held });
-      },
-    );
-    await page.goto(path);
-  }
-
+  // while a cold browser is still preparing that first frame (ADR 3).
   for (const path of ['/fantasy', '/fantasy/mounts']) {
     test(`waits for a late first contentful paint before loading the island on ${path}`, async ({ page }) => {
       await openHeld(page, path);

@@ -20,13 +20,15 @@ test.describe('home page head and basics', () => {
   });
 
   // Written out, so that a wrong address in the languages' list shows (translations spec §8).
-  for (const [path, spanish] of [['/', '/es'], ['/cv', '/es/cv']] as const) {
+  // Ukrainian's readers get the English CV, so no CV page names it.
+  for (const [path, spanish, ukrainian] of [['/', '/es', '/uk'], ['/cv', '/es/cv']] as const) {
     test(`${path} names its language and the same page in the others`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
       expect(await alternatesOn(page)).toEqual([
         { hreflang: 'en', href: `https://oleksandr-usenko.com${path}` },
         { hreflang: 'es', href: `https://oleksandr-usenko.com${spanish}` },
+        ...(ukrainian ? [{ hreflang: 'uk', href: `https://oleksandr-usenko.com${ukrainian}` }] : []),
         { hreflang: 'x-default', href: `https://oleksandr-usenko.com${path}` },
       ]);
     });

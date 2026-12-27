@@ -24,9 +24,9 @@ function run(scene: HTMLElement, rate: number): void {
 
 /**
  * Lets the mouse and the keyboard play the cover of every tile under `root`, for as long as they are on its link, which
- * lies over the cover.
+ * lies over the cover. Then `data-enhanced` on `root` says so.
  */
-export function activateCovers(root: ParentNode = document): void {
+export function activateCovers(root: HTMLElement): void {
   for (const tile of root.querySelectorAll('.tile')) {
     const scene = tile.querySelector<HTMLElement>('.scene');
     const link = tile.querySelector<HTMLAnchorElement>('.tile-link');
@@ -40,21 +40,32 @@ export function activateCovers(root: ParentNode = document): void {
       run(scene, on ? 1 : BACK);
     };
     let waiting: ReturnType<typeof setTimeout> | undefined;
+    const mouseIsOn = () => {
+      clearTimeout(waiting);
+      waiting = setTimeout(reach, HOVER_DELAY, 'mouse', true);
+    };
+    const focusIsOn = () => reach('keyboard', link.matches(':focus-visible'));
     link.addEventListener('pointerenter', (event) => {
       // A tap opens the link, so a touch plays nothing.
-      if (event.pointerType !== 'touch') waiting = setTimeout(reach, HOVER_DELAY, 'mouse', true);
+      if (event.pointerType !== 'touch') mouseIsOn();
     });
     link.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'touch') return;
       clearTimeout(waiting);
       reach('mouse', false);
     });
-    link.addEventListener('focus', () => reach('keyboard', link.matches(':focus-visible')));
+    link.addEventListener('focus', focusIsOn);
     link.addEventListener('blur', () => {
       // Leaving the window blurs the link too, but it stays the active element and gets its focus back on return.
       if (document.activeElement !== link) reach('keyboard', false);
     });
+    // This script comes after the first paint (ADR 3), when the mouse or the keyboard can be on the link already. Where
+    // there is a touch screen, `:hover` can be a finger's: a tapped link keeps it, and nothing would run the cover back.
+    if (link.matches(':hover') && !matchMedia('(any-pointer: coarse)').matches) mouseIsOn();
+    focusIsOn();
   }
+  root.dataset.enhanced = '';
 }
 
-activateCovers();
+const portfolio = document.querySelector<HTMLElement>('#portfolio');
+if (portfolio) activateCovers(portfolio);

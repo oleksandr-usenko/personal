@@ -1,19 +1,17 @@
 ---
-import { cvFor } from '../../data/cv-text';
+import { homeCvFor } from '../../data/cv-text';
 import { wordsFor } from '../../data/words';
 import { formatPeriod } from '../../lib/format';
-import { LOCALE_INFO, type Locale } from '../../lib/locales';
+import { cvLink, type Locale } from '../../lib/locales';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const cv = cvFor(locale);
+const cv = homeCvFor(locale);
 const words = wordsFor(locale).experience;
-
-// The home page is the condensed view (site spec §5); /cv lists every bullet. Four, so the build-time cut is on it.
-const HOME_BULLETS = 4;
+const { href, hreflang } = cvLink(locale);
 ---
 <section id="experience" class="section container" aria-labelledby="experience-title">
   <h2 id="experience-title">{words.title}</h2>
@@ -33,7 +31,7 @@ const HOME_BULLETS = 4;
             <p class="role-title">{role.title}</p>
             <p class="role-stack">{role.stack.join(', ')}</p>
             <ul class="role-bullets">
-              {role.bullets.slice(0, HOME_BULLETS).map((bullet) => (
+              {role.bullets.map((bullet) => (
                 <li>{bullet}</li>
               ))}
             </ul>
@@ -42,7 +40,7 @@ const HOME_BULLETS = 4;
       ))
     }
   </ol>
-  <p class="roles-more"><a href={LOCALE_INFO[locale].cv}>{words.more}</a></p>
+  <p class="roles-more"><a href={href} hreflang={hreflang}>{words.more}</a></p>
 </section>
 
 <style>

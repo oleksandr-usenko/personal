@@ -18,6 +18,11 @@ try {
   noted = sessionStorage.getItem(${JSON.stringify(HOME_KEY)});
 } catch {}`;
 
+/** The scripts' way to change where links lead: every link a selector finds, so a page may lack it. */
+const POINT = `const point = (selector, href) => {
+  for (const link of document.querySelectorAll(selector)) link.href = href;
+};`;
+
 /** For what the tab's storage holds: the home page and the CV page the sheet's links lead to, or null for the English ones. */
 export function wayBack(stored: string | null, routes: Record<string, string>): { home: string; cv: string } | null {
   // By the list's own keys: an inherited name ("toString") is no address on it.
@@ -53,9 +58,7 @@ export function wayBackScript(routes: Record<string, string>): string {
 ${READ_NOTE}
 const wayBack = (${wayBack});
 const way = wayBack(noted, ${JSON.stringify(routes)});
-const point = (selector, href) => {
-  for (const link of document.querySelectorAll(selector)) link.href = href;
-};
+${POINT}
 if (way) {
   point('.mode-switch a[href="/"]', way.home);
   point('a[href="/cv"]', way.cv);
@@ -68,10 +71,17 @@ export function borrowedCvHomes(infos: Record<string, Pick<LocaleInfo, 'home' | 
   return Object.values(infos).flatMap(({ home, ownCv }) => (ownCv ? [] : [home]));
 }
 
-/** The English CV's script, for the end of the page: its back link leads to the noted home page when it is one of `homes`. */
+/**
+ * The English CV's script, for the end of the page: when the noted home page is one of `homes`, the back link leads
+ * there, and "Write to me" to its contact form.
+ */
 export function cvBackScript(homes: readonly string[]): string {
   return `{
 ${READ_NOTE}
-if (${JSON.stringify(homes)}.includes(noted)) document.querySelector('.cv-back').href = noted;
+${POINT}
+if (${JSON.stringify(homes)}.includes(noted)) {
+  point('.cv-back', noted);
+  point('.cv-button', noted + '#contact');
+}
 }`;
 }

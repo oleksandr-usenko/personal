@@ -1,23 +1,31 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { wordsFor } from '../../src/data/words';
-import { LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
+import { CV_LOCALES, LOCALE_INFO, LOCALES, ownsCv, type Locale, type TranslatedPage } from '../../src/lib/locales';
 import { arrival, pageErrors, revealed, settled } from '../helpers/arrival';
-import { BAR_FROM, barOf, codeName, middle } from '../helpers/bar';
+import { BAR_FROM, barOf, codeName, cvName, middle } from '../helpers/bar';
 import { type Box, overlaps } from '../helpers/boxes';
 import { resize, setTextSize } from '../helpers/window';
 
 // The language codes in the bar of the home pages and of the CV pages (translations spec §3).
 
+/** The languages each kind of page exists in: a page of that kind has a code for each. */
+const LANGUAGES: Record<TranslatedPage, readonly Locale[]> = { home: LOCALES, cv: CV_LOCALES };
+
 const PAGES = LOCALES.flatMap((locale) =>
-  (['home', 'cv'] as const).map((page) => ({ locale, page, path: LOCALE_INFO[locale][page] })),
+  (['home', 'cv'] as const)
+    .filter((page) => page === 'home' || ownsCv(locale))
+    .map((page) => ({ locale, page, path: LOCALE_INFO[locale][page] })),
 );
+
+/** From each language to the next one on the list, and from the last one back to the first. */
+const AROUND = LOCALES.map((from, at) => [from, LOCALES[(at + 1) % LOCALES.length]!] as const);
 
 const languages = (page: Page, locale: Locale) =>
   page.getByRole('navigation', { name: wordsFor(locale).header.languageLabel, exact: true });
-/** The code of the page's own language, and the other one's. */
+/** The code of the page's own language, and the others'. */
 const current = (page: Page) => page.locator('.lang-switch a[aria-current]');
-const other = (page: Page) => page.locator('.lang-switch a:not([aria-current])');
+const others = (page: Page) => page.locator('.lang-switch a:not([aria-current])');
 
 /** Opens a page and waits for its fonts: a late one would move what is measured. */
 async function open(page: Page, path: string): Promise<void> {
@@ -46,7 +54,11 @@ async function expectRoom(page: Page, where: string): Promise<void> {
   }
 }
 
-/** Where the codes stand in a window too narrow for the bar's one line, read from the page. */
+/**
+ * How many codes a window too narrow for the bar's one line shows, where, and its gaps in rem, all read from the page:
+ * between two codes, from them to the CV link, and inside that link, at its two ends. The gaps are the styles': a code
+ * alone has no neighbor to measure one to.
+ */
 async function stageOf(page: Page): Promise<string> {
   const codes = await boxesOf(page.locator('.lang-switch a:visible'));
   const cv = await boxOf(page.locator('.site-cv-link'));
@@ -58,13 +70,25 @@ async function stageOf(page: Page): Promise<string> {
     : onOneLine(codes) && under(codes, [cv]) && under(sections, codes)
       ? 'on a line of their own'
       : 'elsewhere';
-  return `${codes.length} ${place}`;
+  const gaps = await page.evaluate(() => {
+    const styleOf = (part: string) => getComputedStyle(document.querySelector(part)!);
+    const { paddingLeft, paddingRight } = styleOf('.site-cv-link');
+    const rem = parseFloat(styleOf('html').fontSize);
+    return [styleOf('.lang-switch').columnGap, styleOf('.site-header').columnGap, paddingLeft, paddingRight].map(
+      (gap) => parseFloat(gap) / rem,
+    );
+  });
+  return `${codes.length} ${place}, gaps ${gaps.join(' ')}`;
 }
 
+const USUAL_GAPS = 'gaps 0.5 0.75 1 1';
+const SMALL_GAPS = 'gaps 0.125 0.5 0.75 0.75';
+
 const STAGE = {
-  all: '2 beside the CV link',
-  'other only': '1 beside the CV link',
-  'own line': '2 on a line of their own',
+  all: `${LOCALES.length} beside the CV link, ${USUAL_GAPS}`,
+  'all, closer': `${LOCALES.length} beside the CV link, ${SMALL_GAPS}`,
+  'others only': `${LOCALES.length - 1} beside the CV link, ${SMALL_GAPS}`,
+  'own line': `${LOCALES.length} on a line of their own, ${SMALL_GAPS}`,
 };
 
 /** The narrowest window, in px, whose section links take one line in every language: site-switch.css's 22rem. */
@@ -72,12 +96,14 @@ const SECTIONS_FIT_FROM = 352;
 
 /** The stage in windows as wide as phones are, and on both sides of each width a stage starts at, in every language. */
 const STAGES: Record<number, keyof typeof STAGE> = {
-  ...{ 320: 'own line', 356: 'other only', 360: 'other only', 375: 'all', 390: 'all', 412: 'all' },
-  [SECTIONS_FIT_FROM]: 'other only',
-  [BAR_FROM.otherCode - 1]: 'own line',
-  [BAR_FROM.otherCode]: 'other only',
-  [BAR_FROM.bothCodes - 1]: 'other only',
-  [BAR_FROM.bothCodes]: 'all',
+  ...{ 320: 'own line', 360: 'others only', 375: 'others only', 390: 'all, closer', 393: 'all, closer', 412: 'all' },
+  [SECTIONS_FIT_FROM]: 'own line',
+  [BAR_FROM.otherCodes - 1]: 'own line',
+  [BAR_FROM.otherCodes]: 'others only',
+  [BAR_FROM.allCodes - 1]: 'others only',
+  [BAR_FROM.allCodes]: 'all, closer',
+  [BAR_FROM.roomyGaps - 1]: 'all, closer',
+  [BAR_FROM.roomyGaps]: 'all',
 };
 const PHONES = Object.keys(STAGES).map(Number);
 
@@ -102,13 +128,29 @@ async function expectOneLine(page: Page, where: string): Promise<void> {
   await expectRoom(page, where);
 }
 
+/** Has the stage that starts at `from` start at `narrower` instead, in the open page's own media queries. */
+async function startStageAt(page: Page, from: number, narrower: number): Promise<void> {
+  const below = (px: number) => `(max-width: ${(px - 1) / 16}rem)`;
+  const moved = await page.evaluate(
+    ([was, is]) => {
+      const queries = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter((rule) => rule instanceof CSSMediaRule && rule.conditionText === was) as CSSMediaRule[];
+      for (const { media } of queries) media.mediaText = is;
+      return queries.length;
+    },
+    [below(from), below(narrower)] as const,
+  );
+  expect(moved, `the media queries that end the stage before ${from}px`).toBeGreaterThan(0);
+}
+
 test.describe('the language switch', () => {
   for (const { locale, page: kind, path } of PAGES) {
     test(`names its links on ${path}`, async ({ page }) => {
       await page.goto(path);
       const links = languages(page, locale).getByRole('link');
-      await expect(links).toHaveCount(2);
-      for (const [at, code] of LOCALES.entries()) {
+      await expect(links).toHaveCount(LANGUAGES[kind].length);
+      for (const [at, code] of LANGUAGES[kind].entries()) {
         const link = links.nth(at);
         await expect(link).toHaveAccessibleName(codeName(locale, code));
         await expect(link).toHaveAttribute('href', LOCALE_INFO[code][kind]);
@@ -119,26 +161,14 @@ test.describe('the language switch', () => {
     });
   }
 
-  test('names no language without a page', async ({ page }) => {
-    for (const { path } of PAGES) {
-      await page.goto(path);
-      await expect(page.locator('.lang-switch'), path).toHaveCount(1);
-      await expect(page.locator('.lang-switch'), path).not.toContainText('UA');
-      await expect(page.locator('a[href^="/uk"]'), path).toHaveCount(0);
-    }
-  });
-
   test('stands only where the spec puts it', async ({ page }) => {
-    for (const path of [
-      '/contact/sent',
-      '/es/contact/sent',
-      '/contact/error?reason=invalid',
-      '/no-such-page',
-      '/fantasy',
-      '/og/home',
-    ]) {
+    const results = LOCALES.flatMap((locale) => {
+      const { contactSent, contactError, ogPage } = LOCALE_INFO[locale];
+      return [contactSent, `${contactError}?reason=invalid`, ogPage];
+    });
+    for (const path of [...results, '/no-such-page', '/fantasy']) {
       await page.goto(path);
-      await expect(page.getByText('Oleksandr Usenko').first(), path).toBeVisible();
+      await expect(page.locator('h1'), path).toBeVisible();
       await expect(page.locator('.lang-switch'), path).toHaveCount(0);
     }
   });
@@ -148,15 +178,18 @@ test.describe('the language switch', () => {
     for (const { page: kind, path } of PAGES) {
       await page.emulateMedia({ forcedColors: 'none' });
       await page.goto(path);
+      const rest = await others(page).all();
+      expect(rest, path).toHaveLength(LANGUAGES[kind].length - 1);
       await expect(current(page), path).toHaveCSS('text-decoration-line', 'underline');
-      await expect(other(page), path).toHaveCSS('text-decoration-line', 'none');
+      for (const other of rest) await expect(other, path).toHaveCSS('text-decoration-line', 'none');
       if (kind === 'home') {
         await expect(current(page), path).toHaveCSS('color', HEADING);
-        await expect(other(page), path).not.toHaveCSS('color', HEADING);
+        for (const other of rest) await expect(other, path).not.toHaveCSS('color', HEADING);
       }
       await page.emulateMedia({ forcedColors: 'active' });
-      await expect(current(page), `${path} in forced colors`).toHaveCSS('text-decoration-line', 'underline');
-      await expect(other(page), `${path} in forced colors`).toHaveCSS('text-decoration-line', 'none');
+      const forced = `${path} in forced colors`;
+      await expect(current(page), forced).toHaveCSS('text-decoration-line', 'underline');
+      for (const other of rest) await expect(other, forced).toHaveCSS('text-decoration-line', 'none');
     }
   });
 
@@ -179,7 +212,7 @@ test.describe('the language switch', () => {
         await resize(page, width);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBeLessThanOrEqual(width);
         await expectRoom(page, where);
-        await expect(other(page), where).toBeVisible();
+        await expect(others(page).filter({ visible: true }), where).toHaveCount(LOCALES.length - 1);
         expect(await stageOf(page), where).toBe(STAGE[STAGES[width]!]);
         // The longest words of the section links, too, fit their line on every phone but the narrowest.
         const sections = await boxesOf(page.locator('.site-nav a'));
@@ -217,6 +250,25 @@ test.describe('the language switch', () => {
       expect(sections[0]!.y, 'which is below').toBeGreaterThanOrEqual(cv.y + cv.height);
     });
 
+    // Linux draws letters wider than Windows does, and a run on one of the two can't see the other's.
+    test(`leaves about 3% of room at every stage on ${home}`, async ({ page }) => {
+      for (const from of Object.values(BAR_FROM)) {
+        const narrower = Math.ceil(from / 1.03);
+        const where = `${home} at ${narrower}px, as from ${from}px`;
+        await open(page, home);
+        await resize(page, from);
+        const stage = await stageOf(page);
+        await startStageAt(page, from, narrower);
+        await resize(page, narrower);
+        if (from === BAR_FROM.oneLine) await expectOneLine(page, where);
+        else expect(await stageOf(page), where).toBe(stage);
+        await expectRoom(page, where);
+        const cv = await boxOf(page.locator('.site-cv-link'));
+        const modes = await boxOf(page.locator('.mode-switch'));
+        expect(modes.x - cv.x - cv.width, `from the CV link to the switch, ${where}`).toBeGreaterThanOrEqual(0);
+      }
+    });
+
     test(`takes one line on ${home} beside a scrollbar that takes room`, async ({ playwright, baseURL }) => {
       // Playwright hides scrollbars. One that takes room counts in a media query's width, and the bar doesn't get it.
       const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
@@ -233,18 +285,18 @@ test.describe('the language switch', () => {
     });
 
     // One window of each stage. The code that steps aside is no stop between two others.
-    for (const width of [320, BAR_FROM.otherCode, BAR_FROM.bothCodes, BAR_FROM.oneLine]) {
+    for (const width of [320, ...Object.values(BAR_FROM)]) {
       test(`comes in the keyboard's order on ${home} at ${width}px`, async ({ page }) => {
         await open(page, home);
         await resize(page, width);
-        const words = wordsFor(locale).header;
-        await page.locator('.site-nav').getByRole('link', { name: words.contact, exact: true }).focus();
-        const aside = STAGES[width] === 'other only' ? locale : undefined;
+        const { contact } = wordsFor(locale).header;
+        await page.locator('.site-nav').getByRole('link', { name: contact, exact: true }).focus();
+        const aside = STAGES[width] === 'others only' ? locale : undefined;
         for (const next of [
           ...LOCALES.filter((code) => code !== aside).map((code) =>
             page.locator(`.lang-switch a[hreflang="${LOCALE_INFO[code].lang}"]`),
           ),
-          page.getByRole('banner').getByRole('link', { name: words.cv, exact: true }),
+          page.getByRole('banner').getByRole('link', { name: cvName(locale) }),
           page.getByRole('link', { name: 'Formal', exact: true }),
         ]) {
           await page.keyboard.press('Tab');
@@ -258,7 +310,7 @@ test.describe('the language switch', () => {
     const errors = pageErrors(page);
     await page.goto('/');
     await revealed(page);
-    for (const [from, to] of [['en', 'es'], ['es', 'en']] as const) {
+    for (const [from, to] of AROUND) {
       await languages(page, from).getByRole('link', { name: codeName(from, to) }).click();
       await expect(page).toHaveURL(LOCALE_INFO[to].home);
       await expect(arrival(page)).toHaveAttribute('lang', LOCALE_INFO[to].lang);
@@ -273,7 +325,7 @@ test.describe('the language switch', () => {
 
     test('changes the language', async ({ page }) => {
       await page.goto('/');
-      for (const [from, to] of [['en', 'es'], ['es', 'en']] as const) {
+      for (const [from, to] of AROUND) {
         await languages(page, from).getByRole('link', { name: codeName(from, to) }).click();
         await expect(page).toHaveURL(LOCALE_INFO[to].home);
         await expect(page.locator('html')).toHaveAttribute('lang', LOCALE_INFO[to].lang);

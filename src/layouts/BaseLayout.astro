@@ -53,9 +53,18 @@ const languages = translatedPage ? alternates(translatedPage) : [];
 const ogImageUrl = new URL(ogImage, SITE_URL).href;
 // Keep "</script>" sequences in data from closing the tag.
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
+/**
+ * The families of a page of the main site in another alphabet, in place of the two that every other one gets
+ * (translations spec §7). Here the shared stylesheets' two names mean them, so no stylesheet knows of it, and the mode
+ * switch keeps the letters it has on the sheet (bar.css).
+ */
+const cyrillic = theme === 'site' && LOCALE_INFO[locale].fonts === 'cyrillic';
+const fontNames = cyrillic ? '--font-display:var(--font-display-uk);--font-body:var(--font-body-uk)' : undefined;
+/** The weights the first screen is set in. */
+const EARLY = [{ weight: 400 }, { weight: 600 }];
 ---
 <!doctype html>
-<html lang={LOCALE_INFO[locale].lang}>
+<html lang={LOCALE_INFO[locale].lang} style={fontNames}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -75,9 +84,12 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    {theme === 'site' && <Font cssVariable="--font-display" preload />}
+    {theme === 'site' && !cyrillic && <Font cssVariable="--font-display" preload />}
     {theme === 'fantasy' && <Font cssVariable="--font-fantasy" preload />}
-    {theme !== 'cv' && <Font cssVariable="--font-body" preload={[{ weight: 400 }, { weight: 600 }]} />}
+    {theme !== 'cv' && !cyrillic && <Font cssVariable="--font-body" preload={EARLY} />}
+    {cyrillic && <Font cssVariable="--font-display-uk" preload />}
+    {cyrillic && <Font cssVariable="--font-body-uk" preload={EARLY} />}
+    {cyrillic && <Font cssVariable="--font-switch" />}
     {theme === 'cv' && <Font cssVariable="--font-cv" preload />}
     {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
     <slot name="head" />

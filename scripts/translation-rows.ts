@@ -2,9 +2,9 @@
  * What the reader's sheet holds (`translation-sheet.ts`), as rows: every line of a language's text beside its English
  * one, made from the data so that it can't miss a line (translations spec §5). The unit tests read them too.
  */
-import { localizeCv, shownCv, sourcedOf, type CvText, type TranslatedLocale } from '../src/data/cv-text';
+import { localizeCv, shownCv, sourcedOf, type HomeCvText, type TranslatedLocale } from '../src/data/cv-text';
 import { cvSchema, openToSchema, type Cv, type OpenTo } from '../src/data/schema';
-import { wordsFor, type PageWords } from '../src/data/words';
+import { wordsFor, type BorrowedCvWords, type PageWords, type SiteWords } from '../src/data/words';
 import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '../src/lib/locales';
 
 export interface WordLeaf {
@@ -29,11 +29,26 @@ export interface SheetRow {
   kept?: boolean;
 }
 
-/** Where a short label is used, by the lists of the data it is on. The CV is its page and its PDF. */
-function labelPlaces({ identity, skillTags, skillGroups, education, languages }: Cv, label: string): string {
-  const { city, country } = identity.location;
+/** Whose lines the sheet holds: a language with a CV of its own, or one that borrows the English CV. */
+interface CvOwner {
+  ownCv: boolean;
+}
+
+/**
+ * The places a line is used in, as the sheet names them to its reader. "CV" is the CV page and its PDF: a language that
+ * borrows the English one has none of its lines there.
+ */
+const placesInWords = (places: readonly string[], { ownCv }: CvOwner) =>
+  places.filter((place) => ownCv || place !== 'CV').join(', ');
+
+/** Where a short label is used, by the lists of the data it is on. */
+function labelPlaces(cv: Cv, label: string, owner: CvOwner): string {
+  const { identity, skillTags, skillGroups, education, languages } = cv;
+  const { name, location } = identity;
+  const { city, country } = location;
   const tag = skillTags.find(({ name }) => name === label);
   const inBoth = [
+    name,
     city,
     ...skillGroups.flatMap((group) => [group.label, ...group.items]),
     ...education.flatMap(({ degree, institution }) => [degree, institution]),
@@ -43,60 +58,66 @@ function labelPlaces({ identity, skillTags, skillGroups, education, languages }:
     ...(tag || inBoth ? ['home page'] : []),
     ...(inBoth || label === country ? ['CV'] : []),
     // What the home page tells search engines (`personJsonLd`).
-    ...(label === city || (tag && tag.tier !== 'working') ? ['search results'] : []),
+    ...(label === name || label === city || (tag && tag.tier !== 'working') ? ['search results'] : []),
   ];
-  return places.join(', ');
+  return placesInWords(places, owner);
 }
 
 /**
  * Where the pages use their own words, by the part of the words file: each part, and what in it is used elsewhere. The
  * type asks for every part, so a new one says where it is used.
  */
-const WORD_PLACES: Record<keyof PageWords, string> & Record<string, string> = {
-  languageNames: 'home page, CV',
-  format: 'home page, CV',
-  'format.status': 'CV',
-  'format.openTo': 'CV',
-  'format.availabilityShort': 'CV',
-  'format.availabilityLine': 'home page, link previews',
-  'format.tier': 'home page',
-  meta: 'search results, link previews',
-  'meta.sent': 'the page after a message is sent',
-  'meta.notSent': 'the page after a message fails',
-  layout: 'every page',
-  header: 'home page',
-  'header.languageLabel': 'home page, CV',
-  hero: 'home page',
-  'hero.write': 'home page, CV',
-  'hero.downloadCv': 'home page, CV',
-  portfolio: 'home page',
-  experience: 'home page',
-  skills: 'home page',
-  contact: 'contact form',
-  result: 'the pages after the contact form',
-  cv: 'CV',
-  links: 'home page, CV',
+const WORD_PLACES: Record<keyof PageWords | keyof BorrowedCvWords, readonly string[]> &
+  Record<string, readonly string[]> = {
+  languageNames: ['home page', 'CV'],
+  format: ['home page', 'CV'],
+  'format.status': ['CV'],
+  'format.openTo': ['CV'],
+  'format.availabilityShort': ['CV'],
+  'format.availabilityLine': ['home page', 'link previews'],
+  'format.tier': ['home page'],
+  meta: ['search results', 'link previews'],
+  'meta.sent': ['the page after a message is sent'],
+  'meta.notSent': ['the page after a message fails'],
+  layout: ['every page'],
+  header: ['home page'],
+  'header.languageLabel': ['home page', 'CV'],
+  hero: ['home page'],
+  'hero.write': ['home page', 'CV'],
+  'hero.downloadCv': ['home page', 'CV'],
+  portfolio: ['home page'],
+  experience: ['home page'],
+  skills: ['home page'],
+  contact: ['contact form'],
+  result: ['the pages after the contact form'],
+  cv: ['CV'],
+  links: ['home page', 'CV'],
+  englishCv: ['home page'],
 };
 
 /** The place of the longest part of a word's path that has one: "hero.write", else "hero". */
-export function wordPlace(path: string): string {
+export function wordPlace(path: string, owner: CvOwner): string {
   const parts = path.replace(/\(.*$/, '').split('.');
   for (; parts.length > 0; parts.pop()) {
     const part = parts.join('.');
-    if (Object.hasOwn(WORD_PLACES, part)) return WORD_PLACES[part]!;
+    if (Object.hasOwn(WORD_PLACES, part)) return placesInWords(WORD_PLACES[part]!, owner);
   }
   // The type check asks for a new part's place, and the script that writes the sheet runs without one.
   throw new Error(`${path} is on the pages, and WORD_PLACES in translation-rows.ts doesn't say where`);
 }
 
-const STATUSES = cvSchema.shape.identity.shape.availability.shape.status.options;
+export const STATUSES = cvSchema.shape.identity.shape.availability.shape.status.options;
 /** Every set of what can be open: each alone, and together. */
-const OPEN_TO_SETS = openToSchema.options
+export const OPEN_TO_SETS = openToSchema.options
   .reduce<OpenTo[][]>((sets, one) => [...sets, ...sets.map((set) => [...set, one])], [[]])
   .filter((set) => set.length > 0);
 
-/** What each function of a words file answers to every input the data can give it, each beside the input's name. */
-function answers({ format, hero, portfolio }: PageWords, cv: WordFacts): Record<string, [input: string, answer: string][]> {
+/**
+ * What each function of a words file answers to every input the data can give it, each beside the input's name. Two of
+ * them are a CV page's, which only a language with a CV of its own has.
+ */
+function answers({ format, hero, portfolio }: SiteWords, cv: WordFacts): Record<string, [input: string, answer: string][]> {
+  const { openTo: openToText, availabilityShort }: Partial<PageWords['format']> = format;
   const { name, location } = cv.identity;
   const open = OPEN_TO_SETS.map((openTo) => ({ openTo, input: openTo.join(' + ') }));
   const availability = STATUSES.flatMap((status) =>
@@ -107,11 +128,13 @@ function answers({ format, hero, portfolio }: PageWords, cv: WordFacts): Record<
       ...cv.experience.map(({ id, start, end }): [string, string] => [id, format.period(start, end)]),
       ['an open end', format.period(cv.experience[0]!.start, 'present')],
     ],
-    'format.openTo': open.map(({ openTo, input }) => [input, format.openTo(openTo)]),
-    'format.availabilityShort': availability.map(({ status, openTo, input }) => [
-      input,
-      format.availabilityShort(status, openTo),
-    ]),
+    ...(openToText && { 'format.openTo': open.map(({ openTo, input }) => [input, openToText(openTo)]) }),
+    ...(availabilityShort && {
+      'format.availabilityShort': availability.map(({ status, openTo, input }) => [
+        input,
+        availabilityShort(status, openTo),
+      ]),
+    }),
     'format.availabilityLine': availability.map(({ status, openTo, input }) => [
       input,
       format.availabilityLine(status, openTo, location.city, location.timezone),
@@ -122,10 +145,21 @@ function answers({ format, hero, portfolio }: PageWords, cv: WordFacts): Record<
 }
 
 /**
- * Every string of a words file by its path, and every answer of its functions: "format.period(ctaima)". They come in the
- * order of the English file, whatever the order in this one, so two languages' leaves stand side by side.
+ * What only a CV page shows, by its place in a words file (`CvPageWords`): a language that borrows the English CV has none
+ * of it.
  */
-export function wordLeaves(words: PageWords, cv: WordFacts): WordLeaf[] {
+export const CV_PAGE_WORDS = ['format.status', 'format.openTo', 'format.availabilityShort', 'meta.cv', 'cv'];
+
+/** The English of the one thing that only such a language says. No English page does, so `words.en.ts` hasn't got it. */
+const ENGLISH_CV: BorrowedCvWords = { englishCv: { note: ', in English' } };
+
+/**
+ * Every string of a words file by its path, and every answer of its functions: "format.period(ctaima)". They come in the
+ * order of the English file, whatever the order in this one, and what a language says of the English CV comes last. A
+ * word that the language should have and lacks stops it.
+ */
+export function wordLeaves(words: SiteWords & Partial<BorrowedCvWords>, cv: WordFacts): WordLeaf[] {
+  const { englishCv, ...site } = words;
   const answered = answers(words, cv);
   const walk = (value: unknown, english: unknown, path: string): WordLeaf[] => {
     if (typeof value === 'string') return [{ path, value }];
@@ -134,36 +168,45 @@ export function wordLeaves(words: PageWords, cv: WordFacts): WordLeaf[] {
       if (!list) throw new Error(`${path} is a function that translation-rows.ts has no inputs for`);
       return list.map(([input, answer]) => ({ path: `${path}(${input})`, value: answer }));
     }
+    if (value === undefined) {
+      if (englishCv && CV_PAGE_WORDS.includes(path)) return [];
+      throw new Error(`${path} is among the English words, and this language has none`);
+    }
     return Object.entries(english as object).flatMap(([key, item]) =>
       walk((value as Record<string, unknown>)[key], item, path === '' ? key : `${path}.${key}`),
     );
   };
-  return walk(words, wordsFor('en'), '');
+  return [...walk(site, wordsFor('en'), ''), ...(englishCv ? walk({ englishCv }, ENGLISH_CV, '') : [])];
 }
 
-/** The sheet's rows: every sentence for the CV data, every short label, every word of the pages. */
-export function sheetRows(cv: Cv, text: CvText, english: PageWords, other: PageWords): SheetRow[] {
-  const translated = wordLeaves(other, localizeCv(cv, text));
+/** The English beside any language's words: all of the English file, and what a language says of the English CV. */
+export function englishWordLeaves(cv: WordFacts, english: SiteWords = wordsFor('en')): WordLeaf[] {
+  return wordLeaves({ ...english, ...ENGLISH_CV }, cv);
+}
+
+/** The sheet's rows: every sentence for the CV data, every short label, every word of the language's pages. */
+export function sheetRows(cv: Cv, text: HomeCvText, english: SiteWords, other: SiteWords, owner: CvOwner): SheetRow[] {
+  const englishWords = new Map(englishWordLeaves(shownCv(cv), english).map(({ path, value }) => [path, value]));
   return [
     ...sourcedOf(cv, text).map(({ path, english, sourced }) => ({ path, english, translated: sourced.text })),
     ...Object.entries(text.labels).map(([label, own]) => ({
       path: `labels.${label}`,
       english: label,
       translated: own,
-      where: labelPlaces(cv, label),
+      where: labelPlaces(cv, label, owner),
     })),
     ...text.kept.map((label) => ({
       path: `kept.${label}`,
       english: label,
       translated: label,
-      where: labelPlaces(cv, label),
+      where: labelPlaces(cv, label, owner),
       kept: true,
     })),
-    ...wordLeaves(english, shownCv(cv)).map(({ path, value }, at) => ({
+    ...wordLeaves(other, localizeCv(cv, text)).map(({ path, value }) => ({
       path,
-      english: value,
-      translated: translated[at]!.value,
-      where: wordPlace(path),
+      english: englishWords.get(path)!,
+      translated: value,
+      where: wordPlace(path, owner),
     })),
   ];
 }
@@ -181,19 +224,22 @@ interface ReaderWords {
   nothing: string;
 }
 
+const READER_IN_ENGLISH: ReaderWords = {
+  noScript: "Open this file in a browser on a computer. The button doesn't work without it.",
+  intro: [
+    'This file holds all the text of the website, line by line: the English and, beside it, its translation.',
+    'You may change any line, the short ones and those that say "stays as it is" too. Write your version in the "Change to" column, only on the lines you want to change; leave the others empty.',
+    'When you are done, press "Copy my changes" and paste them into a message. This page saves nothing, so copy them before you close it.',
+  ],
+  copy: 'Copy my changes',
+  copied: 'Copied. Paste them into a message.',
+  byHand: 'Copy the text below and paste it into a message.',
+  nothing: 'There are no changes yet.',
+};
+
+/** What the sheet says to each language's reader. The Ukrainian one speaks English. */
 const READER: Record<Locale, ReaderWords> = {
-  en: {
-    noScript: "Open this file in a browser on a computer. The button doesn't work without it.",
-    intro: [
-      'This file holds all the text of the website, line by line: the English and, beside it, its translation.',
-      'You may change any line, the short ones and those that say "stays as it is" too. Write your version in the "Change to" column, only on the lines you want to change; leave the others empty.',
-      'When you are done, press "Copy my changes" and paste them into a message. This page saves nothing, so copy them before you close it.',
-    ],
-    copy: 'Copy my changes',
-    copied: 'Copied. Paste them into a message.',
-    byHand: 'Copy the text below and paste it into a message.',
-    nothing: 'There are no changes yet.',
-  },
+  en: READER_IN_ENGLISH,
   es: {
     noScript: 'Abre este archivo en el navegador de un ordenador. Sin él, el botón no funciona.',
     intro: [
@@ -206,6 +252,7 @@ const READER: Record<Locale, ReaderWords> = {
     byHand: 'Copia el texto de abajo y pégalo en un mensaje.',
     nothing: 'Todavía no hay cambios.',
   },
+  uk: READER_IN_ENGLISH,
 };
 
 /** A row of the page, as its script reads it. */
@@ -281,8 +328,10 @@ export function sheetPage(rows: SheetRow[], locale: TranslatedLocale): string {
       `${cell(kept ? 'en' : lang, translated)}<td>${field}</td></tr>`
     );
   });
+  // In the reader's language, then in English: once where the two are one.
+  const readers = READER[locale] === READER[DEFAULT_LOCALE] ? [DEFAULT_LOCALE] : [locale, DEFAULT_LOCALE];
   const both = (say: (words: ReaderWords, lang: string) => string) =>
-    [locale, DEFAULT_LOCALE].map((one) => say(READER[one], LOCALE_INFO[one].lang));
+    readers.map((one) => say(READER[one], LOCALE_INFO[one].lang));
   const says = (['copied', 'byHand', 'nothing'] as const).map((part) => {
     const lines = both((words, own) => `<span lang="${own}">${escaped(words[part])}</span>`);
     return `<template data-say="${part}">${lines.join(' ')}</template>`;

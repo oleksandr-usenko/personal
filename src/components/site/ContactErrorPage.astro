@@ -6,7 +6,7 @@ import { notSentTitle } from '../../lib/contact/forms';
 import { contactErrorMessage } from '../../lib/contact/messages';
 import { LOCALE_INFO, sectionHref, type Locale } from '../../lib/locales';
 import '../../styles/site.css';
-import { cvFor } from '../../data/cv-text';
+import { homeCvFor } from '../../data/cv-text';
 
 /**
  * Where a plain post of the site's form lands when its message wasn't sent, in the language the page file names. It
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const { email } = cvFor(locale).identity;
+const { email } = homeCvFor(locale).identity;
 const { meta, result } = wordsFor(locale);
 const message = contactErrorMessage(Astro.url.searchParams.get('reason'), locale);
 ---

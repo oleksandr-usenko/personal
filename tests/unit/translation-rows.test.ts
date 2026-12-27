@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { changesText, sheetPage, sheetRows, wordLeaves, wordPlace } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import { cvFor, sourcedOf } from '../../src/data/cv-text';
-import { wordsFor, type PageWords } from '../../src/data/words';
+import { cvWordsFor, wordsFor, type PageWords, type WordsFor } from '../../src/data/words';
 import { standInText } from '../helpers/stand-in-text';
 
 const words = wordsFor('en');
@@ -66,12 +66,42 @@ describe('the words of a language', () => {
   });
 });
 
+describe('the words of a language that borrows the English CV', () => {
+  const { cv: cvPage, ...site } = cvWordsFor('en');
+  const { cv: cvMeta, ...meta } = cvWordsFor('en').meta;
+  const { status, openTo, availabilityShort, ...format } = cvWordsFor('en').format;
+  const borrowed: WordsFor<false> = { ...site, meta, format, englishCv: { note: ', en inglés' } };
+
+  it("are the English ones without a CV page's, in the same order, and the note on the CV last", () => {
+    const onlyOnCv = /^(?:cv|meta\.cv|format\.(?:status|openTo|availabilityShort))(?=[.(])/;
+    const shown = leaves.filter(({ path }) => !onlyOnCv.test(path));
+    expect(shown.length).toBeLessThan(leaves.length);
+    const note = { path: 'englishCv.note', value: ', en inglés' };
+    expect(wordLeaves(borrowed, cvFor('en'))).toEqual([...shown, note]);
+    // The files' own order changes nothing.
+    const { englishCv, ...rest } = borrowed;
+    expect(wordLeaves({ englishCv, ...rest } as WordsFor<false>, cvFor('en'))).toEqual([...shown, note]);
+  });
+});
+
+describe('a word that a language lacks', () => {
+  // The type check finds it too, but the script that writes the sheet runs without one.
+  it('is named, and never left out of the sheet in silence', () => {
+    const { write, ...hero } = words.hero;
+    expect(() => wordLeaves({ ...words, hero } as PageWords, cvFor('en'))).toThrow(/hero\.write/);
+    const { cv: cvPage, ...noCvPage } = cvWordsFor('en');
+    expect(() => wordLeaves(noCvPage as PageWords, cvFor('en'))).toThrow(
+      'cv is among the English words, and this language has none',
+    );
+  });
+});
+
 describe("the reader's sheet", () => {
   const text = structuredClone(standInText(cv));
   text.identity.role.text = 'The role, translated';
   text.kept = text.kept.filter((label) => label !== 'Mentoring');
   text.labels.Mentoring = 'The label, translated';
-  const rows = sheetRows(cv, text, words, { ...words, layout: { skipLink: 'The skip link, translated' } });
+  const rows = sheetRows(cv, text, words, { ...words, layout: { skipLink: 'The skip link, translated' } }, { ownCv: true });
 
   it('misses no line', () => {
     const expected = [
@@ -104,6 +134,7 @@ describe("the reader's sheet", () => {
     expect(where('kept.Valencia'), "the availability line, the CV's facts, the data for search engines").toBe(
       'home page, CV, search results',
     );
+    expect(where('kept.Oleksandr Usenko')).toBe('home page, CV, search results');
     expect(where('kept.Spain')).toBe('CV');
     // A tag; a tag of the lowest tier, which search engines aren't told; a tag that is in a skill group too; only in one.
     expect(where('kept.AI-assisted development')).toBe('home page, search results');
@@ -119,8 +150,17 @@ describe("the reader's sheet", () => {
     expect(without).toEqual(sourcedOf(cv, text).map(({ path }) => path));
   });
 
+  // The readers of a language without a CV of its own meet none of its lines on a CV.
+  it('names no CV among the places of a language that borrows the English one', () => {
+    for (const path of ['format.period(ctaima)', 'hero.write', 'links.newTab']) {
+      expect(wordPlace(path, { ownCv: true }), path).toBe('home page, CV');
+      expect(wordPlace(path, { ownCv: false }), path).toBe('home page');
+    }
+    expect(wordPlace('meta.home.title', { ownCv: false })).toBe('search results, link previews');
+  });
+
   it('refuses a word whose part of the words file has no place', () => {
-    expect(() => wordPlace('footer.madeWith')).toThrow(/footer\.madeWith/);
+    expect(() => wordPlace('footer.madeWith', { ownCv: true })).toThrow(/footer\.madeWith/);
   });
 
   const page = sheetPage(rows, 'es');
@@ -158,6 +198,17 @@ describe("the reader's sheet", () => {
     const told = /<noscript>([\s\S]*?)<\/noscript>/.exec(page)?.[1];
     expect(told).toMatch(/<p lang="es">.*\bordenador\b.*<\/p>/);
     expect(told).toMatch(/<p lang="en">.*\bcomputer\b.*<\/p>/);
+  });
+
+  // The Ukrainian sheet speaks English.
+  it('speaks once to a reader whose own words for it are the English ones', () => {
+    const page = sheetPage([{ path: 'x', english: 'A', translated: 'B' }], 'uk');
+    expect(page).toContain('<button type="button"><span lang="en">Copy my changes</span></button>');
+    expect(page.match(/<p lang="en">/g), 'where to open it').toHaveLength(1);
+    expect(page).toContain('<div class="intro">\n<div lang="en">');
+    expect(page).not.toMatch(/<(?:p|div|span) lang="uk">/);
+    expect(page).toContain('<th>Ukrainian</th>');
+    expect(page).toContain('<td lang="uk">B</td><td><textarea lang="uk"');
   });
 
   it('shows a line as it is written, not as markup', () => {

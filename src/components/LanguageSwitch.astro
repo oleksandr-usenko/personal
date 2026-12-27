@@ -1,6 +1,6 @@
 ---
 import { wordsFor } from '../data/words';
-import { LOCALE_INFO, LOCALES, type Locale, type TranslatedPage } from '../lib/locales';
+import { CV_LOCALES, LOCALE_INFO, LOCALES, type Locale, type TranslatedPage } from '../lib/locales';
 
 /**
  * The language codes in the bar of a home page or a CV page (translations spec §3): a plain link to the same page in
@@ -15,7 +15,7 @@ interface Props {
 
 const { locale, page } = Astro.props;
 const { header, languageNames } = wordsFor(locale);
-const languages = LOCALES.filter((language) => page === 'home' || LOCALE_INFO[language].ownCv);
+const languages: readonly Locale[] = page === 'home' ? LOCALES : CV_LOCALES;
 ---
 <nav class="lang-switch" aria-label={header.languageLabel}>
   {

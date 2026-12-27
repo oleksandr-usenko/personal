@@ -1,15 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { drawnInOtherFonts } from '../../scripts/render-guard';
-import { cvFor } from '../../src/data/cv-text';
-import { wordsFor } from '../../src/data/words';
+import { cv as data } from '../../src/data/cv';
+import { cvFor, homeCvFor } from '../../src/data/cv-text';
+import { cvWordsFor, wordsFor } from '../../src/data/words';
 import { contactAction, sentMessage } from '../../src/lib/contact/forms';
 import { availabilityLine, formatPeriod, openToText, statusText, tierLabel } from '../../src/lib/format';
-import { LOCALE_INFO, LOCALES } from '../../src/lib/locales';
+import { LOCALE_INFO, LOCALES, ownsCv } from '../../src/lib/locales';
 import { SITE_URL } from '../../src/lib/site';
 import { alternatesOn } from '../helpers/alternates';
+import { cvName } from '../helpers/bar';
 import { englishLeftOn } from '../helpers/english-left';
 import { expectExternalLinksOpenInNewTab } from '../helpers/external-links';
+import { homeReady } from '../helpers/late';
 import { PHONE_PATTERN } from '../helpers/phone';
 
 // Every language's pages but the English ones, which have specs of their own. Every word expected here comes from the
@@ -17,7 +20,7 @@ import { PHONE_PATTERN } from '../helpers/phone';
 
 for (const locale of LOCALES.filter((other) => other !== 'en')) {
   const words = wordsFor(locale);
-  const cv = cvFor(locale);
+  const cv = homeCvFor(locale);
   const info = LOCALE_INFO[locale];
   const { identity } = cv;
   const { contact } = words;
@@ -79,7 +82,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
       await expect(download).toHaveAttribute('href', info.pdf);
       await expect(download).toHaveAttribute('download', info.pdfName);
       for (const place of ['header', 'footer']) {
-        const link = page.locator(place).getByRole('link', { name: words.header.cv, exact: true });
+        const link = page.locator(place).getByRole('link', { name: cvName(locale) });
         await expect(link, `the CV link in the ${place}`).toHaveAttribute('href', info.cv);
       }
       await expect(page.getByRole('link', { name: words.experience.more, exact: true })).toHaveAttribute('href', info.cv);
@@ -153,6 +156,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
   test.describe(`the contact form in "${locale}"`, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(info.home);
+      await homeReady(page);
     });
 
     test('is sent in place, in its language', async ({ page }) => {
@@ -305,8 +309,12 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
     });
   });
 
-  if (info.ownCv) {
+  if (ownsCv(locale)) {
     test.describe(`the CV page in "${locale}"`, () => {
+      const words = cvWordsFor(locale);
+      const cv = cvFor(locale);
+      const { identity } = cv;
+
       test.beforeEach(async ({ page }) => {
         await page.goto(info.cv);
       });
@@ -388,7 +396,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
 
   const pages = [
     { path: info.home, englishPath: '/', links: cv.projects.length + 2 },
-    ...(info.ownCv ? [{ path: info.cv, englishPath: '/cv', links: cv.projects.filter((p) => p.showOnCv).length }] : []),
+    ...(ownsCv(locale) ? [{ path: info.cv, englishPath: '/cv', links: cv.projects.filter((p) => p.showOnCv).length }] : []),
   ];
   for (const { path, englishPath, links } of pages) {
     test.describe(`${path}, all of it`, () => {
@@ -405,7 +413,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
         await page.goto(path);
         expect(await englishLeftOn(page, locale)).toEqual([]);
         // What finds nothing here has to find the English where there is some. No page holds any in a script alone.
-        const { layout, meta, hero, skills, contact: english } = wordsFor('en');
+        const { layout, meta, hero, skills, contact: english } = cvWordsFor('en');
         await page.addScriptTag({ type: 'text/plain', content: `button.textContent = '${english.sending}';` });
         expect(await englishLeftOn(page, locale), 'an inline script').toEqual([english.sending]);
         await page.goto(englishPath);
@@ -417,7 +425,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
         expect(found, 'a single word').toContain(skills.education);
         if (englishPath === '/') {
           expect(found, 'an accessible name').toContain(hero.skillsLabel);
-          expect(found, "a picture's description").toContain(hero.portraitAlt(cv.identity.name));
+          expect(found, "a picture's description").toContain(hero.portraitAlt(homeCvFor('en').identity.name));
           expect(found, 'a short label').toContain('Practices');
           expect(found, "a data attribute, which only the form's script reads").toContain(english.errors.generic);
         }
@@ -463,3 +471,26 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
     });
   }
 }
+
+// Only Ukrainian writes the name in other letters, so this tries its text on pages of its own.
+test.describe('what looks for English on a page', () => {
+  const { name } = data.identity;
+  const alternateName = homeCvFor('uk').identity.name;
+  const found = async (page: Page, body: string) => {
+    await page.setContent(`<title>${alternateName}</title><h1>${alternateName}</h1>${body}`);
+    return englishLeftOn(page, 'uk');
+  };
+  const person = (facts: object) => `<script type="application/ld+json">${JSON.stringify(facts)}</script>`;
+
+  test("takes the data's name for the structured data's own", async ({ page }) => {
+    expect(await found(page, person({ '@type': 'Person', name, alternateName }))).toEqual([]);
+  });
+
+  test('finds it everywhere else, and any other English in the structured data', async ({ page }) => {
+    expect(await found(page, person({ name, alternateName: name })), 'another value of it').toEqual([name]);
+    expect(await found(page, person({ name, knowsAbout: ['Practices'] })), 'a label').toEqual(['Practices']);
+    expect(await found(page, person({ name: 'Practices' })), 'a name that is not the data\'s').toEqual(['Practices']);
+    expect(await found(page, `<script type="text/plain">{"name":"${name}"}</script>`), 'another script').toEqual([name]);
+    expect(await found(page, `${person({ name })}<p>${name}</p>`), 'the page').toEqual([name]);
+  });
+});

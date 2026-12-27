@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactScript from '../ContactScript.astro';
 import HazeWarmUp from '../HazeWarmUp.astro';
+import LateScripts from '../LateScripts.astro';
 import ModeReveal from '../ModeReveal.astro';
 import NoteHome from '../NoteHome.astro';
 import Hero from './Hero.astro';
@@ -8,13 +10,14 @@ import PortfolioSection from './PortfolioSection.astro';
 import ExperienceSection from './ExperienceSection.astro';
 import SkillsSection from './SkillsSection.astro';
 import ContactSection from './ContactSection.astro';
+import HomeScripts from './HomeScripts.astro';
 import { wordsFor } from '../../data/words';
 import { LOCALE_INFO, type Locale } from '../../lib/locales';
 import { personJsonLd } from '../../lib/site';
 // site.css and the switch's styles. Those bring the golden haze's, which opts the page in to the view transition.
 import '../../styles/home.css';
 import { cv } from '../../data/cv';
-import { cvFor } from '../../data/cv-text';
+import { homeCvFor } from '../../data/cv-text';
 
 /** The home page, in the language its page file names. */
 interface Props {
@@ -32,7 +35,7 @@ const { title, description } = wordsFor(locale).meta.home;
   alternates="home"
   title={title}
   description={description}
-  jsonLd={personJsonLd(cvFor(locale), cv)}
+  jsonLd={personJsonLd(homeCvFor(locale), cv)}
   modeSwitch
 >
   <ModeReveal slot="head" />
@@ -43,4 +46,8 @@ const { title, description } = wordsFor(locale).meta.home;
   <SkillsSection locale={locale} />
   <ContactSection locale={locale} />
   <HazeWarmUp slot="footer" />
+  <LateScripts slot="footer">
+    <ContactScript />
+    <HomeScripts />
+  </LateScripts>
 </BaseLayout>

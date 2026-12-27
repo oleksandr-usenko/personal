@@ -1,5 +1,6 @@
 import { devices, expect, test, type Browser, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
 import { cv } from '../../src/data/cv';
+import { homeReady, openBeforeCovers } from '../helpers/late';
 
 /**
  * What moves in each cover, by animation name. Written out: a selector that stops matching, a mistyped keyframe name or
@@ -27,10 +28,14 @@ const sceneOf = (page: Page, name: string) => tileOf(page, name).locator('.scene
 /** Puts the mouse on a cover. The tile's link lies over it, so Playwright must not wait for the cover itself. */
 const hover = (page: Page, name: string) => tileOf(page, name).locator('.tile-cover').hover({ force: true });
 
-/** Opens the home page with its timers stopped: the hover's pause runs on `page.clock`, never on real time. */
+/**
+ * Opens the home page with its timers stopped: the hover's pause runs on `page.clock`, never on real time. The covers'
+ * script loads by those timers too, so it has to be there first.
+ */
 async function openStopped(page: Page) {
   await page.clock.install({ time: 0 });
   await page.goto('/');
+  await homeReady(page);
   await page.clock.pauseAt(60_000);
 }
 
@@ -317,6 +322,104 @@ test.describe('the covers in motion', () => {
       for (const target of [el, window]) target.dispatchEvent(new FocusEvent('blur'));
       for (const target of [window, el]) target.dispatchEvent(new FocusEvent('focus'));
     });
+    await page.clock.runFor(1_000);
+    expect(await takeRuns(page)).toEqual([]);
+  });
+});
+
+// The script loads after the first paint (ADR 3), and by then a visitor can be on a cover.
+test.describe('the covers a visitor reaches before their script comes', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  /**
+   * A test on a laptop with a mouse and a touch screen. Playwright's `hasTouch` takes the mouse away, and then no cover
+   * moves at all, so a browser of its own is told what there is: a coarse pointer and a fine one, the fine one first.
+   */
+  const testOnTouchLaptop = test.extend({
+    context: async ({ playwright, baseURL }, use) => {
+      const pointers = 'availablePointerTypes=6,primaryPointerType=4,availableHoverTypes=3,primaryHoverType=2';
+      const browser = await playwright.chromium.launch({ args: [`--blink-settings=${pointers}`] });
+      await use(await browser.newContext({ baseURL, reducedMotion: 'no-preference' }));
+      await browser.close();
+    },
+  });
+
+  const linkOf = (page: Page, name: string) => tileOf(page, name).locator('.tile-link');
+  const each = (id: string, run: Run) => MOTION[id]!.map(() => run);
+  let letCome: () => Promise<void>;
+
+  test.beforeEach(async ({ page }) => {
+    await holdRuns(page);
+    await page.clock.install({ time: 0 });
+    letCome = await openBeforeCovers(page, '/');
+    await page.clock.pauseAt(60_000);
+  });
+
+  test('one the mouse is on plays after the usual pause, and runs back when the mouse leaves', async ({ page }) => {
+    await hover(page, 'Twind');
+    expect(await linkOf(page, 'Twind').evaluate((link) => link.matches(':hover'))).toBe(true);
+    await letCome();
+    await page.clock.runFor(HOVER_DELAY - 20);
+    expect(await takeRuns(page), 'a mouse passing over plays nothing').toEqual([]);
+    await page.clock.runFor(20);
+    expect(await takeRuns(page)).toEqual(each('twind', { from: 0, to: 0, rate: 1 }));
+    await moveTo(sceneOf(page, 'Twind'), 800);
+    await page.mouse.move(0, 0);
+    expect(await takeRuns(page)).toEqual(each('twind', { from: 800, to: 800, rate: -3 }));
+  });
+
+  test('one the mouse leaves in time plays nothing, though its arrival was told as well', async ({ page }) => {
+    // The mouse can be on the link before the browser tells of it, and the script come in between: the pause starts anew.
+    await hover(page, 'Twind');
+    await letCome();
+    await linkOf(page, 'Twind').evaluate((el) => el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })));
+    await page.clock.runFor(HOVER_DELAY - 20);
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(1_000);
+    expect(await takeRuns(page)).toEqual([]);
+  });
+
+  testOnTouchLaptop('one a finger tapped plays nothing until a mouse comes to it', async ({ page }) => {
+    const link = linkOf(page, 'Twind');
+    await link.evaluate((el) => el.addEventListener('click', (event) => event.preventDefault()));
+    await link.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = (await link.boundingBox())!;
+    const finger = await page.context().newCDPSession(page);
+    const touchPoints = [{ x: x + width / 2, y: y + height / 2 }];
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(link).toBeFocused();
+    // The browser keeps a tapped link hovered, though no mouse is on it.
+    expect(await link.evaluate((el) => el.matches(':hover'))).toBe(true);
+    await letCome();
+    await page.clock.runFor(1_000);
+    expect(await takeRuns(page)).toEqual([]);
+
+    await page.mouse.move(0, 0);
+    await hover(page, 'Twind');
+    await page.clock.runFor(HOVER_DELAY);
+    expect(await takeRuns(page)).toEqual(each('twind', { from: 0, to: 0, rate: 1 }));
+  });
+
+  test('one whose link the keyboard is on plays at once, and runs back when the keyboard goes on', async ({ page }) => {
+    await linkOf(page, 'Apunterra').focus();
+    await page.keyboard.press('Tab');
+    await expect(linkOf(page, 'Lessonberg')).toBeFocused();
+    await letCome();
+    expect(await takeRuns(page)).toEqual(each('lessonberg', { from: 0, to: 0, rate: 1 }));
+    await moveTo(sceneOf(page, 'Lessonberg'), 800);
+    await page.keyboard.press('Tab');
+    expect((await takeRuns(page)).filter((run) => run.rate < 0)).toEqual(each('lessonberg', { from: 800, to: 800, rate: -3 }));
+  });
+
+  test('one whose link a click left focused plays nothing', async ({ page }) => {
+    await linkOf(page, 'Twind').evaluate((link) => link.addEventListener('click', (event) => event.preventDefault()));
+    await hover(page, 'Twind');
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await expect(linkOf(page, 'Twind')).toBeFocused();
+    await letCome();
     await page.clock.runFor(1_000);
     expect(await takeRuns(page)).toEqual([]);
   });

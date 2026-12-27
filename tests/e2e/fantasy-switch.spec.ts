@@ -1,9 +1,11 @@
 import { type CDPSession, expect, type Locator, type Page, test } from '@playwright/test';
 import { wordsFor } from '../../src/data/words';
-import { LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
+import { HOME_PATHS, LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
 import { arrival, pageErrors, revealed, settled } from '../helpers/arrival';
 import { BAR_FROM, barOf, codeName, middle, wordsOf } from '../helpers/bar';
 import { type Box, inside, overlaps } from '../helpers/boxes';
+import { fontsDrawing } from '../helpers/fonts';
+import { homeReady, openBeforeCovers } from '../helpers/late';
 import { resize } from '../helpers/window';
 
 // How a home page and a fantasy page arrive (site spec §7.1): the golden haze when the mode changes, a quick crossfade between
@@ -339,6 +341,19 @@ test.describe('switching modes', () => {
     await expectHeldStill(page, [320, 360, 390, 768, 1024, 1240, 1280, 1890, ...breakpoints].sort((a, b) => a - b));
   });
 
+  // A page set in another font brings those letters of the sheet's (bar.css), or the words would change with the mode.
+  test('sets the two words in the same font in both modes', async ({ page }) => {
+    const fontsOn = async (path: string) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      return fontsDrawing(page, '.mode-switch a');
+    };
+    const onTheSheet = await fontsOn('/fantasy');
+    // The files call it both "Karla" and "Karla SemiBold", and which of the two is told may depend on the system.
+    expect(onTheSheet).toEqual([expect.stringMatching(/^Karla(?: SemiBold)?$/)]);
+    for (const home of HOME_PATHS) expect(await fontsOn(home), home).toEqual(onTheSheet);
+  });
+
   test('holds the switch still beside a scrollbar that takes room', async ({ playwright, baseURL }) => {
     // Playwright hides scrollbars. On Windows, by default, one takes some of the page's width, but none of its vw.
     const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
@@ -362,8 +377,7 @@ test.describe('switching modes', () => {
     };
     for (const [path, locale, widths] of [
       ['/fantasy/mounts', 'en', [900, 1280, 1890]],
-      ['/', 'en', [BAR_FROM.oneLine, 1280, 1890]],
-      ['/es', 'es', [BAR_FROM.oneLine, 1280, 1890]],
+      ...LOCALES.map((locale) => [LOCALE_INFO[locale].home, locale, [BAR_FROM.oneLine, 1280, 1890]] as const),
     ] as const) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -378,12 +392,14 @@ test.describe('switching modes', () => {
     }
 
     // On a phone the language codes, the CV link and the switch share the home page's first line.
-    for (const [path, locale] of [['/', 'en'], ['/es', 'es']] as const) {
+    const codes = LOCALES.map((locale) => LOCALE_INFO[locale].code);
+    for (const locale of LOCALES) {
+      const path = LOCALE_INFO[locale].home;
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready.then(() => true));
       const firstLine = page.locator('.lang-switch a, .site-cv-link, .site-header .mode-switch a');
       const middles = await middlesAt(390, locale, firstLine);
-      expect(middles.map(({ part }) => part)).toEqual(['EN', 'ES', 'CV', 'Formal', 'Fantasy', 'the switch']);
+      expect(middles.map(({ part }) => part)).toEqual([...codes, 'CV', 'Formal', 'Fantasy', 'the switch']);
       for (const { part, at } of middles) {
         expect(Math.abs(at - middles.at(-1)!.at), `${part} on ${path} at 390px`).toBeLessThanOrEqual(0.5);
       }
@@ -459,6 +475,7 @@ test.describe('switching modes', () => {
       ['/', 'Site mode', 'Fantasy', '/fantasy'],
       ['/fantasy', 'Character sheet', 'Raids', '/fantasy/raids'],
       ['/', 'Language', codeName('en', 'es'), '/es'],
+      ['/uk', wordsFor('uk').header.modeLabel, 'Fantasy', '/fantasy'],
     ] as const) {
       test(`animates nothing without JavaScript, from ${from} to ${to}`, async ({ page }) => {
         const played: string[] = [];
@@ -492,10 +509,14 @@ test.describe('the warm-up on the home page', () => {
   const whole = (page: Page) => page.locator('body > .hw-sample');
   const fantasy = (page: Page) => modeSwitch(page).getByRole('link', { name: 'Fantasy', exact: true });
 
-  /** Opens the home page with its frames stopped, so that the sample stays until the test lets them pass. */
+  /**
+   * Opens the home page with its frames stopped, so that the sample stays until the test lets them pass. The warm-up's
+   * script loads after the first paint, by the clock that stops them, so it has to be there first.
+   */
   async function openStopped(page: Page): Promise<void> {
     await page.clock.install({ time: 0 });
     await page.goto('/');
+    await homeReady(page);
     await page.clock.pauseAt(60_000);
   }
   /** Lets one frame pass: the page's clock draws one every 16 ms. */
@@ -544,6 +565,31 @@ test.describe('the warm-up on the home page', () => {
     await expect(sample(page)).toHaveCount(0);
   });
 
+  // The script loads after the first paint (ADR 3), and by then a visitor can be on the switch.
+  for (const [who, reach] of [
+    ['the pointer', (page: Page) => fantasy(page).hover()],
+    [
+      'the keyboard',
+      async (page: Page) => {
+        await modeSwitch(page).getByRole('link', { name: 'Formal', exact: true }).focus();
+        await page.keyboard.press('Tab');
+      },
+    ],
+  ] as const) {
+    test(`draws the sample once its script comes, for ${who} that is on the switch already`, async ({ page }) => {
+      await page.clock.install({ time: 0 });
+      const letCome = await openBeforeCovers(page, '/');
+      await page.clock.pauseAt(60_000);
+      await reach(page);
+      expect(await fantasy(page).evaluate((link) => link.matches(':hover, :focus'))).toBe(true);
+      await expect(sample(page)).toHaveCount(0);
+      await letCome();
+      await expect(whole(page)).toHaveCount(1);
+      for (let n = 0; n < 3; n++) await frame(page);
+      await expect(sample(page)).toHaveCount(0);
+    });
+  }
+
   // Nothing plays there, so there is nothing to get ready for.
   for (const [where, prepare] of [
     ['under reduced motion', (page: Page) => page.emulateMedia({ reducedMotion: 'reduce' })],
@@ -564,7 +610,7 @@ test.describe('the warm-up on the home page', () => {
 
 test('opts in on the home page and fantasy pages only', async ({ page }) => {
   const pages: [path: string, optsIn: boolean][] = [
-    ['/', true],
+    ...HOME_PATHS.map((home) => [home, true] as [string, boolean]),
     ['/fantasy', true],
     ['/fantasy/raids', true],
     ['/fantasy/sent', true],

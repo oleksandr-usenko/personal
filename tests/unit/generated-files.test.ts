@@ -17,6 +17,7 @@ describe('the generated files', () => {
     expect(SOCIAL_IMAGES).toEqual([
       { page: '/og/home', file: 'og/home.png' },
       { page: '/og/home-es', file: 'og/home-es.png' },
+      { page: '/og/home-uk', file: 'og/home-uk.png' },
       { page: '/og/fantasy', file: 'og/fantasy.png' },
     ]);
   });

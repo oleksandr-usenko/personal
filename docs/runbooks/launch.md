@@ -1,6 +1,6 @@
 # Launching oleksandr-usenko.com
 
-A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the contact form. §8 is the release of phase 2, the character sheet, and §9 that of the Spanish pages. Steps marked **(you)** are Oleksandr's own: accounts, payments, DNS. Steps marked **(Claude)** are repository work Claude does once Oleksandr says go. Nothing is pushed, merged or made public without that go-ahead.
+A checklist for taking phase 1 live: the main site, `/cv` with its PDF, and the contact form. §8 is the release of phase 2, the character sheet, §9 that of the Spanish pages and §10 that of the Ukrainian one. Steps marked **(you)** are Oleksandr's own: accounts, payments, DNS. Steps marked **(Claude)** are repository work Claude does once Oleksandr says go. Nothing is pushed, merged or made public without that go-ahead.
 
 ## 1. Before the first push
 
@@ -50,7 +50,7 @@ The GitHub repository is already public, so the first push publishes everything 
 - [x] The reply promise, "I'll reply within a day or two", in the contact section's intro and in the message a sender sees (site spec §8): kept as written on 2026-12-16.
 - [x] The GitHub link in the footer, which your CV doesn't have: kept on 2026-12-16.
 - [x] **(Claude)** Once you've confirmed everything above, remove the one draft comment left in the code: the one in `src/data/cv.ts` that calls the case studies a draft. (The headline's markers went when you confirmed it.)
-- [x] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open both PDFs, `public/oleksandr-usenko-cv.pdf` and `public/oleksandr-usenko-cv-es.pdf`, and the three social images, `home.png`, `home-es.png` and `fantasy.png` in `public/og/`, and look at them before committing. The tests fail when a social image's text is stale, but only your eyes check how it looks.
+- [x] **(Claude)** If anything changed, run `pnpm build && pnpm assets`. Then open both PDFs, `public/oleksandr-usenko-cv.pdf` and `public/oleksandr-usenko-cv-es.pdf`, and the four social images, `home.png`, `home-es.png`, `home-uk.png` and `fantasy.png` in `public/og/`, and look at them before committing. The tests fail when a social image's text is stale, but only your eyes check how it looks.
 
 ## 3. GitHub
 
@@ -173,7 +173,42 @@ After the release:
 - [ ] A fluent Spanish speaker reads all the Spanish (translations spec §5), on the sheet that `pnpm exec tsx scripts/translation-sheet.ts es` writes, and sends back what they would change.
 - [ ] **(Claude)** Put the corrections in, run `pnpm build && pnpm assets`, look at the Spanish PDF's page count, and commit the text with the PDF and the image it changed.
 
-## 10. After launch
+## 10. The Ukrainian release
+
+`/uk`, the home page in Ukrainian with its own social image and the contact form's result pages, and the code UA beside EN and ES on every home page. Its readers get the English CV and PDF, and every link to them says so. It is on the branch `ukrainian`. The same branch changes the other languages' home pages a little: their larger scripts load after the first paint (ADR 3), the bar takes one line only from 816 px, and the hero's headline leaves no word alone on its last line.
+
+Before the merge:
+
+- [ ] **(you)** Say go for the push. It publishes the branch, since the repository is public; `main` and the live site don't change. The push makes a preview, so check the **Preview** environment first, as in §9.
+- [ ] **(Claude)** Push `ukrainian` and wait for GitHub's checks. Only they show the page as Linux draws it, where letters are a little wider: the bar and the headings were given a little room for that. And only they show that every letter comes from the page's own fonts there too.
+- [ ] **(you)** On the preview, logged in to Vercel, look at `/uk/contact/error?reason=invalid` (§8 says why by hand). It is in Ukrainian, with your email address and a link back to the form.
+
+The merge:
+
+- [ ] **(Claude)** When the checks have passed on the branch, and on your go-ahead for the release, merge `ukrainian` into `main` with `--no-ff`. Before pushing, check that `git diff ukrainian main` prints nothing: then the merge commit holds exactly what GitHub tested. Vercel deploys `main` to production. Check that GitHub's run and the deployment are both green.
+
+After the deploy, on the live site, by hand and with only a few loads:
+
+- [ ] **(you)** Read `/uk` on a phone and on a computer. It opens without redirecting to an address that ends in a slash.
+- [ ] **(you)** At a phone's width, press each language code, EN, ES and UA. Each opens the home page in its language. On a window 360 to 383 px wide the current language's code isn't there, on purpose.
+- [ ] **(you)** From `/uk`, switch to Fantasy and come back with "Formal"; then open the CV and come back with its link at the top. You land on `/uk` both times. The CV itself is in English.
+- [ ] **(you)** Send one message through the form on `/uk`, once. The page answers in Ukrainian, and the email arrives with the line "Language: Ukrainian".
+- [ ] **(you)** Paste `https://oleksandr-usenko.com/uk` into a messenger. The card shows your name in Cyrillic letters.
+- [ ] **(you)** `/sitemap-index.xml` leads to a sitemap that lists five pages: `/`, `/cv`, `/es`, `/es/cv` and `/uk`.
+
+If something is wrong after the deploy, take the release back first and look for the cause afterwards:
+
+1. **(Claude)** On your go-ahead, undo it on `main` and push: `git revert -m 1 <merge>`, one commit, because the release is one merge commit.
+2. **(you)** In Vercel, check that the newest production deployment, the one that revert made, is the current one. After an Instant Rollback it wouldn't be: Vercel then keeps later deployments off the domain until you promote one.
+
+That takes back the whole branch, the later loading of the scripts included. Links to `/uk` that were already shared or indexed then lead to the 404 page, which is in English. To release again, Claude first reverts that revert and then merges the fix, as in §9.
+
+At any time, before the release or after it:
+
+- [ ] **(you)** Read all the Ukrainian beside its English, on the sheet that `pnpm exec tsx scripts/translation-sheet.ts uk` writes to `.tmp/translations/uk.html`. Type a change beside a line, and the button copies them all.
+- [ ] **(Claude)** Put the corrections in, run `pnpm build && pnpm assets`, and commit the text with the social image if it changed. A new letter or sign may mean making the font files again; a test says which character is missing.
+
+## 11. After launch
 
 - [ ] Put the link on LinkedIn, on your GitHub profile and in applications.
-- [ ] To change a fact later, edit `src/data/cv.ts` and the Spanish made from it (`src/data/cv.es.ts`; a test names the sentences to read again), run `pnpm build && pnpm assets`, and commit the PDFs and the social images whose content changed along with it. The tests fail if a social image is stale, and CI fails if any of the five files no longer matches the site.
+- [ ] To change a fact later, edit `src/data/cv.ts` and the Spanish and the Ukrainian made from it (`src/data/cv.es.ts` and `src/data/cv.uk.ts`; a test names the sentences to read again), run `pnpm build && pnpm assets`, and commit the PDFs and the social images whose content changed along with it. The tests fail if a social image is stale, and CI fails if any of the six files no longer matches the site.

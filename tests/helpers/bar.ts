@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { wordsFor } from '../../src/data/words';
+import { englishCvNote, wordsFor } from '../../src/data/words';
 import { LOCALE_INFO, type Locale } from '../../src/lib/locales';
 import { type Box, inside } from './boxes';
 
@@ -7,11 +7,12 @@ import { type Box, inside } from './boxes';
 export const barOf = (page: Page) => page.locator('.site-header, .fantasy-bar');
 
 /**
- * The narrowest window, in px, of each stage of the home page's bar (translations spec §3): everything on one line; both
- * language codes beside the CV link; the other language's code alone there. In a narrower one the codes have a line of
- * their own. They are the widths of site-switch.css's media queries.
+ * The narrowest window, in px, of each stage of the home page's bar (translations spec §3): everything on one line; all
+ * the language codes beside the CV link, with the usual gaps; all of them there, closer together; only the other
+ * languages' codes there. In a narrower one the codes have a line of their own. They are the widths of site-switch.css's
+ * media queries.
  */
-export const BAR_FROM = { oneLine: 768, bothCodes: 375, otherCode: 342 } as const;
+export const BAR_FROM = { oneLine: 816, roomyGaps: 410, allCodes: 384, otherCodes: 360 } as const;
 
 /**
  * What a language's code is called on a page in `locale`: "ES, Spanish". The browser adds a space before the hidden part,
@@ -19,6 +20,13 @@ export const BAR_FROM = { oneLine: 768, bothCodes: 375, otherCode: 342 } as cons
  */
 export const codeName = (locale: Locale, code: Locale) =>
   new RegExp(`^${LOCALE_INFO[code].code} ?, ${wordsFor(locale).languageNames[code]}$`);
+
+/**
+ * What the bar's and the footer's link to the CV is called on a page in `locale`: "CV", and after it, unseen, that the CV
+ * is in English where the language borrows it.
+ */
+export const cvName = (locale: Locale) =>
+  new RegExp(`^${wordsFor(locale).header.cv} ?${englishCvNote(locale) ?? ''}$`);
 
 /** The box of the words seen in each of `links`: a range over them, since a link's own box is taller and wider. */
 export async function wordsOf(links: Locator): Promise<{ text: string; box: Box }[]> {

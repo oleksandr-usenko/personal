@@ -42,7 +42,7 @@ const availabilityShort: Format['availabilityShort'] = (status, openTo) => AVAIL
 
 /** The Spanish pages' words: Spain's Spanish, which says "tú" to the reader. */
 export const wordsEs: PageWords = {
-  languageNames: { en: 'inglés', es: 'español' },
+  languageNames: { en: 'inglés', es: 'español', uk: 'ucraniano' },
   format: {
     period: (start, end) => `${yearMonth(start)} – ${end === 'present' ? 'actualidad' : yearMonth(end)}`,
     status: {

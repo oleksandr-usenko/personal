@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { wordsFor } from '../../src/data/words';
 import { handleContact, type ContactDeps } from '../../src/lib/contact/handler';
 import type { OutgoingEmail } from '../../src/lib/contact/mailgun';
+import { LOCALES } from '../../src/lib/locales';
 
 const IP = '203.0.113.7';
 
@@ -46,8 +47,8 @@ function post(fields: Record<string, string>, accept?: string, query?: string) {
 
 const JSON_ACCEPT = 'application/json';
 const FANTASY = 'form=fantasy';
-const ES = 'lang=es';
-const es = wordsFor('es');
+/** Every language but English, whose form names none. */
+const TRANSLATED = LOCALES.filter((locale) => locale !== 'en');
 
 describe('handleContact', () => {
   it('form post success', async () => {
@@ -292,54 +293,58 @@ describe('handleContact', () => {
     );
   });
 
-  it('answers a Spanish form on the Spanish pages', async () => {
-    const sent = await handleContact(post(validFields, undefined, ES), IP, setup().deps);
-    expect(sent.status).toBe(303);
-    expect(sent.headers.get('location')).toBe('/es/contact/sent');
+  describe.each(
+    TRANSLATED.map((locale) => ({ locale, name: wordsFor('en').languageNames[locale] })),
+  )('the $name form', ({ locale, name }) => {
+    const query = `lang=${locale}`;
 
-    const invalid = await handleContact(post({ ...validFields, email: 'x' }, undefined, ES), IP, setup().deps);
-    expect(invalid.headers.get('location')).toBe('/es/contact/error?reason=invalid');
+    it('is answered on the pages of its language', async () => {
+      const answered = async (fields: Record<string, string>, overrides?: Partial<ContactDeps>) => {
+        const response = await handleContact(post(fields, undefined, query), IP, setup(overrides).deps);
+        expect(response.status).toBe(303);
+        return response.headers.get('location');
+      };
+      expect(await answered(validFields)).toBe(`/${locale}/contact/sent`);
+      expect(await answered({ ...validFields, email: 'x' })).toBe(`/${locale}/contact/error?reason=invalid`);
+      expect(await answered(validFields, { limiter: { hit: () => false } })).toBe(
+        `/${locale}/contact/error?reason=rate_limited`,
+      );
+      expect(await answered({ ...validFields, website: 'x' }), 'a bot').toBe(`/${locale}/contact/sent`);
+    });
 
-    const limited = setup({ limiter: { hit: () => false } });
-    const refused = await handleContact(post(validFields, undefined, ES), IP, limited.deps);
-    expect(refused.headers.get('location')).toBe('/es/contact/error?reason=rate_limited');
+    it('tells a script what was wrong in its language', async () => {
+      const fields = { ...validFields, name: '', message: 'short' };
+      const response = await handleContact(post(fields, JSON_ACCEPT, query), IP, setup().deps);
+      const { invalid } = wordsFor(locale).contact;
+      expect(await response.json()).toEqual({
+        ok: false,
+        error: 'invalid',
+        fields: { name: invalid.name, message: invalid.messageShort },
+      });
+    });
 
-    const bot = await handleContact(post({ ...validFields, website: 'x' }, undefined, ES), IP, setup().deps);
-    expect(bot.headers.get('location')).toBe('/es/contact/sent');
-  });
-
-  it("tells a script what was wrong in the form's language", async () => {
-    const response = await handleContact(
-      post({ ...validFields, name: '', message: 'short' }, JSON_ACCEPT, ES),
-      IP,
-      setup().deps,
-    );
-
-    expect(await response.json()).toEqual({
-      ok: false,
-      error: 'invalid',
-      fields: { name: es.contact.invalid.name, message: es.contact.invalid.messageShort },
+    it('adds its language to the email', async () => {
+      const { deps, sent } = setup();
+      await handleContact(post(validFields, undefined, query), IP, deps);
+      // The rest of the email is English whatever the form's language: it is Oleksandr's.
+      expect(sent[0]!.subject).toBe('Site contact (Full-time role): Ada Lovelace');
+      expect(sent[0]!.text).toBe(
+        `Name: Ada Lovelace\nEmail: ada@example.test\nTopic: Full-time role\nLanguage: ${name}\n\nWe have a senior frontend role for you.`,
+      );
     });
   });
 
-  it('adds the language to the email, and nothing for English', async () => {
+  it('adds no language to the email for English', async () => {
     const { deps, sent } = setup();
-
-    await handleContact(post(validFields, undefined, ES), IP, deps);
-    // The rest of the email is English whatever the form's language: it is Oleksandr's.
-    expect(sent[0]!.subject).toBe('Site contact (Full-time role): Ada Lovelace');
-    expect(sent[0]!.text).toBe(
-      'Name: Ada Lovelace\nEmail: ada@example.test\nTopic: Full-time role\nLanguage: Spanish\n\nWe have a senior frontend role for you.',
-    );
-
     await handleContact(post(validFields, undefined, 'lang=en'), IP, deps);
-    expect(sent[1]!.text).not.toContain('Language:');
+    expect(sent[0]!.text).not.toContain('Language:');
   });
 
   it('reads a language off the list as English, and never redirects to it', async () => {
     const queries = [
       'lang=ES',
-      'lang=uk',
+      'lang=UA',
+      'lang=de',
       'lang=toString',
       'lang=__proto__',
       'lang=en&lang=es',
@@ -355,12 +360,14 @@ describe('handleContact', () => {
   });
 
   it('keeps the fantasy form in English whatever language it names', async () => {
-    const { deps, sent } = setup();
+    for (const locale of TRANSLATED) {
+      const { deps, sent } = setup();
 
-    const response = await handleContact(post(validFields, undefined, 'form=fantasy&lang=es'), IP, deps);
+      const response = await handleContact(post(validFields, undefined, `form=fantasy&lang=${locale}`), IP, deps);
 
-    expect(response.headers.get('location')).toBe('/fantasy/sent');
-    expect(sent[0]!.text).toContain('Form: Fantasy sheet\n');
-    expect(sent[0]!.text).not.toContain('Language:');
+      expect(response.headers.get('location'), locale).toBe('/fantasy/sent');
+      expect(sent[0]!.text, locale).toContain('Form: Fantasy sheet\n');
+      expect(sent[0]!.text, locale).not.toContain('Language:');
+    }
   });
 });
