@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { OPEN_TO_SETS, sheetRows, STATUSES } from '../../scripts/translation-rows';
+import { CV_PAGE_WORDS, OPEN_TO_SETS, sheetRows, STATUSES } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import { HOME_BULLETS, localizeCv, staleSources, textProblems } from '../../src/data/cv-text';
 import { cvUk } from '../../src/data/cv.uk';
@@ -11,6 +11,7 @@ import { latinRuns } from '../helpers/latin';
 import { numbersOf } from '../helpers/numbers';
 import { PHONE_PATTERN } from '../helpers/phone';
 import { TEXT_RULES, TRACTION } from '../helpers/text-rules';
+import { wordAt } from '../helpers/word-at';
 
 // The Ukrainian text, which no page reads yet: `cv-text.test.ts` checks the languages on the list, and this one isn't on
 // it. Its readers get the English CV (translations spec §2), so it holds only what its own pages show.
@@ -42,6 +43,10 @@ describe('the Ukrainian text', () => {
       const english = cv.experience.find((job) => job.id === id)!;
       expect(role.bullets, id).toHaveLength(Math.min(HOME_BULLETS, english.bullets.length));
     }
+  });
+
+  it('has no words that only a CV page shows', () => {
+    expect(CV_PAGE_WORDS.filter((path) => wordAt(wordsUk, path) !== undefined)).toEqual([]);
   });
 
   it("has a row in the reader's sheet for every line, and none of a CV page's", () => {

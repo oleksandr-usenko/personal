@@ -11,7 +11,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const { name, email, links } = homeCvFor(locale).identity;
-const cv = cvLink(locale);
+const cvPage = cvLink(locale);
 const cvNote = englishCvNote(locale);
 const year = new Date().getFullYear();
 ---
@@ -20,7 +20,7 @@ const year = new Date().getFullYear();
     <li><ObfuscatedEmail locale={locale} email={email} /></li>
     <li><ExternalLink locale={locale} href={links.linkedin}>LinkedIn</ExternalLink></li>
     <li><ExternalLink locale={locale} href={links.github}>GitHub</ExternalLink></li>
-    <li><a href={cv.href} hreflang={cv.hreflang}>{wordsFor(locale).header.cv}{cvNote && <span class="visually-hidden">{cvNote}</span>}</a></li>
+    <li><a href={cvPage.href} hreflang={cvPage.hreflang}>{wordsFor(locale).header.cv}{cvNote && <span class="visually-hidden">{cvNote}</span>}</a></li>
   </ul>
   <p>© {year} {name}</p>
 </footer>

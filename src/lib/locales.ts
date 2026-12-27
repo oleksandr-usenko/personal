@@ -62,19 +62,21 @@ export const LOCALE_INFO = {
 /** The languages with a CV page of their own. */
 export type CvLocale = { [L in Locale]: (typeof LOCALE_INFO)[L]['ownCv'] extends true ? L : never }[Locale];
 
-export function ownsCv(locale: Locale): locale is CvLocale {
-  return LOCALE_INFO[locale].ownCv;
+/** Whether a language has a CV page of its own. `infos` is for tests, here and in `cvLink`. */
+export function ownsCv(locale: Locale, infos: Record<string, LocaleInfo> = LOCALE_INFO): locale is CvLocale {
+  return infos[locale]!.ownCv;
 }
 
-export const CV_LOCALES: readonly CvLocale[] = LOCALES.filter(ownsCv);
+export const CV_LOCALES: readonly CvLocale[] = LOCALES.filter((locale) => ownsCv(locale));
 
 /** Where a page's links to the CV lead: its language's own, or the English one, named as English. */
 export function cvLink(
   locale: Locale,
   infos: Record<string, LocaleInfo> = LOCALE_INFO,
 ): { href: string; pdf: string; pdfName: string; hreflang?: 'en' } {
-  const { cv, pdf, pdfName, ownCv } = infos[locale]!;
-  return { href: cv, pdf, pdfName, ...(!ownCv && { hreflang: 'en' }) };
+  const own = ownsCv(locale, infos);
+  const { cv, pdf, pdfName } = infos[own ? locale : DEFAULT_LOCALE]!;
+  return { href: cv, pdf, pdfName, ...(!own && { hreflang: 'en' }) };
 }
 
 /** Every language's home page, in the order of `LOCALES`. */

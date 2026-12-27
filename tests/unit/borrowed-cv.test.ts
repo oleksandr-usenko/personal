@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { CV_PAGE_WORDS } from '../../scripts/translation-rows';
 import { cv } from '../../src/data/cv';
 import {
+  checkText,
+  cvFor,
   HOME_BULLETS,
   homeCvFor,
   localizeCv,
@@ -12,9 +15,10 @@ import {
 } from '../../src/data/cv-text';
 import type { Cv } from '../../src/data/schema';
 import { englishCvNote, wordsFor, type PageWords, type SiteWords, type WordsFor } from '../../src/data/words';
-import { cvLink, LOCALE_INFO, LOCALES, type Locale } from '../../src/lib/locales';
+import { cvLink, LOCALE_INFO, LOCALES, ownsCv, type Locale } from '../../src/lib/locales';
 import { standInText } from '../helpers/stand-in-text';
 import { stringsIn } from '../helpers/strings-in';
+import { wordAt } from '../helpers/word-at';
 
 // A language that borrows the English CV (`ownCv: false`, translations spec §2) holds what its own pages show and nothing
 // of a CV page. No language does yet, so these are stand-ins.
@@ -87,6 +91,17 @@ describe('the text of a language that borrows the English CV', () => {
     expect(paths(textProblems(cv, standIn(cv), true))).toEqual(onlyOnCv);
   });
 
+  it('is checked by what the language has, whatever the text looks like', () => {
+    expect(() => checkText(cv, standInText(cv), false, 'cv.xx.ts')).toThrow(
+      "cv.xx.ts doesn't fit cv.ts:\nidentity.summary: no page of this language shows it",
+    );
+    expect(() => checkText(cv, standIn(cv), true, 'cv.xx.ts')).toThrow(
+      "cv.xx.ts doesn't fit cv.ts:\nidentity.summary: missing",
+    );
+    expect(() => checkText(cv, standIn(cv), false, 'cv.xx.ts')).not.toThrow();
+    expect(() => checkText(cv, standInText(cv), true, 'cv.xx.ts')).not.toThrow();
+  });
+
   it('is read for what it holds', () => {
     const own = standIn(cv);
     const held = stringsIn(own)
@@ -98,7 +113,7 @@ describe('the text of a language that borrows the English CV', () => {
     expect(staleSources(cv, own)).toEqual([expect.stringContaining('experience.ctaima.bullets[0]: made from "An older')]);
   });
 
-  it('leaves only facts in English on its pages, and the name where the language keeps it', () => {
+  it('leaves only facts in English on its pages, once every sentence and label is translated', () => {
     const own = standIn(cv, { labels: Object.fromEntries(standIn(cv).kept.map((label) => [label, `«${label}»`])) });
     for (const { sourced } of sourcedOf(cv, own)) sourced.text = `«${sourced.from}»`;
     const local = localizeCv(cv, own);
@@ -118,10 +133,49 @@ describe('the text of a language that borrows the English CV', () => {
   });
 });
 
+describe('the build', () => {
+  /** Loads the CV data as the build does, with this text as Spanish's, and Spanish with a CV of its own or without. */
+  async function load(cvEs: HomeCvText, ownCv: boolean) {
+    const owns = (locale: Locale) => (locale === 'es' ? ownCv : LOCALE_INFO[locale].ownCv);
+    vi.resetModules();
+    vi.doMock('../../src/data/cv.es', () => ({ cvEs }));
+    vi.doMock('../../src/lib/locales', async (original) => ({
+      ...(await original<object>()),
+      ownsCv: owns,
+      CV_LOCALES: LOCALES.filter((locale) => owns(locale)),
+    }));
+    try {
+      const { cvFor, homeCvFor } = await import('../../src/data/cv-text');
+      return { cvFor, homeCvFor };
+    } finally {
+      vi.doUnmock('../../src/data/cv.es');
+      vi.doUnmock('../../src/lib/locales');
+      vi.resetModules();
+    }
+  }
+
+  it('takes the text of a language as the list of languages has it', async () => {
+    const borrowed = await load(standIn(cv), false);
+    expect(borrowed.homeCvFor('es')).toEqual(homeCvFor('en'));
+    const own = await load(standInText(cv), true);
+    expect(own.cvFor('es').identity.summary).toBe(cv.identity.summary);
+  });
+
+  // The type check lets this one through: a `CvText` has all that a `HomeCvText` has.
+  it("stops on a CV page's text where the language borrows the English CV", async () => {
+    await expect(load(standInText(cv), false)).rejects.toThrow(
+      "cv.es.ts doesn't fit cv.ts:\nidentity.summary: no page of this language shows it",
+    );
+  });
+
+  it("stops on a home page's text where the language has a CV of its own", async () => {
+    await expect(load(standIn(cv), true)).rejects.toThrow("cv.es.ts doesn't fit cv.ts:\nidentity.summary: missing");
+  });
+});
+
 describe("the home page's part of the CV", () => {
   it('holds nothing that only a CV page shows, in any language', () => {
     expect(JSON.stringify(homeCvFor('en'))).not.toContain(cv.identity.summary);
-    for (const role of homeCvFor('es').experience) expect(role.bullets.length).toBeLessThanOrEqual(HOME_BULLETS);
     for (const locale of LOCALES) {
       const { identity, projects } = homeCvFor(locale);
       for (const key of ['summary', 'workAuthorization']) expect(identity, locale).not.toHaveProperty(key);
@@ -131,19 +185,37 @@ describe("the home page's part of the CV", () => {
   });
 
   it("shows each role's first bullets", () => {
-    expect(homeCvFor('en').experience.map(({ bullets }) => bullets)).toEqual(
-      cv.experience.map(({ bullets }) => bullets.slice(0, HOME_BULLETS)),
-    );
+    const shown = (locale: Locale) => homeCvFor(locale).experience.map(({ bullets }) => bullets);
+    const first = ({ experience }: Pick<Cv, 'experience'>) => experience.map(({ bullets }) => bullets.slice(0, HOME_BULLETS));
+    expect(shown('en')).toEqual(first(cv));
+    expect(shown('es')).toEqual(first(cvFor('es')));
+  });
+});
+
+describe('the words of a listed language', () => {
+  it('have what only a CV page shows where the language has a CV of its own, and none of it elsewhere', () => {
+    for (const locale of LOCALES) {
+      const held = CV_PAGE_WORDS.filter((path) => wordAt(wordsFor(locale), path) !== undefined);
+      expect(held, locale).toEqual(ownsCv(locale) ? CV_PAGE_WORDS : []);
+    }
   });
 });
 
 describe("a page's links to the CV", () => {
-  const infos = { en: LOCALE_INFO.en, xx: { ...LOCALE_INFO.en, home: '/xx', ownCv: false } };
+  const xx = 'xx' as Locale;
+  // Addresses of its own, which no link may lead to: a language that borrows the CV has no page and no PDF there.
+  const own = { home: '/xx', cv: '/xx/cv', pdf: '/xx.pdf', pdfName: 'XX.pdf' };
+  const infos = { en: LOCALE_INFO.en, xx: { ...LOCALE_INFO.en, ...own, ownCv: false } };
 
   it("lead to the language's own, or to the English one, named as English", () => {
     expect(cvLink('en')).toEqual({ href: '/cv', pdf: LOCALE_INFO.en.pdf, pdfName: LOCALE_INFO.en.pdfName });
     expect(cvLink('es')).toEqual({ href: '/es/cv', pdf: LOCALE_INFO.es.pdf, pdfName: LOCALE_INFO.es.pdfName });
-    expect(cvLink('xx' as Locale, infos)).toMatchObject({ href: '/cv', hreflang: 'en' });
+    expect(ownsCv(xx, infos)).toBe(false);
+    expect(cvLink(xx, infos)).toEqual({ ...cvLink('en'), hreflang: 'en' });
+  });
+
+  it("carry the language's note where the CV is in English", () => {
+    expect(englishCvNote(xx, { xx: { ...wordsFor('en'), englishCv: { note: ', in English' } } })).toBe(', in English');
   });
 
   it('carry no note where the CV is in the language of the page', () => {

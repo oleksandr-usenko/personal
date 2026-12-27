@@ -134,7 +134,7 @@ function answers({ format, hero, portfolio }: SiteWords, cv: WordFacts): Record<
  * What only a CV page shows, by its place in a words file (`CvPageWords`): a language that borrows the English CV has none
  * of it.
  */
-const CV_PAGE_WORDS = ['format.status', 'format.openTo', 'format.availabilityShort', 'meta.cv', 'cv'];
+export const CV_PAGE_WORDS = ['format.status', 'format.openTo', 'format.availabilityShort', 'meta.cv', 'cv'];
 
 /** The English of the one thing that only such a language says. No English page does, so `words.en.ts` hasn't got it. */
 const ENGLISH_CV: BorrowedCvWords = { englishCv: { note: ', in English' } };

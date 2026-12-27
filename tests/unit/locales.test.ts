@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   alternates,
   CV_LOCALES,
+  cvLink,
   DEFAULT_LOCALE,
   HOME_PATHS,
   isLocale,
@@ -63,6 +64,14 @@ describe('the languages', () => {
   it('knows which languages have a CV page of their own', () => {
     expect(CV_LOCALES).toEqual(['en', 'es']);
     for (const locale of LOCALES) expect(ownsCv(locale), locale).toBe(LOCALE_INFO[locale].ownCv);
+  });
+
+  // For a language without a CV `cvLink` gives the English one, whatever the entry says.
+  it("repeats the English CV's addresses in the entry of a language that has none", () => {
+    for (const locale of LOCALES) {
+      const { cv, pdf, pdfName } = LOCALE_INFO[locale];
+      expect({ href: cv, pdf, pdfName }, locale).toEqual({ ...cvLink(locale), hreflang: undefined });
+    }
   });
 
   it('knows a language only by an own name on the list', () => {

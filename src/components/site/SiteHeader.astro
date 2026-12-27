@@ -18,7 +18,7 @@ interface Props {
 const { locale, modeSwitch = false } = Astro.props;
 const info = LOCALE_INFO[locale];
 const words = wordsFor(locale).header;
-const cv = cvLink(locale);
+const cvPage = cvLink(locale);
 const cvNote = englishCvNote(locale);
 // "Formal" and "Fantasy" are English words on every page: one in another language tells a screen reader so (WCAG 3.1.2).
 const modesLang = locale === DEFAULT_LOCALE ? undefined : DEFAULT_LOCALE;
@@ -33,6 +33,6 @@ const modesLang = locale === DEFAULT_LOCALE ? undefined : DEFAULT_LOCALE;
     </ul>
   </nav>
   {modeSwitch && <LanguageSwitch locale={locale} page="home" />}
-  <a class="site-cv-link" href={cv.href} hreflang={cv.hreflang}>{words.cv}{cvNote && <span class="visually-hidden">{cvNote}</span>}</a>
+  <a class="site-cv-link" href={cvPage.href} hreflang={cvPage.hreflang}>{words.cv}{cvNote && <span class="visually-hidden">{cvNote}</span>}</a>
   {modeSwitch && <ModeSwitch current="formal" label={words.modeLabel} home={info.home} wordsLang={modesLang} />}
 </header>

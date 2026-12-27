@@ -64,7 +64,8 @@ type Identity = LocalCv['identity'];
 
 /**
  * The part of it that a home page, its social image and its structured data read, at most `HOME_BULLETS` bullets a role.
- * What only a CV page shows is gone from the type as well: a language that borrows the English CV has no text for it.
+ * What a language words for its CV page alone is gone from the type as well: a language that borrows the English CV has no
+ * text for it. The stack line and `showOnCv` stay, though only the CV page reads them: they are the same in every language.
  */
 export type HomeCv = Omit<LocalCv, 'identity' | 'projects'> & {
   identity: Omit<Identity, 'summary' | 'workAuthorization' | 'location'> & {
@@ -189,6 +190,15 @@ export function textProblems(cv: Cv, text: HomeCvText, ownCv: boolean): string[]
   ];
 }
 
+/**
+ * Stops at a text that doesn't fit the data, by the name of its file: English never stands in for what is missing. Whether
+ * the language has a CV of its own (`ownCv`) comes from the list of languages wherever a page is built from the text.
+ */
+export function checkText(cv: Cv, text: HomeCvText, ownCv: boolean, file: string): void {
+  const problems = textProblems(cv, text, ownCv);
+  if (problems.length > 0) throw new Error(`${file} doesn't fit cv.ts:\n${problems.join('\n')}`);
+}
+
 /** Every sentence a language's text holds, by its path, with the English one the data has now. */
 export function sourcedOf(cv: Cv, text: HomeCvText): { path: string; english: string; sourced: Sourced }[] {
   const pair = (path: string, english: string | undefined, sourced: Sourced | undefined) =>
@@ -243,14 +253,13 @@ export function staleSources(cv: Cv, text: HomeCvText): string[] {
 const isCvText = (text: HomeCvText): text is CvText => 'summary' in text.identity;
 
 /**
- * The CV in another language, or the home page's part of it from a text that holds no more. A text that doesn't fit the
- * data stops it, by the name of its file where it has one: English never stands in for what is missing.
+ * The CV in another language, or the home page's part of it from a text that holds no more. It goes by what the text holds;
+ * that a language has the right kind is `checkText`'s to say.
  */
-export function localizeCv(cv: Cv, text: CvText, file?: string): LocalCv;
-export function localizeCv(cv: Cv, text: HomeCvText, file?: string): HomeCv;
-export function localizeCv(cv: Cv, text: HomeCvText, file = 'A translation'): HomeCv {
-  const problems = textProblems(cv, text, isCvText(text));
-  if (problems.length > 0) throw new Error(`${file} doesn't fit cv.ts:\n${problems.join('\n')}`);
+export function localizeCv(cv: Cv, text: CvText): LocalCv;
+export function localizeCv(cv: Cv, text: HomeCvText): HomeCv;
+export function localizeCv(cv: Cv, text: HomeCvText): HomeCv {
+  checkText(cv, text, isCvText(text), 'A translation');
   const shown = homePart(shownCv(cv));
   // A label that isn't translated is on the text's list of those that stay: textProblems has seen to that.
   const label = (english: string) => (Object.hasOwn(text.labels, english) ? text.labels[english]! : english);
@@ -309,21 +318,19 @@ export function localizeCv(cv: Cv, text: HomeCvText, file = 'A translation'): Ho
   return whole;
 }
 
-// Both made when the module loads, so a text that doesn't fit the data fails the build, whichever page is built first.
+// All of this runs when the module loads, so a text that doesn't fit the data fails the build, whichever page is built
+// first. The list of languages says what each text has to hold: a CV page's text in a language without one passes the types.
+for (const locale of LOCALES) {
+  if (locale !== 'en') checkText(cv, CV_TEXTS[locale], ownsCv(locale), `cv.${locale}.ts`);
+}
 const CVS = Object.fromEntries(
-  CV_LOCALES.map((locale) => [
-    locale,
-    locale === 'en' ? shownCv(cv) : localizeCv(cv, CV_TEXTS[locale], `cv.${locale}.ts`),
-  ]),
+  CV_LOCALES.map((locale) => [locale, locale === 'en' ? shownCv(cv) : localizeCv(cv, CV_TEXTS[locale])]),
 ) as Record<CvLocale, LocalCv>;
 const HOMES = Object.fromEntries(
-  LOCALES.map((locale) => [
-    locale,
-    ownsCv(locale) ? homePart(CVS[locale]) : localizeCv(cv, CV_TEXTS[locale], `cv.${locale}.ts`),
-  ]),
+  LOCALES.map((locale) => [locale, ownsCv(locale) ? homePart(CVS[locale]) : localizeCv(cv, CV_TEXTS[locale])]),
 ) as Record<Locale, HomeCv>;
 
-/** The CV data that a language's home page shows. */
+/** The CV data that a language's home page shows. The contact error page, the footer and the social card read it too. */
 export function homeCvFor(locale: Locale): HomeCv {
   return HOMES[locale];
 }

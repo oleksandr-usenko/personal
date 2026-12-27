@@ -14,8 +14,9 @@ interface PageMeta {
 
 /**
  * The words that every language's pages show: headings, buttons, labels, and what only a screen reader says (translations
- * spec §5). What a CV page adds is in `CvPageWords`. A language's file, `words.<lang>.ts`, holds all of them, so a
- * missing one fails the type check. What the site says about Oleksandr is in the CV data, not here.
+ * spec §5). Those are the home page, the contact result pages and the social card; what a CV page adds is in
+ * `CvPageWords`. A language's file, `words.<lang>.ts`, holds all of them, so a missing one fails the type check. What the
+ * site says about Oleksandr is in the CV data, not here.
  */
 export interface SiteWords {
   /** Each language's name, in this language: what a screen reader hears after a code ("ES, Spanish"). */
@@ -137,7 +138,9 @@ export function cvWordsFor(locale: CvLocale): PageWords {
 }
 
 /** What a page's links to the CV add for a screen reader when it is the English one; undefined for a language's own. */
-export function englishCvNote(locale: Locale): string | undefined {
-  const words: SiteWords & Partial<BorrowedCvWords> = WORDS[locale];
-  return words.englishCv?.note;
+export function englishCvNote(
+  locale: Locale,
+  words: Record<string, SiteWords & Partial<BorrowedCvWords>> = WORDS,
+): string | undefined {
+  return words[locale]!.englishCv?.note;
 }
