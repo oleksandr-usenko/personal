@@ -10,7 +10,7 @@ import { wordsEn } from '../../src/data/words.en';
 import { wordsUk } from '../../src/data/words.uk';
 import { LOCALE_INFO } from '../../src/lib/locales';
 import { stringsIn } from '../helpers/strings-in';
-import { lineMetrics, missingFrom, namesIn, weightOf } from '../helpers/woff2';
+import { hasHintProgram, lineMetrics, missingFrom, namesIn, weightOf } from '../helpers/woff2';
 
 // The fonts of the Ukrainian pages. Each file is cut to the characters those pages can need, and a character it lacks is
 // drawn in another font, with no error anywhere. astro.config.ts says how each file is made.
@@ -86,6 +86,12 @@ describe("the mode switch's font", () => {
   // The whole Karla 600, 13 432 bytes, took the page over its LCP budget.
   it('is small enough to cost the first paint nothing', () => {
     expect(statSync(inRepo(SWITCH)).size).toBeLessThanOrEqual(2_000);
+  });
+
+  // Without it, a Linux that hints fonts in full, as GitHub's does, makes "Formal" a pixel wider than in the whole Karla,
+  // and the switch moves between the modes. On Windows the browser tests can't tell.
+  it('keeps the program that has Linux space its letters as in the whole font', () => {
+    expect(hasHintProgram(inRepo(SWITCH)), 'Cut the file with its hints: astro.config.ts says how').toBe(true);
   });
 
   it('is asked for by the switch, which stays in the body font on a page without it', () => {

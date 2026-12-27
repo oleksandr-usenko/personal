@@ -178,6 +178,8 @@ export default defineConfig({
     // do on the sheet (bar.css). It holds their ten letters and the space, because the whole file, 13 432 bytes, took such
     // a page over its LCP budget. FONT is the woff2 that fontProviders.fontsource() downloads (latin, 600), SHA-256
     // 2ca9205edf2d9bf34e433d00c966ee63b07c965c01290271df8fc1180d1dd99b, and --text='Formal Fantasy' stands for --unicodes.
+    // There is no --no-hinting here: without the font's short hint program, a Linux that hints fonts in full makes the "o"
+    // a pixel wider than in the whole Karla, and the switch would move between the modes.
     {
       name: 'Karla',
       cssVariable: '--font-switch',

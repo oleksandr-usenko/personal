@@ -13,8 +13,9 @@ const NAME = 5;
 const OS2 = 6;
 const GLYF = 10;
 const LOCA = 11;
+const PREP = 12;
 
-function tablesOf(file: string): (known: number) => Buffer {
+function tablesOf(file: string): { has: (known: number) => boolean; read: (known: number) => Buffer } {
   const woff2 = readFileSync(file);
   if (woff2.toString('latin1', 0, 4) !== 'wOF2') throw new Error(`${file} is no woff2 file`);
   let at = 48;
@@ -39,17 +40,19 @@ function tablesOf(file: string): (known: number) => Buffer {
     return { known, length: rewritten ? length() : original };
   });
   const stream = brotliDecompressSync(woff2.subarray(at, at + woff2.readUInt32BE(20)));
-  return (known) => {
+  const has = (known: number) => list.some((table) => table.known === known);
+  const read = (known: number) => {
     const place = list.findIndex((table) => table.known === known);
     if (place < 0) throw new Error(`${file} lacks a table every font has (number ${known})`);
     const start = list.slice(0, place).reduce((sum, table) => sum + table.length, 0);
     return stream.subarray(start, start + list[place]!.length);
   };
+  return { has, read };
 }
 
 /** Whether a font has a glyph for a code point, by its Windows Unicode map in format 4, the one every file here has. */
 function glyphs(file: string): (point: number) => boolean {
-  const cmap = tablesOf(file)(CMAP);
+  const cmap = tablesOf(file).read(CMAP);
   const maps = Array.from({ length: cmap.readUInt16BE(2) }, (_, at) => 4 + at * 8);
   const unicode = maps.find((at) => cmap.readUInt16BE(at) === 3 && cmap.readUInt16BE(at + 2) === 1);
   const map = unicode === undefined ? undefined : cmap.subarray(cmap.readUInt32BE(unicode + 4));
@@ -80,12 +83,17 @@ export function missingFrom(file: string, text: string): string[] {
 
 /** The weight a font says it has, 100 to 900. */
 export function weightOf(file: string): number {
-  return tablesOf(file)(OS2).readUInt16BE(4);
+  return tablesOf(file).read(OS2).readUInt16BE(4);
+}
+
+/** Whether a font has the program that prepares its hints. Linux may fit a font without one to the pixels by itself. */
+export function hasHintProgram(file: string): boolean {
+  return tablesOf(file).has(PREP);
 }
 
 /** What a font says of itself, by the number each piece has in the format: 0 its copyright notice, 14 its license's address. */
 export function namesIn(file: string): Map<number, string> {
-  const table = tablesOf(file)(NAME);
+  const table = tablesOf(file).read(NAME);
   const texts = table.readUInt16BE(4);
   const names = new Map<number, string>();
   for (let at = 6; at < 6 + table.readUInt16BE(2) * 12; at += 12) {
@@ -100,15 +108,15 @@ export function namesIn(file: string): Map<number, string> {
 
 /** The height of a font's line as each of its three tables gives it: which one counts depends on the system. */
 export function lineMetrics(file: string) {
-  const table = tablesOf(file);
-  const [hhea, os2] = [table(HHEA), table(OS2)];
+  const { read } = tablesOf(file);
+  const [hhea, os2] = [read(HHEA), read(OS2)];
   const line = (from: Buffer, at: number) => ({
     ascent: from.readInt16BE(at),
     descent: from.readInt16BE(at + 2),
     lineGap: from.readInt16BE(at + 4),
   });
   return {
-    unitsPerEm: table(HEAD).readUInt16BE(18),
+    unitsPerEm: read(HEAD).readUInt16BE(18),
     hhea: line(hhea, 4),
     typo: line(os2, 68),
     win: { ascent: os2.readUInt16BE(74), descent: -os2.readUInt16BE(76) },

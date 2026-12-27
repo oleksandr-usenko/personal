@@ -100,7 +100,7 @@ The home page is about 70 ms under its LCP budget in the slowest case (ADR 3). O
 - **Ukrainian passed it only once the scripts had left the HTML.** With them in it, the trial's page was 14 756 bytes and its forced LCP 1 578 ms. With them waiting for the first paint it was 1 429 to 1 432 ms.
 - **The trailing slash.** Lighthouse's own server answers `/es` with a redirect to `/es/`, which Vercel doesn't. That round trip took the page to 1 580 ms and more, over its budget for a delay no visitor meets. So Lighthouse and `pnpm lcp:forced` ask for `/es/` and `/uk/`. The CV pages are asked for without the slash and meet their budget redirect included.
 - **The home pages' larger scripts wait for the first paint,** since 2026-12-27 and in every language, because Astro can't write a script into one page and make it a file for another (ADR 3). Every home page, the English one included, asks for two small files after its first paint: the contact form's script, and the covers' with the haze's warm-up. Nothing new loads before it. That took the HTML of `/` to 12 036 bytes and of `/es` to 12 323; the slowest of five forced samples is 1 431 ms for both.
-- **As measured for the Ukrainian release,** on 2026-12-27: `/uk` is 13 801 bytes of compressed HTML, `/es` 12 382 and `/` 12 068. The slowest of fifteen forced samples is 1 431 ms for `/uk`, 1 430 ms for `/` and 1 429 ms for `/es`. Nothing shifts (CLS 0). ADR 3 has every page's range.
+- **As measured for the Ukrainian release,** on 2026-12-27: `/uk` is 13 802 bytes of compressed HTML, `/es` 12 382 and `/` 12 068. The slowest of fifteen forced samples is 1 431 ms for `/uk`, 1 430 ms for `/` and 1 429 ms for `/es`. Nothing shifts (CLS 0). ADR 3 has every page's range.
 
 **The Ukrainian fonts.** Cormorant Garamond has Cyrillic letters; Karla has none. So the Ukrainian pages have another body font, for all of their body text, so that a line with "React" in it isn't set in two fonts. It is Fixel Text, which Oleksandr picked on 2026-12-27 out of three that had passed the trial.
 
@@ -110,11 +110,11 @@ The home page is about 70 ms under its LCP budget in the slowest case (ADR 3). O
 | Fixel Text 400 | 13 032 | before the first paint |
 | Fixel Text 600 | 15 648 | before the first paint |
 | Fixel Text 500 | 15 620 | when the page draws with it |
-| Karla 600, ten letters | 1 496 | when the page draws with it |
+| Karla 600, ten letters | 1 468 | when the page draws with it |
 
 - **One file a face.** The page needs both alphabets, and with a file for each it would load twice as many. So each file has both, and only the characters the page can need, those a visitor may type into the form included.
 - **The display font is a file of its own here,** though one with both alphabets could serve every language. So the English and the Spanish pages keep the file their speed was measured with, and no page of theirs loads another font than before. It costs a second file in the repository.
-- **The mode switch's ten letters.** The words "Formal" and "Fantasy" stay in Karla (§4). The whole file, 13 432 bytes, took the trial's page over its budget, to 1 505 ms; the ten letters didn't. If the two words ever change, the file is made again, and a test says so.
+- **The mode switch's ten letters.** The words "Formal" and "Fantasy" stay in Karla (§4). The whole file, 13 432 bytes, took the trial's page over its budget, to 1 505 ms; the ten letters didn't. If the two words ever change, the file is made again, and a test says so. It keeps the short program for hints that Karla has. Without it a Linux that hints fonts in full spaces the letters differently, and the switch stood a pixel off between `/uk` and the sheet; GitHub's checks showed it, and a test asks for the program now.
 - **What was changed in Fixel.** It gained the no-break space and the letter apostrophe (U+02BC), which it lacked, in the shapes of its own space and of "’". It lost the ligatures that draw a sign in place of letters: they turned a few words into a trident or a logo and "->" into an arrow, also in what a visitor types into the form. And its lines are set so that capitals stand where Karla's do.
 - How each file was made is written above its family in `astro.config.ts`: the source, its SHA-256 and the commands. The fonts' licenses (the SIL Open Font License) stand beside the files, and each file names its own inside, since the site serves the file alone.
 
