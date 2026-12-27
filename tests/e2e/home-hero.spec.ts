@@ -80,7 +80,8 @@ test.describe('home hero', () => {
       const path = LOCALE_INFO[locale].home;
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready.then(() => true));
-      for (const width of [390, 1280]) {
+      // Without `text-wrap: pretty` each page leaves a word alone at one or more of these, and / at 430 px only.
+      for (const width of [390, 430, 1280]) {
         await resize(page, width);
         const onLastLine = await page.locator('.hero-headline').evaluate((headline) => {
           const text = headline.firstChild as Text;

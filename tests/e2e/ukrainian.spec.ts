@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { drawnInOtherFonts } from '../../scripts/render-guard';
 import { homeCvFor } from '../../src/data/cv-text';
 import { statusWords } from '../../src/lib/contact/forms';
-import { LOCALE_INFO } from '../../src/lib/locales';
+import { HOME_PATHS, LOCALE_INFO } from '../../src/lib/locales';
 import { pageErrors, revealed, settled } from '../helpers/arrival';
 import { cvName } from '../helpers/bar';
 import { fontsDrawing, shapesTyped, webFontsOf } from '../helpers/fonts';
@@ -52,7 +52,7 @@ test.describe('the Ukrainian pages', () => {
       return JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
     };
     expect(await personOn(home)).toMatchObject({ name: 'Oleksandr Usenko', alternateName: NAME });
-    for (const path of ['/', '/es']) {
+    for (const path of HOME_PATHS.filter((path) => path !== home)) {
       const person = await personOn(path);
       expect(person.name, path).toBe('Oleksandr Usenko');
       expect(person, path).not.toHaveProperty('alternateName');

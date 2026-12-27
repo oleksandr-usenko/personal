@@ -1,6 +1,6 @@
 # 3. The sheet hydrates after its first paint
 
-Date: 2026-12-21. Status: accepted. Amends ADR 2, which hydrated the island with `client:idle`. Extended on 2026-12-22 to the Guild invite panel's scripts, and with the character model's photo, which does load before the first paint; on 2026-12-23 with the home page's document and its display font, and with what the photo's hint costs on the deployed site; on 2026-12-24 with the sheet's painted icons; on 2026-12-26 with the Spanish pages, and with the address Lighthouse asks for; on 2026-12-27 with the home pages' larger scripts, which now wait for the first paint too (the last section).
+Date: 2026-12-21. Status: accepted. Amends ADR 2, which hydrated the island with `client:idle`. Extended on 2026-12-22 to the Guild invite panel's scripts, and with the character model's photo, which does load before the first paint; on 2026-12-23 with the home page's document and its display font, and with what the photo's hint costs on the deployed site; on 2026-12-24 with the sheet's painted icons; on 2026-12-26 with the Spanish pages, and with the address Lighthouse asks for; on 2026-12-27 with the home pages' larger scripts, which now wait for the first paint too, and with the Ukrainian home page and its fonts (the last two sections).
 
 ## Context
 
@@ -47,11 +47,36 @@ The traces showed two things.
 
 ## The home pages' larger scripts wait too (2026-12-27)
 
-A home page in Ukrainian is next, and its letters take two bytes each. A stand-in for it, with the whole text and everything else the page needs, came to about 14 950 bytes of compressed HTML, over the line of 14 200. So the scripts written into the home pages leave the HTML.
+A home page in Ukrainian came next, and its letters take two bytes each. A stand-in for it, with the whole text and everything else the page needs, came to about 14 950 bytes of compressed HTML, over the line of 14 200. So the scripts written into the home pages left the HTML.
 
 - The contact form's script, and the covers' together with the haze's warm-up, are two files now, of 2 011 and 1 356 bytes when they moved. They wait in an inert `<template>` for the first paint, as the Guild invite panel's do. Until they come, or when one never does, the form is a plain post, a tile a plain link, and a cover stays on its first frame.
 - **Every home page does this, not only the Ukrainian one.** Astro writes a script into a page only when its built chunk shares no module with another and is under the size limit. A module shared between an inline script on `/` and a late file on another page would become a file on both, and load before the first paint on `/`. A second loader beside the panel's would turn both loaders into files the same way. So one component, `LateScripts.astro`, holds the only loader, for the home pages and the fantasy tabs.
 - **The two are made files on purpose,** by a rule in `astro.config.ts`. Small as they are, Astro would write them into the template, where they would wait but save nothing: without the rule `/` is 13 386 bytes.
 - In bytes of compressed HTML, before and after: `/` 13 172 and 12 036, `/es` 13 499 and 12 323, `/fantasy` 13 413 and 12 655, `/fantasy/mounts` 9 744 and 8 992. With this the stand-in for the Ukrainian page came to 13 795. `/` loaded 6 098 bytes of JavaScript then instead of 5 479, the loader's 538 among them.
-- With the switch forced, five samples a page, nothing moved: the slowest is 1 431 ms on `/` and on `/es`, 1 432 on `/fantasy`, 1 433 on `/fantasy/mounts`, 1 361 on `/cv` and 1 360 on `/es/cv`, with a CLS of 0. The two files are asked for after the paint, so they aren't in the estimate. The haze's first play was whole in all ten samples of `pnpm haze:first-play`, which leaves `/` alone for 2.5 s before it reaches the switch. A visitor who is on the switch already when the file comes gets the warm-up then; one who has pressed it by then has the hold, and the warm-up only if the file still comes before the page is gone (site spec §7.1). Measured once without the 2.5 s, on the same computer, all ten first plays were whole too. A click after a hover of 300 ms found the file there. A tap, about 0.6 s after the page was opened, came before it, and the haze waited about 300 ms for the sheet instead of 110, of the 600 it may.
+- With the switch forced, five samples a page, nothing moved: the slowest is 1 431 ms on `/` and on `/es`, 1 432 on `/fantasy`, 1 433 on `/fantasy/mounts`, 1 361 on `/cv` and 1 360 on `/es/cv`, with a CLS of 0. The two files are asked for after the paint, so they aren't in the estimate. The haze's first play was whole in all ten samples of `pnpm haze:first-play`, which leaves `/` alone for 2.5 s before it reaches the switch. A visitor who is on the switch already when the file comes gets the warm-up then; one who has pressed it by then has the hold, and the warm-up only if the file still comes before the page is gone (site spec §7.1). Measured once without the 2.5 s, on the same computer, all ten first plays were whole too. A click after a hover of 300 ms found the file there. A tap, about 0.6 s after the page was opened, came before it, and the haze waited about 300 ms for the sheet instead of 110, of the 600 it may. So on a computer about twice as slow at compiling, such a tap could outlast the hold; that wasn't measured. Nor did any sample catch the warm-up of a visitor who is on the switch when the file comes: in the clicks the file was always there first.
 - `pnpm check:build` fails when a page of the main site names a script file outside the template, when a home page's template doesn't hold exactly two files, when any page has two such templates, and when a home page preloads other than three fonts.
+
+## The Ukrainian home page and its fonts (2026-12-27)
+
+`/uk` is the same page in another alphabet, with the same stylesheet and as many preloaded fonts. The fonts are its own, since Karla has no Cyrillic letters; which they are, and why, is in the translations spec, §7.
+
+- **Its HTML** is the nearest to the line of 14 200 bytes: 13 801 as built, against 12 068 for `/`, 12 382 for `/es`, 12 625 for `/fantasy` and 8 993 for `/fantasy/mounts`.
+- **The display font** has both alphabets in one file, 19 696 bytes. The other home pages' has 19 552. Both stay under the 21 595 that `pnpm check:build` allows, as do the two weights of the body font that `/uk` preloads, 13 032 and 15 648 bytes.
+- **The letters of the mode switch.** "Formal" and "Fantasy" stay in Karla on `/uk`, or they would change their shape between that page and the sheet. The whole file of that weight, 13 432 bytes, took the stand-in for the page to 1 505 ms in three samples of four, though nothing preloads it. Ten letters of it gave 1 432 to 1 433 ms. That file is 1 496 bytes now.
+- **The order of the font families counts.** Karla is in `astro.config.ts` twice, whole for the other pages and as those ten letters, and the short one has to stay below the whole one, for two reasons.
+  - Astro measures the fallback font of a name once, by the first family of that name. With the ten letters first, Karla's fallback on `/` went from a `size-adjust` of 102.4% to 106.1%, a wrong measure for a page that draws all its text in the whole one. Its three preloads stayed, so `pnpm check:build` can't see this; the order is held by `uk-fonts.test.ts`.
+  - Astro preloads a file that two families name for the first of them only. With the whole Karla named a second time, above the first, `/` had two preloads instead of three. That one `pnpm check:build` does see.
+- **With the switch forced,** three runs of `pnpm lcp:forced`, five samples a page in each, on the release as built:
+
+  | Page | Forced LCP, 15 samples (ms) |
+  | --- | --- |
+  | `/` | 1 428 to 1 430 |
+  | `/es` | 1 428 to 1 429 |
+  | `/uk` | 1 429 to 1 431 |
+  | `/cv` | 1 354 to 1 360 |
+  | `/es/cv` | 1 354 to 1 359 |
+  | `/fantasy` | 1 429 to 1 431 |
+  | `/fantasy/mounts` | 1 355 to 1 431 |
+
+  The slowest of the 105 samples is 69 ms under the budget, and the CLS is 0 in all of them. On `/fantasy/mounts` two samples came out 75 ms lower than the rest, at about 1 355 ms, as some did before.
+- **The two late files** are 2 011 and 1 494 bytes now. The second one grew with its checks for a visitor who is already on a link when it comes. With them `/` loads 6 242 bytes of JavaScript, and `/es` and `/uk` 6 246, of the 10 240 they may.
