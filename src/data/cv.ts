@@ -1,18 +1,19 @@
 import { cvSchema, type Cv } from './schema';
 
 /**
- * Every CV fact the site, the CV page and the PDF show. Transcribed from the December 2026 CV.
+ * Every CV fact the site, the CV page and the PDF show. Transcribed from the December 2026 CV, and changed since where
+ * site spec §14 says so.
  * There is deliberately no phone number: the schema rejects one.
  */
 export const cv: Cv = cvSchema.parse({
   identity: {
     name: 'Oleksandr Usenko',
     role: 'Senior Frontend Engineer',
-    stackLine: 'React, TypeScript, Vue',
+    stackLine: 'React, React Native, TypeScript',
     headline:
       'Senior frontend engineer. Ten years building B2B products, seven of them owning the frontend architecture, and I ship whole products on my own.',
     summary:
-      'Senior Frontend Engineer with 10+ years building complex B2B SaaS applications in React, Vue and TypeScript. Most recently worked on Twind, a compliance platform in React 19, TypeScript and TanStack inside a large multi-team monorepo, delivering one of its modules single-handedly, and currently building a React and React Native booking platform end to end as a side project. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) by moving the build to Vite. Earlier, led frontend teams of 5 to 8 engineers.',
+      'Senior Frontend Engineer working in React 19, React Native and TypeScript, with 10+ years in frontend. Built a module of a B2B compliance platform single-handedly, and a booking product of my own with an App Store app. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) by moving the build to Vite. Earlier, led frontend teams of 5 to 8 engineers.',
     workAuthorization: 'Authorized to work in Spain',
     email: 'olexandr.usenko@gmail.com',
     location: {
@@ -34,6 +35,31 @@ export const cv: Cv = cvSchema.parse({
   },
 
   experience: [
+    {
+      id: 'own-product',
+      company: 'Apunterra',
+      project: 'apunterra',
+      title: 'Sole owner and developer, own product',
+      start: '2025-08',
+      end: 'present',
+      location: 'Valencia, Spain',
+      stack: [
+        'React 19',
+        'React Native',
+        'TypeScript',
+        'TanStack Query',
+        'React Router',
+        'React Hook Form',
+        'Tailwind CSS',
+        'Go',
+      ],
+      bullets: [
+        'Side project that grew into a complete online booking platform for beauty and wellness services: a React web portal, a React Native mobile app and a Go backend',
+        'Responsible for all of it: product design, UX, frontend architecture, backend, deployment and operations',
+        'Designed the end-to-end booking flow (service selection, time-slot availability, appointment confirmation) across web and mobile',
+        'Build the web portal, mobile app and backend as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
+      ],
+    },
     {
       id: 'ctaima',
       company: 'CTAIMA',
@@ -111,13 +137,8 @@ export const cv: Cv = cvSchema.parse({
         'All of it, on my own: a React web portal, a React Native mobile app and a Go backend. I designed the product, the UX and the end-to-end booking flow (service selection, time-slot availability, appointment confirmation), and I run deployment and operations.',
       outcome:
         'Web portal, mobile app and backend built by one engineer, with written specs driving Claude Code through implementation, testing and refactoring.',
-      cvBullets: [
-        'Side project that grew into a complete online booking platform for beauty and wellness services: a React web portal, a React Native mobile app and a Go backend',
-        'Responsible for all of it: product design, UX, frontend architecture, backend, deployment and operations',
-        'Designed the end-to-end booking flow (service selection, time-slot availability, appointment confirmation) across web and mobile',
-        'Build the web portal, mobile app and backend as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
-      ],
-      showOnCv: true,
+      cvBullets: [],
+      showOnCv: false,
       milestones: [
         { id: 'web-portal', label: 'React web portal', done: true },
         { id: 'go-backend', label: 'Go backend', done: true },
@@ -200,11 +221,11 @@ export const cv: Cv = cvSchema.parse({
     { name: 'TypeScript', tier: 'core' },
     { name: 'Vue 3', tier: 'core' },
     { name: 'AI-assisted development', tier: 'core' },
+    { name: 'React Native', tier: 'strong' },
     { name: 'TanStack', tier: 'strong' },
     { name: 'Vite', tier: 'strong' },
     { name: 'Frontend architecture', tier: 'strong' },
     { name: 'Performance', tier: 'strong' },
-    { name: 'React Native', tier: 'working' },
     { name: 'Go', tier: 'working' },
     { name: 'Nuxt', tier: 'working' },
     { name: 'Accessibility', tier: 'working' },
@@ -214,11 +235,23 @@ export const cv: Cv = cvSchema.parse({
     { label: 'Languages', items: ['TypeScript', 'JavaScript', 'HTML5', 'CSS', 'SCSS', 'Go'] },
     {
       label: 'Frameworks & State',
-      items: ['React', 'React Native', 'TanStack', 'Vue 2/3', 'Nuxt', 'Pinia', 'Vuex', 'Angular', 'NgRx'],
+      items: [
+        'React',
+        'React Native',
+        'TanStack Query',
+        'React Router',
+        'React Hook Form',
+        'Vue 2/3',
+        'Nuxt',
+        'Pinia',
+        'Vuex',
+        'Angular',
+        'NgRx',
+      ],
     },
     { label: 'Styling & Design', items: ['Tailwind CSS', 'Figma'] },
     { label: 'Build & Tooling', items: ['Vite', 'Webpack', 'pnpm', 'Monorepos', 'GitHub Actions (CI/CD)'] },
-    { label: 'Testing', items: ['Vitest', 'React Testing Library'] },
+    { label: 'Testing', items: ['Vitest', 'React Testing Library', 'Playwright'] },
     { label: 'Data & Integrations', items: ['REST', 'WebSocket', 'Highcharts', 'Chart.js'] },
     { label: 'AI-Assisted Development', items: ['Claude Code', 'Spec-Driven Development (SDD)'] },
     {

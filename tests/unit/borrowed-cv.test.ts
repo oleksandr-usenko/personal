@@ -5,6 +5,7 @@ import {
   checkText,
   cvFor,
   HOME_BULLETS,
+  homeBullets,
   homeCvFor,
   localizeCv,
   sourcedOf,
@@ -44,20 +45,21 @@ void [ok, extraCv, extraMeta, extraFormat, tooLittle, extraSummary];
 
 /**
  * A correct text of such a language that says everything in English, like `standInText`. `bullets` is how many the first
- * role has; the others have those the home page shows. `labels` are translated, and all the others kept.
+ * job has; the other roles have those the home page shows. `labels` are translated, and all the others kept.
  */
 function standIn(
   data: Cv,
   { bullets = HOME_BULLETS, labels = {} }: { bullets?: number; labels?: Record<string, string> } = {},
 ): HomeCvText {
   const { identity, experience, projects, kept } = structuredClone(standInText(data));
-  const [first] = data.experience;
+  const first = data.experience.find(({ project }) => project === undefined);
+  const shown = (id: string) => homeBullets(data.experience.find((role) => role.id === id)!).length;
   return {
     identity: { role: identity.role, headline: identity.headline },
     experience: Object.fromEntries(
       Object.entries(experience).map(([id, role]) => [
         id,
-        { ...role, bullets: role.bullets.slice(0, id === first?.id ? bullets : HOME_BULLETS) },
+        { ...role, bullets: role.bullets.slice(0, id === first?.id ? bullets : shown(id)) },
       ]),
     ),
     projects: Object.fromEntries(Object.entries(projects).map(([id, { cvBullets, ...shown }]) => [id, shown])),
@@ -83,7 +85,9 @@ describe('the text of a language that borrows the English CV', () => {
   it('is told apart from the text of a language with a CV of its own', () => {
     const onlyOnCv = [
       ...['summary', 'workAuthorization', 'remoteNote'].map((key) => `identity.${key}`),
-      ...cv.experience.filter(({ bullets }) => bullets.length > HOME_BULLETS).map(({ id }) => `experience.${id}.bullets`),
+      ...cv.experience
+        .filter((role) => role.bullets.length > homeBullets(role).length)
+        .map(({ id }) => `experience.${id}.bullets`),
       ...cv.projects.filter(({ cvBullets }) => cvBullets.length > 0).map(({ id }) => `projects.${id}.cvBullets`),
       `labels.${cv.identity.location.country}`,
     ].sort();
@@ -125,7 +129,7 @@ describe('the text of a language that borrows the English CV', () => {
         ...['stackLine', 'email', 'location.countryCode', 'location.timezone'].map((key) => `identity.${key}`),
         ...['availability.status', 'availability.openTo[]'].map((key) => `identity.${key}`),
         ...['linkedin', 'github', 'website'].map((key) => `identity.links.${key}`),
-        ...['id', 'company', 'companyNote', 'start', 'end', 'stack[]'].map((key) => `experience[].${key}`),
+        ...['id', 'company', 'companyNote', 'project', 'start', 'end', 'stack[]'].map((key) => `experience[].${key}`),
         ...['id', 'name', 'url', 'stack[]'].map((key) => `projects[].${key}`),
         'skillTags[].tier',
         'education[].year',
@@ -185,11 +189,13 @@ describe("the home page's part of the CV", () => {
     }
   });
 
-  it("shows each role's first bullets", () => {
+  it("shows each job's first bullets, and none of a product that has a tile of its own", () => {
     const shown = (locale: Locale) => homeCvFor(locale).experience.map(({ bullets }) => bullets);
-    const first = ({ experience }: Pick<Cv, 'experience'>) => experience.map(({ bullets }) => bullets.slice(0, HOME_BULLETS));
+    const first = ({ experience }: Pick<Cv, 'experience'>) =>
+      experience.map(({ id, bullets }) => (id === 'own-product' ? [] : bullets.slice(0, HOME_BULLETS)));
     expect(shown('en')).toEqual(first(cv));
     expect(shown('es')).toEqual(first(cvFor('es')));
+    expect(shown('uk').map(({ length }) => length)).toEqual(first(cv).map(({ length }) => length));
   });
 });
 

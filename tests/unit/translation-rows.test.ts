@@ -25,11 +25,12 @@ describe('the words of a language', () => {
     const answers = (name: string) =>
       leaves.filter(({ path }) => path.startsWith(`${name}(`)).map(({ value }) => value);
     expect(answers('format.period')).toEqual([
+      'Aug 2025 – present',
       'Oct 2025 – Oct 2026',
       'Aug 2018 – Oct 2025',
       'Jan 2018 – Jun 2018',
       'May 2015 – Dec 2017',
-      'Oct 2025 – present',
+      'Aug 2025 – present',
     ]);
     expect(answers('format.openTo').sort()).toEqual([
       'B2B contracts',

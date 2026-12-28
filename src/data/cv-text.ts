@@ -10,8 +10,16 @@ import type { Cv } from './schema';
  * page as `cvFor`. A language that borrows the English CV (`ownCv: false`) has only what a home page shows.
  */
 
-/** How many of a role's bullets a home page shows, the first ones: it is the condensed view (site spec §5). */
+/** How many of a job's bullets a home page shows, the first ones: it is the condensed view (site spec §5). */
 export const HOME_BULLETS = 4;
+
+/**
+ * The bullets of a role that a home page shows. A product of Oleksandr's own has none there: its tile in the Portfolio
+ * tells what was built, and no page tells that twice. The CV page lists the product as a role alone, with every bullet.
+ */
+export function homeBullets({ project, bullets }: Pick<Cv['experience'][number], 'project' | 'bullets'>): string[] {
+  return project === undefined ? bullets.slice(0, HOME_BULLETS) : [];
+}
 
 /** A translated sentence, and the English sentence it was made from, word for word. */
 export interface Sourced {
@@ -25,7 +33,7 @@ export interface Sourced {
  */
 export interface HomeCvText {
   identity: { role: Sourced; headline: Sourced };
-  /** Every bullet of a role, or only its first `HOME_BULLETS` in a language that borrows the English CV. */
+  /** Every bullet of a role, or only its `homeBullets` in a language that borrows the English CV. */
   experience: Record<string, { title: Sourced; location: Sourced; bullets: Sourced[] }>;
   projects: Record<
     string,
@@ -64,7 +72,7 @@ export type LocalCv = Omit<Cv, 'projects'> & { projects: LocalProject[] };
 type Identity = LocalCv['identity'];
 
 /**
- * The part of it that a home page, its social image and its structured data read, at most `HOME_BULLETS` bullets a role.
+ * The part of it that a home page, its social image and its structured data read, with a role's `homeBullets` only.
  * What a language words for its CV page alone is gone from the type as well: a language that borrows the English CV has no
  * text for it. The stack line and `showOnCv` stay, though only the CV page reads them: they are the same in every language.
  */
@@ -107,7 +115,7 @@ function homePart({ identity, experience, projects, ...lists }: LocalCv): HomeCv
   return {
     ...lists,
     identity: { ...shown, location: place },
-    experience: experience.map((job) => ({ ...job, bullets: job.bullets.slice(0, HOME_BULLETS) })),
+    experience: experience.map((role) => ({ ...role, bullets: homeBullets(role) })),
     projects: projects.map(({ cvBullets, ...project }) => project),
   };
 }
@@ -157,11 +165,12 @@ export function textProblems(cv: Cv, text: HomeCvText, ownCv: boolean): string[]
     ...Object.entries({ summary, workAuthorization, remoteNote }).flatMap(([key, sourced]) =>
       presenceProblems(`identity.${key}`, ownCv, sourced, NOT_SHOWN),
     ),
-    ...cv.experience.flatMap(({ id, bullets }) => {
+    ...cv.experience.flatMap((role) => {
+      const { id } = role;
       const path = `experience.${id}`;
       if (!Object.hasOwn(text.experience, id)) return [`${path}: missing`];
-      const shown = ownCv ? bullets.length : Math.min(HOME_BULLETS, bullets.length);
-      return countProblems(`${path}.bullets`, shown, text.experience[id]!.bullets);
+      const shown = ownCv ? role.bullets : homeBullets(role);
+      return countProblems(`${path}.bullets`, shown.length, text.experience[id]!.bullets);
     }),
     ...strays('experience'),
     ...cv.projects.flatMap((project) => {

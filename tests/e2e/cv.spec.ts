@@ -39,8 +39,9 @@ test.describe('CV page', () => {
   });
 
   test('opens links to other sites in a new tab', async ({ page }) => {
-    // The site of each project the CV shows.
-    await expectExternalLinksOpenInNewTab(page, cv.projects.filter((project) => project.showOnCv).length);
+    // The site of each project the CV shows, in Portfolio or as a role.
+    const roles = cv.experience.filter((role) => role.project !== undefined);
+    await expectExternalLinksOpenInNewTab(page, cv.projects.filter((project) => project.showOnCv).length + roles.length);
   });
 
   test('lists the sections in order', async ({ page }) => {
@@ -56,6 +57,16 @@ test.describe('CV page', () => {
       await expect(experience).toContainText(formatPeriod(role.start, role.end, 'en'));
       for (const bullet of role.bullets) await expect(experience).toContainText(bullet);
     }
+  });
+
+  test("gives a role on a product of my own its site and where it stands", async ({ page }) => {
+    const product = cv.projects.find((project) => project.id === 'apunterra')!;
+    const role = page.locator('#cv-experience article').first();
+    await expect(role.getByRole('heading', { level: 3 })).toHaveText('Apunterra');
+    await expect(role.locator('.cv-entry-title')).toHaveText('Sole owner and developer, own product');
+    await expect(role.locator('.cv-entry-meta')).toHaveText(['Aug 2025 – present. Valencia, Spain', product.status!]);
+    await expect(role.getByRole('link')).toHaveAttribute('href', product.url);
+    await expect(page.locator('#cv-portfolio')).not.toContainText('Apunterra');
   });
 
   test('shows only the projects meant for the CV', async ({ page }) => {

@@ -13,6 +13,12 @@ export const cvUk: CvTextFor<false> = {
     },
   },
   experience: {
+    // Its bullets are on the CV only: on the home page the product's tile tells them.
+    'own-product': {
+      title: { from: 'Sole owner and developer, own product', text: 'Власний продукт, самостійна розробка' },
+      location: { from: 'Valencia, Spain', text: 'Валенсія, Іспанія' },
+      bullets: [],
+    },
     ctaima: {
       title: { from: 'Senior Frontend Developer', text: 'Senior Frontend Developer' },
       location: { from: 'Remote, Spain', text: 'Віддалено, Іспанія' },
@@ -164,9 +170,9 @@ export const cvUk: CvTextFor<false> = {
   },
   kept: [
     // Technologies.
-    'React', 'React Native', 'TypeScript', 'JavaScript', 'HTML5', 'CSS', 'SCSS', 'Go', 'TanStack', 'Vue 3', 'Vue 2/3',
-    'Nuxt', 'Pinia', 'Vuex', 'Angular', 'NgRx', 'Tailwind CSS', 'Figma', 'Vite', 'Webpack', 'pnpm', 'Vitest',
-    'React Testing Library', 'REST', 'WebSocket', 'Highcharts', 'Chart.js', 'Claude Code',
+    'React', 'React Native', 'TypeScript', 'JavaScript', 'HTML5', 'CSS', 'SCSS', 'Go', 'TanStack', 'TanStack Query',
+    'React Router', 'React Hook Form', 'Vue 3', 'Vue 2/3', 'Nuxt', 'Pinia', 'Vuex', 'Angular', 'NgRx', 'Tailwind CSS',
+    'Figma', 'Vite', 'Webpack', 'pnpm', 'Vitest', 'React Testing Library', 'Playwright', 'REST', 'WebSocket', 'Highcharts', 'Chart.js', 'Claude Code',
     // What the trade says in English.
     'GitHub Actions (CI/CD)', 'Spec-Driven Development (SDD)', 'Architecture Decision Records', 'Code Review',
     // Levels of the European framework for languages.

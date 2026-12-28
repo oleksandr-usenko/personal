@@ -30,11 +30,13 @@ const { href, hreflang } = cvLink(locale);
             </div>
             <p class="role-title">{role.title}</p>
             <p class="role-stack">{role.stack.join(', ')}</p>
-            <ul class="role-bullets">
-              {role.bullets.map((bullet) => (
-                <li>{bullet}</li>
-              ))}
-            </ul>
+            {role.bullets.length > 0 && (
+              <ul class="role-bullets">
+                {role.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+            )}
           </div>
         </li>
       ))

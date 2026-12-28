@@ -30,7 +30,7 @@ describe("a language's text for the CV data", () => {
     const t = text();
     t.experience.ctaima!.bullets[0]!.text = 'X';
     expect(textProblems(cv, t, true)).toEqual([]);
-    expect(localizeCv(cv, t).experience[0]!.bullets[0]).toBe('X');
+    expect(localizeCv(cv, t).experience.find(({ id }) => id === 'ctaima')!.bullets[0]).toBe('X');
   });
 
   it('refuses a missing or an extra sentence, naming it', () => {
@@ -113,7 +113,7 @@ describe("a language's text for the CV data", () => {
         ...['stackLine', 'email', 'location.countryCode', 'location.timezone'].map((key) => `identity.${key}`),
         ...['availability.status', 'availability.openTo[]'].map((key) => `identity.${key}`),
         ...['linkedin', 'github', 'website'].map((key) => `identity.links.${key}`),
-        ...['id', 'company', 'companyNote', 'start', 'end', 'stack[]'].map((key) => `experience[].${key}`),
+        ...['id', 'company', 'companyNote', 'project', 'start', 'end', 'stack[]'].map((key) => `experience[].${key}`),
         ...['id', 'name', 'url', 'stack[]'].map((key) => `projects[].${key}`),
         'skillTags[].tier',
         'education[].year',

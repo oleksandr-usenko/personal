@@ -86,10 +86,15 @@ test.describe('home sections', () => {
     expect(ring).toBe('solid rgb(217, 180, 90)');
   });
 
-  test("shows each role's first four bullets, and keeps the work projects' numbers on the page", async ({ page }) => {
+  test("shows each job's first four bullets, and keeps the work projects' numbers on the page", async ({ page }) => {
     const roles = page.locator('#experience .role');
     for (const [i, role] of cv.experience.entries()) {
-      await expect(roles.nth(i).locator('.role-bullets li')).toHaveText(role.bullets.slice(0, 4));
+      // Apunterra's tile tells what he built, so its role doesn't tell it again: no list, not an empty one.
+      const own = role.company === 'Apunterra';
+      await expect(roles.nth(i).locator('.role-bullets')).toHaveCount(own ? 0 : 1);
+      await expect(roles.nth(i).locator('.role-bullets li')).toHaveText(own ? [] : role.bullets.slice(0, 4));
+      await expect(roles.nth(i).locator('.role-title')).toHaveText(role.title);
+      await expect(roles.nth(i).locator('.role-stack')).toHaveText(role.stack.join(', '));
     }
     // The tiles leave out a work project's outcome, so Experience has to carry its numbers.
     const text = await page.locator('#experience').innerText();
@@ -101,10 +106,13 @@ test.describe('home sections', () => {
   });
 
   test('lists experience newest first with periods', async ({ page }) => {
-    await expect(page.locator('#experience h3')).toHaveText(['CTAIMA', 'Datacave AG', 'Cleveroad', 'Computools']);
+    await expect(page.locator('#experience h3')).toHaveText([
+      ...['Apunterra', 'CTAIMA', 'Datacave AG', 'Cleveroad', 'Computools'],
+    ]);
     for (const role of cv.experience) {
       await expect(page.locator('#experience')).toContainText(formatPeriod(role.start, role.end, 'en'));
     }
+    await expect(page.locator('#experience')).toContainText('Aug 2025 – present');
     await expect(page.locator('#experience')).toContainText('Oct 2025 – Oct 2026');
   });
 

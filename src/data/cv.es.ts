@@ -12,8 +12,8 @@ export const cvEs: CvText = {
       text: 'Senior Frontend Engineer. Llevo diez años creando productos B2B, siete de ellos como responsable de la arquitectura frontend, y también lanzo productos completos por mi cuenta.',
     },
     summary: {
-      from: 'Senior Frontend Engineer with 10+ years building complex B2B SaaS applications in React, Vue and TypeScript. Most recently worked on Twind, a compliance platform in React 19, TypeScript and TanStack inside a large multi-team monorepo, delivering one of its modules single-handedly, and currently building a React and React Native booking platform end to end as a side project. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) by moving the build to Vite. Earlier, led frontend teams of 5 to 8 engineers.',
-      text: 'Senior Frontend Engineer con más de 10 años creando aplicaciones SaaS B2B complejas en React, Vue y TypeScript. Recientemente he trabajado en Twind, una plataforma de cumplimiento normativo en React 19, TypeScript y TanStack, en un gran monorepo compartido por varios equipos, donde desarrollé en solitario uno de sus módulos. Como proyecto personal, estoy creando de principio a fin una plataforma de reservas en React y React Native. Durante 7 años fui responsable de la arquitectura frontend en una empresa suiza de SaaS: lideré dos migraciones del frontend (de AngularJS a Vue 2 y de Vue 2 a Vue 3) y reduje el tiempo de build un 94\u00A0% (de 43\u00A0s a 2,6\u00A0s) al pasar a Vite. Antes lideré equipos de frontend de entre 5 y 8 personas.',
+      from: 'Senior Frontend Engineer working in React 19, React Native and TypeScript, with 10+ years in frontend. Built a module of a B2B compliance platform single-handedly, and a booking product of my own with an App Store app. Owned frontend architecture for 7 years at a Swiss SaaS company, leading two frontend migrations (AngularJS to Vue 2, Vue 2 to Vue 3) and cutting build time by 94% (43s to 2.6s) by moving the build to Vite. Earlier, led frontend teams of 5 to 8 engineers.',
+      text: 'Senior Frontend Engineer con React 19, React Native y TypeScript, y más de 10 años en frontend. Desarrollé en solitario un módulo de una plataforma B2B de cumplimiento normativo y, como producto propio, una plataforma de reservas con app en el App Store. Durante 7 años fui responsable de la arquitectura frontend en una empresa suiza de SaaS: lideré dos migraciones del frontend (de AngularJS a Vue 2 y de Vue 2 a Vue 3) y reduje el tiempo de build un 94\u00A0% (de 43\u00A0s a 2,6\u00A0s) al pasar a Vite. Antes lideré equipos de frontend de entre 5 y 8 personas.',
     },
     workAuthorization: { from: 'Authorized to work in Spain', text: 'Con autorización para trabajar en España' },
     remoteNote: {
@@ -22,6 +22,28 @@ export const cvEs: CvText = {
     },
   },
   experience: {
+    'own-product': {
+      title: { from: 'Sole owner and developer, own product', text: 'Producto propio, desarrollado en solitario' },
+      location: { from: 'Valencia, Spain', text: 'Valencia, España' },
+      bullets: [
+        {
+          from: 'Side project that grew into a complete online booking platform for beauty and wellness services: a React web portal, a React Native mobile app and a Go backend',
+          text: 'Proyecto personal que se ha convertido en una plataforma completa de reservas online para servicios de belleza y bienestar: portal web en React, app móvil en React Native y backend en Go',
+        },
+        {
+          from: 'Responsible for all of it: product design, UX, frontend architecture, backend, deployment and operations',
+          text: 'Me encargo de todo: diseño de producto, UX, arquitectura frontend, backend, despliegue y operación',
+        },
+        {
+          from: 'Designed the end-to-end booking flow (service selection, time-slot availability, appointment confirmation) across web and mobile',
+          text: 'Diseñé todo el proceso de reserva (servicio, horas disponibles, confirmación de la cita) en web y móvil',
+        },
+        {
+          from: 'Build the web portal, mobile app and backend as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
+          text: 'Construyo en solitario el portal web, la app móvil y el backend con Claude Code y especificaciones escritas que guían la implementación, las pruebas y la refactorización',
+        },
+      ],
+    },
     ctaima: {
       title: { from: 'Senior Frontend Developer', text: 'Senior Frontend Developer' },
       location: { from: 'Remote, Spain', text: 'En remoto, España' },
@@ -129,24 +151,7 @@ export const cvEs: CvText = {
         from: 'All of it, on my own: a React web portal, a React Native mobile app and a Go backend. I designed the product, the UX and the end-to-end booking flow (service selection, time-slot availability, appointment confirmation), and I run deployment and operations.',
         text: 'Todo, en solitario: un portal web en React, una app móvil en React Native y un backend en Go. Diseñé el producto, la UX y todo el proceso de reserva (elección del servicio, horas disponibles, confirmación de la cita), y me encargo del despliegue y la operación.',
       },
-      cvBullets: [
-        {
-          from: 'Side project that grew into a complete online booking platform for beauty and wellness services: a React web portal, a React Native mobile app and a Go backend',
-          text: 'Proyecto personal que se ha convertido en una plataforma completa de reservas online para servicios de belleza y bienestar: portal web en React, app móvil en React Native y backend en Go',
-        },
-        {
-          from: 'Responsible for all of it: product design, UX, frontend architecture, backend, deployment and operations',
-          text: 'Me encargo de todo: diseño de producto, UX, arquitectura frontend, backend, despliegue y operación',
-        },
-        {
-          from: 'Designed the end-to-end booking flow (service selection, time-slot availability, appointment confirmation) across web and mobile',
-          text: 'Diseñé todo el proceso de reserva (servicio, horas disponibles, confirmación de la cita) en web y móvil',
-        },
-        {
-          from: 'Build the web portal, mobile app and backend as a solo engineer by pairing Claude Code with written specs that drive implementation, testing and refactoring',
-          text: 'Construyo en solitario el portal web, la app móvil y el backend con Claude Code y especificaciones escritas que guían la implementación, las pruebas y la refactorización',
-        },
-      ],
+      cvBullets: [],
     },
     lessonberg: {
       role: { from: 'Sole owner and developer, side project', text: 'Proyecto propio, desarrollado en solitario' },
@@ -225,9 +230,9 @@ export const cvEs: CvText = {
   kept: [
     'Oleksandr Usenko', 'Valencia',
     // Technologies.
-    'React', 'React Native', 'TypeScript', 'JavaScript', 'HTML5', 'CSS', 'SCSS', 'Go', 'TanStack', 'Vue 3', 'Vue 2/3',
-    'Nuxt', 'Pinia', 'Vuex', 'Angular', 'NgRx', 'Tailwind CSS', 'Figma', 'Vite', 'Webpack', 'pnpm', 'Vitest',
-    'React Testing Library', 'REST', 'WebSocket', 'Highcharts', 'Chart.js', 'Claude Code',
+    'React', 'React Native', 'TypeScript', 'JavaScript', 'HTML5', 'CSS', 'SCSS', 'Go', 'TanStack', 'TanStack Query',
+    'React Router', 'React Hook Form', 'Vue 3', 'Vue 2/3', 'Nuxt', 'Pinia', 'Vuex', 'Angular', 'NgRx', 'Tailwind CSS',
+    'Figma', 'Vite', 'Webpack', 'pnpm', 'Vitest', 'React Testing Library', 'Playwright', 'REST', 'WebSocket', 'Highcharts', 'Chart.js', 'Claude Code',
     // What the trade says in English.
     'Monorepos', 'GitHub Actions (CI/CD)', 'Testing', 'Spec-Driven Development (SDD)', 'Architecture Decision Records',
     'Code Review',
