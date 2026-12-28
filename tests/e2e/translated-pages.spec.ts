@@ -88,7 +88,7 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
       await expect(page.getByRole('link', { name: words.experience.more, exact: true })).toHaveAttribute('href', info.cv);
     });
 
-    test('shows each role with its first four bullets and its period', async ({ page }) => {
+    test('shows each role with its period, and each job with its first four bullets', async ({ page }) => {
       const roles = page.locator('#experience .role');
       await expect(roles).toHaveCount(cv.experience.length);
       for (const [at, role] of cv.experience.entries()) {
@@ -97,7 +97,9 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
           formatPeriod(role.start, role.end, locale),
           role.location,
         ]);
-        await expect(roles.nth(at).locator('.role-bullets li')).toHaveText(role.bullets.slice(0, 4));
+        await expect(roles.nth(at).locator('.role-bullets li')).toHaveText(
+          role.company === 'Apunterra' ? [] : role.bullets.slice(0, 4),
+        );
       }
     });
 
@@ -368,7 +370,11 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
         for (const [at, role] of cv.experience.entries()) {
           await expect(roles.nth(at).locator('.cv-entry-title')).toHaveText(role.title);
           const period = formatPeriod(role.start, role.end, locale);
-          await expect(roles.nth(at).locator('.cv-entry-meta')).toHaveText(`${period}. ${role.location}`);
+          const status = cv.projects.find(({ id }) => id === role.project)?.status;
+          await expect(roles.nth(at).locator('.cv-entry-meta')).toHaveText([
+            `${period}. ${role.location}`,
+            ...(status === undefined ? [] : [status]),
+          ]);
           await expect(roles.nth(at).locator('li')).toHaveText(role.bullets);
         }
         const shown = cv.projects.filter((project) => project.showOnCv);
@@ -396,7 +402,8 @@ for (const locale of LOCALES.filter((other) => other !== 'en')) {
 
   const pages = [
     { path: info.home, englishPath: '/', links: cv.projects.length + 2 },
-    ...(ownsCv(locale) ? [{ path: info.cv, englishPath: '/cv', links: cv.projects.filter((p) => p.showOnCv).length }] : []),
+    // The site of each project the CV shows, in Portfolio or as a role: every side project's.
+    ...(ownsCv(locale) ? [{ path: info.cv, englishPath: '/cv', links: cv.projects.filter((p) => !p.work).length }] : []),
   ];
   for (const { path, englishPath, links } of pages) {
     test.describe(`${path}, all of it`, () => {

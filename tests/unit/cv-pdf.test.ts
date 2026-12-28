@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CV_PDFS } from '../../scripts/cv-pdfs';
+import { cvFor } from '../../src/data/cv-text';
 import { cvWordsFor } from '../../src/data/words';
 import { LOCALE_INFO } from '../../src/lib/locales';
 import { canonicalUrl, SITE_URL } from '../../src/lib/site';
@@ -15,12 +16,14 @@ describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
   const { cv: words, links } = cvWordsFor(locale);
   let pdf: Pdf;
   let text: string;
+  let pageTexts: string[];
   let addresses: (string | undefined)[];
 
   beforeAll(async () => {
     expect(existsSync(path), `public/${file} isn't there: run pnpm build && pnpm assets`).toBe(true);
     pdf = await getDocumentProxy(new Uint8Array(readFileSync(path)));
     text = (await extractText(pdf, { mergePages: true })).text.replace(/\s+/g, ' ');
+    pageTexts = (await extractText(pdf, { mergePages: false })).text;
     const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, at) => pdf.getPage(at + 1)));
     const annotations = (await Promise.all(pages.map((page) => page.getAnnotations()))).flat();
     // An address the reader finds wrong is only in `unsafeUrl`.
@@ -42,12 +45,14 @@ describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
     const order = [
       'Oleksandr Usenko',
       words.sections.summary,
+      words.sections.experience,
+      'Apunterra',
       'CTAIMA',
       'Datacave',
       'Cleveroad',
       'Computools',
       words.sections.portfolio,
-      'Apunterra',
+      'Lessonberg',
       words.sections.skills,
       words.sections.education,
       words.sections.languages,
@@ -60,6 +65,27 @@ describe.each(CV_PDFS)('the CV PDF $file', ({ locale, file }) => {
       else from = at + word.length;
     }
     expect(missing, `not found in order after the previous match`).toEqual([]);
+  });
+
+  it('ends no page with a heading whose section starts on the next one', () => {
+    const lastLines = pageTexts.slice(0, -1).map((page) => page.trim().split('\n').at(-1));
+    for (const heading of Object.values(words.sections)) expect(lastLines).not.toContain(heading);
+  });
+
+  it('breaks a role between two bullets only, with two or more on each page', () => {
+    // Lines wrap where they like, so the words are compared without their spaces.
+    const dense = (value: string) => value.replace(/\s+/g, '');
+    const { experience, projects } = cvFor(locale);
+    const lists = [...experience.map(({ bullets }) => bullets), ...projects.map(({ cvBullets }) => cvBullets)];
+    const starts = [
+      ...Object.values(words.sections),
+      ...experience.map(({ company }) => company),
+      ...projects.map(({ name }) => name),
+      ...lists.flatMap((bullets) => bullets.slice(2, -1)),
+    ].map(dense);
+    for (const page of pageTexts.slice(1).map(dense)) {
+      expect(starts.some((start) => page.startsWith(start)), `a page starts with "${page.slice(0, 60)}"`).toBe(true);
+    }
   });
 
   it('carries the email address and the website', () => {

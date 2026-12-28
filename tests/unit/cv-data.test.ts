@@ -14,7 +14,35 @@ describe('cv data', () => {
     expect(JSON.stringify(cv)).not.toMatch(PHONE_PATTERN);
   });
   it('lists experience newest first', () => {
-    expect(cv.experience.map((e) => e.company)).toEqual(['CTAIMA', 'Datacave AG', 'Cleveroad', 'Computools']);
+    expect(cv.experience.map((e) => e.company)).toEqual(['Apunterra', 'CTAIMA', 'Datacave AG', 'Cleveroad', 'Computools']);
+    // "present" sorts after any year.
+    const ends = cv.experience.map((e) => e.end);
+    expect(ends).toEqual([...ends].sort().reverse());
+  });
+  it("says that a role on a product of his own is not a job, and tells that product's story once", () => {
+    const own = cv.experience.filter((e) => e.project !== undefined);
+    expect(own.map((e) => [e.project, e.company, e.title])).toEqual([
+      ['apunterra', 'Apunterra', 'Sole owner and developer, own product'],
+    ]);
+    for (const role of own) {
+      const product = cv.projects.find((p) => p.id === role.project)!;
+      expect(product.name).toBe(role.company);
+      expect(product.role).toMatch(/, side project$/);
+      // The role has the bullets, so the CV's Portfolio doesn't list the product again.
+      expect(role.bullets.length).toBeGreaterThan(0);
+      expect(product.showOnCv).toBe(false);
+    }
+  });
+  it('leaves no bullets for the CV on a project that the CV does not list', () => {
+    for (const project of cv.projects) expect(project.cvBullets.length > 0, project.id).toBe(project.showOnCv);
+  });
+  it('leads with React in the stack line and the summary, whose ten years are of frontend work', () => {
+    expect(cv.identity.stackLine).toBe('React, React Native, TypeScript');
+    // The ten years are of frontend work. Beside them, a list of frameworks would read as ten years of each.
+    expect(cv.identity.summary).toContain('10+ years in frontend.');
+    expect(cv.identity.summary).not.toMatch(/years[^.]*\bReact\b/);
+    // It stands right after a module built in a job, so it says whose product it is.
+    expect(cv.identity.summary).toContain('a booking product of my own');
   });
   it('has unique ids', () => {
     const ids = [...cv.experience, ...cv.projects].map((x) => x.id);
@@ -43,6 +71,8 @@ describe('cv data', () => {
   it('lists the skill tags by depth: core, strong, working', () => {
     const byTier = (tier: string) => cv.skillTags.filter((tag) => tag.tier === tier).map((tag) => tag.name);
     expect(byTier('core')).toContain('AI-assisted development');
+    expect(byTier('core')).toContain('Vue 3');
+    expect(byTier('strong')).toContain('React Native');
     expect(byTier('working')).toContain('Nuxt');
     expect(cv.skillTags.map((tag) => tag.name)).toEqual([...byTier('core'), ...byTier('strong'), ...byTier('working')]);
   });

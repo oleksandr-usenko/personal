@@ -101,8 +101,29 @@
     max-width: none;
   }
 
-  .cv-entry {
+  /* A heading never ends a page. */
+  .cv-section h2 {
+    break-after: avoid;
+  }
+
+  /*
+   * A long role may go on to the next page, or its whole height would be left empty at the foot of one, and the CV would
+   * need a third. It breaks between two bullets only: its first two stay with its heading, its last two with its stack.
+   */
+  .cv-entry-head,
+  .cv-entry-title,
+  .cv-entry-meta,
+  .cv-entry li:first-child {
+    break-after: avoid;
+  }
+
+  .cv-entry li {
     break-inside: avoid;
+  }
+
+  .cv-entry li:last-child,
+  .cv-entry-stack {
+    break-before: avoid;
   }
 
   .cv-entry + .cv-entry {

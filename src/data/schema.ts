@@ -40,6 +40,8 @@ export const cvSchema = z.strictObject({
       id: text,
       company: text,
       companyNote: text.optional(),
+      // On a role that is a product of Oleksandr's own, not a job: the project's id. Its link and its status are there.
+      project: text.optional(),
       title: text,
       start: yearMonth,
       end: z.union([yearMonth, z.literal('present')]),

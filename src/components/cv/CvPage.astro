@@ -23,6 +23,8 @@ const { meta, hero, cv: words } = cvWordsFor(locale);
 const { identity } = cv;
 const [firstName, ...lastNames] = identity.name.split(' ');
 const cvProjects = cv.projects.filter((project) => project.showOnCv);
+/** The roles, each with its product where it is one of my own: its site and its status are the project's. */
+const roles = cv.experience.map((role) => ({ ...role, product: cv.projects.find(({ id }) => id === role.project) }));
 /** "https://linkedin.com/in/x" → "linkedin.com/in/x": what a printed page should show. */
 const bare = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 /** The site's address, leading to the home page in this language. The page shows it without that page's path. */
@@ -91,16 +93,22 @@ const website = `${identity.links.website}${info.home}`.replace(/\/$/, '');
       <h2 id="cv-experience-title">{words.sections.experience}</h2>
       <div class="cv-body">
         {
-          cv.experience.map((role) => (
+          roles.map((role) => (
             <article class="cv-entry">
               <div class="cv-entry-head">
                 <h3>{role.company}</h3>
                 {role.companyNote && <span class="cv-entry-note">({role.companyNote})</span>}
+                {role.product && (
+                  <ExternalLink locale={locale} class="cv-entry-note" href={role.product.url}>
+                    {bare(role.product.url)}
+                  </ExternalLink>
+                )}
               </div>
               <p class="cv-entry-title">{role.title}</p>
               <p class="cv-entry-meta">
                 {formatPeriod(role.start, role.end, locale)}. {role.location}
               </p>
+              {role.product?.status && <p class="cv-entry-meta">{role.product.status}</p>}
               <ul>
                 {role.bullets.map((bullet) => (
                   <li>{bullet}</li>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { cv } from '../../src/data/cv';
 import { twoFrames } from '../helpers/frames';
 
 type Started = { name: string; on: string; pseudo: string | null; iterations: number; endTime: number };
@@ -127,7 +128,7 @@ test.describe('the career line in Experience', () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
       const { centre, dots } = await lineAt(page);
-      expect(dots).toHaveLength(4);
+      expect(dots).toHaveLength(cv.experience.length);
       for (const dot of dots) {
         expect(Math.abs(dot.centre - centre)).toBeLessThanOrEqual(0.5);
         expect(dot.clear).toBe(true);
